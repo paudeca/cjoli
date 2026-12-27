@@ -1,7 +1,7 @@
 import { useCallback } from "react";
 import useWebSocket from "react-use-websocket";
 import { MessageServer } from "../models";
-import useUid from "./useUid";
+import useUid, { getUidDomain } from "./useUid";
 
 const server = import.meta.env.VITE_API_WS;
 
@@ -29,16 +29,7 @@ export const useServer = () => {
     [lastMessage]
   );
 
-  const host = window.location.host;
-  const uidDomain = host.split(".")[0];
-  const isUseDomain =
-    uidDomain &&
-    uidDomain != "61c140aa187f" &&
-    uidDomain != "www" &&
-    uidDomain != "cjoli-hockey" &&
-    uidDomain != "cjolihockey" &&
-    uidDomain != "cjolifront" &&
-    !uidDomain.startsWith("localhost");
+  const isUseDomain = !!getUidDomain();
   const path = isUseDomain ? "/" : `/${uid}/`;
 
   return { register, sendMessage, lastMessage, isUseDomain, path };
