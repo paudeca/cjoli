@@ -3,6 +3,7 @@ import { IMatch } from "./IMatch";
 import { Tourney } from "./Tourney";
 import { TourneyConfig } from "./TourneyConfig";
 import { Match, MatchType } from "./Match";
+import { MatchEvent, MatchEventType } from "./MatchEvent";
 import { Message } from "./Message";
 import { MessageServer } from "./MessageServer";
 import { ParentPosition } from "./ParentPosition";
@@ -16,6 +17,7 @@ import { ScoreSource } from "./ScoreSource";
 import { ScoreSquad } from "./ScoreSquad";
 import { Squad } from "./Squad";
 import { Team } from "./Team";
+import { Player, PlayerHistory, TeamPlayer } from "./TeamPlayer";
 import { TeamData } from "./TeamData";
 import { User } from "./User";
 import { UserConfig } from "./UserConfig";
@@ -25,6 +27,7 @@ import { EventPhase } from "./EventPhase";
 type TypePage =
   | "welcome"
   | "home"
+  | "match"
   | "team"
   | "ranking"
   | "setting"
@@ -39,6 +42,11 @@ export type {
   TourneyConfig,
   Match,
   MatchType,
+  MatchEvent,
+  Player,
+  PlayerHistory,
+  TeamPlayer,
+  MatchEventType,
   Message,
   MessageServer,
   ParentPosition,

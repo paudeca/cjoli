@@ -3,6 +3,10 @@ import {
   Ranking,
   User,
   Match,
+  MatchEvent,
+  Player,
+  PlayerHistory,
+  TeamPlayer,
   Team,
   Tourney,
   UserConfig,
@@ -120,6 +124,41 @@ export const updateTeam = async (uid: string, team: Team) => {
     });
 };
 
+export const getPlayers = async (uid: string) => {
+  const { data } = await axios.get<Player[]>(`${url}/cjoli/${uid}/players`);
+  return data;
+};
+
+export const getPlayerHistory = async (uid: string, teamId: number) => {
+  const { data } = await axios.get<PlayerHistory[]>(
+    `${url}/cjoli/${uid}/team/${teamId}/playerHistory`,
+  );
+  return data;
+};
+
+export const saveTeamPlayer = async (
+  uid: string,
+  teamId: number,
+  player: TeamPlayer,
+) => {
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/team/${teamId}/savePlayer`,
+    player,
+  );
+  return data;
+};
+
+export const removeTeamPlayer = async (
+  uid: string,
+  teamId: number,
+  id: number,
+) => {
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/team/${teamId}/removePlayer/${id}`,
+  );
+  return data;
+};
+
 export const getTeams = async () => {
   const { data } = await axios.get<Team[]>(`${url}/cjoli/teams`);
   return data;
@@ -137,6 +176,29 @@ export const saveMatch = async (uid: string, match: Match) => {
 
 export const updateMatch = async (uid: string, match: Match) => {
   const { data } = await axios.post(`${url}/cjoli/${uid}/updateMatch`, match);
+  return data;
+};
+
+export const saveMatchEvent = async (
+  uid: string,
+  matchId: number,
+  event: MatchEvent,
+) => {
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/match/${matchId}/saveEvent`,
+    event,
+  );
+  return data;
+};
+
+export const removeMatchEvent = async (
+  uid: string,
+  matchId: number,
+  eventId: number,
+) => {
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/match/${matchId}/removeEvent/${eventId}`,
+  );
   return data;
 };
 

@@ -22,4 +22,5 @@ export interface Tourney {
   whatsappNumber?: string;
   whatsappNotif?: string;
   tournify?: string;
+  matchDuration?: number;
 }

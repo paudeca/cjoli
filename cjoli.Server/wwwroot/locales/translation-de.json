@@ -116,7 +116,30 @@
     "category": "Liga",
     "chart": {
       "general": "Übersicht",
-      "timeline": "Saisonverlauf"
+      "timeline": "Saisonverlauf",
+      "players": "Spieler"
+    },
+    "player": {
+      "title": "Feste Spieler",
+      "add": "Spieler hinzufügen",
+      "present": "Anwesende Spieler dieses Turniers ankreuzen",
+      "existing": "Spieler einer anderen Mannschaft",
+      "newName": "Oder neuer Spieler (Name)",
+      "number": "Übliche Nummer",
+      "tourneyNumber": "Nummer für dieses Turnier (falls abweichend)",
+      "endDate": "Enddatum (bei späteren Turnieren nicht mehr vorgeschlagen)",
+      "until": "Bis",
+      "noName": "Spieler wählen oder Namen eingeben",
+      "error": "Nicht gespeichert: Ist die Nummer schon vergeben?",
+      "remove": "{{name}} und seine Statistik in dieser Mannschaft löschen? Bei einem Abgang besser ein Enddatum setzen."
+    },
+    "players": {
+      "player": "Spieler",
+      "goals": "Tore",
+      "assists": "Assists",
+      "points": "Punkte",
+      "penalties": "Strafen",
+      "empty": "Noch kein Spieler in den Spielberichten"
     },
     "form": {
       "logo": "Logo",
@@ -125,6 +148,7 @@
       "shortName": "Kurzname",
       "fullName": "Offizieller Name",
       "tourneyName": "Name nur für dieses Turnier",
+      "players": "Spieler für dieses Turnier (optional, einer pro Zeile: 9 Müller)",
       "alias": "Spitzname",
       "primaryColor": "Hauptfarbe",
       "secondaryColor": "Sekundärfarbe"
@@ -200,7 +224,33 @@
     "past": "Beendet",
     "addTourney": "Turnier hinzufügen"
   },
+  "matchSheet": {
+    "title": "Spielbericht",
+    "button": "Bericht",
+    "goal": "Tor",
+    "start": "Spielbeginn",
+    "startButton": "Spiel starten",
+    "penalty": "Strafe",
+    "note": "Notiz",
+    "minute": "Minute",
+    "remaining": "Verbleibende Minuten",
+    "scorer": "Torschütze (Nummer)",
+    "assist1": "Assist 1 (Nummer)",
+    "assist2": "Assist 2 (Nummer)",
+    "assists": "Assists",
+    "player": "Spieler (Nummer)",
+    "playerHint": "Name oder Nummer",
+    "duration": "Dauer",
+    "reason": "Grund",
+    "empty": "Noch nichts notiert",
+    "finish": "Spiel beenden",
+    "reopen": "Spiel wieder öffnen",
+    "simulation": "Simulation ausschalten, um den Bericht auszufüllen",
+    "notFound": "Spiel nicht gefunden",
+    "error": "Nicht gespeichert, Verbindung prüfen und erneut versuchen"
+  },
   "match": {
+    "live": "Live",
     "next": "Nächstes Spiel",
     "blockShot": {
       "title": "Endergebnis speichern",

@@ -6,6 +6,7 @@ import { Trans, useTranslation } from "react-i18next";
 import { useCJoli } from "../../../hooks/useCJoli";
 import CounterInput from "../../../components/CounterInput";
 import CJoliPopover from "../../../components/CJoliPopover";
+import { getSheetScore, isLiveMatch } from "../../match/matchSheet";
 import { useMatchRow } from "./useMatchRow";
 
 interface ScoreCellInputProps {
@@ -19,6 +20,8 @@ const ScoreCellInput = ({ match, team }: ScoreCellInputProps) => {
   const { register, saveMatch, updateMatch } = useMatchRow();
   const { t } = useTranslation();
   const isA = team == "A";
+  // an empty field saves the score of the sheet
+  const hint = isLiveMatch(match) ? getSheetScore(match) : match.estimate;
   const id = `m${match.id}.score${team}`;
   const { name } = getTeamInfo(isA ? match.positionIdA : match.positionIdB);
   const hasOption =
@@ -37,10 +40,7 @@ const ScoreCellInput = ({ match, team }: ScoreCellInputProps) => {
         aria-label={`${t("rank.score", "Score")} ${name ?? team}`}
         className="w-14 md:w-11 lg:w-14 text-center text-lg font-semibold outline-none [appearance:textfield] md:text-base [&::-webkit-inner-spin-button]:appearance-none"
         {...register(id)}
-        placeholder={(isA
-          ? match.estimate?.scoreA
-          : match.estimate?.scoreB
-        )?.toString()}
+        placeholder={(isA ? hint?.scoreA : hint?.scoreB)?.toString()}
         data-testid={id}
       />
       {hasOption && (

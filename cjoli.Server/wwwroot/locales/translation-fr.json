@@ -117,7 +117,30 @@
 
     "chart": {
       "general": "Général",
-      "timeline": "Chronologie"
+      "timeline": "Chronologie",
+      "players": "Joueurs"
+    },
+    "player": {
+      "title": "Joueurs permanents",
+      "add": "Ajouter un joueur",
+      "present": "Cochez les joueurs présents à ce tournoi",
+      "existing": "Joueur d'une autre équipe",
+      "newName": "Ou nouveau joueur (nom)",
+      "number": "Numéro habituel",
+      "tourneyNumber": "Numéro pour ce tournoi (si différent)",
+      "endDate": "Date de fin (plus proposé aux tournois suivants)",
+      "until": "Jusqu'au",
+      "noName": "Choisissez un joueur ou saisissez un nom",
+      "error": "Non enregistré : le numéro est-il déjà pris ?",
+      "remove": "Supprimer {{name}} et ses stats dans cette équipe ? Si le joueur part, mettez plutôt une date de fin."
+    },
+    "players": {
+      "player": "Joueur",
+      "goals": "Buts",
+      "assists": "Passes",
+      "points": "Points",
+      "penalties": "Pénalités",
+      "empty": "Aucun joueur dans les feuilles de match pour le moment"
     },
     "form": {
       "logo": "Logo",
@@ -126,6 +149,7 @@
       "shortName": "Nom court",
       "fullName": "Nom complet",
       "tourneyName": "Nom pour ce tournoi uniquement",
+      "players": "Joueurs pour ce tournoi (facultatif, un par ligne : 9 Dupont)",
       "alias": "Alias",
       "primaryColor": "Couleur primaire",
       "secondaryColor": "Couleur secondaire"
@@ -202,7 +226,33 @@
     "past": "Passé",
     "addTourney": "Ajouter un Tournoi"
   },
+  "matchSheet": {
+    "title": "Feuille de match",
+    "button": "Feuille",
+    "goal": "But",
+    "start": "Début du match",
+    "startButton": "Démarrer le match",
+    "penalty": "Pénalité",
+    "note": "Note",
+    "minute": "Minute",
+    "remaining": "Minutes restantes",
+    "scorer": "Buteur (numéro)",
+    "assist1": "Passe 1 (numéro)",
+    "assist2": "Passe 2 (numéro)",
+    "assists": "Passes",
+    "player": "Joueur (numéro)",
+    "playerHint": "Nom ou numéro",
+    "duration": "Durée",
+    "reason": "Motif",
+    "empty": "Rien de noté pour le moment",
+    "finish": "Terminer le match",
+    "reopen": "Rouvrir le match",
+    "simulation": "Désactivez la simulation pour remplir la feuille",
+    "notFound": "Match introuvable",
+    "error": "Non enregistré, vérifiez la connexion et réessayez"
+  },
   "match": {
+    "live": "En direct",
     "next": "Prochain match",
     "blockShot": {
       "title": "Sauvegarder le score",

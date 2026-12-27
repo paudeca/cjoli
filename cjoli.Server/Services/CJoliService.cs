@@ -207,6 +207,7 @@ namespace cjoli.Server.Services
                 .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(
                     m => m.Estimates.Where(s => user != null && user.HasCustomEstimate() ? s.User == user : s.User == null)
                  )
+                .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(m => m.MatchEvents.OrderBy(e => e.Minute).ThenBy(e => e.Id))
                 .Include(t => t.Phases).ThenInclude(p => p.Events.OrderBy(e => e.Time)).ThenInclude(e => e.Positions)
                 .Include(t => t.Teams).ThenInclude(t => t.TeamDatas.Where(d => d.Tourney.Uid == tourneyUid))
                 .Include(t => t.Teams).ThenInclude(t => t.Alias)
@@ -271,6 +272,7 @@ namespace cjoli.Server.Services
                 var ranking = await GetRanking(tourneyUid, user, useEstimate, context, ct);
                 var dto = _mapper.Map<RankingDto>(ranking);
                 AffectationTeams(dto);
+                await LoadRosters(dto, ranking.Tourney, context, ct);
                 UpdateMatchResult(dto, ranking.Tourney, context);
                 CalculateHistory(dto, ranking.Tourney);
                 CalculateHistoryByTimes(dto, ranking.Tourney, context);
@@ -1448,6 +1450,74 @@ namespace cjoli.Server.Services
             ClearCache(uuid, user, context);
         }
 
+        private async Task<Match> GetMatchInProgress(string uuid, int matchId, CJoliContext context, CancellationToken ct)
+        {
+            Match? match = await context.Match
+                .Include(m => m.MatchEvents)
+                .SingleOrDefaultAsync(m => m.Id == matchId && m.Squad!.Phase.Tourney.Uid == uuid, ct);
+            if (match == null)
+            {
+                throw new NotFoundException("Match", matchId);
+            }
+            // the final score is saved: the sheet has to stay equal to it
+            if (match.Done)
+            {
+                throw new AlreadyException($"Match {matchId} is done");
+            }
+            return match;
+        }
+
+        public async Task SaveMatchEvent(string uuid, int matchId, MatchEventDto dto, CJoliContext context, CancellationToken ct)
+        {
+            if (dto.Team == null && dto.Type is not (MatchEventType.Note or MatchEventType.Start))
+            {
+                throw new IllegalArgumentException("Team");
+            }
+            Match match = await GetMatchInProgress(uuid, matchId, context, ct);
+            MatchEvent? matchEvent;
+            if (dto.Id == 0)
+            {
+                matchEvent = new MatchEvent() { Match = match };
+                match.MatchEvents.Add(matchEvent);
+            }
+            else
+            {
+                matchEvent = match.MatchEvents.SingleOrDefault(e => e.Id == dto.Id);
+                if (matchEvent == null)
+                {
+                    throw new NotFoundException("MatchEvent", dto.Id);
+                }
+            }
+            matchEvent.Type = dto.Type;
+            matchEvent.Team = dto.Team;
+            matchEvent.Minute = dto.Minute;
+            matchEvent.Player = dto.Player;
+            matchEvent.Assist1 = dto.Assist1;
+            matchEvent.Assist2 = dto.Assist2;
+            matchEvent.Duration = dto.Duration;
+            matchEvent.Text = dto.Text;
+            await SaveMatchSheet(uuid, context, ct);
+        }
+
+        public async Task RemoveMatchEvent(string uuid, int matchId, int eventId, CJoliContext context, CancellationToken ct)
+        {
+            Match match = await GetMatchInProgress(uuid, matchId, context, ct);
+            MatchEvent? matchEvent = match.MatchEvents.SingleOrDefault(e => e.Id == eventId);
+            // already removed by another admin: nothing to do
+            if (matchEvent != null)
+            {
+                context.Remove(matchEvent);
+                await SaveMatchSheet(uuid, context, ct);
+            }
+        }
+
+        private async Task SaveMatchSheet(string uuid, CJoliContext context, CancellationToken ct)
+        {
+            await context.SaveChangesAsync(ct);
+            _memoryCache.Remove(uuid);
+            _serverService.UpdateRanking(uuid);
+        }
+
         private async Task NotifyWebhook(Match match)
         {
             if (match.HasWebhook)
@@ -1645,6 +1715,199 @@ namespace cjoli.Server.Services
             _memoryCache.Remove("teamScores");
         }
 
+        private async Task LoadRosters(RankingDto dto, Tourney tourney, CJoliContext context, CancellationToken ct)
+        {
+            var teams = dto.Tourney!.Teams;
+            var teamIds = teams.Select(t => t.Id).ToList();
+            var players = await context.TeamPlayer
+                .Where(p => teamIds.Contains(p.Team.Id) && p.Category == tourney.Category)
+                .OrderBy(p => p.Number)
+                .Select(p => new
+                {
+                    TeamId = p.Team.Id,
+                    Player = new TeamPlayerDto() { Id = p.Id, PlayerId = p.Player.Id, Name = p.Player.Name, Number = p.Number, EndDate = p.EndDate, TourneyNumber = p.TourneyPlayers.Where(t => t.Tourney.Id == tourney.Id).Select(t => t.Number).FirstOrDefault(), IsAbsent = p.TourneyPlayers.Any(t => t.Tourney.Id == tourney.Id && t.IsAbsent) }
+                })
+                .ToListAsync(ct);
+            teams.ForEach(t => t.Roster = players.Where(p => p.TeamId == t.Id).Select(p => p.Player).ToList());
+        }
+
+        public async Task<List<PlayerDto>> ListPlayers(CJoliContext context, CancellationToken ct)
+        {
+            return await context.Player.OrderBy(p => p.Name)
+                .Select(p => new PlayerDto() { Id = p.Id, Name = p.Name, Teams = p.TeamPlayers.Select(t => t.Team.Name + " " + t.Category).ToList() })
+                .ToListAsync(ct);
+        }
+
+        // like the scores of the teams: the tourneys of the same category
+        public async Task<List<PlayerHistoryDto>> ListPlayerHistory(string uuid, int teamId, CJoliContext context, CancellationToken ct)
+        {
+            var (tourney, _) = await GetTourneyTeam(uuid, teamId, context, ct);
+            var tourneys = await context.Tourneys
+                .Where(t => t.Category == tourney.Category && t.Teams.Any(x => x.Id == teamId) && (t.DisplayTime == null || t.DisplayTime <= DateTime.Now))
+                .OrderBy(t => t.StartTime)
+                .Select(t => new { t.Id, t.Season, t.StartTime, Players = t.TeamDatas.Where(d => d.Team.Id == teamId).Select(d => d.Players).FirstOrDefault() })
+                .ToListAsync(ct);
+            var ids = tourneys.Select(t => t.Id).ToList();
+            var events = await context.MatchEvent
+                .Where(e => ids.Contains(e.Match.Squad!.Phase.Tourney.Id)
+                    && ((e.Team == "A" && e.Match.PositionA.Team!.Id == teamId) || (e.Team == "B" && e.Match.PositionB.Team!.Id == teamId)))
+                .Select(e => new { TourneyId = e.Match.Squad!.Phase.Tourney.Id, Event = e })
+                .ToListAsync(ct);
+            var numbers = await context.TourneyPlayer
+                .Where(p => ids.Contains(p.Tourney.Id) && p.TeamPlayer.Team.Id == teamId && p.TeamPlayer.Category == tourney.Category)
+                .Select(p => new { TourneyId = p.Tourney.Id, p.TeamPlayer.Id, p.Number, p.IsAbsent })
+                .ToListAsync(ct);
+            return tourneys.Select(t => new PlayerHistoryDto()
+            {
+                Season = t.Season,
+                StartTime = t.StartTime,
+                Players = t.Players,
+                Numbers = numbers.Where(n => n.TourneyId == t.Id && n.Number != null).ToDictionary(n => n.Id, n => n.Number!.Value),
+                Absents = numbers.Where(n => n.TourneyId == t.Id && n.IsAbsent).Select(n => n.Id).ToList(),
+                Events = events.Where(e => e.TourneyId == t.Id).Select(e => _mapper.Map<MatchEventDto>(e.Event)).ToList()
+            }).ToList();
+        }
+
+        private async Task<(Tourney, Team)> GetTourneyTeam(string uuid, int teamId, CJoliContext context, CancellationToken ct)
+        {
+            Tourney? tourney = await context.Tourneys.Include(t => t.Teams).SingleOrDefaultAsync(t => t.Uid == uuid, ct);
+            if (tourney == null)
+            {
+                throw new NotFoundException("Tourney", uuid);
+            }
+            Team? team = tourney.Teams.SingleOrDefault(t => t.Id == teamId);
+            if (team == null)
+            {
+                throw new NotFoundException("Team", teamId);
+            }
+            return (tourney, team);
+        }
+
+        private async Task<TeamPlayer> GetTeamPlayer(Tourney tourney, int teamId, int id, CJoliContext context, CancellationToken ct)
+        {
+            TeamPlayer? teamPlayer = await context.TeamPlayer.Include(p => p.Player).ThenInclude(p => p.TeamPlayers)
+                .Include(p => p.TourneyPlayers).ThenInclude(p => p.Tourney)
+                .Include(p => p.Team)
+                .SingleOrDefaultAsync(p => p.Id == id && p.Team.Id == teamId && p.Category == tourney.Category, ct);
+            return teamPlayer ?? throw new NotFoundException("TeamPlayer", id);
+        }
+
+        public async Task SaveTeamPlayer(string uuid, int teamId, TeamPlayerDto dto, CJoliContext context, CancellationToken ct)
+        {
+            var (tourney, team) = await GetTourneyTeam(uuid, teamId, context, ct);
+            // two players share a number only if they leave the team at different dates
+            if (await context.TeamPlayer.AnyAsync(p => p.Id != dto.Id && p.Team.Id == teamId && p.Category == tourney.Category && p.Number == dto.Number && p.EndDate == dto.EndDate, ct))
+            {
+                throw new AlreadyException($"Number {dto.Number} is used");
+            }
+            var name = dto.Name?.Trim();
+            if (string.IsNullOrEmpty(name) && (dto.Id != 0 || dto.PlayerId == 0))
+            {
+                throw new IllegalArgumentException("Name");
+            }
+            TeamPlayer teamPlayer;
+            if (dto.Id != 0)
+            {
+                teamPlayer = await GetTeamPlayer(tourney, teamId, dto.Id, context, ct);
+                teamPlayer.Player.Name = name!;
+            }
+            else
+            {
+                var player = dto.PlayerId == 0
+                    ? new Player() { Name = name! }
+                    : await context.Player.SingleOrDefaultAsync(p => p.Id == dto.PlayerId, ct) ?? throw new NotFoundException("Player", dto.PlayerId);
+                teamPlayer = new TeamPlayer() { Player = player, Team = team, Category = tourney.Category };
+                context.TeamPlayer.Add(teamPlayer);
+            }
+            var tourneyNumber = teamPlayer.TourneyPlayers.SingleOrDefault(p => p.Tourney.Id == tourney.Id)?.Number;
+            if (dto.Id != 0 && teamPlayer.Number != dto.Number)
+            {
+                await KeepNumber(teamPlayer, teamId, context, ct);
+            }
+            await SetTourneyPlayer(teamPlayer, tourney, tourneyNumber, dto, context, ct);
+            teamPlayer.Number = dto.Number;
+            teamPlayer.EndDate = dto.EndDate;
+            await context.SaveChangesAsync(ct);
+            await ClearPlayerCache(uuid, teamPlayer.Player.Id, teamId, context, ct);
+        }
+
+        // the events only have the number: the tourneys where it was used keep it
+        private async Task KeepNumber(TeamPlayer teamPlayer, int teamId, CJoliContext context, CancellationToken ct)
+        {
+            var number = teamPlayer.Number;
+            var tourneys = await context.Tourneys
+                .Where(t => t.Category == teamPlayer.Category && context.MatchEvent.Any(e => e.Match.Squad!.Phase.Tourney.Id == t.Id
+                    && (e.Player == number || e.Assist1 == number || e.Assist2 == number)
+                    && ((e.Team == "A" && e.Match.PositionA.Team!.Id == teamId) || (e.Team == "B" && e.Match.PositionB.Team!.Id == teamId))))
+                .ToListAsync(ct);
+            foreach (var tourney in tourneys)
+            {
+                bool isActive = teamPlayer.EndDate == null || teamPlayer.EndDate >= DateOnly.FromDateTime(tourney.StartTime);
+                var tourneyPlayer = teamPlayer.TourneyPlayers.SingleOrDefault(p => p.Tourney.Id == tourney.Id);
+                if (isActive && tourneyPlayer == null)
+                {
+                    teamPlayer.TourneyPlayers.Add(new TourneyPlayer() { TeamPlayer = teamPlayer, Tourney = tourney, Number = number });
+                }
+                else if (tourneyPlayer != null && !tourneyPlayer.IsAbsent)
+                {
+                    tourneyPlayer.Number ??= number;
+                }
+            }
+        }
+
+        private async Task SetTourneyPlayer(TeamPlayer teamPlayer, Tourney tourney, int? previousNumber, TeamPlayerDto dto, CJoliContext context, CancellationToken ct)
+        {
+            var current = teamPlayer.TourneyPlayers.SingleOrDefault(p => p.Tourney.Id == tourney.Id);
+            // no number asked, none before but one now: just kept by the change of the usual number
+            var number = dto.TourneyNumber ?? (previousNumber == null ? current?.Number : null);
+            bool isNew = dto.TourneyNumber != previousNumber || current?.IsAbsent == true;
+            var start = DateOnly.FromDateTime(tourney.StartTime);
+            if (dto.TourneyNumber != null && !dto.IsAbsent && isNew
+                && await context.TeamPlayer.AnyAsync(p => p.Id != dto.Id && p.Team.Id == teamPlayer.Team.Id && p.Category == tourney.Category
+                    && (p.EndDate == null || p.EndDate >= start)
+                    && !p.TourneyPlayers.Any(x => x.Tourney.Id == tourney.Id && x.IsAbsent)
+                    && (p.TourneyPlayers.Where(x => x.Tourney.Id == tourney.Id).Select(x => x.Number).FirstOrDefault() ?? p.Number) == dto.TourneyNumber, ct))
+            {
+                throw new AlreadyException($"Number {dto.TourneyNumber} is used");
+            }
+            if (number == null && !dto.IsAbsent)
+            {
+                if (current != null)
+                {
+                    context.Remove(current);
+                }
+                return;
+            }
+            if (current == null)
+            {
+                current = new TourneyPlayer() { TeamPlayer = teamPlayer, Tourney = tourney };
+                teamPlayer.TourneyPlayers.Add(current);
+            }
+            current.Number = number;
+            current.IsAbsent = dto.IsAbsent;
+        }
+
+        public async Task RemoveTeamPlayer(string uuid, int teamId, int id, CJoliContext context, CancellationToken ct)
+        {
+            var (tourney, _) = await GetTourneyTeam(uuid, teamId, context, ct);
+            TeamPlayer teamPlayer = await GetTeamPlayer(tourney, teamId, id, context, ct);
+            var player = teamPlayer.Player;
+            // no name is kept without a team
+            context.Remove(player.TeamPlayers.Count == 1 ? player : teamPlayer);
+            await context.SaveChangesAsync(ct);
+            await ClearPlayerCache(uuid, player.Id, teamId, context, ct);
+        }
+
+        // the player is shown in all the tourneys of the teams
+        private async Task ClearPlayerCache(string uuid, int playerId, int teamId, CJoliContext context, CancellationToken ct)
+        {
+            var teamIds = await context.TeamPlayer.Where(p => p.Player.Id == playerId).Select(p => p.Team.Id).ToListAsync(ct);
+            teamIds.Add(teamId);
+            var uids = await context.Tourneys.Where(t => t.Teams.Any(x => teamIds.Contains(x.Id))).Select(t => t.Uid).ToListAsync(ct);
+            uids.ForEach(uid => _memoryCache.Remove(uid));
+            _serverService.UpdateRanking(uuid);
+        }
+
         public async Task<Team> UpdateTeam(string uuid, TeamDto teamDto, CJoliContext context, CancellationToken ct)
         {
             Tourney? tourney = await context.Tourneys.Include(t => t.Teams).ThenInclude(t => t.TeamDatas.Where(d => d.Tourney.Uid == uuid)).SingleOrDefaultAsync(t => t.Uid == uuid, ct);
@@ -1659,7 +1922,7 @@ namespace cjoli.Server.Services
             }
             team.Name = teamDto.Name ?? team.Name;
             team.Logo = teamDto.Logo ?? team.Logo;
-            team.Youngest = teamDto.Youngest ?? team.Youngest;
+            team.Youngest = teamDto.Youngest;
             team.ShortName = teamDto.ShortName ?? team.ShortName;
             team.FullName = teamDto.FullName ?? team.FullName;
             team.Alias = !string.IsNullOrEmpty(teamDto.Alias) ? context.Team.SingleOrDefault(t => t.Name == teamDto.Alias) : team.Alias;
@@ -1676,6 +1939,7 @@ namespace cjoli.Server.Services
             if (teamDto.Datas != null)
             {
                 data.Name = string.IsNullOrWhiteSpace(teamDto.Datas.Name) ? null : teamDto.Datas.Name.Trim();
+                data.Players = string.IsNullOrWhiteSpace(teamDto.Datas.Players) ? null : teamDto.Datas.Players.Trim();
             }
             await context.SaveChangesAsync(ct);
             _memoryCache.Remove(uuid);

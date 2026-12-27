@@ -190,11 +190,62 @@ namespace cjoli.Server.Controllers
 
         [HttpPost]
         [Authorize("EditTourney")]
+        [Route("{uuid}/Match/{matchId}/SaveEvent")]
+        public async Task<RankingDto> SaveMatchEvent([FromRoute] string uuid, [FromRoute] int matchId, [FromBody] MatchEventDto dto, CancellationToken ct)
+        {
+            await _service.SaveMatchEvent(uuid, matchId, dto, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Match/{matchId}/RemoveEvent/{eventId}")]
+        public async Task<RankingDto> RemoveMatchEvent([FromRoute] string uuid, [FromRoute] int matchId, [FromRoute] int eventId, CancellationToken ct)
+        {
+            await _service.RemoveMatchEvent(uuid, matchId, eventId, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
         [Route("{uuid}/UpdateTeam")]
         public async Task<RankingDto> UpdateTeam([FromRoute] string uuid, [FromBody] TeamDto teamDto, CancellationToken ct)
         {
             var login = GetLogin();
             await _service.UpdateTeam(uuid, teamDto, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
+        [HttpGet]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Players")]
+        public async Task<List<PlayerDto>> ListPlayers([FromRoute] string uuid, CancellationToken ct)
+        {
+            return await _service.ListPlayers(_context, ct);
+        }
+
+        [HttpGet]
+        [Route("{uuid}/Team/{teamId}/PlayerHistory")]
+        public async Task<List<PlayerHistoryDto>> ListPlayerHistory([FromRoute] string uuid, [FromRoute] int teamId, CancellationToken ct)
+        {
+            return await _service.ListPlayerHistory(uuid, teamId, _context, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Team/{teamId}/SavePlayer")]
+        public async Task<RankingDto> SaveTeamPlayer([FromRoute] string uuid, [FromRoute] int teamId, [FromBody] TeamPlayerDto dto, CancellationToken ct)
+        {
+            await _service.SaveTeamPlayer(uuid, teamId, dto, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Team/{teamId}/RemovePlayer/{id}")]
+        public async Task<RankingDto> RemoveTeamPlayer([FromRoute] string uuid, [FromRoute] int teamId, [FromRoute] int id, CancellationToken ct)
+        {
+            await _service.RemoveTeamPlayer(uuid, teamId, id, _context, ct);
             return await GetRanking(uuid, ct);
         }
 

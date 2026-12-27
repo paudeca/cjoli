@@ -192,6 +192,48 @@ namespace cjoli.Server.Migrations
                     b.ToTable("MatchEstimate");
                 });
 
+            modelBuilder.Entity("cjoli.Server.Models.MatchEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("Assist1")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Assist2")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Duration")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Minute")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Player")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Team")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId");
+
+                    b.ToTable("MatchEvent");
+                });
+
             modelBuilder.Entity("cjoli.Server.Models.MatchResult", b =>
                 {
                     b.Property<int>("Id")
@@ -352,6 +394,23 @@ namespace cjoli.Server.Migrations
                     b.HasIndex("TourneyId");
 
                     b.ToTable("Phase");
+                });
+
+            modelBuilder.Entity("cjoli.Server.Models.Player", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Player");
                 });
 
             modelBuilder.Entity("cjoli.Server.Models.Position", b =>
@@ -530,6 +589,9 @@ namespace cjoli.Server.Migrations
                     b.Property<int>("Penalty")
                         .HasColumnType("int");
 
+                    b.Property<string>("Players")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PrimaryColor")
                         .HasColumnType("nvarchar(max)");
 
@@ -554,6 +616,38 @@ namespace cjoli.Server.Migrations
                     b.ToTable("TeamData");
                 });
 
+            modelBuilder.Entity("cjoli.Server.Models.TeamPlayer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Category")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<DateOnly?>("EndDate")
+                        .HasColumnType("date");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<int>("PlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeamId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("PlayerId");
+
+                    b.HasIndex("TeamId");
+
+                    b.ToTable("TeamPlayer");
+                });
+
             modelBuilder.Entity("cjoli.Server.Models.Tourney", b =>
                 {
                     b.Property<int>("Id")
@@ -573,6 +667,9 @@ namespace cjoli.Server.Migrations
 
                     b.Property<bool>("HasTournifySynchroName")
                         .HasColumnType("bit");
+
+                    b.Property<int?>("MatchDuration")
+                        .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -612,6 +709,35 @@ namespace cjoli.Server.Migrations
                         .IsUnique();
 
                     b.ToTable("Tourneys");
+                });
+
+            modelBuilder.Entity("cjoli.Server.Models.TourneyPlayer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("IsAbsent")
+                        .HasColumnType("bit");
+
+                    b.Property<int?>("Number")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TeamPlayerId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("TourneyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamPlayerId");
+
+                    b.HasIndex("TourneyId");
+
+                    b.ToTable("TourneyPlayer");
                 });
 
             modelBuilder.Entity("cjoli.Server.Models.User", b =>
@@ -818,6 +944,17 @@ namespace cjoli.Server.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("cjoli.Server.Models.MatchEvent", b =>
+                {
+                    b.HasOne("cjoli.Server.Models.Match", "Match")
+                        .WithMany("MatchEvents")
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Match");
+                });
+
             modelBuilder.Entity("cjoli.Server.Models.MatchResult", b =>
                 {
                     b.HasOne("cjoli.Server.Models.Match", "Match")
@@ -967,6 +1104,44 @@ namespace cjoli.Server.Migrations
                     b.Navigation("Tourney");
                 });
 
+            modelBuilder.Entity("cjoli.Server.Models.TeamPlayer", b =>
+                {
+                    b.HasOne("cjoli.Server.Models.Player", "Player")
+                        .WithMany("TeamPlayers")
+                        .HasForeignKey("PlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("cjoli.Server.Models.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Player");
+
+                    b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("cjoli.Server.Models.TourneyPlayer", b =>
+                {
+                    b.HasOne("cjoli.Server.Models.TeamPlayer", "TeamPlayer")
+                        .WithMany("TourneyPlayers")
+                        .HasForeignKey("TeamPlayerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("cjoli.Server.Models.Tourney", "Tourney")
+                        .WithMany()
+                        .HasForeignKey("TourneyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("TeamPlayer");
+
+                    b.Navigation("Tourney");
+                });
+
             modelBuilder.Entity("cjoli.Server.Models.UserConfig", b =>
                 {
                     b.HasOne("cjoli.Server.Models.Team", "FavoriteTeam")
@@ -1015,6 +1190,8 @@ namespace cjoli.Server.Migrations
                 {
                     b.Navigation("Estimates");
 
+                    b.Navigation("MatchEvents");
+
                     b.Navigation("MatchResults");
 
                     b.Navigation("UserMatches");
@@ -1027,6 +1204,11 @@ namespace cjoli.Server.Migrations
                     b.Navigation("ParentPositions");
 
                     b.Navigation("Squads");
+                });
+
+            modelBuilder.Entity("cjoli.Server.Models.Player", b =>
+                {
+                    b.Navigation("TeamPlayers");
                 });
 
             modelBuilder.Entity("cjoli.Server.Models.Position", b =>
@@ -1056,6 +1238,11 @@ namespace cjoli.Server.Migrations
                     b.Navigation("TeamDatas");
 
                     b.Navigation("UserConfigs");
+                });
+
+            modelBuilder.Entity("cjoli.Server.Models.TeamPlayer", b =>
+                {
+                    b.Navigation("TourneyPlayers");
                 });
 
             modelBuilder.Entity("cjoli.Server.Models.Tourney", b =>

@@ -450,6 +450,124 @@ namespace cjoli.Server_Tests.Services
 
 
         [Fact]
+        public async Task MatchEvent_SaveUpdateRemove()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var ct = new CancellationToken();
+            var dto = new MatchEventDto() { Type = MatchEventType.Goal, Team = "A", Minute = 12, Player = 9 };
+            //Act
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
+            //Assert
+            var matchEvent = Assert.Single(match.MatchEvents);
+            Assert.Equal(9, matchEvent.Player);
+            Assert.False(match.Done);
+            Assert.Equal(0, match.ScoreA);
+
+            dto.Id = matchEvent.Id;
+            dto.Assist1 = 7;
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
+            Assert.Equal(7, Assert.Single(match.MatchEvents).Assist1);
+
+            var ranking = await _service.CreateRanking(tourney.Uid, null, false, _context, ct);
+            var matchDto = ranking.Tourney!.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches!).Single(m => m.Id == match.Id);
+            Assert.Equal(12, Assert.Single(matchDto.MatchEvents).Minute);
+
+            await _service.RemoveMatchEvent(tourney.Uid, match.Id, dto.Id, _context, ct);
+            Assert.Empty(match.MatchEvents);
+        }
+
+        [Fact]
+        public async Task MatchEvent_StartAndRefused()
+        {
+            //Arrange
+            var user = CreateUser();
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var ct = new CancellationToken();
+            var dto = new MatchEventDto() { Type = MatchEventType.Goal, Team = "A" };
+            //Act
+            //Assert
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = MatchEventType.Start }, _context, ct);
+            Assert.Equal(MatchEventType.Start, Assert.Single(match.MatchEvents).Type);
+            await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto(), _context, ct));
+            // the rights are given by tourney: the match of another one is not found
+            await Assert.ThrowsAsync<NotFoundException>(() => _service.SaveMatchEvent("other", match.Id, dto, _context, ct));
+            await _service.SaveMatch(_mapper.Map<MatchDto>(match), user.Login, tourney.Uid, _context, ct);
+            await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct));
+        }
+
+        [Fact]
+        public async Task TeamPlayer_SaveAndHistory()
+        {
+            //Arrange
+            var ct = new CancellationToken();
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var team = match.PositionA.Team!;
+            var roster = async () => (await _service.CreateRanking(tourney.Uid, null, false, _context, ct)).Tourney!.Teams.Single(t => t.Id == team.Id).Roster;
+            //Act & Assert
+            await _service.SaveTeamPlayer(tourney.Uid, team.Id, new TeamPlayerDto() { Name = " Dupont ", Number = 9 }, _context, ct);
+            var dto = Assert.Single(await roster());
+            Assert.Equal("Dupont", dto.Name);
+            Assert.Null(dto.TourneyNumber);
+            await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveTeamPlayer(tourney.Uid, team.Id, new TeamPlayerDto() { Name = "Petit", Number = 9 }, _context, ct));
+            await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.SaveTeamPlayer(tourney.Uid, team.Id, new TeamPlayerDto() { Number = 10 }, _context, ct));
+
+            // a new usual number: the tourney where the first one was used keeps it
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = MatchEventType.Goal, Team = "A", Player = 9 }, _context, ct);
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = MatchEventType.Goal, Team = "B", Player = 9 }, _context, ct);
+            dto.Number = 12;
+            await _service.SaveTeamPlayer(tourney.Uid, team.Id, dto, _context, ct);
+            dto = Assert.Single(await roster());
+            Assert.Equal(12, dto.Number);
+            Assert.Equal(9, dto.TourneyNumber);
+            var history = Assert.Single(await _service.ListPlayerHistory(tourney.Uid, team.Id, _context, ct));
+            Assert.Equal("A", Assert.Single(history.Events).Team);
+            Assert.Equal(9, history.Numbers[dto.Id]);
+
+            // another player can not take the number of the tourney
+            await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveTeamPlayer(tourney.Uid, team.Id, new TeamPlayerDto() { Name = "Petit", Number = 10, TourneyNumber = 9 }, _context, ct));
+            _context.ChangeTracker.Clear();
+            dto.TourneyNumber = null;
+            await _service.SaveTeamPlayer(tourney.Uid, team.Id, dto, _context, ct);
+            dto = Assert.Single(await roster());
+            Assert.Null(dto.TourneyNumber);
+
+            // absent: the number is free for the tourney
+            dto.IsAbsent = true;
+            await _service.SaveTeamPlayer(tourney.Uid, team.Id, dto, _context, ct);
+            Assert.True(Assert.Single(await roster()).IsAbsent);
+            Assert.Equal(dto.Id, Assert.Single(Assert.Single(await _service.ListPlayerHistory(tourney.Uid, team.Id, _context, ct)).Absents));
+            await _service.SaveTeamPlayer(tourney.Uid, team.Id, new TeamPlayerDto() { Name = "Petit", Number = 10, TourneyNumber = 12 }, _context, ct);
+            dto.IsAbsent = false;
+            await _service.SaveTeamPlayer(tourney.Uid, team.Id, dto, _context, ct);
+            Assert.DoesNotContain(await roster(), p => p.IsAbsent);
+        }
+
+        [Fact]
+        public async Task TeamPlayer_SeveralTeams()
+        {
+            //Arrange
+            var ct = new CancellationToken();
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var (teamA, teamB) = (match.PositionA.Team!, match.PositionB.Team!);
+            await _service.SaveTeamPlayer(tourney.Uid, teamA.Id, new TeamPlayerDto() { Name = "Dupont", Number = 9 }, _context, ct);
+            var player = Assert.Single(await _service.ListPlayers(_context, ct));
+            //Act & Assert
+            await _service.SaveTeamPlayer(tourney.Uid, teamB.Id, new TeamPlayerDto() { PlayerId = player.Id, Number = 7 }, _context, ct);
+            Assert.Equal(2, Assert.Single(await _service.ListPlayers(_context, ct)).Teams.Count);
+            var ids = _context.TeamPlayer.OrderBy(p => p.Id).Select(p => p.Id).ToList();
+            await Assert.ThrowsAsync<NotFoundException>(() => _service.RemoveTeamPlayer(tourney.Uid, teamB.Id, ids[0], _context, ct));
+            await _service.RemoveTeamPlayer(tourney.Uid, teamA.Id, ids[0], _context, ct);
+            Assert.Single(await _service.ListPlayers(_context, ct));
+            await _service.RemoveTeamPlayer(tourney.Uid, teamB.Id, ids[1], _context, ct);
+            Assert.Empty(await _service.ListPlayers(_context, ct));
+        }
+
+        [Fact]
         public async Task SaveUserConfig()
         {
             //Arrange
@@ -551,6 +669,10 @@ namespace cjoli.Server_Tests.Services
             //Assert
             Assert.Equal(dto.Logo, team.Logo);
             Assert.Equal(dto.Youngest, team.Youngest);
+            // an empty date removes the previous one
+            dto.Youngest = null;
+            await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
+            Assert.Null(team.Youngest);
         }
 
         [Fact]

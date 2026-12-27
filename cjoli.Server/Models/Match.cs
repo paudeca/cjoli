@@ -47,6 +47,7 @@ namespace cjoli.Server.Models
 
         public IList<MatchEstimate> Estimates { get; set; } = new List<MatchEstimate>();
         public IList<UserMatch> UserMatches { get; set; } = new List<UserMatch>();
+        public IList<MatchEvent> MatchEvents { get; set; } = new List<MatchEvent>();
         public IList<MatchResult> MatchResults { get; set; } = new List<MatchResult>();
 
         public static MatchType GetMatchTypeFromNum(int round)

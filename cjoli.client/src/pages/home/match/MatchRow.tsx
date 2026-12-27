@@ -4,6 +4,7 @@ import { useCJoli } from "../../../hooks/useCJoli";
 import { useUser } from "../../../hooks/useUser";
 import { FieldValues, UseFormRegister } from "react-hook-form";
 import { MatchRowProvider } from "./MatchRowContext";
+import { isLiveMatch, toLiveScore } from "../../match/matchSheet";
 import MatchRowDesk from "./MatchRowDesk";
 import MatchRowMobile from "./MatchRowMobile";
 
@@ -38,9 +39,11 @@ const MatchRow = ({
     match.userMatch && (!isAdmin || (isAdmin && userConfig.useCustomEstimate));
   const imatch: IMatch = match.done
     ? match
-    : match.userMatch && hasUserMatch
-      ? match.userMatch
-      : match;
+    : isLiveMatch(match)
+      ? toLiveScore(match)
+      : match.userMatch && hasUserMatch
+        ? match.userMatch
+        : match;
   const done = hasUserMatch || match.done;
   const isSimulation = !!hasUserMatch;
   const teamA = findTeam({ positionId: match.positionIdA });

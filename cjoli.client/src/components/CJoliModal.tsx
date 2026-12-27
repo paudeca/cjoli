@@ -1,4 +1,4 @@
-import { Button, Input, Label, Modal } from "@heroui/react";
+import { Button, Input, Label, Modal, Spinner, TextArea } from "@heroui/react";
 import { useForm, SubmitHandler, FieldValues, Path } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useModal } from "../hooks/useModal";
@@ -6,6 +6,7 @@ import { Trans, useTranslation } from "react-i18next";
 import CreatableSelect from "react-select/creatable";
 import Select, { SingleValue } from "react-select";
 import BaseModal from "../modals/BaseModal";
+import NumberSelect from "./NumberSelect";
 
 export interface Field<T extends FieldValues> {
   id: Path<T>;
@@ -17,10 +18,12 @@ export interface Field<T extends FieldValues> {
     | "datetime-local"
     | "number"
     | "select"
-    | "switch";
+    | "switch"
+    | "textarea";
   required?: boolean;
   validate?: Path<T>;
   autoFocus?: boolean;
+  max?: number;
   creatable?: boolean;
   options?: { label: string; value: string | number }[];
   onChange?: (value?: string) => void;
@@ -59,9 +62,11 @@ const CJoliModal = <T extends FieldValues>({
 
   const focusField = fields.find((f) => f.autoFocus);
   const focusId = focusField?.id;
+  // the typed number replaces the default one
+  const shouldSelect = focusField?.type == "number";
   useEffect(() => {
-    focusId && show && setFocus(focusId);
-  }, [focusId, show, setFocus]);
+    focusId && show && setFocus(focusId, { shouldSelect });
+  }, [focusId, shouldSelect, show, setFocus]);
 
   useEffect(() => {
     if (show) {
@@ -74,11 +79,13 @@ const CJoliModal = <T extends FieldValues>({
 
   const submit: SubmitHandler<T> = async (data) => {
     setRunning(true);
-    const result = await onSubmit(data);
-    if (result) {
-      setShow(false);
+    try {
+      if (await onSubmit(data)) {
+        setShow(false);
+      }
+    } finally {
+      setRunning(false);
     }
-    setRunning(false);
   };
 
   const registerField = (f: Field<T>) =>
@@ -88,9 +95,25 @@ const CJoliModal = <T extends FieldValues>({
         f.validate && watch(f.validate) !== value
           ? t("error.invalid", { field: f.label })
           : undefined,
+      // the server refuses "" for a date
+      setValueAs: (value) =>
+        value === "" && f.type.startsWith("date") ? undefined : value,
     });
 
   const createInput = (f: Field<T>) => {
+    if (f.type == "number" && f.options?.length) {
+      return (
+        <NumberSelect
+          id={f.id}
+          label={f.label}
+          options={f.options}
+          value={watch(f.id)}
+          onChange={(value) =>
+            setValue(f.id, value as Parameters<typeof setValue>[1])
+          }
+        />
+      );
+    }
     switch (f.type) {
       case "select": {
         const onChange = (
@@ -122,11 +145,22 @@ const CJoliModal = <T extends FieldValues>({
             {...registerField(f)}
           />
         );
+      case "textarea":
+        return (
+          <TextArea
+            id={f.id}
+            rows={5}
+            variant="secondary"
+            className="text-base"
+            {...registerField(f)}
+          />
+        );
       default:
         return (
           <Input
             id={f.id}
             type={f.type}
+            max={f.max}
             data-testid={f.testId}
             aria-invalid={!!errors[f.id]}
             variant="secondary"
@@ -176,6 +210,7 @@ const CJoliModal = <T extends FieldValues>({
             <Trans i18nKey="button.cancel">Cancel</Trans>
           </Button>
           <Button type="submit" isPending={running}>
+            {running && <Spinner size="sm" color="current" />}
             <Trans i18nKey="button.submit">Submit</Trans>
           </Button>
         </Modal.Footer>

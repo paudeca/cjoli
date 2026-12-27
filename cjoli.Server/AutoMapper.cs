@@ -45,11 +45,13 @@ namespace cjoli.Server
 
             CreateMap<UserMatch, UserMatchDto>().ForMember(x => x.Time, opt => opt.MapFrom(u => u.Match.Time));
             CreateMap<MatchEstimate, MatchEstimateDto>();
+            CreateMap<MatchEvent, MatchEventDto>();
             CreateMap<Event, EventDto>()
                 .ForMember(x => x.PositionIds, opt => opt.MapFrom(a => a.Positions.Select(p => p.Id)))
                 .ForMember(x => x.SquadIds, opt => opt.MapFrom(a => a.Positions.GroupBy(p => p.Squad).Select(s => s.Key!.Id)));
 
             CreateMap<Team, TeamDto>()
+                .ForMember(x => x.Roster, opt => opt.Ignore())
                 .ForMember(x => x.Datas, opt => opt.MapFrom(t => t.TeamDatas.FirstOrDefault()))//SingleOrDefault()))
                 .ForMember(x => x.Alias, opt => opt.MapFrom(t => t.Alias != null ? t.Alias.Name : null))
                 .ForMember(x => x.Logo, opt => opt.MapFrom(t => t.Logo == null && t.Alias != null ? t.Alias.Logo : t.Logo));

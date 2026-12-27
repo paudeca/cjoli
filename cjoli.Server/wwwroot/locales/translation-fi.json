@@ -116,7 +116,30 @@
     "category": "Sarja",
     "chart": {
       "general": "Yhteenveto",
-      "timeline": "Otteluhistoria"
+      "timeline": "Otteluhistoria",
+      "players": "Pelaajat"
+    },
+    "player": {
+      "title": "Vakituiset pelaajat",
+      "add": "Lisää pelaaja",
+      "present": "Merkitse tässä turnauksessa mukana olevat pelaajat",
+      "existing": "Toisen joukkueen pelaaja",
+      "newName": "Tai uusi pelaaja (nimi)",
+      "number": "Vakionumero",
+      "tourneyNumber": "Numero tässä turnauksessa (jos eri)",
+      "endDate": "Päättymispäivä (ei ehdoteta seuraaviin turnauksiin)",
+      "until": "Asti",
+      "noName": "Valitse pelaaja tai kirjoita nimi",
+      "error": "Ei tallennettu: onko numero jo käytössä?",
+      "remove": "Poistetaanko {{name}} ja tilastot tästä joukkueesta? Jos pelaaja lähtee, aseta mieluummin päättymispäivä."
+    },
+    "players": {
+      "player": "Pelaaja",
+      "goals": "Maalit",
+      "assists": "Syötöt",
+      "points": "Pisteet",
+      "penalties": "Rangaistukset",
+      "empty": "Pöytäkirjoissa ei ole vielä pelaajia"
     },
     "form": {
       "logo": "Logo",
@@ -125,6 +148,7 @@
       "shortName": "Lyhenne",
       "fullName": "Virallinen nimi",
       "tourneyName": "Nimi vain tässä turnauksessa",
+      "players": "Pelaajat tähän turnaukseen (valinnainen, yksi per rivi: 9 Virtanen)",
       "alias": "Lempinimi",
       "primaryColor": "Pääväri",
       "secondaryColor": "Tehosteväri"
@@ -200,7 +224,33 @@
     "past": "Päättyneet",
     "addTourney": "Lisää turnaus"
   },
+  "matchSheet": {
+    "title": "Ottelupöytäkirja",
+    "button": "Pöytäkirja",
+    "goal": "Maali",
+    "start": "Ottelun alku",
+    "startButton": "Aloita ottelu",
+    "penalty": "Rangaistus",
+    "note": "Huomautus",
+    "minute": "Minuutti",
+    "remaining": "Minuuttia jäljellä",
+    "scorer": "Maalintekijä (numero)",
+    "assist1": "Syöttö 1 (numero)",
+    "assist2": "Syöttö 2 (numero)",
+    "assists": "Syötöt",
+    "player": "Pelaaja (numero)",
+    "playerHint": "Nimi tai numero",
+    "duration": "Kesto",
+    "reason": "Syy",
+    "empty": "Ei vielä merkintöjä",
+    "finish": "Päätä ottelu",
+    "reopen": "Avaa ottelu uudelleen",
+    "simulation": "Poista simulaatio käytöstä täyttääksesi pöytäkirjan",
+    "notFound": "Ottelua ei löytynyt",
+    "error": "Ei tallennettu, tarkista yhteys ja yritä uudelleen"
+  },
   "match": {
+    "live": "Live",
     "next": "Seuraava ottelu",
     "blockShot": {
       "title": "Tallenna lopputulos",

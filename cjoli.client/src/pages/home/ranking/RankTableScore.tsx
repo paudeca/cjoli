@@ -86,6 +86,7 @@ const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
                 <TeamName positionId={score.positionId} hideFavorite />
               </button>
               {badges}
+              {!isCastPage && team && <ButtonTeam team={team} />}
             </div>
           </td>
           <td className="cj-focus">{score.total}</td>
@@ -115,7 +116,6 @@ const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
                   {position && (
                     <InfoButton score={score} phase={phase} squad={squad} />
                   )}
-                  {team && <ButtonTeam team={team} />}
                 </div>
               )}
             </td>

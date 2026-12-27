@@ -9,6 +9,9 @@ import SimulationIcon from "../../components/SimulationIcon";
 import ScoreCellInput from "../home/match/ScoreCellInput";
 import { useMatch } from "../../hooks/useMatch";
 import useUid from "../../hooks/useUid";
+import LiveChip from "../home/match/LiveChip";
+import MatchSheetButton from "../home/match/MatchSheetButton";
+import { isLiveMatch, toLiveScore } from "../match/matchSheet";
 import ScoreButton from "../home/match/ScoreButton";
 
 interface MatchCardProps {
@@ -22,7 +25,13 @@ const MatchCard = ({ match }: MatchCardProps) => {
 
   const isSimulation =
     !!match.userMatch && (!isAdmin || userConfig.useCustomEstimate);
-  const imatch: IMatch = !match.done && isSimulation ? match.userMatch! : match;
+  const isLive = isLiveMatch(match);
+  const showLive = isLive && (!isAdmin || userConfig.useCustomEstimate);
+  const imatch: IMatch = isLive
+    ? toLiveScore(match)
+    : !match.done && isSimulation
+      ? match.userMatch!
+      : match;
   const done = isSimulation || match.done;
   const teams = [
     { team: "A", positionId: match.positionIdA },
@@ -47,7 +56,9 @@ const MatchCard = ({ match }: MatchCardProps) => {
             {dayjs(match.time).format("dddd LL LT")}
             {match.location && ` · ${match.location}`}
           </span>
-          <SimulationIcon show={isSimulation} />
+          {isLive && <LiveChip />}
+          <SimulationIcon show={isSimulation && !isLive} />
+          <MatchSheetButton />
         </div>
         {teams.map(({ team, positionId }) => (
           <div
@@ -55,7 +66,7 @@ const MatchCard = ({ match }: MatchCardProps) => {
             className="flex min-h-10 items-center justify-between gap-2"
           >
             <TeamName positionId={positionId} />
-            {done ? (
+            {done || showLive ? (
               <ScoreBadge match={imatch} mode={team} />
             ) : isConnected ? (
               <ScoreCellInput match={match} team={team} />
@@ -64,7 +75,7 @@ const MatchCard = ({ match }: MatchCardProps) => {
             )}
           </div>
         ))}
-        {isConnected && (
+        {isConnected && (done || !showLive) && (
           <div className="mt-auto flex justify-end">
             <ScoreButton
               id={`btn-m${match.id}`}

@@ -16,6 +16,11 @@ const TourneySetting = () => (
         name="displayTime"
         type="datetime-local"
       />
+      <SettingInput
+        label="Match Duration (min)"
+        name="matchDuration"
+        type="number"
+      />
       <SettingInput label="Rule" name="rule" />
       <SettingInput label="WhatsappNumber" name="whatsappNumber" />
       <SettingInput label="WhatsappNotif" name="whatsappNotif" />

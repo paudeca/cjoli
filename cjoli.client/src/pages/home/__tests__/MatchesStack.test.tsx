@@ -17,6 +17,8 @@ import dayjs from "dayjs";
 const PHASE_ID = 1;
 const SQUAD_ID = 1;
 const SQUAD_ID2 = 2;
+// the opened day: an hour later could be tomorrow
+const today = dayjs();
 
 const tourney = createTourney({
   id: 1,
@@ -36,7 +38,7 @@ const tourney = createTourney({
               phaseId: PHASE_ID,
               squadId: SQUAD_ID,
               location: `loc${i % 2}`,
-              time: dayjs().add(1, "hour").toDate(),
+              time: today.toDate(),
             }),
           ),
           order: 0,
@@ -55,7 +57,7 @@ const tourney = createTourney({
               squadId: SQUAD_ID2,
               location: "loc0",
               shot: true,
-              time: dayjs().add(1, "day").toDate(),
+              time: today.add(1, "day").toDate(),
             }),
             createMatch({
               id: 5,
@@ -63,7 +65,7 @@ const tourney = createTourney({
               squadId: SQUAD_ID2,
               location: "loc1",
               userMatch: {} as UserMatch,
-              time: dayjs().add(1, "day").toDate(),
+              time: today.add(1, "day").toDate(),
             }),
           ],
           order: 0,
@@ -131,7 +133,7 @@ describe("MatchesStack", () => {
     screen.getByTestId("match-1");
     // only the opened day is rendered
     expect(screen.queryByTestId("match-4")).toBeNull();
-    const tomorrow = dayjs().add(1, "day").format("YYYY-MM-DD");
+    const tomorrow = today.add(1, "day").format("YYYY-MM-DD");
     fireEvent.click(screen.getByTestId(tomorrow).querySelector("button")!);
     await screen.findByTestId("match-4");
     expect(screen.queryByTestId("match-1")).toBeNull();
@@ -217,7 +219,7 @@ describe("MatchesStack", () => {
     });
 
     await renderPage(<Page phase={phase} />);
-    const key = dayjs().add(1, "day").format("YYYY-MM-DD");
+    const key = today.add(1, "day").format("YYYY-MM-DD");
     const item = screen.getByTestId(key);
     fireEvent.click(item.querySelector("button")!);
   });

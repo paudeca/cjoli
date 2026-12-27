@@ -1,4 +1,4 @@
-import { Button, Modal } from "@heroui/react";
+import { Button, Modal, Spinner } from "@heroui/react";
 import { useModal } from "../hooks/useModal";
 import { ReactNode, useState } from "react";
 import { Trans } from "react-i18next";
@@ -46,6 +46,7 @@ const ConfirmationModal = <T,>({
           <Trans i18nKey="button.no">No</Trans>
         </Button>
         <Button onPress={confirm} isPending={running}>
+          {running && <Spinner size="sm" color="current" />}
           <Trans i18nKey="button.yes">Yes</Trans>
         </Button>
       </Modal.Footer>

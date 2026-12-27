@@ -116,7 +116,30 @@
     "category": "Soutěž",
     "chart": {
       "general": "Přehled",
-      "timeline": "Průběh sezóny"
+      "timeline": "Průběh sezóny",
+      "players": "Hráči"
+    },
+    "player": {
+      "title": "Stálí hráči",
+      "add": "Přidat hráče",
+      "present": "Zaškrtněte hráče přítomné na tomto turnaji",
+      "existing": "Hráč jiného týmu",
+      "newName": "Nebo nový hráč (jméno)",
+      "number": "Obvyklé číslo",
+      "tourneyNumber": "Číslo pro tento turnaj (pokud je jiné)",
+      "endDate": "Datum ukončení (na dalších turnajích se nenabízí)",
+      "until": "Do",
+      "noName": "Vyberte hráče nebo zadejte jméno",
+      "error": "Neuloženo: není číslo již obsazené?",
+      "remove": "Smazat {{name}} a jeho statistiky v tomto týmu? Pokud hráč odchází, zadejte raději datum ukončení."
+    },
+    "players": {
+      "player": "Hráč",
+      "goals": "Góly",
+      "assists": "Asistence",
+      "points": "Body",
+      "penalties": "Tresty",
+      "empty": "V zápisech zatím není žádný hráč"
     },
     "form": {
       "logo": "Logo",
@@ -125,6 +148,7 @@
       "shortName": "Zkratka",
       "fullName": "Oficiální název",
       "tourneyName": "Název pouze pro tento turnaj",
+      "players": "Hráči pro tento turnaj (nepovinné, jeden na řádek: 9 Novák)",
       "alias": "Přezdívka",
       "primaryColor": "Hlavní barva",
       "secondaryColor": "Vedlejší barva"
@@ -200,7 +224,33 @@
     "past": "Ukončené",
     "addTourney": "Přidat turnaj"
   },
+  "matchSheet": {
+    "title": "Zápis o utkání",
+    "button": "Zápis",
+    "goal": "Gól",
+    "start": "Začátek zápasu",
+    "startButton": "Zahájit zápas",
+    "penalty": "Trest",
+    "note": "Poznámka",
+    "minute": "Minuta",
+    "remaining": "Zbývající minuty",
+    "scorer": "Střelec (číslo)",
+    "assist1": "Asistence 1 (číslo)",
+    "assist2": "Asistence 2 (číslo)",
+    "assists": "Asistence",
+    "player": "Hráč (číslo)",
+    "playerHint": "Jméno nebo číslo",
+    "duration": "Délka",
+    "reason": "Důvod",
+    "empty": "Zatím nic zapsáno",
+    "finish": "Ukončit zápas",
+    "reopen": "Znovu otevřít zápas",
+    "simulation": "Pro vyplnění zápisu vypněte simulaci",
+    "notFound": "Zápas nenalezen",
+    "error": "Neuloženo, zkontrolujte připojení a zkuste to znovu"
+  },
   "match": {
+    "live": "Živě",
     "next": "Další zápas",
     "blockShot": {
       "title": "Uložit výsledek",

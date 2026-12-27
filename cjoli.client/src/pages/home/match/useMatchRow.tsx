@@ -2,6 +2,7 @@ import { useContext } from "react";
 import dayjs from "dayjs";
 import { MatchRowContext } from "./MatchRowContext";
 import { useUser } from "../../../hooks/useUser";
+import { isLiveMatch } from "../../match/matchSheet";
 
 export const useMatchRow = () => {
   const ctx = useContext(MatchRowContext);
@@ -12,11 +13,17 @@ export const useMatchRow = () => {
 };
 
 export const useMatchRights = () => {
-  const { match, modeCast, isSimulation } = useMatchRow();
-  const { isAdmin, isConnected } = useUser();
+  const { match, modeCast, isSimulation, done } = useMatchRow();
+  const { isAdmin, isConnected, userConfig } = useUser();
+  const isLive = isLiveMatch(match);
+  // in simulation an admin saves a forecast, not the real score
+  const canScore = !modeCast && isAdmin && !userConfig.useCustomEstimate;
   return {
+    isLive,
+    showScore: done || (isLive && !canScore),
     canEdit:
       !modeCast &&
+      (canScore || !isLive) &&
       (isAdmin ||
         (isConnected &&
           !match.isEvent &&

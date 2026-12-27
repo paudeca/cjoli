@@ -116,7 +116,30 @@
     "category": "Category",
     "chart": {
       "general": "General",
-      "timeline": "Timeline"
+      "timeline": "Timeline",
+      "players": "Players"
+    },
+    "player": {
+      "title": "Permanent players",
+      "add": "Add a player",
+      "present": "Tick the players present at this tourney",
+      "existing": "Player of another team",
+      "newName": "Or new player (name)",
+      "number": "Usual number",
+      "tourneyNumber": "Number for this tourney (if different)",
+      "endDate": "End date (not proposed to the next tourneys)",
+      "until": "Until",
+      "noName": "Choose a player or type a name",
+      "error": "Not saved: is the number already used?",
+      "remove": "Delete {{name}} and the stats in this team? If the player leaves, set an end date instead."
+    },
+    "players": {
+      "player": "Player",
+      "goals": "Goals",
+      "assists": "Assists",
+      "points": "Points",
+      "penalties": "Penalties",
+      "empty": "No player in the match sheets yet"
     },
     "form": {
       "logo": "Logo",
@@ -125,6 +148,7 @@
       "shortName": "Short Name",
       "fullName": "Full Name",
       "tourneyName": "Name for this tourney only",
+      "players": "Players for this tourney (optional, one per line: 9 Smith)",
       "alias": "Alias",
       "primaryColor": "Primary Color",
       "secondaryColor": "Secondary Color"
@@ -200,7 +224,33 @@
     "past": "Past",
     "addTourney": "Add a Tourney"
   },
+  "matchSheet": {
+    "title": "Match sheet",
+    "button": "Sheet",
+    "goal": "Goal",
+    "start": "Start of the match",
+    "startButton": "Start the match",
+    "penalty": "Penalty",
+    "note": "Note",
+    "minute": "Minute",
+    "remaining": "Minutes remaining",
+    "scorer": "Scorer (number)",
+    "assist1": "Assist 1 (number)",
+    "assist2": "Assist 2 (number)",
+    "assists": "Assists",
+    "player": "Player (number)",
+    "playerHint": "Name or number",
+    "duration": "Duration",
+    "reason": "Reason",
+    "empty": "Nothing noted yet",
+    "finish": "Finish the match",
+    "reopen": "Reopen the match",
+    "simulation": "Turn off the simulation to fill in the sheet",
+    "notFound": "Match not found",
+    "error": "Not saved, check the connection and try again"
+  },
   "match": {
+    "live": "Live",
     "next": "Next match",
     "blockShot": {
       "title": "Save Score",

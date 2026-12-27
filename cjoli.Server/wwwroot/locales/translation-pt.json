@@ -116,7 +116,30 @@
     "category": "Liga",
     "chart": {
       "general": "Visão geral",
-      "timeline": "Linha do tempo"
+      "timeline": "Linha do tempo",
+      "players": "Jogadores"
+    },
+    "player": {
+      "title": "Jogadores permanentes",
+      "add": "Adicionar um jogador",
+      "present": "Marque os jogadores presentes neste torneio",
+      "existing": "Jogador de outra equipe",
+      "newName": "Ou novo jogador (nome)",
+      "number": "Número habitual",
+      "tourneyNumber": "Número para este torneio (se diferente)",
+      "endDate": "Data de fim (não proposto nos próximos torneios)",
+      "until": "Até",
+      "noName": "Escolha um jogador ou digite um nome",
+      "error": "Não salvo: o número já está em uso?",
+      "remove": "Excluir {{name}} e suas estatísticas nesta equipe? Se o jogador sair, coloque uma data de fim."
+    },
+    "players": {
+      "player": "Jogador",
+      "goals": "Gols",
+      "assists": "Assistências",
+      "points": "Pontos",
+      "penalties": "Penalidades",
+      "empty": "Nenhum jogador nas súmulas ainda"
     },
     "form": {
       "logo": "Logotipo",
@@ -125,6 +148,7 @@
       "shortName": "Nome curto",
       "fullName": "Nome completo",
       "tourneyName": "Nome apenas para este torneio",
+      "players": "Jogadores para este torneio (opcional, um por linha: 9 Silva)",
       "alias": "Apelido",
       "primaryColor": "Cor principal",
       "secondaryColor": "Cor secundária"
@@ -200,7 +224,33 @@
     "past": "Encerrados",
     "addTourney": "Adicionar torneio"
   },
+  "matchSheet": {
+    "title": "Súmula do jogo",
+    "button": "Súmula",
+    "goal": "Gol",
+    "start": "Início do jogo",
+    "startButton": "Iniciar o jogo",
+    "penalty": "Penalidade",
+    "note": "Nota",
+    "minute": "Minuto",
+    "remaining": "Minutos restantes",
+    "scorer": "Goleador (número)",
+    "assist1": "Assistência 1 (número)",
+    "assist2": "Assistência 2 (número)",
+    "assists": "Assistências",
+    "player": "Jogador (número)",
+    "playerHint": "Nome ou número",
+    "duration": "Duração",
+    "reason": "Motivo",
+    "empty": "Nada anotado ainda",
+    "finish": "Encerrar o jogo",
+    "reopen": "Reabrir o jogo",
+    "simulation": "Desative a simulação para preencher a súmula",
+    "notFound": "Jogo não encontrado",
+    "error": "Não salvo, verifique a conexão e tente novamente"
+  },
   "match": {
+    "live": "Ao vivo",
     "next": "Próximo jogo",
     "blockShot": {
       "title": "Salvar resultado final",
