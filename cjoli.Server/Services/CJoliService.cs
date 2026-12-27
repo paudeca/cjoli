@@ -1507,6 +1507,7 @@ namespace cjoli.Server.Services
                     throw new NotFoundException("MatchEvent", dto.Id);
                 }
             }
+            CountPenalty(match, matchEvent, -1);
             matchEvent.Type = dto.Type;
             matchEvent.Team = dto.Team;
             matchEvent.Minute = dto.Minute;
@@ -1515,6 +1516,7 @@ namespace cjoli.Server.Services
             matchEvent.Assist2 = dto.Assist2;
             matchEvent.Duration = dto.Duration;
             matchEvent.Text = dto.Text;
+            CountPenalty(match, matchEvent, 1);
             await SaveMatchSheet(uuid, context, ct);
         }
 
@@ -1525,8 +1527,26 @@ namespace cjoli.Server.Services
             // already removed by another admin: nothing to do
             if (matchEvent != null)
             {
+                CountPenalty(match, matchEvent, -1);
                 context.Remove(matchEvent);
                 await SaveMatchSheet(uuid, context, ct);
+            }
+        }
+
+        // added to the counter of the match, which an admin can also change by hand
+        private static void CountPenalty(Match match, MatchEvent matchEvent, int count)
+        {
+            if (matchEvent.Type != MatchEventType.Penalty)
+            {
+                return;
+            }
+            if (matchEvent.Team == "A")
+            {
+                match.PenaltyA = Math.Max(0, match.PenaltyA + count);
+            }
+            else
+            {
+                match.PenaltyB = Math.Max(0, match.PenaltyB + count);
             }
         }
 

@@ -479,6 +479,40 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task MatchEvent_PenaltyCounted()
+        {
+            //Arrange
+            var user = CreateUser();
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            match.PenaltyA = 1; // by hand
+            var ct = new CancellationToken();
+            var dto = new MatchEventDto() { Type = MatchEventType.Penalty, Team = "A", Player = 9 };
+            //Act & Assert
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = MatchEventType.Goal, Team = "A" }, _context, ct);
+            Assert.Equal((2, 0), (match.PenaltyA, match.PenaltyB));
+
+            dto.Id = match.MatchEvents.Single(e => e.Type == MatchEventType.Penalty).Id;
+            dto.Player = 7;
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
+            Assert.Equal((2, 0), (match.PenaltyA, match.PenaltyB));
+            dto.Team = "B";
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
+            Assert.Equal((1, 1), (match.PenaltyA, match.PenaltyB));
+
+            await _service.RemoveMatchEvent(tourney.Uid, match.Id, dto.Id, _context, ct);
+            Assert.Equal((1, 0), (match.PenaltyA, match.PenaltyB));
+
+            dto.Id = 0;
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
+            await _service.SaveMatch(_mapper.Map<MatchDto>(match), user.Login, tourney.Uid, _context, ct);
+            var ranking = await _service.CreateRanking(tourney.Uid, null, false, _context, ct);
+            var scores = ranking.Scores.ScoreSquads.SelectMany(s => s.Scores);
+            Assert.Equal(1, scores.Single(s => s.PositionId == match.PositionB.Id).Penalty);
+        }
+
+        [Fact]
         public async Task MatchEvent_StartAndRefused()
         {
             //Arrange
