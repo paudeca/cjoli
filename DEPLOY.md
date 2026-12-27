@@ -9,37 +9,29 @@
 Limites de F1 : 60 min CPU/jour, pas d'Always On (les services en tâche de fond `SynchroHostedService` / `MetricHostedService` s'arrêtent quand l'appli dort), pas de domaine personnalisé.
 L'offre SQL gratuite : une seule base par abonnement ; quand le quota mensuel est épuisé la base se met en pause jusqu'au mois suivant.
 
-## 1. Créer les ressources (PowerShell)
+## 1. Créer les ressources (Bicep)
+
+Toute l'infra est dans [infra/main.bicep](infra/main.bicep). Les paramètres secrets (mot de passe SQL, `jwtKey`, clés OpenAI/Datadog/Twilio/Firebase) sont demandés au lancement ; laisser vide ceux qui ne servent pas.
 
 ```powershell
-$rg="cjoli"; $loc="francecentral"; $sql="cjoli-sql"; $sqlUser="cjoliadmin"; $sqlPwd=Read-Host "Mot de passe SQL"
+$rg="cjoli"; $loc="francecentral"
 az group create -n $rg -l $loc
-
-az sql server create -g $rg -n $sql -l $loc -u $sqlUser -p $sqlPwd
-az sql server firewall-rule create -g $rg -s $sql -n azure --start-ip-address 0.0.0.0 --end-ip-address 0.0.0.0
 $myIp=(Invoke-RestMethod https://api.ipify.org)
-az sql server firewall-rule create -g $rg -s $sql -n me --start-ip-address $myIp --end-ip-address $myIp
-az sql db create -g $rg -s $sql -n cjoli --edition GeneralPurpose --compute-model Serverless --family Gen5 --capacity 2 --use-free-limit --free-limit-exhaustion-behavior AutoPause
-
-az storage account create -g $rg -n cjolistorage -l $loc --sku Standard_LRS --allow-blob-public-access true
-az storage account create -g $rg -n cjolifront -l $loc --sku Standard_LRS
+az deployment group what-if -g $rg -f infra/main.bicep -p clientIp=$myIp
+az deployment group create -g $rg -f infra/main.bicep -p clientIp=$myIp
 az storage blob service-properties update --account-name cjolifront --static-website --index-document index.html --404-document index.html
-
-az appservice plan create -g $rg -n cjoli-plan --sku F1 --is-linux
-az webapp create -g $rg -p cjoli-plan -n cjoliServer --runtime "DOTNETCORE:8.0"
 ```
 
-## 2. Configurer l'App Service
+`appServiceSku=B1` (≈ 12 €/mois) active Always On et le domaine personnalisé. Les noms (`cjoliServer`, `cjoli-sql`, `cjolistorage`, `cjolifront`) sont globaux : en changer via `-p` s'ils sont déjà pris, et reporter `cjolifront` / `cjoliServer` dans le workflow GitHub.
+Les médias sont envoyés dans un conteneur nommé d'après l'uid du tournoi, que l'appli ne crée pas : le créer avec accès public blob quand un tournoi utilise les messages (`az storage container create --account-name cjolistorage -n <uid> --public-access blob`).
+
+## 2. Chaîne de connexion pour les étapes suivantes
 
 ```powershell
+$sqlUser="cjoliadmin"; $sqlPwd=Read-Host "Mot de passe SQL"
+$sql="cjoli-sql"
 $cnx="Server=tcp:$sql.database.windows.net,1433;Database=cjoli;User ID=$sqlUser;Password=$sqlPwd;Encrypt=True;Connection Timeout=60"
-$storage=(az storage account show-connection-string -g $rg -n cjolistorage -o tsv)
-az webapp config connection-string set -g $rg -n cjoliServer -t SQLAzure --settings DefaultConnection=$cnx
-az webapp config connection-string set -g $rg -n cjoliServer -t Custom --settings AzureStorage=$storage
-az webapp config appsettings set -g $rg -n cjoliServer --settings Source=prod JwtKey=... OpenAIKey=... DatadogKey=... TwilioAccountSid=... TwilioAuthToken=... TwilioNotifContentSid=... TwilioNotifWhatsapp=... FirebaseApiKey=... FirebaseProject=...
 ```
-
-`Connection Timeout=60` laisse le temps à la base de sortir de pause.
 
 ## 3. Créer le schéma et importer le backup
 
@@ -73,4 +65,3 @@ Mettre à jour les secrets GitHub du dépôt :
 - `AZURE_STORAGE_CNX` : `az storage account show-connection-string -g cjoli -n cjolifront -o tsv`
 
 Puis lancer le workflow « Build and deploy CJoli to Azure » (push sur `main` ou lancement manuel).
-Le déploiement par publish profile demande l'authentification basique SCM : `az resource update -g cjoli -n scm --namespace Microsoft.Web --resource-type basicPublishingCredentialsPolicies --parent sites/cjoliServer --set properties.allow=true`.
