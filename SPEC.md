@@ -12,7 +12,7 @@
 | Liste des tournois | Choix d'un tournoi, filtrable par équipe | `SelectPage`, `GET /CJoli/Tourneys` |
 | Classement | Calcul du classement par phase et par poule, selon la règle du tournoi | `CJoliService`, `Services/Rules/*` |
 | Saisie des scores | Un admin saisit le score réel ; un utilisateur saisit un **pronostic** (simulation) | `POST /CJoli/{uuid}/SaveMatch`, `UpdateMatch`, `ClearMatch` |
-| Feuille de match | Un admin note buts, passes, pénalités, temps morts et notes pendant le match ; score en direct pour tous, classement mis à jour à la fin du match. Joueurs facultatifs par équipe et par tournoi (`TeamData.Players`) | `MatchPage`, `POST /CJoli/{uuid}/Match/{matchId}/SaveEvent`, `RemoveEvent/{eventId}` |
+| Feuille de match | Un admin démarre le match, note buts, passes, pénalités et notes pendant le match ; score en direct pour tous, classement mis à jour à la fin du match. Joueurs facultatifs par équipe et par tournoi (`TeamData.Players`) | `MatchPage`, `POST /CJoli/{uuid}/Match/{matchId}/SaveEvent`, `RemoveEvent/{eventId}` |
 | Pronostics / paris | Points (`BetScore`) attribués selon l'écart entre pronostic et score réel ; classement des parieurs | `CalculateBetScore`, `RankPage`, `BetScoreTotal` |
 | Estimations | Score « bot » estimé automatiquement à partir de l'historique | `EstimateService` |
 | Fiche équipe | Historique et statistiques d'une équipe sur plusieurs tournois | `TeamPage`, `GET /CJoli/Team/{teamId}` |

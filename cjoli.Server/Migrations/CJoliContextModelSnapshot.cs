@@ -619,6 +619,9 @@ namespace cjoli.Server.Migrations
                     b.Property<bool>("HasTournifySynchroName")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("MatchDuration")
+                        .HasColumnType("int");
+
                     b.Property<string>("Name")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");

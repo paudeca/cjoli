@@ -1,29 +1,32 @@
 import { JournalText } from "react-bootstrap-icons";
-import { useTranslation } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import IconButton from "../../../components/IconButton";
 import { usePath } from "../../../hooks/useUid";
-import { useMatchRights, useMatchRow } from "./useMatchRow";
+import { isLiveMatch } from "../../match/matchSheet";
+import { useMatchRow } from "./useMatchRow";
 
 const MatchSheetButton = () => {
   const { match, modeCast } = useMatchRow();
-  const { canScore } = useMatchRights();
   const path = usePath();
   const navigate = useNavigate();
   const { t } = useTranslation();
-  const hasSheet = canScore || !!match.matchEvents?.length;
-  if (modeCast || match.isEvent || !hasSheet) {
+  if (modeCast || match.isEvent) {
     return null;
   }
+  const isStarted = match.done || isLiveMatch(match);
+  // native button like IconButton: there is one by match
   return (
-    <IconButton
-      label={t("matchSheet.title", "Match sheet")}
+    <button
+      type="button"
+      aria-label={t("matchSheet.title", "Match sheet")}
+      title={t("matchSheet.title", "Match sheet")}
       data-testid={`sheet-m${match.id}`}
-      className="text-gray-500 hover:text-black"
+      className={`inline-flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 text-sm font-semibold hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus md:h-8 ${isStarted ? "bg-accent text-accent-foreground" : "bg-gray-200 text-gray-700"}`}
       onClick={() => navigate(`${path}match/${match.id}`)}
     >
-      <JournalText size={20} />
-    </IconButton>
+      <JournalText size={16} aria-hidden />
+      <Trans i18nKey="matchSheet.button">Sheet</Trans>
+    </button>
   );
 };
 

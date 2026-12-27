@@ -88,6 +88,21 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public void Import_MatchDuration()
+        {
+            //Arrange
+            var dto = CreateTourney();
+            dto.MatchDuration = 20;
+            //Act & Assert
+            var tourney = _service.Import(dto, _context);
+            Assert.Equal(20, tourney.MatchDuration);
+            dto.Uid = tourney.Uid;
+            dto.Teams.First().Id = tourney.Teams.First().Id;
+            dto.MatchDuration = null;
+            Assert.Equal(20, _service.Import(dto, _context).MatchDuration);
+        }
+
+        [Fact]
         public void UpdateMessage()
         {
             //Arrange

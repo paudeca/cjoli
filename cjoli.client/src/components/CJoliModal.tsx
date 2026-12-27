@@ -6,6 +6,7 @@ import { Trans, useTranslation } from "react-i18next";
 import CreatableSelect from "react-select/creatable";
 import Select, { SingleValue } from "react-select";
 import BaseModal from "../modals/BaseModal";
+import NumberSelect from "./NumberSelect";
 
 export interface Field<T extends FieldValues> {
   id: Path<T>;
@@ -22,6 +23,7 @@ export interface Field<T extends FieldValues> {
   required?: boolean;
   validate?: Path<T>;
   autoFocus?: boolean;
+  max?: number;
   creatable?: boolean;
   options?: { label: string; value: string | number }[];
   onChange?: (value?: string) => void;
@@ -60,9 +62,11 @@ const CJoliModal = <T extends FieldValues>({
 
   const focusField = fields.find((f) => f.autoFocus);
   const focusId = focusField?.id;
+  // the typed number replaces the default one
+  const shouldSelect = focusField?.type == "number";
   useEffect(() => {
-    focusId && show && setFocus(focusId);
-  }, [focusId, show, setFocus]);
+    focusId && show && setFocus(focusId, { shouldSelect });
+  }, [focusId, shouldSelect, show, setFocus]);
 
   useEffect(() => {
     if (show) {
@@ -91,9 +95,25 @@ const CJoliModal = <T extends FieldValues>({
         f.validate && watch(f.validate) !== value
           ? t("error.invalid", { field: f.label })
           : undefined,
+      // the server refuses "" for a date
+      setValueAs: (value) =>
+        value === "" && f.type.startsWith("date") ? undefined : value,
     });
 
   const createInput = (f: Field<T>) => {
+    if (f.type == "number" && f.options?.length) {
+      return (
+        <NumberSelect
+          id={f.id}
+          label={f.label}
+          options={f.options}
+          value={watch(f.id)}
+          onChange={(value) =>
+            setValue(f.id, value as Parameters<typeof setValue>[1])
+          }
+        />
+      );
+    }
     switch (f.type) {
       case "select": {
         const onChange = (
@@ -140,6 +160,7 @@ const CJoliModal = <T extends FieldValues>({
           <Input
             id={f.id}
             type={f.type}
+            max={f.max}
             data-testid={f.testId}
             aria-invalid={!!errors[f.id]}
             variant="secondary"

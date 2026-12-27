@@ -68,6 +68,7 @@ namespace cjoli.Server.Services
                     tourney.WhatsappNumber = tourneyDto.WhatsappNumber ?? tourney.WhatsappNumber;
                     tourney.WhatsappNotif = tourneyDto.WhatsappNotif ?? tourney.WhatsappNotif;
                     tourney.Tournify = tourneyDto.Tournify ?? tourney.Tournify;
+                    tourney.MatchDuration = tourneyDto.MatchDuration ?? tourney.MatchDuration;
 
                 },
                 children: [

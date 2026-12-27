@@ -1,4 +1,4 @@
-export type MatchEventType = "Goal" | "Penalty" | "Timeout" | "Note";
+export type MatchEventType = "Start" | "Goal" | "Penalty" | "Note";
 
 export interface MatchEvent {
   id: number;

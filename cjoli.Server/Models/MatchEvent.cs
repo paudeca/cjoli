@@ -2,7 +2,8 @@ namespace cjoli.Server.Models
 {
     public enum MatchEventType
     {
-        Goal, Penalty, Timeout, Note
+        // stored values: 2 was the timeout
+        Goal = 0, Penalty = 1, Note = 3, Start = 4
     }
 
     // one line of the match sheet

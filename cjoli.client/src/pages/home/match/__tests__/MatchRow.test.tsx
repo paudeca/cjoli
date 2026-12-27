@@ -96,6 +96,8 @@ const render = async ({
   );
   screen.getByText(scoreA);
   screen.getByText(scoreB);
+  // for everybody, even without any event
+  screen.getByLabelText("Match sheet");
 };
 
 describe("MatchRow", () => {

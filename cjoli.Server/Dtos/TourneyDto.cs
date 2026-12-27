@@ -1,4 +1,6 @@
-﻿namespace cjoli.Server.Dtos
+﻿using System.ComponentModel.DataAnnotations;
+
+namespace cjoli.Server.Dtos
 {
     public class TourneyDto
     {
@@ -17,6 +19,8 @@
         public string? Tournify { get; set; }
         public bool HasTournifySynchroName { get; set; }
         public string? RuleConfig { get; set; }
+        [Range(0, 200)]
+        public int? MatchDuration { get; set; }
 
 
 

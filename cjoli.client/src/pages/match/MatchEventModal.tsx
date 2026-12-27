@@ -7,8 +7,6 @@ import { Match, MatchEvent } from "../../models";
 import * as cjoliService from "../../services/cjoliService";
 import { parsePlayers } from "./matchSheet";
 
-const DURATIONS = [2, 4, 5, 10, 20];
-
 // the fields give text, and "" when they are empty
 const toNumber = (value?: number | string) =>
   value === undefined || value === null || value === ""
@@ -22,11 +20,16 @@ interface MatchEventModalProps {
 }
 
 const MatchEventModal = ({ match, event, title }: MatchEventModalProps) => {
-  const { findTeam, loadRanking } = useCJoli();
+  const { findTeam, loadRanking, tourney } = useCJoli();
   const { showToast } = useToast();
   const uid = useUid();
   const { t } = useTranslation();
   const { type, team } = event;
+  const matchDuration = tourney?.matchDuration;
+  // typed like the clock of the rink, which counts down; saved from 0
+  // works both ways, negative in overtime
+  const toClock = (minute: number) =>
+    matchDuration ? matchDuration - minute : minute;
 
   const players = parsePlayers(
     findTeam({
@@ -37,20 +40,15 @@ const MatchEventModal = ({ match, event, title }: MatchEventModalProps) => {
   const playerField = (
     id: "player" | "assist1" | "assist2",
     label: string,
-  ): Field<MatchEvent> => {
-    const value = event[id];
-    const options = players.map(({ number, name }) => ({
+  ): Field<MatchEvent> => ({
+    id,
+    label,
+    type: "number",
+    options: players.map(({ number, name }) => ({
       label: `${number} ${name}`,
       value: number,
-    }));
-    if (value !== undefined && !players.some((p) => p.number == value)) {
-      options.push({ label: `${value}`, value });
-    }
-    // creatable: a player out of the roster is typed
-    return players.length > 0
-      ? { id, label, type: "select", creatable: true, options }
-      : { id, label, type: "number" };
-  };
+    })),
+  });
 
   const text: Field<MatchEvent> = {
     id: "text",
@@ -64,7 +62,10 @@ const MatchEventModal = ({ match, event, title }: MatchEventModalProps) => {
   const fields: Field<MatchEvent>[] = [
     {
       id: "minute",
-      label: t("matchSheet.minute", "Minute"),
+      label: matchDuration
+        ? t("matchSheet.remaining", "Minutes remaining")
+        : t("matchSheet.minute", "Minute"),
+      max: matchDuration || undefined,
       type: "number",
       required: true,
       autoFocus: true,
@@ -78,14 +79,9 @@ const MatchEventModal = ({ match, event, title }: MatchEventModalProps) => {
     );
   }
   if (type == "Penalty") {
+    // no duration: the youth penalties have none
     fields.push(
       playerField("player", t("matchSheet.player", "Player (number)")),
-      {
-        id: "duration",
-        label: t("matchSheet.duration", "Duration"),
-        type: "select",
-        options: DURATIONS.map((value) => ({ label: `${value} min`, value })),
-      },
       text,
     );
   }
@@ -99,7 +95,7 @@ const MatchEventModal = ({ match, event, title }: MatchEventModalProps) => {
         await cjoliService.saveMatchEvent(uid, match.id, {
           ...data,
           id: event.id ?? 0,
-          minute: Number(data.minute),
+          minute: toClock(Number(data.minute)),
           player: toNumber(data.player),
           assist1: toNumber(data.assist1),
           assist2: toNumber(data.assist2),
@@ -124,7 +120,7 @@ const MatchEventModal = ({ match, event, title }: MatchEventModalProps) => {
       title={title}
       fields={fields}
       onSubmit={onSubmit}
-      values={event}
+      values={{ ...event, minute: toClock(event.minute ?? 0) }}
     />
   );
 };

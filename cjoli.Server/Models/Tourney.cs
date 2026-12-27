@@ -23,6 +23,8 @@ namespace cjoli.Server.Models
         public string? Tournify { get; set; }
         public bool HasTournifySynchroName { get; set; }
         public string? RuleConfig { get; set; }
+        // in minutes, 0 or null: unknown
+        public int? MatchDuration { get; set; }
         public string? WebhookConfig { get; set; }
 
         [NotMapped]

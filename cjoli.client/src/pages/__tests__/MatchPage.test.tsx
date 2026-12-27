@@ -23,43 +23,46 @@ import MatchPage from "../MatchPage";
 
 const ranking = (values: Partial<Match>) =>
   createRanking({
-    tourney: createTourney({
-      id: 1,
-      teams: [
-        {
-          ...createTeam({ id: 1 }),
-          datas: { penalty: 0, players: "9 Dupont\n7 Martin" },
-        },
-        createTeam({ id: 2 }),
-      ],
-      phases: [
-        createPhase({
-          id: 1,
-          squads: [
-            createSquad({
-              id: 1,
-              positions: [
-                createPosition({ id: 1, teamId: 1 }),
-                createPosition({ id: 2, teamId: 2 }),
-              ],
-              matches: [
-                {
-                  ...createMatch({
-                    id: 1,
-                    phaseId: 1,
-                    squadId: 1,
-                    positionIdA: 1,
-                    positionIdB: 2,
-                    time: "2026-12-27T10:00:00",
-                  }),
-                  ...values,
-                },
-              ],
-            }),
-          ],
-        }),
-      ],
-    }),
+    tourney: {
+      ...createTourney({
+        id: 1,
+        teams: [
+          {
+            ...createTeam({ id: 1 }),
+            datas: { penalty: 0, players: "9 Dupont\n7 Martin" },
+          },
+          createTeam({ id: 2 }),
+        ],
+        phases: [
+          createPhase({
+            id: 1,
+            squads: [
+              createSquad({
+                id: 1,
+                positions: [
+                  createPosition({ id: 1, teamId: 1 }),
+                  createPosition({ id: 2, teamId: 2 }),
+                ],
+                matches: [
+                  {
+                    ...createMatch({
+                      id: 1,
+                      phaseId: 1,
+                      squadId: 1,
+                      positionIdA: 1,
+                      positionIdB: 2,
+                      time: "2026-12-27T10:00:00",
+                    }),
+                    ...values,
+                  },
+                ],
+              }),
+            ],
+          }),
+        ],
+      }),
+      matchDuration: 20,
+    },
   }) as Ranking;
 
 const goalA: MatchEvent = {
@@ -88,7 +91,9 @@ const render = async (user: User, values: Partial<Match>) => {
 };
 
 const score = () =>
-  ["A", "B"].map((team) => screen.getByTestId(`sheet-score${team}`).textContent);
+  ["A", "B"].map(
+    (team) => screen.getByTestId(`sheet-score${team}`).textContent,
+  );
 
 describe("MatchPage", () => {
   beforeEach(() => {
@@ -111,9 +116,13 @@ describe("MatchPage", () => {
     await act(async () => {
       fireEvent.click(screen.getByTestId("add-Goal-B"));
     });
+    // the clock at the last event: 20 - 12
+    expect(
+      screen.getByLabelText<HTMLInputElement>("Minutes remaining").value,
+    ).toBe("8");
     // no roster for the team B: the number is typed
-    fireEvent.change(screen.getByLabelText("Minute"), {
-      target: { value: "15" },
+    fireEvent.change(screen.getByLabelText("Minutes remaining"), {
+      target: { value: "5" },
     });
     fireEvent.change(screen.getByLabelText("Scorer (number)"), {
       target: { value: "10" },
@@ -147,6 +156,37 @@ describe("MatchPage", () => {
     // the sheet of a finished match is not edited
     expect(screen.queryByTestId("add-Goal-A")).toBeNull();
     screen.getByText("Reopen the match");
+  });
+
+  it("starts the match", async () => {
+    await render(createUser({ role: "ADMIN" }), {});
+    expect(screen.queryByText("Live")).toBeNull();
+    mockPost<MatchEvent, Ranking>(
+      "uid/match/1/saveEvent",
+      (data) => {
+        expect(data).toEqual({ id: 0, type: "Start", minute: 0 });
+        return ranking({ matchEvents: [{ ...data, id: 1 }] });
+      },
+      "saveEvent",
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("Start the match"));
+    });
+    screen.getByText("Live");
+    screen.getByText("Start of the match");
+    expect(score()).toEqual(["0", "0"]);
+    expect(screen.queryByText("Start the match")).toBeNull();
+  });
+
+  it("starts with the whole match remaining for the first event", async () => {
+    await render(createUser({ role: "ADMIN" }), {});
+    await act(async () => {
+      fireEvent.click(screen.getByTestId("add-Penalty-A"));
+    });
+    expect(
+      screen.getByLabelText<HTMLInputElement>("Minutes remaining").value,
+    ).toBe("20");
+    expect(screen.queryByLabelText("Duration")).toBeNull();
   });
 
   it("is read only for the others, with the name of the player", async () => {

@@ -43,7 +43,6 @@ const MatchEventList = ({
     return [
       playerName(event, event.player),
       assists && `${t("matchSheet.assists", "Assists")} ${assists}`,
-      event.duration && `${event.duration} min`,
       event.text,
     ]
       .filter(Boolean)
@@ -73,12 +72,14 @@ const MatchEventList = ({
           </div>
           {canEdit && (
             <>
-              <IconButton
-                label={t("button.edit", "Edit")}
-                onClick={() => onEdit(event)}
-              >
-                <PencilSquare size={18} />
-              </IconButton>
+              {event.type != "Start" && (
+                <IconButton
+                  label={t("button.edit", "Edit")}
+                  onClick={() => onEdit(event)}
+                >
+                  <PencilSquare size={18} />
+                </IconButton>
+              )}
               <IconButton
                 label={t("button.delete", "Delete")}
                 className="text-red-600"

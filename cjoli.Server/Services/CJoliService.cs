@@ -1468,7 +1468,7 @@ namespace cjoli.Server.Services
 
         public async Task SaveMatchEvent(string uuid, int matchId, MatchEventDto dto, CJoliContext context, CancellationToken ct)
         {
-            if (dto.Team == null && dto.Type != MatchEventType.Note)
+            if (dto.Team == null && dto.Type is not (MatchEventType.Note or MatchEventType.Start))
             {
                 throw new IllegalArgumentException("Team");
             }
@@ -1728,7 +1728,7 @@ namespace cjoli.Server.Services
             }
             team.Name = teamDto.Name ?? team.Name;
             team.Logo = teamDto.Logo ?? team.Logo;
-            team.Youngest = teamDto.Youngest ?? team.Youngest;
+            team.Youngest = teamDto.Youngest;
             team.ShortName = teamDto.ShortName ?? team.ShortName;
             team.FullName = teamDto.FullName ?? team.FullName;
             team.Alias = !string.IsNullOrEmpty(teamDto.Alias) ? context.Team.SingleOrDefault(t => t.Name == teamDto.Alias) : team.Alias;

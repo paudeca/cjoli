@@ -479,7 +479,7 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
-        public async Task MatchEvent_Refused()
+        public async Task MatchEvent_StartAndRefused()
         {
             //Arrange
             var user = CreateUser();
@@ -489,6 +489,8 @@ namespace cjoli.Server_Tests.Services
             var dto = new MatchEventDto() { Type = MatchEventType.Goal, Team = "A" };
             //Act
             //Assert
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = MatchEventType.Start }, _context, ct);
+            Assert.Equal(MatchEventType.Start, Assert.Single(match.MatchEvents).Type);
             await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto(), _context, ct));
             // the rights are given by tourney: the match of another one is not found
             await Assert.ThrowsAsync<NotFoundException>(() => _service.SaveMatchEvent("other", match.Id, dto, _context, ct));
@@ -598,6 +600,10 @@ namespace cjoli.Server_Tests.Services
             //Assert
             Assert.Equal(dto.Logo, team.Logo);
             Assert.Equal(dto.Youngest, team.Youngest);
+            // an empty date removes the previous one
+            dto.Youngest = null;
+            await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
+            Assert.Null(team.Youngest);
         }
 
         [Fact]

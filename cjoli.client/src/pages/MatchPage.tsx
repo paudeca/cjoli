@@ -27,7 +27,7 @@ import MatchEventModal from "./match/MatchEventModal";
 import { getSheetScore, isLiveMatch } from "./match/matchSheet";
 import { EVENT_ICONS, useEventLabel } from "./match/useEventLabel";
 
-const TEAM_EVENTS: MatchEventType[] = ["Goal", "Penalty", "Timeout"];
+const TEAM_EVENTS: MatchEventType[] = ["Goal", "Penalty"];
 
 const MatchSheet = ({ match }: { match: Match }) => {
   const { loadRanking, getSquad } = useCJoli();
@@ -56,7 +56,12 @@ const MatchSheet = ({ match }: { match: Match }) => {
     setShow(true);
   };
   const add = (type: MatchEventType, team?: "A" | "B") =>
-    edit({ type, team, duration: type == "Penalty" ? 2 : undefined });
+    edit({
+      type,
+      team,
+      // the events are sorted by minute
+      minute: match.matchEvents?.at(-1)?.minute ?? 0,
+    });
 
   const showError = () =>
     showToast(
@@ -93,10 +98,32 @@ const MatchSheet = ({ match }: { match: Match }) => {
             </b>
           )}
         </div>
+        {canEdit && !isLiveMatch(match) && (
+          <div className="flex justify-center">
+            <ButtonLoading
+              onClick={() =>
+                cjoliService
+                  .saveMatchEvent(uid, match.id, {
+                    id: 0,
+                    type: "Start",
+                    minute: 0,
+                  })
+                  .then(loadRanking)
+                  .catch(showError)
+              }
+            >
+              <span aria-hidden>{EVENT_ICONS.Start}</span>
+              {t("matchSheet.startButton", "Start the match")}
+            </ButtonLoading>
+          </div>
+        )}
         <div className="grid grid-cols-2 gap-3">
           {sides.map(({ team, positionId, score }) => (
             <div key={team} className="flex flex-col items-center gap-2">
-              <TeamName positionId={positionId} hideFavorite />
+              {/* a long name takes two lines: the scores stay aligned */}
+              <div className="flex flex-1 items-center">
+                <TeamName positionId={positionId} hideFavorite />
+              </div>
               <span
                 className="text-5xl font-bold"
                 data-testid={`sheet-score${team}`}
@@ -117,7 +144,6 @@ const MatchSheet = ({ match }: { match: Match }) => {
                     <span aria-hidden>{EVENT_ICONS[type]}</span>
                     {type == "Goal" && t("matchSheet.goal", "Goal")}
                     {type == "Penalty" && t("matchSheet.penalty", "Penalty")}
-                    {type == "Timeout" && t("matchSheet.timeout", "Timeout")}
                   </Button>
                 ))}
             </div>

@@ -20,7 +20,6 @@ export const useMatchRights = () => {
   const canScore = !modeCast && isAdmin && !userConfig.useCustomEstimate;
   return {
     isLive,
-    canScore,
     showScore: done || (isLive && !canScore),
     canEdit:
       !modeCast &&
