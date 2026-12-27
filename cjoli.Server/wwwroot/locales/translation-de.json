@@ -116,7 +116,16 @@
     "category": "Liga",
     "chart": {
       "general": "Übersicht",
-      "timeline": "Saisonverlauf"
+      "timeline": "Saisonverlauf",
+      "players": "Spieler"
+    },
+    "players": {
+      "player": "Spieler",
+      "goals": "Tore",
+      "assists": "Assists",
+      "points": "Punkte",
+      "penalties": "Strafen",
+      "empty": "Noch kein Spieler in den Spielberichten"
     },
     "form": {
       "logo": "Logo",

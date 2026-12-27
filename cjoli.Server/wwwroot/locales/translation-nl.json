@@ -116,7 +116,16 @@
     "category": "Competitie",
     "chart": {
       "general": "Overzicht",
-      "timeline": "Seizoensverloop"
+      "timeline": "Seizoensverloop",
+      "players": "Spelers"
+    },
+    "players": {
+      "player": "Speler",
+      "goals": "Doelpunten",
+      "assists": "Assists",
+      "points": "Punten",
+      "penalties": "Straffen",
+      "empty": "Nog geen speler in de wedstrijdformulieren"
     },
     "form": {
       "logo": "Logo",

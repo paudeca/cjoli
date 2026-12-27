@@ -116,7 +116,16 @@
     "category": "Liga",
     "chart": {
       "general": "Resumen",
-      "timeline": "Cronología"
+      "timeline": "Cronología",
+      "players": "Jugadores"
+    },
+    "players": {
+      "player": "Jugador",
+      "goals": "Goles",
+      "assists": "Asistencias",
+      "points": "Puntos",
+      "penalties": "Penalizaciones",
+      "empty": "Ningún jugador en las actas por ahora"
     },
     "form": {
       "logo": "Logotipo",

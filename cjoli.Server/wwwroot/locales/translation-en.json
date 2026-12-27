@@ -116,7 +116,16 @@
     "category": "Category",
     "chart": {
       "general": "General",
-      "timeline": "Timeline"
+      "timeline": "Timeline",
+      "players": "Players"
+    },
+    "players": {
+      "player": "Player",
+      "goals": "Goals",
+      "assists": "Assists",
+      "points": "Points",
+      "penalties": "Penalties",
+      "empty": "No player in the match sheets yet"
     },
     "form": {
       "logo": "Logo",

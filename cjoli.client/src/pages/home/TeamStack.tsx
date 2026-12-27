@@ -12,6 +12,7 @@ import { Team } from "../../models";
 import { ArrowLeft } from "react-bootstrap-icons";
 import TeamModal from "../../modals/TeamModal";
 import { useUser } from "../../hooks/useUser";
+import TeamPlayers from "./team/TeamPlayers";
 import TeamRadar from "./team/TeamRadar";
 import TeamTable from "./team/TeamTable";
 import TeamTime from "./team/TeamTime";
@@ -164,6 +165,7 @@ const TeamStack = ({ teamId, teamIdB, modeCast }: TeamStackProps) => {
         <CJoliTabs
           tabs={[
             { id: "general", label: t("team.chart.general", "General") },
+            { id: "players", label: t("team.chart.players", "Players") },
             { id: "timeline", label: t("team.chart.timeline", "Timeline") },
           ]}
           active={active}
@@ -183,6 +185,7 @@ const TeamStack = ({ teamId, teamIdB, modeCast }: TeamStackProps) => {
             </>
           )}
           {active == "timeline" && <TeamTime />}
+          {active == "players" && <TeamPlayers team={team} />}
           {!modeCast && uid && (
             <div className="mt-4 flex justify-between">
               <Button variant="outline" onPress={() => navigate(-1)}>

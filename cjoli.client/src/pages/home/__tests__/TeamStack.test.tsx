@@ -80,6 +80,11 @@ describe("TeamStack", () => {
     await render();
     fireEvent.click(screen.getByText("Timeline"));
   });
+  it("players", async () => {
+    await render();
+    fireEvent.click(screen.getByText("Players"));
+    screen.getByText("No player in the match sheets yet");
+  });
   it("general", async () => {
     await render();
     fireEvent.click(screen.getByText("General"));

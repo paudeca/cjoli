@@ -116,7 +116,16 @@
     "category": "Sarja",
     "chart": {
       "general": "Yhteenveto",
-      "timeline": "Otteluhistoria"
+      "timeline": "Otteluhistoria",
+      "players": "Pelaajat"
+    },
+    "players": {
+      "player": "Pelaaja",
+      "goals": "Maalit",
+      "assists": "Syötöt",
+      "points": "Pisteet",
+      "penalties": "Rangaistukset",
+      "empty": "Pöytäkirjoissa ei ole vielä pelaajia"
     },
     "form": {
       "logo": "Logo",

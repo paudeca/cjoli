@@ -116,7 +116,16 @@
     "category": "Soutěž",
     "chart": {
       "general": "Přehled",
-      "timeline": "Průběh sezóny"
+      "timeline": "Průběh sezóny",
+      "players": "Hráči"
+    },
+    "players": {
+      "player": "Hráč",
+      "goals": "Góly",
+      "assists": "Asistence",
+      "points": "Body",
+      "penalties": "Tresty",
+      "empty": "V zápisech zatím není žádný hráč"
     },
     "form": {
       "logo": "Logo",
