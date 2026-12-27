@@ -1,4 +1,4 @@
-import { Spinner, ToggleButton } from "@heroui/react";
+import { Spinner, Switch } from "@heroui/react";
 import { useEffect, useState } from "react";
 import { Controller } from "react-bootstrap-icons";
 import { Trans, useTranslation } from "react-i18next";
@@ -41,22 +41,27 @@ const SimulationToggle = () => {
   };
 
   return (
-    <ToggleButton
-      isSelected={useEstimate}
+    <Switch
+      isSelected={!!useEstimate}
       onChange={onChange}
       aria-label={t("simulation.tooltip", "Simulation")}
-      className="relative overflow-hidden"
+      className="relative py-2"
     >
-      {loading ? <Spinner size="sm" color="current" /> : <Controller />}
-      <span className="hidden sm:inline">
-        <Trans i18nKey="simulation.tooltip">Simulation</Trans>
-      </span>
+      <Switch.Content className="gap-2">
+        <Switch.Control>
+          <Switch.Thumb />
+        </Switch.Control>
+        {loading ? <Spinner size="sm" color="current" /> : <Controller />}
+        <span className="hidden sm:inline">
+          <Trans i18nKey="simulation.tooltip">Simulation</Trans>
+        </span>
+      </Switch.Content>
       {started && (
         <span className="absolute inset-x-0 bottom-0">
           <MyProgressBar />
         </span>
       )}
-    </ToggleButton>
+    </Switch>
   );
 };
 
