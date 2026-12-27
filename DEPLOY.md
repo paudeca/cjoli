@@ -11,10 +11,10 @@ L'offre SQL gratuite : une seule base par abonnement ; quand le quota mensuel es
 
 ## 1. Créer les ressources (Bicep)
 
-Toute l'infra est dans [infra/main.bicep](infra/main.bicep). Les paramètres secrets (mot de passe SQL, `jwtKey`, clés OpenAI/Datadog/Twilio/Firebase) sont demandés au lancement ; laisser vide ceux qui ne servent pas.
+Toute l'infra est dans [infra/main.bicep](infra/main.bicep). Les paramètres secrets (mot de passe SQL, `jwtKey`, clés OpenAI/Datadog/Twilio/Firebase) sont demandés au lancement ; laisser vide ceux qui ne servent pas. Tout est créé dans le resource group dédié `rg-cjoli` (le template déploie dans le groupe passé à `-g`).
 
 ```powershell
-$rg="cjoli"; $loc="francecentral"
+$rg="rg-cjoli"; $loc="francecentral"
 az group create -n $rg -l $loc
 $myIp=(Invoke-RestMethod https://api.ipify.org)
 az deployment group what-if -g $rg -f infra/main.bicep -p clientIp=$myIp
@@ -61,7 +61,7 @@ Tous les comptes ont alors ce mot de passe ; chacun le change ensuite depuis l'a
 ## 4. Déployer
 
 Mettre à jour les secrets GitHub du dépôt :
-- `AZURE_WEBAPP_PUBLISH_PROFILE` : `az webapp deployment list-publishing-profiles -g cjoli -n cjoliServer --xml`
-- `AZURE_STORAGE_CNX` : `az storage account show-connection-string -g cjoli -n cjolifront -o tsv`
+- `AZURE_WEBAPP_PUBLISH_PROFILE` : `az webapp deployment list-publishing-profiles -g rg-cjoli -n cjoliServer --xml`
+- `AZURE_STORAGE_CNX` : `az storage account show-connection-string -g rg-cjoli -n cjolifront -o tsv`
 
 Puis lancer le workflow « Build and deploy CJoli to Azure » (push sur `main` ou lancement manuel).
