@@ -120,6 +120,20 @@
       "timeline": "Chronologie",
       "players": "Joueurs"
     },
+    "player": {
+      "title": "Joueurs permanents",
+      "add": "Ajouter un joueur",
+      "present": "Cochez les joueurs présents à ce tournoi",
+      "existing": "Joueur d'une autre équipe",
+      "newName": "Ou nouveau joueur (nom)",
+      "number": "Numéro habituel",
+      "tourneyNumber": "Numéro pour ce tournoi (si différent)",
+      "endDate": "Date de fin (plus proposé aux tournois suivants)",
+      "until": "Jusqu'au",
+      "noName": "Choisissez un joueur ou saisissez un nom",
+      "error": "Non enregistré : le numéro est-il déjà pris ?",
+      "remove": "Supprimer {{name}} et ses stats dans cette équipe ? Si le joueur part, mettez plutôt une date de fin."
+    },
     "players": {
       "player": "Joueur",
       "goals": "Buts",

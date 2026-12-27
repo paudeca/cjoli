@@ -1,4 +1,11 @@
-import { IMatch, Match, MatchEvent } from "../../models";
+import dayjs from "dayjs";
+import {
+  IMatch,
+  Match,
+  MatchEvent,
+  PlayerHistory,
+  TeamPlayer,
+} from "../../models";
 
 // a match is live from the first line of its sheet to its final score
 export const isLiveMatch = (match: Match) =>
@@ -26,27 +33,77 @@ export const parsePlayers = (players?: string) =>
     return number ? [{ number: parseInt(number), name }] : [];
   });
 
+// the fields give text, and "" when they are empty
+export const toNumber = (value?: number | string | null) =>
+  value === undefined || value === null || value === ""
+    ? undefined
+    : Number(value);
+
+export interface RosterPlayer {
+  number: number;
+  name?: string;
+  // permanent player
+  playerId?: number;
+}
+
+export const isActivePlayer = (
+  { endDate }: TeamPlayer,
+  startTime?: Date | string,
+) => !endDate || endDate >= dayjs(startTime).format("YYYY-MM-DD");
+
+// who wears each number in a tourney
+export const getRoster = ({
+  roster = [],
+  players,
+  startTime,
+}: {
+  roster?: TeamPlayer[];
+  // declared for the tourney only
+  players?: string;
+  startTime?: Date | string;
+}) => {
+  const hasNumber = ({ tourneyNumber }: TeamPlayer) =>
+    tourneyNumber !== undefined && tourneyNumber !== null;
+  const active = roster
+    .filter((player) => !player.isAbsent && isActivePlayer(player, startTime))
+    // same number: the one of the tourney first, then the first player to leave
+    .sort(
+      (a, b) =>
+        Number(hasNumber(b)) - Number(hasNumber(a)) ||
+        (a.endDate ?? "9999").localeCompare(b.endDate ?? "9999"),
+    )
+    .map((player) => ({
+      number: player.tourneyNumber ?? player.number,
+      name: player.name,
+      playerId: player.playerId,
+    }));
+  const numbers = new Map<number, RosterPlayer>();
+  [...parsePlayers(players), ...active].forEach((player) => {
+    if (!numbers.has(player.number)) numbers.set(player.number, player);
+  });
+  return [...numbers.values()].sort((a, b) => a.number - b.number);
+};
+
 // the declared players, and the numbers found only in the events
 export const getPlayerStats = (
-  players: { number: number; name?: string }[],
+  players: RosterPlayer[],
   events: MatchEvent[],
 ) => {
-  const newPlayer = (number: number, name?: string) => ({
-    number,
-    name,
+  const newPlayer = (player: RosterPlayer) => ({
+    ...player,
     goals: 0,
     assists: 0,
     penalties: 0,
   });
   const stats = new Map(
-    players.map(({ number, name }) => [number, newPlayer(number, name)]),
+    players.map((player) => [player.number, newPlayer(player)]),
   );
   const add = (
     key: "goals" | "assists" | "penalties",
     number?: number | null,
   ) => {
     if (number === undefined || number === null) return;
-    const player = stats.get(number) ?? newPlayer(number);
+    const player = stats.get(number) ?? newPlayer({ number });
     player[key]++;
     stats.set(number, player);
   };
@@ -63,5 +120,41 @@ export const getPlayerStats = (
   return [...stats.values()].map((player) => ({
     ...player,
     points: player.goals + player.assists,
+  }));
+};
+
+// adds the tourneys, sorted by date: only for the permanent players, the
+// others are not known from one tourney to another
+export const getHistoryStats = (
+  roster: TeamPlayer[],
+  history: PlayerHistory[],
+) => {
+  const total = new Map<number, ReturnType<typeof getPlayerStats>[number]>();
+  history.forEach(({ numbers, absents, players, startTime, events }) => {
+    const tourneyRoster = roster.map((player) => ({
+      ...player,
+      tourneyNumber: numbers[player.id],
+      isAbsent: absents.includes(player.id),
+    }));
+    getPlayerStats(
+      getRoster({ roster: tourneyRoster, players, startTime }),
+      events,
+    ).forEach((stats) => {
+      if (!stats.playerId) return;
+      const previous = total.get(stats.playerId);
+      total.set(stats.playerId, {
+        ...stats,
+        goals: stats.goals + (previous?.goals ?? 0),
+        assists: stats.assists + (previous?.assists ?? 0),
+        points: stats.points + (previous?.points ?? 0),
+        penalties: stats.penalties + (previous?.penalties ?? 0),
+      });
+    });
+  });
+  // the usual number, a tourney can have another one
+  return [...total.values()].map((stats) => ({
+    ...stats,
+    number:
+      roster.find((p) => p.playerId == stats.playerId)?.number ?? stats.number,
   }));
 };

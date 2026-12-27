@@ -12,6 +12,7 @@ import { Team } from "../../models";
 import { ArrowLeft } from "react-bootstrap-icons";
 import TeamModal from "../../modals/TeamModal";
 import { useUser } from "../../hooks/useUser";
+import ModeScoreSelect from "./team/ModeScoreSelect";
 import TeamPlayers from "./team/TeamPlayers";
 import TeamRadar from "./team/TeamRadar";
 import TeamTable from "./team/TeamTable";
@@ -19,7 +20,6 @@ import TeamTime from "./team/TeamTime";
 import { useModal } from "../../hooks/useModal";
 import { Trans, useTranslation } from "react-i18next";
 import TeamSelect from "../../components/TeamSelect";
-import { ModeScoreType } from "../../contexts/CJoliContext";
 import useUid from "../../hooks/useUid";
 
 const toOptions = (values: string[] = []) =>
@@ -67,8 +67,7 @@ const TeamFilters = ({
   team: Team;
   onChangeTeam: (team?: Team) => void;
 }) => {
-  const { ranking, teams, tourney, modeScore, selectModeScore, getTeamName } =
-    useCJoli();
+  const { ranking, teams, selectModeScore, getTeamName } = useCJoli();
   const uid = useUid();
   const { t } = useTranslation();
   const [seasons, setSeasons] = useState<string[]>([]);
@@ -87,18 +86,7 @@ const TeamFilters = ({
         isClearable
       />
       {uid ? (
-        <select
-          className="cj-select md:col-start-2"
-          aria-label={t("team.season", "Season")}
-          defaultValue={modeScore as string}
-          onChange={(e) => selectModeScore(e.target.value as ModeScoreType)}
-        >
-          <option value="tourney">{tourney?.name}</option>
-          <option value="season">
-            {t("team.currentSeason", "Current season")}
-          </option>
-          <option value="allTime">{t("team.allSeasons", "All seasons")}</option>
-        </select>
+        <ModeScoreSelect className="md:col-start-2" />
       ) : (
         <>
           <Select

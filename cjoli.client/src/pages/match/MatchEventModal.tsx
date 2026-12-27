@@ -5,13 +5,8 @@ import { useToast } from "../../hooks/useToast";
 import useUid from "../../hooks/useUid";
 import { Match, MatchEvent } from "../../models";
 import * as cjoliService from "../../services/cjoliService";
-import { parsePlayers } from "./matchSheet";
-
-// the fields give text, and "" when they are empty
-const toNumber = (value?: number | string) =>
-  value === undefined || value === null || value === ""
-    ? undefined
-    : Number(value);
+import { toNumber } from "./matchSheet";
+import { useRoster } from "./useRoster";
 
 interface MatchEventModalProps {
   match: Match;
@@ -25,16 +20,17 @@ const MatchEventModal = ({ match, event, title }: MatchEventModalProps) => {
   const uid = useUid();
   const { t } = useTranslation();
   const { type, team } = event;
+  const getTeamRoster = useRoster();
   const matchDuration = tourney?.matchDuration;
   // typed like the clock of the rink, which counts down; saved from 0
   // works both ways, negative in overtime
   const toClock = (minute: number) =>
     matchDuration ? matchDuration - minute : minute;
 
-  const players = parsePlayers(
+  const players = getTeamRoster(
     findTeam({
       positionId: team == "A" ? match.positionIdA : match.positionIdB,
-    })?.datas?.players,
+    }),
   );
 
   const playerField = (
@@ -45,7 +41,7 @@ const MatchEventModal = ({ match, event, title }: MatchEventModalProps) => {
     label,
     type: "number",
     options: players.map(({ number, name }) => ({
-      label: `${number} ${name}`,
+      label: `${number} ${name ?? ""}`,
       value: number,
     })),
   });

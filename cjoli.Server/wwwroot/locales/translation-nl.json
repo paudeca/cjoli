@@ -119,6 +119,20 @@
       "timeline": "Seizoensverloop",
       "players": "Spelers"
     },
+    "player": {
+      "title": "Vaste spelers",
+      "add": "Speler toevoegen",
+      "present": "Vink de aanwezige spelers van dit toernooi aan",
+      "existing": "Speler van een ander team",
+      "newName": "Of nieuwe speler (naam)",
+      "number": "Vast nummer",
+      "tourneyNumber": "Nummer voor dit toernooi (indien anders)",
+      "endDate": "Einddatum (niet meer voorgesteld bij volgende toernooien)",
+      "until": "Tot",
+      "noName": "Kies een speler of typ een naam",
+      "error": "Niet opgeslagen: is het nummer al in gebruik?",
+      "remove": "{{name}} en de statistieken in dit team verwijderen? Zet bij vertrek liever een einddatum."
+    },
     "players": {
       "player": "Speler",
       "goals": "Doelpunten",

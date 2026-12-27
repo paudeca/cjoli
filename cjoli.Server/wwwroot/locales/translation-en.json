@@ -119,6 +119,20 @@
       "timeline": "Timeline",
       "players": "Players"
     },
+    "player": {
+      "title": "Permanent players",
+      "add": "Add a player",
+      "present": "Tick the players present at this tourney",
+      "existing": "Player of another team",
+      "newName": "Or new player (name)",
+      "number": "Usual number",
+      "tourneyNumber": "Number for this tourney (if different)",
+      "endDate": "End date (not proposed to the next tourneys)",
+      "until": "Until",
+      "noName": "Choose a player or type a name",
+      "error": "Not saved: is the number already used?",
+      "remove": "Delete {{name}} and the stats in this team? If the player leaves, set an end date instead."
+    },
     "players": {
       "player": "Player",
       "goals": "Goals",

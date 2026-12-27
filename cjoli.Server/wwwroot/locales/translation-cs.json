@@ -119,6 +119,20 @@
       "timeline": "Průběh sezóny",
       "players": "Hráči"
     },
+    "player": {
+      "title": "Stálí hráči",
+      "add": "Přidat hráče",
+      "present": "Zaškrtněte hráče přítomné na tomto turnaji",
+      "existing": "Hráč jiného týmu",
+      "newName": "Nebo nový hráč (jméno)",
+      "number": "Obvyklé číslo",
+      "tourneyNumber": "Číslo pro tento turnaj (pokud je jiné)",
+      "endDate": "Datum ukončení (na dalších turnajích se nenabízí)",
+      "until": "Do",
+      "noName": "Vyberte hráče nebo zadejte jméno",
+      "error": "Neuloženo: není číslo již obsazené?",
+      "remove": "Smazat {{name}} a jeho statistiky v tomto týmu? Pokud hráč odchází, zadejte raději datum ukončení."
+    },
     "players": {
       "player": "Hráč",
       "goals": "Góly",

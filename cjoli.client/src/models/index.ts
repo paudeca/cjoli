@@ -17,6 +17,7 @@ import { ScoreSource } from "./ScoreSource";
 import { ScoreSquad } from "./ScoreSquad";
 import { Squad } from "./Squad";
 import { Team } from "./Team";
+import { Player, PlayerHistory, TeamPlayer } from "./TeamPlayer";
 import { TeamData } from "./TeamData";
 import { User } from "./User";
 import { UserConfig } from "./UserConfig";
@@ -42,6 +43,9 @@ export type {
   Match,
   MatchType,
   MatchEvent,
+  Player,
+  PlayerHistory,
+  TeamPlayer,
   MatchEventType,
   Message,
   MessageServer,

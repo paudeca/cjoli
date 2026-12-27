@@ -3,8 +3,8 @@ import { Trans, useTranslation } from "react-i18next";
 import IconButton from "../../components/IconButton";
 import { useCJoli } from "../../hooks/useCJoli";
 import { Match, MatchEvent } from "../../models";
-import { parsePlayers } from "./matchSheet";
 import { EVENT_ICONS, useEventLabel } from "./useEventLabel";
+import { useRoster } from "./useRoster";
 
 interface MatchEventListProps {
   match: Match;
@@ -22,6 +22,7 @@ const MatchEventList = ({
   const { findTeam } = useCJoli();
   const { t } = useTranslation();
   const eventLabel = useEventLabel(match);
+  const getTeamRoster = useRoster();
   const events = match.matchEvents ?? [];
 
   const playerName = (event: MatchEvent, number?: number) => {
@@ -29,9 +30,7 @@ const MatchEventList = ({
     const team = findTeam({
       positionId: event.team == "A" ? match.positionIdA : match.positionIdB,
     });
-    const player = parsePlayers(team?.datas?.players).find(
-      (p) => p.number == number,
-    );
+    const player = getTeamRoster(team).find((p) => p.number == number);
     return `#${number} ${player?.name ?? ""}`.trim();
   };
 

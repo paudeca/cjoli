@@ -119,6 +119,20 @@
       "timeline": "Otteluhistoria",
       "players": "Pelaajat"
     },
+    "player": {
+      "title": "Vakituiset pelaajat",
+      "add": "Lisää pelaaja",
+      "present": "Merkitse tässä turnauksessa mukana olevat pelaajat",
+      "existing": "Toisen joukkueen pelaaja",
+      "newName": "Tai uusi pelaaja (nimi)",
+      "number": "Vakionumero",
+      "tourneyNumber": "Numero tässä turnauksessa (jos eri)",
+      "endDate": "Päättymispäivä (ei ehdoteta seuraaviin turnauksiin)",
+      "until": "Asti",
+      "noName": "Valitse pelaaja tai kirjoita nimi",
+      "error": "Ei tallennettu: onko numero jo käytössä?",
+      "remove": "Poistetaanko {{name}} ja tilastot tästä joukkueesta? Jos pelaaja lähtee, aseta mieluummin päättymispäivä."
+    },
     "players": {
       "player": "Pelaaja",
       "goals": "Maalit",

@@ -119,6 +119,20 @@
       "timeline": "Saisonverlauf",
       "players": "Spieler"
     },
+    "player": {
+      "title": "Feste Spieler",
+      "add": "Spieler hinzufügen",
+      "present": "Anwesende Spieler dieses Turniers ankreuzen",
+      "existing": "Spieler einer anderen Mannschaft",
+      "newName": "Oder neuer Spieler (Name)",
+      "number": "Übliche Nummer",
+      "tourneyNumber": "Nummer für dieses Turnier (falls abweichend)",
+      "endDate": "Enddatum (bei späteren Turnieren nicht mehr vorgeschlagen)",
+      "until": "Bis",
+      "noName": "Spieler wählen oder Namen eingeben",
+      "error": "Nicht gespeichert: Ist die Nummer schon vergeben?",
+      "remove": "{{name}} und seine Statistik in dieser Mannschaft löschen? Bei einem Abgang besser ein Enddatum setzen."
+    },
     "players": {
       "player": "Spieler",
       "goals": "Tore",

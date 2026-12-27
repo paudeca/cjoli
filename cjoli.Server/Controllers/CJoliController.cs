@@ -216,6 +216,39 @@ namespace cjoli.Server.Controllers
             return await GetRanking(uuid, ct);
         }
 
+        [HttpGet]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Players")]
+        public async Task<List<PlayerDto>> ListPlayers([FromRoute] string uuid, CancellationToken ct)
+        {
+            return await _service.ListPlayers(_context, ct);
+        }
+
+        [HttpGet]
+        [Route("{uuid}/Team/{teamId}/PlayerHistory")]
+        public async Task<List<PlayerHistoryDto>> ListPlayerHistory([FromRoute] string uuid, [FromRoute] int teamId, CancellationToken ct)
+        {
+            return await _service.ListPlayerHistory(uuid, teamId, _context, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Team/{teamId}/SavePlayer")]
+        public async Task<RankingDto> SaveTeamPlayer([FromRoute] string uuid, [FromRoute] int teamId, [FromBody] TeamPlayerDto dto, CancellationToken ct)
+        {
+            await _service.SaveTeamPlayer(uuid, teamId, dto, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Team/{teamId}/RemovePlayer/{id}")]
+        public async Task<RankingDto> RemoveTeamPlayer([FromRoute] string uuid, [FromRoute] int teamId, [FromRoute] int id, CancellationToken ct)
+        {
+            await _service.RemoveTeamPlayer(uuid, teamId, id, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
         [HttpPost]
         [Authorize("EditTourney")]
         [Route("{uuid}/UpdatePosition")]

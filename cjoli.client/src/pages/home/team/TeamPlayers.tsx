@@ -1,16 +1,35 @@
+import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useCJoli } from "../../../hooks/useCJoli";
+import useUid from "../../../hooks/useUid";
+import { useUser } from "../../../hooks/useUser";
 import { Team } from "../../../models";
-import { getPlayerStats, parsePlayers } from "../../match/matchSheet";
+import * as cjoliService from "../../../services/cjoliService";
+import { getHistoryStats, getPlayerStats } from "../../match/matchSheet";
+import { useRoster } from "../../match/useRoster";
+import ModeScoreSelect from "./ModeScoreSelect";
+import TeamRoster from "./TeamRoster";
 
-const TeamPlayers = ({ team }: { team: Team }) => {
-  const { matches, findTeam } = useCJoli();
-  const { t } = useTranslation();
-  const [sort, setSort] = useState<
-    "goals" | "assists" | "points" | "penalties"
-  >("points");
-
+const usePlayerStats = (team: Team) => {
+  const { matches, findTeam, tourney, modeScore } = useCJoli();
+  const getTeamRoster = useRoster();
+  const uid = useUid();
+  const isHistory = modeScore == "season" || modeScore == "allTime";
+  const { data: history = [] } = useQuery({
+    // again when a player changes
+    queryKey: ["getPlayerHistory", uid, team.id, team.roster],
+    queryFn: () => cjoliService.getPlayerHistory(uid, team.id),
+    enabled: isHistory,
+  });
+  if (isHistory) {
+    return getHistoryStats(
+      team.roster ?? [],
+      history.filter(
+        ({ season }) => modeScore == "allTime" || season == tourney?.season,
+      ),
+    );
+  }
   const events = matches.flatMap((match) =>
     (match.matchEvents ?? []).filter(
       ({ team: side }) =>
@@ -20,10 +39,16 @@ const TeamPlayers = ({ team }: { team: Team }) => {
         })?.id == team.id,
     ),
   );
-  const players = getPlayerStats(
-    parsePlayers(team.datas?.players),
-    events,
-  ).sort(
+  return getPlayerStats(getTeamRoster(team), events);
+};
+
+const StatsTable = ({ team }: { team: Team }) => {
+  const { t } = useTranslation();
+  const [sort, setSort] = useState<
+    "goals" | "assists" | "points" | "penalties"
+  >("points");
+
+  const players = usePlayerStats(team).sort(
     (a, b) =>
       b[sort] - a[sort] ||
       b.points - a.points ||
@@ -74,7 +99,10 @@ const TeamPlayers = ({ team }: { team: Team }) => {
         </thead>
         <tbody>
           {players.map((player) => (
-            <tr key={player.number} data-testid={`player-${player.number}`}>
+            <tr
+              key={player.playerId ?? `#${player.number}`}
+              data-testid={`player-${player.number}`}
+            >
               <td>{player.number}</td>
               <td>{player.name || "-"}</td>
               {columns.map(({ id }) => (
@@ -87,6 +115,17 @@ const TeamPlayers = ({ team }: { team: Team }) => {
         </tbody>
       </table>
     </div>
+  );
+};
+
+const TeamPlayers = ({ team }: { team: Team }) => {
+  const { isAdmin } = useUser();
+  return (
+    <>
+      <ModeScoreSelect className="mb-4 w-full md:w-80" />
+      <StatsTable team={team} />
+      {isAdmin && <TeamRoster team={team} />}
+    </>
   );
 };
 

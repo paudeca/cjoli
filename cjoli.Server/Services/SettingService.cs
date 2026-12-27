@@ -330,6 +330,8 @@ namespace cjoli.Server.Services
             tourney.Teams.Add(newTeam);
 
             tourney.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Positions).Where(p => p.Team == team).ToList().ForEach(p => p.Team = newTeam);
+            // the team is deleted, its players are kept
+            context.TeamPlayer.Where(p => p.Team.Id == teamId).ToList().ForEach(p => p.Team = newTeam);
             tourney.Teams.Remove(team);
             context.Team.Remove(team);
 

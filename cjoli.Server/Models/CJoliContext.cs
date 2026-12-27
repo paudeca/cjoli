@@ -15,6 +15,9 @@ namespace cjoli.Server.Models
         public DbSet<UserMatch> UserMatch { get; set; }
         public DbSet<MatchEstimate> MatchEstimate { get; set; }
         public DbSet<MatchEvent> MatchEvent { get; set; }
+        public DbSet<Player> Player { get; set; }
+        public DbSet<TeamPlayer> TeamPlayer { get; set; }
+        public DbSet<TourneyPlayer> TourneyPlayer { get; set; }
         public DbSet<Position> Position { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<Event> Event { get; set; }
@@ -60,6 +63,11 @@ namespace cjoli.Server.Models
             modelBuilder.Entity<Team>().HasMany(t => t.MatchResults).WithOne(m => m.Team).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Team>().HasOne(t => t.Alias).WithMany(t => t.Children).OnDelete(DeleteBehavior.ClientSetNull);
             modelBuilder.Entity<Team>().HasMany(t => t.UserConfigs).WithOne(c => c.FavoriteTeam).OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<TeamPlayer>().HasOne(p => p.Player).WithMany(p => p.TeamPlayers).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TeamPlayer>().HasMany(p => p.TourneyPlayers).WithOne(p => p.TeamPlayer).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TourneyPlayer>().HasOne(p => p.Tourney).WithMany().OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<TeamPlayer>().HasOne(p => p.Team).WithMany().OnDelete(DeleteBehavior.Cascade);
 
             var provider = Database.GetService<IDataProtectionProvider>();
 

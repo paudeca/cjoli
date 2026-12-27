@@ -119,6 +119,20 @@
       "timeline": "Cronología",
       "players": "Jugadores"
     },
+    "player": {
+      "title": "Jugadores permanentes",
+      "add": "Añadir un jugador",
+      "present": "Marque los jugadores presentes en este torneo",
+      "existing": "Jugador de otro equipo",
+      "newName": "O nuevo jugador (nombre)",
+      "number": "Número habitual",
+      "tourneyNumber": "Número para este torneo (si es distinto)",
+      "endDate": "Fecha de fin (no se propone en los torneos siguientes)",
+      "until": "Hasta",
+      "noName": "Elija un jugador o escriba un nombre",
+      "error": "No guardado: ¿el número ya está en uso?",
+      "remove": "¿Eliminar a {{name}} y sus estadísticas en este equipo? Si se va, ponga mejor una fecha de fin."
+    },
     "players": {
       "player": "Jugador",
       "goals": "Goles",

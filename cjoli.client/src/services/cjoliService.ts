@@ -4,6 +4,9 @@ import {
   User,
   Match,
   MatchEvent,
+  Player,
+  PlayerHistory,
+  TeamPlayer,
   Team,
   Tourney,
   UserConfig,
@@ -119,6 +122,41 @@ export const updateTeam = async (uid: string, team: Team) => {
       console.log("Unable to update", error);
       return undefined;
     });
+};
+
+export const getPlayers = async (uid: string) => {
+  const { data } = await axios.get<Player[]>(`${url}/cjoli/${uid}/players`);
+  return data;
+};
+
+export const getPlayerHistory = async (uid: string, teamId: number) => {
+  const { data } = await axios.get<PlayerHistory[]>(
+    `${url}/cjoli/${uid}/team/${teamId}/playerHistory`,
+  );
+  return data;
+};
+
+export const saveTeamPlayer = async (
+  uid: string,
+  teamId: number,
+  player: TeamPlayer,
+) => {
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/team/${teamId}/savePlayer`,
+    player,
+  );
+  return data;
+};
+
+export const removeTeamPlayer = async (
+  uid: string,
+  teamId: number,
+  id: number,
+) => {
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/team/${teamId}/removePlayer/${id}`,
+  );
+  return data;
 };
 
 export const getTeams = async () => {

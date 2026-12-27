@@ -1,4 +1,5 @@
 import { TeamData } from "./TeamData";
+import { TeamPlayer } from "./TeamPlayer";
 
 export interface Team {
   id: number;
@@ -8,6 +9,7 @@ export interface Team {
   logo?: string;
   youngest?: string;
   datas?: TeamData;
+  roster?: TeamPlayer[];
   alias?: string;
   primaryColor?: string;
   secondaryColor?: string;
