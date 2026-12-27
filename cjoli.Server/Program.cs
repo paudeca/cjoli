@@ -116,7 +116,8 @@ builder.Services.AddHostedService<MetricHostedService>();
 builder.Services.AddDbContextPool<CJoliContext>(options =>
 {
     var cnx = builder.Configuration.GetConnectionString("DefaultConnection");
-    options.UseMySql(cnx, ServerVersion.AutoDetect(cnx), o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery));
+    // retry: Azure SQL serverless auto-pauses, first connection after a pause can fail
+    options.UseSqlServer(cnx, o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery).EnableRetryOnFailure());
 }
 );
 
