@@ -91,6 +91,17 @@ export const useCJoli = (page?: TypePage) => {
     },
     [getPosition, getTeam]
   );
+  const getTeamName = useCallback(
+    (team: Team) => {
+      const tourneyName = team.datas?.name;
+      if (!tourneyName) return team.name;
+      // Cholet tourneys rename the team, the others add a suffix (color, flag)
+      return uid?.startsWith("cholet")
+        ? tourneyName
+        : `${team.name} ${tourneyName}`;
+    },
+    [uid]
+  );
   const getTeamInfo = useCallback(
     (positionId: number, defaultName?: string, useShort = true) => {
       const position = getPosition(positionId);
@@ -101,11 +112,11 @@ export const useCJoli = (page?: TypePage) => {
       }
       const name =
         position.name && position.short && useShort
-          ? `${team?.name} - ${position.short}`
-          : team?.name || "noname";
+          ? `${getTeamName(team)} - ${position.short}`
+          : getTeamName(team) || "noname";
       return { name, logo: team?.logo };
     },
-    [getPosition, getTeam]
+    [getPosition, getTeam, getTeamName]
   );
 
   const getTeamLogo = useCallback(
@@ -262,6 +273,7 @@ export const useCJoli = (page?: TypePage) => {
     getTeam,
     findTeam,
     getPosition,
+    getTeamName,
     getTeamInfo,
     getTeamLogo,
     getRankPosition,

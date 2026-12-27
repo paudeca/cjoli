@@ -10,7 +10,7 @@ import { ChartData } from "chart.js";
 const TimeLineTourney = () => {
   const [type, setType] = useState<keyof Score>("total");
   const { t } = useTranslation();
-  const { teams, ranking, tourney } = useCJoli();
+  const { teams, ranking, tourney, getTeamName } = useCJoli();
   const { isMobile } = useScreenSize();
 
   let options = [
@@ -34,7 +34,7 @@ const TimeLineTourney = () => {
   const defintions = (teams || []).map((team, i) => {
     return {
       teamId: team.id,
-      label: team.name,
+      label: getTeamName(team),
       value: (s: Score) => s[type],
       color: LIST_COLORS[i % LIST_COLORS.length],
     };

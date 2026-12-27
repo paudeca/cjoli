@@ -554,6 +554,27 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task UpdateTeam_TourneyName()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var team = tourney.Teams.First();
+            var name = team.Name;
+            var dto = _mapper.Map<TeamDto>(team);
+            dto.Datas = new TeamDataDto() { Name = " Blanc " };
+            //Act & Assert
+            await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
+            Assert.Equal("Blanc", team.TeamDatas.Single().Name);
+            Assert.Equal(name, team.Name);
+            dto.Datas = null;
+            await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
+            Assert.Equal("Blanc", team.TeamDatas.Single().Name);
+            dto.Datas = new TeamDataDto() { Name = "" };
+            await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
+            Assert.Null(team.TeamDatas.Single().Name);
+        }
+
+        [Fact]
         public async Task UpdateTeam_NoTourney()
         {
             //Arrange

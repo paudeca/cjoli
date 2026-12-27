@@ -1673,6 +1673,10 @@ namespace cjoli.Server.Services
                 team.TeamDatas.Add(data);
             }
             data.Penalty = teamDto.Datas?.Penalty ?? data.Penalty;
+            if (teamDto.Datas != null)
+            {
+                data.Name = string.IsNullOrWhiteSpace(teamDto.Datas.Name) ? null : teamDto.Datas.Name.Trim();
+            }
             await context.SaveChangesAsync(ct);
             _memoryCache.Remove(uuid);
             _memoryCache.Remove("teamScores");

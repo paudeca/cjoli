@@ -5,12 +5,13 @@ import {
   createTourney,
   createUser,
   initPage,
+  mockPost,
   renderPage,
   reset,
   setDesktop,
 } from "../../../__tests__/testUtils";
 import TeamStack from "../TeamStack";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import { useCJoli } from "../../../hooks/useCJoli";
 import { useEffect } from "react";
@@ -27,7 +28,7 @@ vi.mock("react-router-dom", async (init) => {
   };
 });
 
-const render = async (team?: Team) => {
+const render = async (team?: Team, uid = "1", name = "team1") => {
   const tourney = createTourney({
     id: 1,
     teams: [team ?? createTeam({ id: 1 }), createTeam({ id: 2 })],
@@ -46,15 +47,22 @@ const render = async (team?: Team) => {
     <Routes>
       <Route path="/:uid/:teamId" element={<Page />} />
     </Routes>,
-    "/1/1"
+    `/${uid}/1`
   );
-  screen.getAllByText("team1");
+  screen.getAllByText(name);
 };
 
 describe("TeamStack", () => {
   beforeEach(reset);
   it("render", async () => {
     await render();
+  });
+  it.each([
+    ["cholet2027", "Blanc"],
+    ["gothika26", "team1 Blanc"],
+  ])("tourneyName %s", async (uid, name) => {
+    const team = createTeam({ id: 1, datas: { penalty: 0, name: "Blanc" } });
+    await render(team, uid, name);
   });
   it("youngest", async () => {
     await render(createTeam({ id: 1, youngest: dayjs().format() }));
@@ -102,5 +110,20 @@ describe("TeamStack", () => {
     await render();
     fireEvent.click(screen.getByText("Edit"));
     screen.getByText("Name");
+  });
+  it("editTourneyName", async () => {
+    await render(createTeam({ id: 1, datas: { penalty: 3 } }));
+    fireEvent.click(screen.getByText("Edit"));
+    fireEvent.change(screen.getByLabelText("Name for this tourney only"), {
+      target: { value: "Blanc" },
+    });
+    const check = vi.fn();
+    mockPost<Team, void>("1/updateTeam", check, "updateTeam");
+    fireEvent.click(screen.getByText("Submit"));
+    await waitFor(() => expect(check).toHaveBeenCalled());
+    expect(check.mock.lastCall![0]).toMatchObject({
+      name: "team1",
+      datas: { penalty: 3, name: "Blanc" },
+    });
   });
 });

@@ -119,6 +119,7 @@
       "name": "Name",
       "shortName": "Kurzname",
       "fullName": "Offizieller Name",
+      "tourneyName": "Name nur für dieses Turnier",
       "alias": "Spitzname",
       "primaryColor": "Hauptfarbe",
       "secondaryColor": "Sekundärfarbe"

@@ -38,7 +38,8 @@ const TeamName = ({
   hideFavorite?: boolean;
   className?: string;
 }) => {
-  const { getTeamInfo, getTeam, findTeam, isXl, getTeamLogo } = useCJoli();
+  const { getTeamInfo, getTeam, findTeam, isXl, getTeamLogo, getTeamName } =
+    useCJoli();
   const { userConfig, saveFavoriteTeam } = useUser();
   const theme = useTheme();
   const { teamId: currentTeamId } = useParams();
@@ -52,14 +53,11 @@ const TeamName = ({
         ? getTeam(teamId)
         : undefined;
   }
-  const { name } = positionId
-    ? getTeamInfo(positionId, defaultName, false)
-    : team || getTeam(teamId!) || { name: defaultName };
-
-  let fullname = team?.datas?.name ? `${name} ${team.datas.name}` : name;
-  if (uid == "cholet2026") {
-    fullname = team?.datas?.name ? `${team.datas.name}` : name;
-  }
+  const fullname = positionId
+    ? getTeamInfo(positionId, defaultName, false).name
+    : team
+      ? getTeamName(team)
+      : defaultName;
 
   const isCurrentTeam =
     currentTeamId && team && team.id == parseInt(currentTeamId);

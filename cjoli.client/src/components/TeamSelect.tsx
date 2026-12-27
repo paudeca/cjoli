@@ -2,6 +2,7 @@ import Select, { SingleValue } from "react-select";
 import { Team } from "../models";
 import { ReactNode, useCallback } from "react";
 import TeamName from "./TeamName";
+import { useCJoli } from "../hooks/useCJoli";
 
 interface TeamSelectProps {
   value?: number;
@@ -17,6 +18,7 @@ const TeamSelect = ({
   placeholder,
   isClearable,
 }: TeamSelectProps) => {
+  const { getTeamName } = useCJoli();
   const onChange = useCallback(
     (v: SingleValue<{ label: ReactNode; value: number }>) => {
       const value = v?.value;
@@ -29,7 +31,7 @@ const TeamSelect = ({
     [teams, onChangeTeam]
   );
   const names: Record<number, string> = teams.reduce(
-    (acc, t) => ({ ...acc, [t.id]: t.name }),
+    (acc, t) => ({ ...acc, [t.id]: getTeamName(t) }),
     {}
   );
   const options = teams.map((t) => ({

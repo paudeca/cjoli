@@ -58,6 +58,7 @@ const TeamsSetting = () => {
                       className="mx-2"
                     />
                     {team.name}
+                    {team.datas?.name && ` (${team.datas.name})`}
                     {team.datas?.logo && (
                       <img
                         src={team.datas.logo}

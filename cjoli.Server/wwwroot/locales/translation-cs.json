@@ -119,6 +119,7 @@
       "name": "Název",
       "shortName": "Zkratka",
       "fullName": "Oficiální název",
+      "tourneyName": "Název pouze pro tento turnaj",
       "alias": "Přezdívka",
       "primaryColor": "Hlavní barva",
       "secondaryColor": "Vedlejší barva"

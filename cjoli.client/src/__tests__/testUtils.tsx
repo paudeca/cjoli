@@ -191,6 +191,7 @@ export const createTeam: (team: Partial<Team> & { id: number }) => Team = (
     id: team.id,
     name: team.name ?? `team${team.id}`,
     youngest: team.youngest,
+    datas: team.datas,
   }) as Team;
 
 export const createPhase: (phase: Partial<Phase> & { id: number }) => Phase = (

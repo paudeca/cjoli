@@ -57,7 +57,7 @@ ChartJS.register(
 );
 
 const TeamBar = ({ team, teamB }: { team: Team; teamB?: Team }) => {
-  const { getTeamRank, getScoreForTeam, modeScore } = useCJoli();
+  const { getTeamName, getTeamRank, getScoreForTeam, modeScore } = useCJoli();
   const rank = getTeamRank(team);
   const rankB = teamB && getTeamRank(teamB);
 
@@ -84,7 +84,7 @@ const TeamBar = ({ team, teamB }: { team: Team; teamB?: Team }) => {
     labels: ["Rang", "PTS", "PJ", "V", "N", "D", "BP", "BC", "BL", "GA"],
     datasets: [
       {
-        label: team.name,
+        label: getTeamName(team),
         data: getData(score!, rank),
         borderWidth: 1,
         borderColor: "rgb(255, 99, 132)",
@@ -96,7 +96,7 @@ const TeamBar = ({ team, teamB }: { team: Team; teamB?: Team }) => {
     data.datasets = [
       ...data.datasets,
       {
-        label: teamB.name,
+        label: getTeamName(teamB),
         data: getData(scoreB, rankB),
         borderWidth: 1,
         borderColor: "rgb(54, 162, 235)",
