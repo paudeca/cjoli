@@ -1,7 +1,8 @@
-import { Button, Fade, Modal, ProgressBar, Spinner } from "react-bootstrap";
+import { Button, Modal } from "@heroui/react";
 import { useModal } from "../hooks/useModal";
-import React, { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { Trans } from "react-i18next";
+import BaseModal from "./BaseModal";
 
 interface ConfirmationModalProps<T> {
   id: string;
@@ -19,61 +20,36 @@ const ConfirmationModal = <T,>({
   onConfirm,
 }: ConfirmationModalProps<T>) => {
   const { show, setShow, data } = useModal<T>(id);
-  const [running, setRunning] = React.useState(false);
+  const [running, setRunning] = useState(false);
+
+  const confirm = async () => {
+    setRunning(true);
+    try {
+      if (data && (await onConfirm(data))) {
+        setShow(false);
+      }
+    } finally {
+      setRunning(false);
+    }
+  };
 
   return (
-    <Modal
+    <BaseModal
       show={show}
-      onHide={() => setShow(false)}
-      backdrop="static"
-      keyboard={false}
-      centered
-      style={{ color: "black" }}
-      onShow={() => {
-        setRunning(false);
-      }}
+      onClose={() => setShow(false)}
+      title={title}
+      isStatic
     >
-      <Modal.Header closeButton>
-        <Modal.Title>{title}</Modal.Title>
-      </Modal.Header>
-      <Modal.Body>
-        {message && data ? message(data) : children}
-        <Fade in={running}>
-          <ProgressBar now={100} animated />
-        </Fade>
-      </Modal.Body>
+      <Modal.Body>{message && data ? message(data) : children}</Modal.Body>
       <Modal.Footer>
-        <Button
-          variant="outline-secondary"
-          onClick={() => setShow(false)}
-          style={{ width: 80 }}
-        >
+        <Button variant="outline" onPress={() => setShow(false)}>
           <Trans i18nKey="button.no">No</Trans>
         </Button>
-        <Button
-          variant="primary"
-          onClick={async () => {
-            if (data && (await onConfirm(data))) {
-              setShow(false);
-            }
-          }}
-          style={{ width: 80 }}
-          disabled={running}
-        >
+        <Button onPress={confirm} isPending={running}>
           <Trans i18nKey="button.yes">Yes</Trans>
-          {running && (
-            <Spinner
-              as="span"
-              animation="border"
-              size="sm"
-              role="status"
-              aria-hidden="true"
-              className="mx-2"
-            />
-          )}
         </Button>
       </Modal.Footer>
-    </Modal>
+    </BaseModal>
   );
 };
 

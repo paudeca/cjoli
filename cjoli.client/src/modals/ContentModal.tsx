@@ -1,6 +1,7 @@
-import { Modal } from "react-bootstrap";
+import { Modal } from "@heroui/react";
 import { useModal } from "../hooks/useModal";
 import { ReactNode } from "react";
+import BaseModal from "./BaseModal";
 
 interface ContentModalProps {
   id: string;
@@ -11,19 +12,14 @@ const ContentModal = ({ id, title, children }: ContentModalProps) => {
   const { show, setShow } = useModal(id);
 
   return (
-    <Modal
+    <BaseModal
       show={show}
-      onHide={() => setShow(false)}
-      keyboard={false}
-      centered
-      style={{ color: "black" }}
+      onClose={() => setShow(false)}
+      title={title}
       size="lg"
     >
-      <Modal.Header closeButton>
-        <Modal.Title>{title}</Modal.Title>
-      </Modal.Header>
       <Modal.Body>{children}</Modal.Body>
-    </Modal>
+    </BaseModal>
   );
 };
 

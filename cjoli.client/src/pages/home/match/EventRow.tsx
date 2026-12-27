@@ -2,7 +2,6 @@ import dayjs from "dayjs";
 import { EventPhase } from "../../../models";
 import TeamName from "../../../components/TeamName";
 import useScreenSize from "../../../hooks/useScreenSize";
-import { Col, Row, Stack } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import TeamSelect from "../../../components/TeamSelect";
 import { useCJoli } from "../../../hooks/useCJoli";
@@ -63,117 +62,75 @@ const EventRow = ({
 
   const editMode = isAdmin && !datas.done && !modeCast;
 
-  let competition = null;
-  if (event.eventType == "Competition") {
-    competition = (
-      <>
-        <Row>
-          <Col xs={12} md={4} className="mt-2">
-            <span>🥇</span>
-            {editMode && (
+  const podium = [
+    { key: "first", icon: "🥇" },
+    { key: "second", icon: "🥈" },
+    { key: "third", icon: "🥉" },
+  ] as const;
+
+  const competition = event.eventType == "Competition" && (
+    <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-center">
+      {podium.map(({ key, icon }) => (
+        <div key={key} className="flex min-w-0 flex-1 items-center gap-2">
+          <span>{icon}</span>
+          {editMode ? (
+            <div className="min-w-0 flex-1 text-left">
               <TeamSelect
-                value={selected.first}
+                value={selected[key]}
                 teams={teams ?? []}
                 onChangeTeam={(team) =>
-                  setSelected({ ...selected, first: team?.id })
+                  setSelected({ ...selected, [key]: team?.id })
                 }
                 isClearable
               />
-            )}
-            {!editMode && <TeamName teamId={datas.first!} hideFavorite />}
-          </Col>
-          <Col xs={12} md={4} className="mt-2">
-            <span>🥈</span>
-            {editMode && (
-              <TeamSelect
-                value={selected.second}
-                teams={teams ?? []}
-                onChangeTeam={(team) =>
-                  setSelected({ ...selected, second: team?.id })
-                }
-                isClearable
-              />
-            )}
-            {!editMode && <TeamName teamId={datas.second!} hideFavorite />}
-          </Col>
-          <Col xs={12} md={4} className="mt-2">
-            <span>🥉</span>
-            {editMode && (
-              <TeamSelect
-                value={selected.third}
-                teams={teams ?? []}
-                onChangeTeam={(team) =>
-                  setSelected({ ...selected, third: team?.id })
-                }
-                isClearable
-              />
-            )}
-            {!editMode && <TeamName teamId={datas.third!} hideFavorite />}
-          </Col>
-        </Row>
-        {isAdmin && !modeCast && (
-          <Row className="mt-2">
-            <Col xs={{ offset: 10 }}>
-              {!datas.done && (
-                <ScoreButton
-                  action="save"
-                  id={`event-${event.id}`}
-                  onClick={async () =>
-                    updateEvent(event, { ...selected, done: true })
-                  }
-                />
-              )}
-              {datas.done && (
-                <ScoreButton
-                  action="remove"
-                  id={`event-${event.id}`}
-                  onClick={async () =>
-                    updateEvent(event, {
-                      first: 0,
-                      second: 0,
-                      third: 0,
-                      done: false,
-                    })
-                  }
-                />
-              )}
-            </Col>
-          </Row>
-        )}
-      </>
+            </div>
+          ) : (
+            <TeamName teamId={datas[key]} hideFavorite />
+          )}
+        </div>
+      ))}
+      {isAdmin && !modeCast && (
+        <ScoreButton
+          action={datas.done ? "remove" : "save"}
+          id={`event-${event.id}`}
+          onClick={() =>
+            updateEvent(
+              event,
+              datas.done
+                ? { first: 0, second: 0, third: 0, done: false }
+                : { ...selected, done: true },
+            )
+          }
+        />
+      )}
+    </div>
+  );
+
+  if (isMobile) {
+    return (
+      <div className="rounded-xl border border-border bg-surface-secondary p-3">
+        <b>{time}</b> · {label}
+        {event.positionIds.map((positionId) => (
+          <div key={positionId}>
+            <TeamName positionId={positionId} hideFavorite />
+          </div>
+        ))}
+        {competition}
+      </div>
     );
   }
 
   return (
     <tr>
-      {!isMobile && (
-        <>
-          {index == 0 && <td rowSpan={rowSpan}>{time}</td>}
-          <td colSpan={hasLocation ? 5 : 4}>
-            <Stack>
-              <div>{content}</div>
-              {competition}
-            </Stack>
-          </td>
-        </>
-      )}
-      {isMobile && (
-        <td colSpan={2}>
-          <Row>
-            <Col>
-              {time} {label}
-            </Col>
-          </Row>
-          {event.positionIds.map((positionId) => (
-            <Row key={positionId}>
-              <Col>
-                <TeamName positionId={positionId} hideFavorite />
-              </Col>
-            </Row>
-          ))}
-          {competition}
+      {index == 0 && (
+        <td rowSpan={rowSpan} className="bg-white font-semibold">
+          {time}
         </td>
       )}
+      <td colSpan={hasLocation ? 5 : 4}>
+        <div>{content}</div>
+        {competition}
+      </td>
     </tr>
   );
 };

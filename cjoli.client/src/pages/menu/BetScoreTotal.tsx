@@ -14,7 +14,7 @@ const BetScoreTotal = () => {
   }, 0);
 
   const rank = ranking?.scores.bet.scores.findIndex(
-    (s) => s.userId == user?.id
+    (s) => s.userId == user?.id,
   );
 
   const getRank = () => {
@@ -31,8 +31,9 @@ const BetScoreTotal = () => {
   };
 
   return (
-    <span role="button">
-      Score: <BetScoreBadge score={score} />
+    <span className="whitespace-nowrap">
+      <span className="hidden sm:inline">Score: </span>
+      <BetScoreBadge score={score} />
       {getRank()}
     </span>
   );

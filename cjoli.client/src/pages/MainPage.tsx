@@ -1,30 +1,25 @@
-import "bootstrap/dist/css/bootstrap.min.css";
-
-import { ToastContainer, Toast, Stack, Button } from "react-bootstrap";
+import { Button, Toast } from "@heroui/react";
 import { Outlet, useLocation } from "react-router-dom";
 import Loading from "../components/Loading";
 import MenuNav from "./menu/MenuNav";
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo } from "react";
 import { useUser } from "../hooks/useUser";
 import { useCJoli } from "../hooks/useCJoli";
+import { useDay } from "../hooks/useDay";
 import useUid from "../hooks/useUid";
 import ChatButton from "./home/button/ChatButton";
 import ButtonFixed from "../components/ButtonFixed";
-import { useToast } from "../hooks/useToast";
 import { Trans, useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { useQuery } from "@tanstack/react-query";
 import relativeTime from "dayjs/plugin/relativeTime";
 import localizedFormat from "dayjs/plugin/localizedFormat";
 import duration from "dayjs/plugin/duration";
-import { useServer } from "../hooks/useServer";
 import { useApi } from "../hooks/useApi";
 import ScrollButton from "./home/button/ScrollButton";
-import { Match } from "../models";
 import { ArrowDown, ArrowUp, Image } from "react-bootstrap-icons";
-import { Global, ThemeProvider } from "@emotion/react";
 import { useLogger } from "../hooks/useLogger";
-import { useGlobal } from "../styles";
+import { useTeamTheme } from "../hooks/useTeamTheme";
 import InfoModal from "../components/InfoModal";
 import ImageModal from "../modals/ImageModal";
 import UploadImageModal from "../modals/UploadImageModal";
@@ -41,10 +36,6 @@ let init = false;
 const MainPage = () => {
   const logger = useLogger();
   const {
-    state: { show, type, message },
-    hideToast,
-  } = useToast();
-  const {
     selectTourney,
     matches,
     theme: { primary, secondary },
@@ -52,24 +43,18 @@ const MainPage = () => {
     setColor,
     isHomePage,
     isCastPage,
-    daySelected,
     isXl,
   } = useCJoli();
+  const { daySelected } = useDay();
   const uid = useUid();
   const { pathname } = useLocation();
   const isOnChat = pathname.endsWith("chat");
   const { i18n } = useTranslation();
-  const { setCountUser, userConfig } = useUser();
-  const { register } = useServer();
+  const { userConfig } = useUser();
   const { getUser, getTourneys } = useApi();
   const location = useLocation();
   const { t } = useTranslation();
-  const theme = {
-    colors: {
-      primary,
-      secondary,
-    },
-  };
+  useTeamTheme(primary, secondary);
   const { isMobile, isInFrame } = useScreenSize();
 
   useQuery(getUser());
@@ -79,12 +64,6 @@ const MainPage = () => {
   useEffect(() => {
     uid && tourneys && selectTourney(tourneys.find((t) => t.uid === uid)!);
   }, [uid, tourneys, selectTourney]);
-
-  useEffect(() => {
-    register("users", ({ value }) => {
-      setCountUser(value!);
-    });
-  }, [register, setCountUser]);
 
   useEffect(() => {
     const team = teams?.find((t) => t.id == userConfig.favoriteTeamId);
@@ -105,95 +84,81 @@ const MainPage = () => {
 
   dayjs.locale(i18n.resolvedLanguage);
 
-  const [nextMatch, setNextMatch] = useState<Match>();
-  useEffect(() => {
-    const filtered = matches.filter(
-      (m) => !m.done && dayjs(m.time).format("YYYY-MM-DD") == daySelected,
-    );
-    filtered.sort((a, b) => (a.time < b.time ? -1 : 1));
-    if (filtered.length > 0) {
-      const nextMatch = filtered[0];
-      setNextMatch(nextMatch);
-    } else {
-      setNextMatch(undefined);
-    }
-  }, [matches, nextMatch, daySelected]);
+  // matches are sorted by time
+  const nextMatch = useMemo(
+    () =>
+      matches.find(
+        (m) => !m.done && dayjs(m.time).format("YYYY-MM-DD") == daySelected,
+      ),
+    [matches, daySelected],
+  );
 
   useEffect(() => {
     logger.info("Navigation", location.pathname);
   }, [location.pathname, logger]);
 
-  const style = useGlobal(theme);
   const { setShow: showUploadImage } = useModal("uploadImage");
 
   return (
-    <ThemeProvider theme={theme}>
-      <Global styles={style} />
-      <Loading ready={!isLoading}>
-        {!isXl && !isInFrame && <MenuNav />}
-        <Outlet />
-        {!isCastPage && !isInFrame && (
-          <ButtonFixed>
-            <Stack gap={1}>
-              {isHomePage && (
-                <ScrollButton to="ranking" icon={<ArrowUp />} down={false} />
-              )}
-              {isHomePage && nextMatch && (
-                <ScrollButton
-                  to={`match-${nextMatch.id}`}
-                  icon={<ArrowDown />}
-                  down
-                />
-              )}
-              {uid && (
-                <Button
-                  variant={isMobile ? "primary" : "light"}
-                  onClick={() => showUploadImage(true)}
-                >
-                  {!isMobile && t("gallery.sendPhoto", "Send your photo")}
-                  <Image className="mx-1" />
-                </Button>
-              )}
-              {uid && !isOnChat && <ChatButton />}
-            </Stack>
-          </ButtonFixed>
-        )}
-        <ToastContainer position="top-end" className="position-fixed">
-          <Toast
-            onClose={hideToast}
-            show={show}
-            delay={5000}
-            autohide
-            bg={type}
-          >
-            <Toast.Header>
-              <strong className="me-auto">
-                <Trans i18nKey="message">Message</Trans>
-              </strong>
-            </Toast.Header>
-            <Toast.Body>{message}</Toast.Body>
-          </Toast>
-        </ToastContainer>
-        <InfoModal
-          id="blockShot"
-          title={t("match.blockShot.title", "Save Score")}
-          variant="danger"
-        >
-          <p>
-            <Trans i18nKey="match.blockShot.error">
-              Unable to record the score.
-              <br />
-              The match must end in a penalty shootout.
-              <br />
-              Please indicate a winner.
-            </Trans>
-          </p>
-        </InfoModal>
-        <ImageModal />
-        <UploadImageModal />
-        <LoginModalMemo />
-      </Loading>
-    </ThemeProvider>
+    <Loading ready={!isLoading}>
+      {!isXl && !isInFrame && <MenuNav />}
+      <main className={isXl ? "cj-xl" : isCastPage ? "" : "pb-32 md:pb-16"}>
+        <Suspense fallback={<Loading ready={false}>{null}</Loading>}>
+          <Outlet />
+        </Suspense>
+      </main>
+      {!isCastPage && !isInFrame && (
+        <ButtonFixed>
+          {isHomePage && (
+            <ScrollButton
+              to="ranking"
+              icon={<ArrowUp />}
+              down={false}
+              label={t("menu.ranking", "Ranking")}
+            />
+          )}
+          {isHomePage && nextMatch && (
+            <ScrollButton
+              to={`match-${nextMatch.id}`}
+              icon={<ArrowDown />}
+              down
+              label={t("match.next", "Next match")}
+            />
+          )}
+          {uid && (
+            <Button
+              variant="secondary"
+              isIconOnly={isMobile}
+              aria-label={t("gallery.sendPhoto", "Send your photo")}
+              className="shadow-lg"
+              onPress={() => showUploadImage(true)}
+            >
+              {!isMobile && t("gallery.sendPhoto", "Send your photo")}
+              <Image />
+            </Button>
+          )}
+          {uid && !isOnChat && !isMobile && <ChatButton />}
+        </ButtonFixed>
+      )}
+      <Toast.Provider placement="top end" />
+      <InfoModal
+        id="blockShot"
+        title={t("match.blockShot.title", "Save Score")}
+      >
+        <p>
+          <Trans i18nKey="match.blockShot.error">
+            Unable to record the score.
+            <br />
+            The match must end in a penalty shootout.
+            <br />
+            Please indicate a winner.
+          </Trans>
+        </p>
+      </InfoModal>
+      <ImageModal />
+      <UploadImageModal />
+      <LoginModalMemo />
+    </Loading>
   );
 };
 

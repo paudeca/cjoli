@@ -3,7 +3,6 @@ export enum CJoliActions {
   SELECT_TOURNEY = "SELECT_TOURNEY",
   LOAD_RANKING = "LOAD_RANKING",
   LOAD_RANKING_TEAM = "LOAD_RANKING_TEAM",
-  SELECT_DAY = "SELECT_DAY",
   LOAD_GALLERY = "LOAD_GALLERY",
   LOAD_TOURNEY = "LOAD_TOURNEY",
   LOAD_TEAMS = "LOAD_TEAMS",
@@ -14,5 +13,4 @@ export enum CJoliActions {
 
 export enum UserActions {
   LOAD_USER = "LOAD_USER",
-  COUNT_USER = "COUNT_USER",
 }

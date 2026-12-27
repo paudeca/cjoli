@@ -24,7 +24,7 @@ export const useCJoli = (page?: TypePage) => {
     throw new Error("useCJoli has to be used within <CJoliProvider>");
   }
 
-  const { state, dispatch } = ctx;
+  const { state, dispatch, teamsById, positionsById, squadsById } = ctx;
   const loadTourneys = useCallback(
     (tourneys: Tourney[]) =>
       dispatch({ type: CJoliActions.LOAD_TOURNEYS, payload: tourneys }),
@@ -67,19 +67,16 @@ export const useCJoli = (page?: TypePage) => {
   );
 
   const getSquad = useCallback(
-    (squadId: number) => {
-      const squad = state.squads?.find((s) => s.id === squadId);
-      return squad;
-    },
-    [state]
+    (squadId: number) => squadsById.get(squadId),
+    [squadsById]
   );
   const getTeam = useCallback(
-    (teamId: number) => state.teams?.find((t) => t.id === teamId),
-    [state.teams]
+    (teamId: number) => teamsById.get(teamId),
+    [teamsById]
   );
   const getPosition = useCallback(
-    (positionId: number) => state.positions?.find((p) => p.id === positionId),
-    [state.positions]
+    (positionId: number) => positionsById.get(positionId),
+    [positionsById]
   );
   const findTeam = useCallback(
     ({ positionId }: { positionId?: number }) => {
@@ -230,11 +227,6 @@ export const useCJoli = (page?: TypePage) => {
     [state]
   );
 
-  const selectDay = useCallback(
-    (day: string) => dispatch({ type: CJoliActions.SELECT_DAY, payload: day }),
-    [dispatch]
-  );
-
   const setColor = useCallback(
     (primary: string, secondary: string) =>
       dispatch({
@@ -283,7 +275,6 @@ export const useCJoli = (page?: TypePage) => {
     isTeamInMatch,
     getScoreForTeam,
     getScoreAllTeams,
-    selectDay,
     getScoreFromPosition,
     getScoreFromSquad,
     setColor,
@@ -294,7 +285,7 @@ export const useCJoli = (page?: TypePage) => {
     isXl: state.page == "fullcast",
     classNamesCast:
       state.page == "fullcast"
-        ? { title: "display-1", table: "display-5", padding: "p-3", radar: 24 }
+        ? { title: "text-6xl", table: "text-4xl", padding: "p-3", radar: 24 }
         : { title: undefined, table: undefined, padding: undefined, radar: 12 },
   };
 };

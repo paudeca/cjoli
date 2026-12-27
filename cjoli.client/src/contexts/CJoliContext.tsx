@@ -30,7 +30,6 @@ interface CJoliState {
   positions?: Position[];
   matches: Match[];
   events: EventPhase[];
-  daySelected: string;
   theme: {
     primary: string;
     secondary: string;
@@ -43,10 +42,21 @@ interface CJoliState {
 export const CJoliContext = React.createContext<{
   state: CJoliState;
   dispatch: Dispatch<Action>;
+  teamsById: Map<number, Team>;
+  positionsById: Map<number, Position>;
+  squadsById: Map<number, Squad>;
 } | null>(null);
 
+// own context: opening a day must not render every consumer of CJoliContext
+export const DayContext = React.createContext<{
+  daySelected: string;
+  selectDay: (day: string) => void;
+} | null>(null);
+
+const indexById = <T extends { id: number }>(items: T[] = []) =>
+  new Map(items.map((item) => [item.id, item]));
+
 const initialState: CJoliState = {
-  daySelected: dayjs().format("YYYY-MM-DD"),
   matches: [],
   events: [],
   theme: {
@@ -70,7 +80,6 @@ type Action =
       type: CJoliActions.LOAD_RANKING;
       payload: Ranking;
     }
-  | { type: CJoliActions.SELECT_DAY; payload: string }
   | { type: CJoliActions.LOAD_TOURNEY; payload: Tourney }
   | {
       type: CJoliActions.SET_COLOR;
@@ -148,12 +157,6 @@ const reducer = (state: CJoliState, action: Action) => {
     case CJoliActions.LOAD_RANKING: {
       return reduceLoadRanking(state, action.payload);
     }
-    case CJoliActions.SELECT_DAY: {
-      return {
-        ...state,
-        daySelected: action.payload,
-      };
-    }
     case CJoliActions.SET_COLOR: {
       return { ...state, theme: action.payload };
     }
@@ -182,14 +185,23 @@ const reducer = (state: CJoliState, action: Action) => {
 export const CJoliProvider = ({ children }: { children: React.ReactNode }) => {
   const [state, dispatch] = React.useReducer(reducer, initialState);
 
+  const [daySelected, selectDay] = React.useState(() =>
+    dayjs().format("YYYY-MM-DD"),
+  );
+  const { teams, positions, squads } = state;
+  const teamsById = React.useMemo(() => indexById(teams), [teams]);
+  const positionsById = React.useMemo(() => indexById(positions), [positions]);
+  const squadsById = React.useMemo(() => indexById(squads), [squads]);
+
+  const value = React.useMemo(
+    () => ({ state, dispatch, teamsById, positionsById, squadsById }),
+    [state, teamsById, positionsById, squadsById],
+  );
+  const day = React.useMemo(() => ({ daySelected, selectDay }), [daySelected]);
+
   return (
-    <CJoliContext.Provider
-      value={{
-        state,
-        dispatch,
-      }}
-    >
-      {children}
+    <CJoliContext.Provider value={value}>
+      <DayContext.Provider value={day}>{children}</DayContext.Provider>
     </CJoliContext.Provider>
   );
 };

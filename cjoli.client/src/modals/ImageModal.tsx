@@ -1,20 +1,24 @@
-import { Modal } from "react-bootstrap";
 import { useModal } from "../hooks/useModal";
+import BaseModal from "./BaseModal";
 
 const ImageModal = () => {
   const { show, setShow, data } = useModal<string>("image");
 
   return (
-    <Modal
+    <BaseModal
       show={show}
-      onHide={() => setShow(false)}
-      keyboard={false}
-      centered
-      style={{ color: "black" }}
+      onClose={() => setShow(false)}
+      title="Image"
+      hideTitle
       size="lg"
     >
-      <img className="w-100 h-100" src={data} onClick={() => setShow(false)} />
-    </Modal>
+      <img
+        className="w-full"
+        src={data}
+        alt=""
+        onClick={() => setShow(false)}
+      />
+    </BaseModal>
   );
 };
 

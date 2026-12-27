@@ -1,15 +1,9 @@
-import {
-  OverlayTrigger,
-  Tooltip,
-  Badge,
-  Popover,
-  Button,
-  TooltipProps,
-  PopoverProps,
-} from "react-bootstrap";
+import { Chip } from "@heroui/react";
 import { Alt, Trash } from "react-bootstrap-icons";
 import ButtonLoading from "./ButtonLoading";
 import { Trans, useTranslation } from "react-i18next";
+import CJoliPopover from "./CJoliPopover";
+import CJoliTooltip from "./CJoliTooltip";
 
 interface SimulationIconProps {
   show: boolean;
@@ -19,57 +13,37 @@ interface SimulationIconProps {
 
 const SimulationIcon = ({ show, title, onRemove }: SimulationIconProps) => {
   const { t } = useTranslation();
-  const handleRemove = async () => {
-    if (onRemove) {
-      await onRemove();
-      document.body.click();
-    }
-  };
+  const label = title ?? t("simulation.tooltip", "Simulation");
 
-  const SimulationTooltip = (props: TooltipProps) => (
-    <Tooltip {...props}>Simulation</Tooltip>
+  if (!show) {
+    return null;
+  }
+  const badge = (
+    <Chip className="mx-1">
+      <Alt />
+    </Chip>
   );
-
-  const SimulationPopover = (props: PopoverProps) => (
-    <Popover {...props}>
-      <Popover.Header style={{ color: "black" }}>
-        {title ?? t("simulation.tooltip", "Simulation")}
-      </Popover.Header>
-      <Popover.Body>
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            height: 30,
-          }}
-          className="mb-3"
-        >
+  if (!onRemove) {
+    return <CJoliTooltip info={label}>{badge}</CJoliTooltip>;
+  }
+  return (
+    <CJoliPopover label={label} trigger={badge} title={label}>
+      {(close) => (
+        <div className="flex items-center">
           <Trans i18nKey="simulation.removeAll">Remove all simulations</Trans>
-          <ButtonLoading variant="danger" onClick={handleRemove}>
+          <ButtonLoading
+            variant="danger"
+            label={t("button.delete", "Delete")}
+            onClick={async () => {
+              await onRemove();
+              close();
+            }}
+          >
             <Trash />
           </ButtonLoading>
         </div>
-        <Button onClick={() => document.body.click()} size="sm">
-          <Trans i18nKey="button.close">Close</Trans>
-        </Button>
-      </Popover.Body>
-    </Popover>
-  );
-
-  return (
-    <>
-      {show && (
-        <OverlayTrigger
-          overlay={onRemove ? SimulationPopover : SimulationTooltip}
-          rootClose
-          trigger={onRemove ? "click" : "click"}
-        >
-          <Badge className="mx-2" bg="secondary" role="button">
-            <Alt />
-          </Badge>
-        </OverlayTrigger>
       )}
-    </>
+    </CJoliPopover>
   );
 };
 

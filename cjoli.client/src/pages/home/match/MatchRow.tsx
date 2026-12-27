@@ -6,23 +6,8 @@ import { FieldValues, UseFormRegister } from "react-hook-form";
 import { MatchRowProvider } from "./MatchRowContext";
 import MatchRowDesk from "./MatchRowDesk";
 import MatchRowMobile from "./MatchRowMobile";
-import styled from "@emotion/styled";
 
-export const MyScoreDiv = styled("div")<{ isMobile: boolean }>`
-  display: flex;
-  align-items: ${(props) => (props.isMobile ? "flex-end" : "center")};
-  justify-content: center;
-  flex-direction: ${(props) => (props.isMobile ? "column" : "row")};
-  & svg,
-  & .spinner-grow {
-    ${(props) =>
-      props.isMobile
-        ? "margin-topp: 0.5rem !important;"
-        : "margin-lefpt: 0.5rem !important;"}
-  }
-`;
-
-export interface MatchRowProps extends JSX.IntrinsicAttributes {
+export interface MatchRowProps {
   match: Match;
   rowSpan: number;
   index: number;

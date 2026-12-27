@@ -1,4 +1,3 @@
-import { Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import TimeLine, { LIST_COLORS } from "./TimeLine";
 import { Score, ScoreSource } from "../../models";
@@ -60,7 +59,7 @@ const TimeLineTourney = () => {
     }[];
   } = {
     datasets: defintions.map((def) => {
-      const data = (ranking?.history || {})[def.teamId];
+      const data = (ranking?.history || {})[def.teamId] ?? [];
       return {
         label: def.label,
         data: data
@@ -86,8 +85,10 @@ const TimeLineTourney = () => {
   };
 
   return (
-    <Form>
-      <Form.Select
+    <>
+      <select
+        className="cj-select mb-3"
+        aria-label={t("rank.title", "Ranking")}
         onChange={(e) => setType(e.currentTarget.value as keyof Score)}
         data-testid="select"
       >
@@ -96,10 +97,10 @@ const TimeLineTourney = () => {
             {o.label}
           </option>
         ))}
-      </Form.Select>
+      </select>
 
       <TimeLine data={data as ChartData<"line">} />
-    </Form>
+    </>
   );
 };
 

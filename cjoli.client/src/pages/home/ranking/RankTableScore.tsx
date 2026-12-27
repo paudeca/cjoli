@@ -1,56 +1,33 @@
 import { useTranslation } from "react-i18next";
-import LeftCenterDiv from "../../../components/LeftCenterDiv";
+import { ChevronDown } from "react-bootstrap-icons";
 import SimulationIcon from "../../../components/SimulationIcon";
-import TeamName from "../../../components/TeamName";
+import TeamName, { FavoriteButton } from "../../../components/TeamName";
 import { useCJoli } from "../../../hooks/useCJoli";
 import useScreenSize from "../../../hooks/useScreenSize";
-import { Match, Phase, Score, Squad, Tourney } from "../../../models";
+import { Match, Phase, Score, Squad } from "../../../models";
 import PenaltyIcon from "../../../components/PenaltyIcon";
 import useUid from "../../../hooks/useUid";
-import CJoliTooltip from "../../../components/CJoliTooltip";
-import styled from "@emotion/styled";
-import { bgSecondary } from "../../../styles";
-import { memo, useCallback } from "react";
+import { memo, useState } from "react";
 import * as cjoliService from "../../../services/cjoliService";
 import InfoButton from "./InfoButton";
-import { Stack } from "react-bootstrap";
 import ButtonTeam from "../../../components/ButtonTeam";
 import { useUser } from "../../../hooks/useUser";
-
-const MyTh = styled("th")`
-  ${bgSecondary}
-`;
-
-const MyTd = MyTh.withComponent("td");
+import { MOBILE_STATS, useStats } from "./stats";
 
 interface RankTableScoreProps {
-  tourney: Tourney;
   score: Score;
   phase: Phase;
   squad?: Squad;
 }
-const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
-  const {
-    tourney,
-    getTeam,
-    getPosition,
-    getTeamInfo,
-    loadRanking,
-    isCastPage,
-    isXl,
-    classNamesCast,
-  } = useCJoli();
-  const { isMobile } = useScreenSize();
+
+const useSimulation = ({ score, phase, squad }: RankTableScoreProps) => {
+  const { getTeamInfo, loadRanking } = useCJoli();
+  const { userConfig } = useUser();
   const { t } = useTranslation();
   const uid = useUid();
-  const { userConfig } = useUser();
-
-  const position = getPosition(score.positionId);
-  const team = getTeam(position?.teamId || 0);
-  const matches =
-    squad?.matches ??
-    phase.squads.reduce<Match[]>((acc, s) => [...acc, ...s.matches], []);
-  const userMatches = matches
+  const matches: Match[] =
+    squad?.matches ?? phase.squads.flatMap((s) => s.matches);
+  const ids = matches
     .filter(
       (m) =>
         m.userMatch &&
@@ -60,115 +37,123 @@ const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
           m.positionIdB == score.positionId),
     )
     .map((m) => m.userMatch!.id);
-  const hasSimulation = userMatches.length > 0;
-  const { name } = getTeamInfo(score.positionId);
 
-  const handleRemove = useCallback(
-    (ids: number[]) => async () => {
-      const ranking = await cjoliService.clearSimulations(uid, ids);
-      loadRanking(ranking);
-    },
-    [loadRanking, uid],
+  return {
+    show: ids.length > 0,
+    title: `${t("rank.simulation", "Simulation")} - ${getTeamInfo(score.positionId).name}`,
+    onRemove: async () =>
+      loadRanking(await cjoliService.clearSimulations(uid, ids)),
+  };
+};
+
+const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
+  const { tourney, findTeam, getPosition, isCastPage, isXl, classNamesCast } =
+    useCJoli();
+  const { isMobile } = useScreenSize();
+  const { t } = useTranslation();
+  const [open, setOpen] = useState(false);
+  const simulation = useSimulation({ score, phase, squad });
+  const stats = useStats(tourney);
+
+  const position = getPosition(score.positionId);
+  const team = findTeam(score);
+  const { padding } = classNamesCast;
+  const badges = (
+    <>
+      <SimulationIcon {...simulation} />
+      {position && <PenaltyIcon positionId={score.positionId} />}
+    </>
   );
 
-  return (
-    <>
-      <tr>
-        <td rowSpan={isMobile ? 2 : 1} className={classNamesCast.padding}>
-          {score.rank}
-        </td>
-        <td colSpan={isMobile ? 8 : 1} className={classNamesCast.padding}>
-          <Stack direction="horizontal">
-            <LeftCenterDiv className="mx-auto">
-              <TeamName
-                positionId={score.positionId}
-                hideFavorite={isCastPage}
-              />
-              <SimulationIcon
-                show={hasSimulation}
-                title={`${t("rank.simulation", "Simulation")} - ${name}`}
-                onRemove={handleRemove(userMatches)}
-              />
-              {(tourney?.config?.hasPenalty || true) && (
-                <PenaltyIcon positionId={score.positionId} />
-              )}
-              {team && !isCastPage && <ButtonTeam team={team} />}
-            </LeftCenterDiv>
-            {position && !isCastPage && (
-              <InfoButton score={score} phase={phase} squad={squad} />
-            )}
-          </Stack>
-        </td>
-        <MyTd rowSpan={isMobile ? 2 : 1} className={classNamesCast.padding}>
-          {score.total}
-        </MyTd>
-        {!isMobile && (
-          <>
-            <td className={classNamesCast.padding}>{score.game}</td>
-            <td className={classNamesCast.padding}>{score.win}</td>
-            <td className={classNamesCast.padding}>{score.neutral}</td>
-            <td className={classNamesCast.padding}>{score.loss}</td>
-            <td className={classNamesCast.padding}>{score.goalFor}</td>
-            <td className={classNamesCast.padding}>{score.goalAgainst}</td>
-            {!isXl && (
-              <>
-                <td>{score.shutOut}</td>
-                {tourney?.config?.hasPenalty && <td>{score.penalty}</td>}
-                <td>{score.goalDiff}</td>
-              </>
-            )}
-          </>
-        )}
-      </tr>
-      {isMobile && (
-        <tr style={{ fontSize: `${isXl ? "32px" : "12px"}` }}>
-          <td className="w-25">
-            <CJoliTooltip info={t("rank.game", "Games played")}>
-              PJ:{score.game}
-            </CJoliTooltip>
+  if (isMobile) {
+    return (
+      <>
+        <tr>
+          <td>{score.rank}</td>
+          <td>
+            <div className="flex items-center">
+              <button
+                type="button"
+                aria-expanded={open}
+                aria-label={`${t("rank.details", "Details")} ${simulation.title.split(" - ").slice(1).join(" - ")}`}
+                className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-1"
+                onClick={() => setOpen(!open)}
+              >
+                <ChevronDown
+                  size={12}
+                  className={`shrink-0 text-gray-500 transition-transform ${open ? "rotate-180" : ""}`}
+                />
+                <TeamName positionId={score.positionId} hideFavorite />
+              </button>
+              {badges}
+            </div>
           </td>
-          <td className="w-25">
-            <CJoliTooltip info={t("rank.win", "Victories")}>
-              V:{score.win}
-            </CJoliTooltip>
-          </td>
-          <td className="w-25">
-            <CJoliTooltip info={t("rank.neutral", "Drawn games")}>
-              N:{score.neutral}
-            </CJoliTooltip>
-          </td>
-          <td className="w-25">
-            <CJoliTooltip info={t("rank.loss", "Defeats")}>
-              D:{score.loss}
-            </CJoliTooltip>
-          </td>
-          <td className="w-25">
-            <CJoliTooltip info={t("rank.goalFor", "Goals for")}>
-              BP:{score.goalFor}
-            </CJoliTooltip>
-          </td>
-          <td className="w-25">
-            <CJoliTooltip info={t("rank.goalAgainst", "Goals against")}>
-              BC:{score.goalAgainst}
-            </CJoliTooltip>
-          </td>
-          {tourney?.config?.hasPenalty && (
-            <td className="w-25">
-              <CJoliTooltip info={t("rank.penalty", "Penalties")}>
-                P:{score.penalty}
-              </CJoliTooltip>
-            </td>
-          )}
-          <td className="w-25">
-            <CJoliTooltip info={t("rank.goalDiff", "Goal average")}>
-              GA:{score.goalDiff}
-            </CJoliTooltip>
-          </td>
+          <td className="cj-focus">{score.total}</td>
+          {stats
+            .filter((s) => MOBILE_STATS.includes(s.key))
+            .map((s) => (
+              <td key={s.key}>{score[s.key] as number}</td>
+            ))}
         </tr>
-      )}
-    </>
+        {open && (
+          <tr>
+            <td colSpan={5} className="bg-white">
+              <dl className="grid grid-cols-2 gap-x-6 px-2 text-left text-sm">
+                {stats.map((s) => (
+                  <div
+                    key={s.key}
+                    className="flex justify-between border-b border-separator py-1"
+                  >
+                    <dt>{s.info}</dt>
+                    <dd className="font-bold">{score[s.key] as number}</dd>
+                  </div>
+                ))}
+              </dl>
+              {!isCastPage && (
+                <div className="mt-1 flex justify-end gap-2">
+                  {team && <FavoriteButton team={team} />}
+                  {position && (
+                    <InfoButton score={score} phase={phase} squad={squad} />
+                  )}
+                  {team && <ButtonTeam team={team} />}
+                </div>
+              )}
+            </td>
+          </tr>
+        )}
+      </>
+    );
+  }
+
+  return (
+    <tr>
+      <td className={padding}>{score.rank}</td>
+      <td className={padding}>
+        <div className="flex items-center">
+          <TeamName positionId={score.positionId} hideFavorite={isCastPage} />
+          {badges}
+          {!isCastPage && (
+            <span className="ms-auto flex">
+              {team && <ButtonTeam team={team} />}
+              {position && (
+                <InfoButton score={score} phase={phase} squad={squad} />
+              )}
+            </span>
+          )}
+        </div>
+      </td>
+      <td className={`cj-focus ${padding ?? ""}`}>{score.total}</td>
+      {stats
+        .filter((s) => !isXl || !s.hideXl)
+        .map((s) => (
+          <td key={s.key} className={padding}>
+            {score[s.key] as number}
+          </td>
+        ))}
+    </tr>
   );
 };
 
-export const RankTableScoreMemo = memo(RankTableScore);
+const RankTableScoreMemo = memo(RankTableScore);
+
 export default RankTableScoreMemo;

@@ -1,6 +1,7 @@
 import ReactDOM from "react-dom/client";
 import App from "./App.tsx";
 import "./i18n.ts";
+import "./index.css";
 import { StrictMode } from "react";
 
 import "dayjs/locale/fr";

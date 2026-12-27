@@ -36,7 +36,15 @@ const match = createMatch({
 
 const user = createUser({});
 
-const render = async ({ match, user }: { match: Match; user: User }) => {
+const render = async ({
+  match,
+  user,
+  desktop,
+}: {
+  match: Match;
+  user: User;
+  desktop?: boolean;
+}) => {
   const tourney = createTourney({
     id: 1,
     teams: [createTeam({ id: 1 }), createTeam({ id: 2 })],
@@ -66,20 +74,25 @@ const render = async ({ match, user }: { match: Match; user: User }) => {
     }, [loadRanking, loadUser]);
     return { register };
   });
+  const row = (
+    <Row
+      match={match}
+      rowSpan={1}
+      index={0}
+      saveMatch={async () => {}}
+      updateMatch={async () => {}}
+      clearMatch={async () => {}}
+      hasLocation
+    />
+  );
   await renderPage(
-    <table>
-      <tbody>
-        <Row
-          match={match}
-          rowSpan={1}
-          index={0}
-          saveMatch={async () => {}}
-          updateMatch={async () => {}}
-          clearMatch={async () => {}}
-          hasLocation
-        />
-      </tbody>
-    </table>
+    desktop ? (
+      <table>
+        <tbody>{row}</tbody>
+      </table>
+    ) : (
+      row
+    ),
   );
   screen.getByText(scoreA);
   screen.getByText(scoreB);
@@ -92,7 +105,7 @@ describe("MatchRow", () => {
   });
   it("desktop", async () => {
     setDesktop();
-    await render({ match, user });
+    await render({ match, user, desktop: true });
   });
   /*it("userMatch", async () => {
     setDesktop();

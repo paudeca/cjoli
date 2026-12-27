@@ -1,75 +1,68 @@
-import {
-  Button,
-  Card,
-  Col,
-  Form,
-  Row,
-  Stack,
-  Tab,
-  Tabs,
-} from "react-bootstrap";
-import { Trash3 } from "react-bootstrap-icons";
+import { Button } from "@heroui/react";
+import { useState } from "react";
+import CJoliCard from "../../components/CJoliCard";
+import CJoliTabs from "../../components/CJoliTabs";
 import { useModal } from "../../hooks/useModal";
-import SquadsSetting from "./SquadsSetting";
 import { useSetting } from "../../hooks/useSetting";
 import { Phase } from "../../models";
 import EventsSetting from "./EventsSetting";
+import {
+  DeleteButton,
+  FieldGrid,
+  SettingHeader,
+  SettingInput,
+} from "./SettingFields";
+import SquadsSetting from "./SquadsSetting";
 
 const PhasesSetting = () => {
-  const { tourney, register } = useSetting();
-
+  const { tourney } = useSetting();
   const { setShow: showAddPhase } = useModal("addPhase");
   const { setShowWithData: showConfirmDelete } =
     useModal<Phase>("confirmDeletePhase");
   const { setShowWithData: showAddSquad } = useModal<Phase>("addSquad");
+  const [phaseId, setPhaseId] = useState("");
+
+  const index = Math.max(
+    tourney.phases.findIndex((p) => `${p.id}` == phaseId),
+    0,
+  );
+  const phase = tourney.phases[index];
 
   return (
-    <Card className="mb-3">
-      <Card.Body>
-        <Card.Title className="mb-3">
-          <Stack direction="horizontal" gap={3}>
-            <Button onClick={() => showAddPhase(true)}>Add Phase</Button>Phases
-          </Stack>
-        </Card.Title>
-        <Tabs className="mb-3" fill variant="underline" defaultActiveKey={0}>
-          {tourney.phases.map((phase, i) => (
-            <Tab key={phase.id} eventKey={i} title={phase.name}>
-              <Form.Group as={Row} controlId={`phase.name.${phase.id}`}>
-                <Form.Label column lg={1}>
-                  Name
-                </Form.Label>
-                <Col lg={5} className="mb-3">
-                  <Form.Control {...register(`phases.${i}.name`)} />
-                </Col>
-                <Col lg={6}>
-                  <Button
-                    className="mx-3"
-                    onClick={() => showAddSquad(true, phase)}
-                  >
-                    Add Squad
-                  </Button>
-                  <Button
-                    variant="danger"
-                    onClick={() => showConfirmDelete(true, phase)}
-                    data-testid="deletePhase"
-                  >
-                    <Trash3 />
-                  </Button>
-                </Col>
-              </Form.Group>
-
-              <SquadsSetting indexPhase={i} />
-              <EventsSetting indexPhase={i} />
-            </Tab>
-          ))}
-        </Tabs>
-        <Row>
-          <Col>
-            <Button onClick={() => showAddPhase(true)}>Add Phase</Button>
-          </Col>
-        </Row>
-      </Card.Body>
-    </Card>
+    <CJoliCard className="flex flex-col gap-3 p-3 md:p-4">
+      <SettingHeader
+        title="Phases"
+        add="Add Phase"
+        onAdd={() => showAddPhase(true)}
+      />
+      {phase && (
+        <>
+          <CJoliTabs
+            tabs={tourney.phases.map((p) => ({ id: `${p.id}`, label: p.name }))}
+            active={`${phase.id}`}
+            onSelect={setPhaseId}
+          />
+          {/* the key gives new fields to each phase */}
+          <div key={phase.id} className="flex flex-col gap-4">
+            <FieldGrid>
+              <SettingInput label="Name" name={`phases.${index}.name`} />
+              <div className="flex gap-2">
+                <Button onPress={() => showAddSquad(true, phase)}>
+                  Add Squad
+                </Button>
+                <DeleteButton
+                  label={`Remove ${phase.name}`}
+                  testId="deletePhase"
+                  onPress={() => showConfirmDelete(true, phase)}
+                />
+              </div>
+            </FieldGrid>
+            <SquadsSetting indexPhase={index} />
+            <EventsSetting indexPhase={index} />
+          </div>
+        </>
+      )}
+    </CJoliCard>
   );
 };
 

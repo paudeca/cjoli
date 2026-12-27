@@ -1,25 +1,11 @@
-import { Badge } from "react-bootstrap";
-import ScoreCellView from "./ScoreCellView";
+import ScoreBadge from "../../../components/ScoreBadge";
 import { IMatch } from "../../../models";
-import useScreenSize from "../../../hooks/useScreenSize";
 
-const ScoreMatchView = ({ match }: { match: IMatch }) => {
-  const { isMobile } = useScreenSize();
-  return (
-    <>
-      <ScoreCellView match={match} mode="A" />
-      {!isMobile && (
-        <Badge
-          bg="light"
-          text="black"
-          style={{ backgroundColor: "rgba(0,0,0,0)" }}
-        >
-          <b>-</b>
-        </Badge>
-      )}
-      <ScoreCellView match={match} mode="B" />
-    </>
-  );
-};
+const ScoreMatchView = ({ match }: { match: IMatch }) => (
+  <span className="inline-flex items-center gap-2 font-bold">
+    <ScoreBadge match={match} mode="A" />-
+    <ScoreBadge match={match} mode="B" />
+  </span>
+);
 
 export default ScoreMatchView;

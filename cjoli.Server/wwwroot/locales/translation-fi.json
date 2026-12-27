@@ -11,11 +11,13 @@
     "cs": "Tšekki"
   },
   "user": {
+    "favorite": "Suosikkijoukkue",
     "guest": "Vieraspelaaja",
     "favoriteSaved": "Suosikkijoukkue tallennettu",
     "favoriteRemoved": "Suosikkijoukkue poistettu"
   },
   "menu": {
+    "chat": "Chat",
     "home": "Etusivu",
     "ranking": "Sarjataulukko",
     "login": "Kirjaudu",
@@ -53,6 +55,9 @@
     "notAuthorize": "Käyttöoikeus puuttuu"
   },
   "button": {
+    "previous": "Edellinen",
+    "next": "Seuraava",
+    "delete": "Poista",
     "submit": "Vahvista",
     "cancel": "Peruuta",
     "close": "Sulje",
@@ -163,6 +168,7 @@
   },
   "message": "Viesti",
   "rank": {
+    "details": "Tiedot",
     "title": "Sarjataulukko",
     "ranking": "Sarjataulukko",
     "team": "Joukkue",
@@ -195,6 +201,7 @@
     "addTourney": "Lisää turnaus"
   },
   "match": {
+    "next": "Seuraava ottelu",
     "blockShot": {
       "title": "Tallenna lopputulos",
       "error": "Tulosta ei voi tallentaa.<br/>Ottelun on ratkettava voittolaukauskilpailussa.<br/>Valitse voittaja."

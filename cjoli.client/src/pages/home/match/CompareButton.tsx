@@ -1,16 +1,8 @@
-import styled from "@emotion/styled";
-import { Popover, Button, OverlayTrigger, PopoverProps } from "react-bootstrap";
 import { ArrowsCollapseVertical } from "react-bootstrap-icons";
 import TeamTable from "../team/TeamTable";
 import { Squad, Team } from "../../../models";
-import { Trans } from "react-i18next";
-
-const MyButton = styled(ArrowsCollapseVertical)`
-  color: #bbb;
-  &:hover {
-    color: black;
-  }
-`;
+import { useTranslation } from "react-i18next";
+import CJoliPopover from "../../../components/CJoliPopover";
 
 interface CompareButtonProps {
   team: Team;
@@ -19,33 +11,17 @@ interface CompareButtonProps {
 }
 
 const CompareButton = ({ team, teamB, squad }: CompareButtonProps) => {
-  const ComparePopover = (props: PopoverProps) => (
-    <Popover {...props}>
-      <Popover.Header style={{ color: "black" }}>
-        <Trans i18nKey="match.compare">Compare</Trans>
-      </Popover.Header>
-      <Popover.Body>
-        <div>
-          <TeamTable team={team} teamB={teamB} squad={squad} />
-        </div>
-        <Button onClick={() => document.body.click()} size="sm">
-          <Trans i18nKey="button.close">Close</Trans>
-        </Button>
-      </Popover.Body>
-    </Popover>
-  );
-
+  const { t } = useTranslation();
+  const label = t("match.compare", "Compare");
   return (
-    <OverlayTrigger
-      overlay={ComparePopover}
-      placement="auto"
-      rootClose
-      trigger="click"
+    <CJoliPopover
+      label={label}
+      title={label}
+      trigger={<ArrowsCollapseVertical size={20} />}
+      className="size-10 rounded-full text-gray-500 hover:text-black md:size-8"
     >
-      <div className="d-inline">
-        <MyButton role="button" size={20} className="mx-2" />
-      </div>
-    </OverlayTrigger>
+      <TeamTable team={team} teamB={teamB} squad={squad} />
+    </CJoliPopover>
   );
 };
 

@@ -1,5 +1,4 @@
 /* eslint-disable max-lines */
-import { Table } from "react-bootstrap";
 import TeamName from "../../../components/TeamName";
 import CJoliTooltip from "../../../components/CJoliTooltip";
 import React from "react";
@@ -288,8 +287,8 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
   const columns = useColumns(tourney, teamB);
 
   return (
-    <div className="" style={{ width: "100%" }}>
-      <Table striped bordered size="sm" style={{ textAlign: "center" }}>
+    <div className="w-full overflow-x-auto">
+      <table className={`cj-table ${classNamesCast.table ?? "text-sm"}`}>
         <thead>
           <tr>
             <th />
@@ -353,7 +352,7 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
             </tr>
           ))}
         </tbody>
-      </Table>
+      </table>
     </div>
   );
 };

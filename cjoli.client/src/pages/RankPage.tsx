@@ -1,6 +1,6 @@
 import CJoliCard from "../components/CJoliCard";
-import CJoliStack from "../components/CJoliStack";
-import { Card } from "react-bootstrap";
+import CJoliSection from "../components/CJoliSection";
+import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
 import useUid from "../hooks/useUid";
 import Loading from "../components/Loading";
@@ -22,6 +22,7 @@ const RankPage = () => {
   const navigate = useNavigate();
   const { mode } = useParams();
   const uid = useUid();
+  const { t } = useTranslation();
 
   const { isLoading, refetch } = useQuery(getRanking(uid));
 
@@ -33,24 +34,20 @@ const RankPage = () => {
 
   return (
     <Loading ready={!isLoading}>
-      <CJoliStack gap={0} className="col-md-8 mx-auto mt-5">
+      <CJoliSection>
         <CJoliTabs
           tabs={[
-            { id: "tourney", label: "Tourney" },
-            { id: "users", label: "Users" },
+            { id: "tourney", label: t("rank.team", "Team") },
+            { id: "users", label: t("rank.users", "Users") },
           ]}
           onSelect={(key) => navigate(`${path}ranking/${key}`)}
-          defaultKey={mode}
+          active={mode == "users" ? "users" : "tourney"}
         />
         {mode == "users" ? <RankTableUser /> : <RankTableTourney />}
-        <div className="p-2">
-          <CJoliCard>
-            <Card.Body>
-              {mode == "users" ? <TimeLineUser /> : <TimeLineTourney />}
-            </Card.Body>
-          </CJoliCard>
-        </div>
-      </CJoliStack>
+        <CJoliCard className="mt-4 p-3">
+          {mode == "users" ? <TimeLineUser /> : <TimeLineTourney />}
+        </CJoliCard>
+      </CJoliSection>
     </Loading>
   );
 };

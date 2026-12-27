@@ -1,13 +1,19 @@
 import React, { ReactNode } from "react";
-import { Button, Spinner } from "react-bootstrap";
+import { Button } from "@heroui/react";
 
 interface ButtonLoadingProps {
   variant?: "danger";
   children: ReactNode;
   onClick: () => Promise<void>;
+  label?: string;
 }
 
-const ButtonLoading = ({ variant, children, onClick }: ButtonLoadingProps) => {
+const ButtonLoading = ({
+  variant,
+  children,
+  onClick,
+  label,
+}: ButtonLoadingProps) => {
   const [loading, setLoading] = React.useState(false);
   const handleClick = async () => {
     setLoading(true);
@@ -15,14 +21,15 @@ const ButtonLoading = ({ variant, children, onClick }: ButtonLoadingProps) => {
     setLoading(false);
   };
   return (
-    <span className="d-inline-flex mx-2">
-      {!loading && (
-        <Button variant={variant} onClick={handleClick}>
-          {children}
-        </Button>
-      )}
-      {loading && <Spinner animation="grow" variant={variant} />}
-    </span>
+    <Button
+      variant={variant}
+      onPress={handleClick}
+      isPending={loading}
+      aria-label={label}
+      className="mx-2"
+    >
+      {children}
+    </Button>
   );
 };
 

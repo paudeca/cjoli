@@ -68,9 +68,12 @@ cjoli.client (React/Vite) ──HTTP/WS──> cjoli.Server (ASP.NET Core 8) ─
 
 ### Frontend — `cjoli.client`
 
-- React 18, TypeScript, Vite, React Query, react-bootstrap, react-hook-form, i18next, Chart.js, FilePond, `react-use-websocket`.
+- React 19, TypeScript, Vite, HeroUI 3 (composants), Tailwind CSS 4 (styles), React Query, react-hook-form, react-select, i18next, Chart.js, FilePond, `react-use-websocket`.
 - Pages : `Select`, `Home`, `Rank`, `Team`, `Gallery`, `Chat`, `Cast`, `Setting`, `Admin`.
-- Tests : Vitest et Testing Library (environ 12 fichiers de test). `npm run build` lance les tests avant le build.
+- Styles : `src/index.css` contient le thème et les quelques classes partagées (`cj-*`). `useTeamTheme` place les couleurs de l'équipe favorite dans des variables CSS.
+- Mobile : largeur de référence 375 px, sans défilement horizontal de la page. Sous 768 px, la navigation est en bas de l'écran (`BottomNav`).
+- Les icônes viennent de `react-bootstrap-icons` : ce sont de simples SVG, sans dépendance à Bootstrap.
+- Tests : Vitest et Testing Library (environ 14 fichiers de test). `npm run build` lance les tests avant le build.
 - Le build est servi par le backend (`wwwroot`, fallback vers `index.html`).
 
 ### Tests et CI
@@ -98,13 +101,14 @@ Mis à jour le 2026-12-27. Les identifiants sont conservés ; les points corrig�
 | D2 | Dossiers `cjoli.client.bs`, `.core`, `.common` (non suivis par git : seulement `dist/` et `node_modules`), `.heroui` et `.mobile` (5 fichiers suivis chacun). À supprimer selon la réponse à F4. |
 | D3 | `Azure.AI.OpenAI` est figé en `1.0.0-beta.17` et les codecs PhotoSauce sont en préversion. Le passage à `Azure.AI.OpenAI` 2.x change toute l'API : à faire avec une clé OpenAI pour vérifier. |
 | D7 | Pas de test sur `AIService` (1 seul), les règles de classement et les contrôleurs. |
+| D10 | Une position parente enregistrée ne peut pas être retirée dans les réglages : `SettingService` ignore une valeur vide. À corriger côté serveur. |
 | D9 | `AutoMapper` 13.0.1 a des vulnérabilités connues de gravité élevée (NU1903 : GHSA-rvv3-g6hj-g44x, GHSA-6vhm-j9h7-f9gh, GHSA-gpwp-5797-mjff). |
 
 ### Questions à trancher
 
 | # | Question |
 |---|---|
-| F4 | Les refontes front (`heroui`, `mobile`, `core`/`common`) sont-elles encore d'actualité ? Voir D2. |
+| F4 | Les refontes front (`mobile`, `core`/`common`) sont-elles encore d'actualité ? HeroUI est maintenant dans `cjoli.client`, donc `cjoli.client.heroui` ne sert plus. Voir D2. |
 
 ### Décisions prises par défaut
 

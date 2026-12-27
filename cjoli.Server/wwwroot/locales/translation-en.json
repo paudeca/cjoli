@@ -11,11 +11,13 @@
     "cs": "Czech"
   },
   "user": {
+    "favorite": "Favorite team",
     "guest": "Guest",
     "favoriteSaved": "Favorite team saved",
     "favoriteRemoved": "Favorite team removed"
   },
   "menu": {
+    "chat": "Chat",
     "home": "Home",
     "ranking": "Ranking",
     "login": "Login",
@@ -53,6 +55,9 @@
     "notAuthorize": "User not authorized"
   },
   "button": {
+    "previous": "Previous",
+    "next": "Next",
+    "delete": "Delete",
     "submit": "Submit",
     "cancel": "Cancel",
     "close": "Close",
@@ -163,6 +168,7 @@
   },
   "message": "Message",
   "rank": {
+    "details": "Details",
     "title": "Ranking",
     "ranking": "Ranking",
     "team": "Team",
@@ -195,6 +201,7 @@
     "addTourney": "Add a Tourney"
   },
   "match": {
+    "next": "Next match",
     "blockShot": {
       "title": "Save Score",
       "error": "Unable to record the score.<br/>The match must end in a penalty shootout.<br/>Please indicate a winner."

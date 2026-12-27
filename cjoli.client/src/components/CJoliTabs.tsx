@@ -1,28 +1,25 @@
 import { ReactNode } from "react";
-import { Nav } from "react-bootstrap";
 
 interface CJoliTabsProps {
   tabs: { id: string; label: ReactNode }[];
-  onSelect: (key: string | null) => void;
-  defaultKey?: string;
+  onSelect: (key: string) => void;
+  active: string;
 }
 
-const CJoliTabs = ({ tabs, onSelect, defaultKey }: CJoliTabsProps) => {
-  return (
-    <Nav
-      variant="tabs"
-      defaultActiveKey={defaultKey ?? tabs[0].id}
-      className="m-3"
-      fill
-      onSelect={onSelect}
-    >
-      {tabs.map((tab) => (
-        <Nav.Item key={tab.id}>
-          <Nav.Link eventKey={tab.id}>{tab.label}</Nav.Link>
-        </Nav.Item>
-      ))}
-    </Nav>
-  );
-};
+const CJoliTabs = ({ tabs, onSelect, active }: CJoliTabsProps) => (
+  <div className="mb-3 flex gap-1 overflow-x-auto rounded-full bg-white p-1">
+    {tabs.map((tab) => (
+      <button
+        key={tab.id}
+        type="button"
+        aria-current={tab.id == active}
+        className={`h-10 flex-1 cursor-pointer rounded-full px-4 font-semibold whitespace-nowrap ${tab.id == active ? "bg-team-secondary text-team-secondary-foreground" : "text-team-title hover:bg-black/5"}`}
+        onClick={() => onSelect(tab.id)}
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+);
 
 export default CJoliTabs;

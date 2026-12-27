@@ -1,27 +1,49 @@
-import { Table, Accordion } from "react-bootstrap";
+import { Accordion } from "@heroui/react";
 import CJoliCard from "../../components/CJoliCard";
-import CJoliStack from "../../components/CJoliStack";
+import CJoliSection from "../../components/CJoliSection";
 import Loading from "../../components/Loading";
 import { EventPhase, Match, Phase } from "../../models";
 import dayjs from "dayjs";
 import { useCJoli } from "../../hooks/useCJoli";
+import { useDay } from "../../hooks/useDay";
 import useUid from "../../hooks/useUid";
 import MatchRow from "./match/MatchRow";
 import { useParams } from "react-router-dom";
 import { useMatch } from "../../hooks/useMatch";
 import { memo, useCallback, useEffect, useMemo } from "react";
 import EventRow from "./match/EventRow";
+import useScreenSize from "../../hooks/useScreenSize";
 
 type MatchEvent = (Match | EventPhase) & { type: string; location?: string };
 
-interface MatchesStackProps extends JSX.IntrinsicAttributes {
+const friendlyToMatch = (event: EventPhase, phase: Phase) => {
+  const { scoreA, scoreB, done } = event.datas
+    ? JSON.parse(event.datas)
+    : { scoreA: 0, scoreB: 0, done: false };
+  return {
+    isEvent: true,
+    event,
+    id: event.id,
+    time: event.time,
+    done,
+    positionIdA: event.positionIds[0],
+    positionIdB: event.positionIds[1],
+    squadId: 0,
+    phaseId: phase.id,
+    scoreA,
+    scoreB,
+  } as Match;
+};
+
+interface MatchesStackProps {
   phase: Phase;
   modeCast?: boolean;
 }
 // eslint-disable-next-line max-lines-per-function
 const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
-  const { matches, daySelected, selectDay, isCastPage, classNamesCast, isXl } =
-    useCJoli();
+  const { matches, classNamesCast } = useCJoli();
+  const { daySelected, selectDay } = useDay();
+  const { isMobile } = useScreenSize();
   const { events } = phase;
   const uid = useUid();
   const { squadId } = useParams();
@@ -30,7 +52,7 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
     (match: Match) =>
       match.phaseId == phase.id &&
       (!squadId || parseInt(squadId) == match.squadId),
-    [phase, squadId]
+    [phase, squadId],
   );
 
   const filterEvent = useCallback(
@@ -38,7 +60,7 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
       !squadId ||
       event.positionIds.length == 0 ||
       event.squadIds.includes(parseInt(squadId)),
-    [squadId]
+    [squadId],
   );
 
   const datas = useMemo(() => {
@@ -121,127 +143,96 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
 
   const hasLocation = useMemo(
     () => matches.some((m) => !!m.location),
-    [matches]
+    [matches],
   );
 
-  return (
-    <CJoliStack
-      gap={0}
-      className={`${isXl ? "col-md-12" : isCastPage ? "col-md-10" : "col-md-8"} mx-auto mt-5`}
-      data-testid="matches"
-    >
-      <div className="p-2">
-        <CJoliCard>
-          <Loading ready={!!matches}>
-            <Accordion
-              activeKey={!modeCast ? daySelected : keys}
-              onSelect={(e) => {
-                selectDay(e as string);
-              }}
-              alwaysOpen={modeCast}
-            >
-              {keys.map((key, index) => {
-                const datasOrder = datas[key];
-                const map = datasOrder.reduce<Record<string, MatchEvent[]>>(
-                  (acc, m) => {
-                    const key = dayjs(m.time).format("LT");
-                    return { ...acc, [key]: [...(acc[key] || []), m] };
-                  },
-                  {}
-                );
-                return (
-                  <Accordion.Item key={index} eventKey={key} data-testid={key}>
-                    <Accordion.Header>
-                      <span className={classNamesCast.table}>
-                        {upperFirstLetter(dayjs(key).format("dddd LL"))}
-                      </span>
-                    </Accordion.Header>
-                    <Accordion.Body>
-                      <Table
-                        striped
-                        bordered
-                        hover
-                        style={{ textAlign: "center" }}
-                        className={classNamesCast.table}
-                      >
-                        <tbody>
-                          {Object.keys(map).map((k) =>
-                            map[k].map((me, i) => {
-                              if (me.type == "match") {
-                                return (
-                                  <MatchRow
-                                    key={me.id}
-                                    index={i}
-                                    match={me as Match}
-                                    rowSpan={map[k].length}
-                                    saveMatch={saveMatch}
-                                    updateMatch={updateMatch}
-                                    clearMatch={clearMatch}
-                                    register={register}
-                                    hasLocation={hasLocation}
-                                    modeCast={modeCast}
-                                  />
-                                );
-                              } else if (
-                                me.type == "event" &&
-                                (me as EventPhase).eventType == "Friendly"
-                              ) {
-                                const event = me as EventPhase;
-                                const { scoreA, scoreB, done } = event.datas
-                                  ? JSON.parse(event.datas)
-                                  : { scoreA: 0, scoreB: 0, done: false };
-                                const match = {
-                                  isEvent: true,
-                                  event,
-                                  id: event.id,
-                                  time: event.time,
-                                  done,
-                                  positionIdA: event.positionIds[0],
-                                  positionIdB: event.positionIds[1],
-                                  squadId: 0,
-                                  phaseId: phase.id,
-                                  scoreA,
-                                  scoreB,
-                                } as Match;
-                                return (
-                                  <MatchRow
-                                    key={me.id}
-                                    index={i}
-                                    match={match}
-                                    rowSpan={map[k].length}
-                                    saveMatch={saveMatch}
-                                    updateMatch={updateMatch}
-                                    clearMatch={clearMatch}
-                                    register={register}
-                                    hasLocation={hasLocation}
-                                    modeCast={modeCast}
-                                  />
-                                );
-                              } else {
-                                return (
-                                  <EventRow
-                                    key={me.id}
-                                    index={i}
-                                    rowSpan={map[k].length}
-                                    event={me as EventPhase}
-                                    hasLocation={hasLocation}
-                                    modeCast={modeCast}
-                                  />
-                                );
-                              }
-                            })
-                          )}
-                        </tbody>
-                      </Table>
-                    </Accordion.Body>
-                  </Accordion.Item>
-                );
-              })}
-            </Accordion>
-          </Loading>
-        </CJoliCard>
+  const renderRow = (me: MatchEvent, index: number, rowSpan: number) => {
+    const isFriendly =
+      me.type == "event" && (me as EventPhase).eventType == "Friendly";
+    if (me.type == "event" && !isFriendly) {
+      return (
+        <EventRow
+          key={`event-${me.id}`}
+          index={index}
+          rowSpan={rowSpan}
+          event={me as EventPhase}
+          hasLocation={hasLocation}
+          modeCast={modeCast}
+        />
+      );
+    }
+    return (
+      <MatchRow
+        key={`${me.type}-${me.id}`}
+        index={index}
+        match={
+          isFriendly ? friendlyToMatch(me as EventPhase, phase) : (me as Match)
+        }
+        rowSpan={rowSpan}
+        saveMatch={saveMatch}
+        updateMatch={updateMatch}
+        clearMatch={clearMatch}
+        register={register}
+        hasLocation={hasLocation}
+        modeCast={modeCast}
+      />
+    );
+  };
+
+  const renderDay = (key: string) => {
+    const byTime = datas[key].reduce<Record<string, MatchEvent[]>>((acc, m) => {
+      const time = dayjs(m.time).format("LT");
+      return { ...acc, [time]: [...(acc[time] || []), m] };
+    }, {});
+    const rows = Object.values(byTime).flatMap((list) =>
+      list.map((me, i) => renderRow(me, i, list.length)),
+    );
+    return isMobile ? (
+      <div className="flex flex-col gap-2">{rows}</div>
+    ) : (
+      <div className="overflow-x-auto">
+        <table className={`cj-table ${classNamesCast.table ?? ""}`}>
+          <tbody>{rows}</tbody>
+        </table>
       </div>
-    </CJoliStack>
+    );
+  };
+
+  return (
+    <CJoliSection data-testid="matches">
+      <CJoliCard>
+        <Loading ready={!!matches}>
+          <Accordion
+            expandedKeys={modeCast ? keys : [daySelected]}
+            allowsMultipleExpanded={modeCast}
+            onExpandedChange={(expanded) =>
+              selectDay(([...expanded][0] as string) ?? "")
+            }
+          >
+            {keys.map((key) => (
+              <Accordion.Item key={key} id={key} data-testid={key}>
+                <Accordion.Heading>
+                  <Accordion.Trigger
+                    className={`font-semibold aria-expanded:bg-team-secondary aria-expanded:text-team-secondary-foreground ${classNamesCast.table ?? "text-base"}`}
+                  >
+                    {upperFirstLetter(dayjs(key).format("dddd LL"))}
+                    <Accordion.Indicator className="text-inherit" />
+                  </Accordion.Trigger>
+                </Accordion.Heading>
+                <Accordion.Panel>
+                  {/* a closed day renders no match */}
+                  {(modeCast || key == daySelected) && (
+                    <Accordion.Body className="p-2 text-base text-black">
+                      {renderDay(key)}
+                    </Accordion.Body>
+                  )}
+                </Accordion.Panel>
+              </Accordion.Item>
+            ))}
+          </Accordion>
+        </Loading>
+      </CJoliCard>
+    </CJoliSection>
   );
 };
 

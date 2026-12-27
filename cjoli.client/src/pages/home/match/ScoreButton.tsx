@@ -1,7 +1,8 @@
 import { useState } from "react";
-import { Spinner } from "react-bootstrap";
+import { Spinner } from "@heroui/react";
 import { CheckCircle, XCircle } from "react-bootstrap-icons";
-import useScreenSize from "../../../hooks/useScreenSize";
+import { useTranslation } from "react-i18next";
+import IconButton from "../../../components/IconButton";
 
 interface ScoreButtonProps {
   id: string;
@@ -11,42 +12,29 @@ interface ScoreButtonProps {
 
 const ScoreButton = ({ id, action, onClick }: ScoreButtonProps) => {
   const [loading, setLoading] = useState(false);
-  const { isMobile } = useScreenSize();
+  const { t } = useTranslation();
+  const isSave = action == "save";
   const handleClick = async () => {
     setLoading(true);
     await onClick();
     setLoading(false);
   };
   return (
-    <>
-      {action == "save" && !loading && (
-        <CheckCircle
-          color="rgb(25, 135, 84)"
-          size={32}
-          role="button"
-          onClick={handleClick}
-          data-testid={id}
-          className={isMobile ? "mt-2" : "ms-2"}
-        />
+    <IconButton
+      label={isSave ? t("button.save", "Save") : t("button.delete", "Delete")}
+      onClick={handleClick}
+      disabled={loading}
+      data-testid={id}
+      className={isSave ? "text-green-700" : "text-red-600"}
+    >
+      {loading ? (
+        <Spinner size="sm" color={isSave ? "success" : "danger"} />
+      ) : isSave ? (
+        <CheckCircle size={28} />
+      ) : (
+        <XCircle size={28} />
       )}
-      {action == "remove" && !loading && (
-        <XCircle
-          color="rgb(220, 53, 69)"
-          size={32}
-          role="button"
-          onClick={handleClick}
-          data-testid={id}
-          className={isMobile ? "mt-2" : "ms-2"}
-        />
-      )}
-      {loading && (
-        <Spinner
-          animation="grow"
-          variant={action == "remove" ? "danger" : "success"}
-          className={isMobile ? "mt-2" : "ms-2"}
-        />
-      )}
-    </>
+    </IconButton>
   );
 };
 

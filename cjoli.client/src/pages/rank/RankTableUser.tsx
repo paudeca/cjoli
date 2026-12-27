@@ -27,28 +27,26 @@ const useColumnsTourney = () => {
 
   const users: Record<number, User> = ranking!.scores.bet.users.reduce(
     (acc, u) => ({ ...acc, [u.id]: u }),
-    {}
+    {},
   );
 
   const getUserLabel = (userId: number) => {
     const user = users[userId];
     if (!user) {
       return (
-        <span>
-          <Robot className="mx-2" size={20} />
+        <span className="flex items-center gap-2">
+          <Robot className="mx-1" size={20} />
           Bot
         </span>
       );
     }
     const config = findConfig(user);
-    const team = getTeam(config.favoriteTeamId);
+    const logo = getTeamLogo(getTeam(config.favoriteTeamId));
     return (
-      <span>
-        <img
-          src={getTeamLogo(team)}
-          style={{ maxWidth: "30px", maxHeight: "30px" }}
-          className="mx-2"
-        />
+      <span className="flex items-center gap-2">
+        <span className="size-7 shrink-0">
+          {logo && <img src={logo} alt="" className="size-7 object-contain" />}
+        </span>
         {user.login}
       </span>
     );

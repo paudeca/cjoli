@@ -1,165 +1,109 @@
 import { Element } from "react-scroll";
 import { useCJoli } from "../../../hooks/useCJoli";
-import { useMatchRow } from "./useMatchRow";
+import { useMatchRights, useMatchRow } from "./useMatchRow";
 import CompareButton from "./CompareButton";
 import dayjs from "dayjs";
 import SimulationIcon from "../../../components/SimulationIcon";
-import { useUser } from "../../../hooks/useUser";
 import ScoreButton from "./ScoreButton";
 import { useTranslation } from "react-i18next";
 import ScoreCellInput from "./ScoreCellInput";
 import CJoliTooltip from "../../../components/CJoliTooltip";
-import { Col, Row, Stack } from "react-bootstrap";
 import { BracesAsterisk } from "react-bootstrap-icons";
 import TeamCell from "./TeamCell";
-import { MyScoreDiv } from "./MatchRow";
 import BetScore from "./BetScore";
-import ScoreMatchView from "./ScoreMatchView";
+import ScoreBadge from "../../../components/ScoreBadge";
 
-const TitleMobile = () => {
+const Header = () => {
   const { getSquad } = useCJoli();
   const { match, teamA, teamB, isSimulation } = useMatchRow();
   const squad = getSquad(match.squadId);
   const { t } = useTranslation();
   return (
-    <tr>
-      <td colSpan={2}>
-        <Element name={`match-${match.id}`}>
-          {teamA && teamB && (
-            <CompareButton team={teamA} teamB={teamB} squad={squad} />
-          )}
-          {dayjs(match.time).format("LT")} -{" "}
-          {!match.isEvent
-            ? squad?.name
-            : t("event.friendly", "🤝 Friendly match")}
-          {match.location && ` - ${match.location}`}
-          {!match.done && <SimulationIcon show={isSimulation} />}
-          <BetScore match={match} />
-        </Element>
-      </td>
-    </tr>
+    <div className="col-span-3 flex items-center gap-1 text-sm text-gray-600">
+      <span className="min-w-0 flex-1">
+        <b className="text-base text-black">{dayjs(match.time).format("LT")}</b>
+        {" · "}
+        {!match.isEvent
+          ? squad?.name
+          : t("event.friendly", "🤝 Friendly match")}
+        {match.location && ` · ${match.location}`}
+      </span>
+      {!match.done && <SimulationIcon show={isSimulation} />}
+      <BetScore match={match} />
+      {teamA && teamB && (
+        <CompareButton team={teamA} teamB={teamB} squad={squad} />
+      )}
+    </div>
   );
 };
 
-const CellViewMobile = () => {
-  const { isConnected, isAdmin } = useUser();
-  const { match, imatch, clearMatch, isSimulation, modeCast } = useMatchRow();
-  const couldDelete =
-    !modeCast && (isAdmin || (isConnected && isSimulation && !match.done));
-  return (
-    <td>
-      <MyScoreDiv isMobile>
-        <ScoreMatchView match={imatch} />
-        {couldDelete && (
-          <ScoreButton
-            id={`btn-m${match.id}`}
-            action="remove"
-            onClick={() => clearMatch(match)}
-          />
-        )}
-      </MyScoreDiv>
-    </td>
-  );
-};
-
-const CellInputMobile = () => {
-  const { isConnected, isAdmin } = useUser();
+const Score = ({ team }: { team: "A" | "B" }) => {
+  const { match, imatch, done, modeCast, teamA, teamB } = useMatchRow();
+  const { canEdit } = useMatchRights();
   const { t } = useTranslation();
-  const { saveMatch, updateMatch, register, match, modeCast, teamA, teamB } =
-    useMatchRow();
-  const editMode =
-    !modeCast &&
-    (isAdmin ||
-      (isConnected &&
-        !match.isEvent &&
-        match.time > dayjs().format("YYYY-MM-DDTHH:mm:ss")));
+  if (done) {
+    return <ScoreBadge match={imatch} mode={team} />;
+  }
+  if (canEdit) {
+    return <ScoreCellInput match={match} team={team} />;
+  }
+  if (modeCast || !teamA || !teamB) {
+    return <span className="text-gray-500">0</span>;
+  }
   return (
-    <td>
-      <MyScoreDiv isMobile>
-        {editMode && (
-          <>
-            <ScoreCellInput
-              id={`m${match.id}.scoreA`}
-              match={match}
-              saveMatch={saveMatch}
-              updateMatch={updateMatch}
-              register={register}
-              teamA
-            />
-            <ScoreCellInput
-              id={`m${match.id}.scoreB`}
-              match={match}
-              saveMatch={saveMatch}
-              updateMatch={updateMatch}
-              register={register}
-              teamB
-            />
+    <CJoliTooltip info={t("match.simulated", "Simulated result")}>
+      <span className="inline-flex items-center gap-1 text-lg text-gray-500">
+        {team == "A" ? match.estimate?.scoreA : match.estimate?.scoreB}
+        <BracesAsterisk size={10} />
+      </span>
+    </CJoliTooltip>
+  );
+};
 
-            <ScoreButton
-              id={`btn-m${match.id}`}
-              action="save"
-              onClick={() => saveMatch(match)}
-            />
-          </>
-        )}
-        {!editMode && (
-          <CJoliTooltip info={t("match.simulated", "Simulated result")}>
-            <Stack style={{ color: "#aaaaaa" }}>
-              <Row>
-                <Col>
-                  {!modeCast && teamA && teamB ? match.estimate?.scoreA : 0}
-                </Col>
-              </Row>
-              <Row>
-                <Col>
-                  {!modeCast && teamA && teamB ? match.estimate?.scoreB : 0}
-                </Col>
-              </Row>
-              {!modeCast && (
-                <Row>
-                  <Col>
-                    <BracesAsterisk size={10} />
-                  </Col>
-                </Row>
-              )}
-            </Stack>
-          </CJoliTooltip>
-        )}
-      </MyScoreDiv>
-    </td>
+const Action = () => {
+  const { match, done, saveMatch, clearMatch } = useMatchRow();
+  const { canEdit, canDelete } = useMatchRights();
+  const id = `btn-m${match.id}`;
+  return (
+    <div className="col-start-3 row-span-2 row-start-2 flex items-center">
+      {done && canDelete && (
+        <ScoreButton
+          id={id}
+          action="remove"
+          onClick={() => clearMatch(match)}
+        />
+      )}
+      {!done && canEdit && (
+        <ScoreButton id={id} action="save" onClick={() => saveMatch(match)} />
+      )}
+    </div>
   );
 };
 
 const MatchRowMobile = () => {
-  const { match, imatch, done } = useMatchRow();
+  const { match, imatch } = useMatchRow();
   return (
-    <>
-      <TitleMobile />
-      <tr data-testid={`match-${match.id}`}>
-        <td>
-          <Row>
-            <Col style={{ textAlign: "left" }}>
-              <TeamCell
-                positionId={match.positionIdA}
-                forfeit={imatch.forfeitA}
-                penalty={match.penaltyA}
-              />
-            </Col>
-          </Row>
-          <Row>
-            <Col style={{ textAlign: "left" }}>
-              <TeamCell
-                positionId={match.positionIdB}
-                forfeit={imatch.forfeitB}
-                penalty={match.penaltyB}
-              />
-            </Col>
-          </Row>
-        </td>
-        {!done && <CellInputMobile />}
-        {done && <CellViewMobile />}
-      </tr>
-    </>
+    <Element name={`match-${match.id}`}>
+      <div
+        data-testid={`match-${match.id}`}
+        className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 rounded-xl border border-border bg-white p-2"
+      >
+        <Header />
+        <TeamCell
+          positionId={match.positionIdA}
+          forfeit={imatch.forfeitA}
+          penalty={match.penaltyA}
+        />
+        <Score team="A" />
+        <Action />
+        <TeamCell
+          positionId={match.positionIdB}
+          forfeit={imatch.forfeitB}
+          penalty={match.penaltyB}
+        />
+        <Score team="B" />
+      </div>
+    </Element>
   );
 };
 

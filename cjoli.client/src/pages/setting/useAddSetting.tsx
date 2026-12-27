@@ -22,7 +22,7 @@ export const useAddSetting = () => {
       onSuccess: () => {
         showToast("success", "Tourney updated");
       },
-    })
+    }),
   );
 
   const addTeam = useCallback(
@@ -33,7 +33,7 @@ export const useAddSetting = () => {
       });
       return true;
     },
-    [doSaveTourney]
+    [doSaveTourney],
   );
 
   const addPhase = useCallback(
@@ -44,7 +44,7 @@ export const useAddSetting = () => {
       });
       return true;
     },
-    [doSaveTourney]
+    [doSaveTourney],
   );
 
   const addSquad = useCallback(
@@ -62,7 +62,7 @@ export const useAddSetting = () => {
         squads: [...phase.squads, squad],
       };
       const phases = tourney.phases.map((p) =>
-        p.id == phase.id ? newPhase : p
+        p.id == phase.id ? newPhase : p,
       );
       doSaveTourney({
         ...tourney,
@@ -70,7 +70,7 @@ export const useAddSetting = () => {
       });
       return true;
     },
-    [doSaveTourney]
+    [doSaveTourney],
   );
 
   const addPosition = useCallback(
@@ -92,12 +92,12 @@ export const useAddSetting = () => {
       const squads = phase.squads.map((s) => (s.id != squad.id ? s : newSquad));
       const newPhase = { ...phase, squads };
       const phases = tourney.phases.map((p) =>
-        p.id != phase!.id ? p : newPhase
+        p.id != phase!.id ? p : newPhase,
       );
       doSaveTourney({ ...tourney, phases });
       return true;
     },
-    [doSaveTourney]
+    [doSaveTourney],
   );
 
   const addMatch = useCallback(
@@ -119,12 +119,12 @@ export const useAddSetting = () => {
       const squads = phase.squads.map((s) => (s.id != squad.id ? s : newSquad));
       const newPhase = { ...phase, squads };
       const phases = tourney.phases.map((p) =>
-        p.id != phase!.id ? p : newPhase
+        p.id != phase!.id ? p : newPhase,
       );
       doSaveTourney({ ...tourney, phases });
       return true;
     },
-    [doSaveTourney]
+    [doSaveTourney],
   );
 
   const addRank = useCallback(
@@ -136,7 +136,7 @@ export const useAddSetting = () => {
       });
       return true;
     },
-    [doSaveTourney]
+    [doSaveTourney],
   );
 
   const addEvent = useCallback(
@@ -154,7 +154,7 @@ export const useAddSetting = () => {
         events: [...phase.events, event],
       };
       const phases = tourney.phases.map((p) =>
-        p.id == phase.id ? newPhase : p
+        p.id == phase.id ? newPhase : p,
       );
       doSaveTourney({
         ...tourney,
@@ -162,7 +162,7 @@ export const useAddSetting = () => {
       });
       return true;
     },
-    [doSaveTourney]
+    [doSaveTourney],
   );
 
   return {

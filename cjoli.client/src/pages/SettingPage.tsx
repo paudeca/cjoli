@@ -1,5 +1,5 @@
 /* eslint-disable max-lines-per-function */
-import { Button, Card, Col, Container, Form, Row } from "react-bootstrap";
+import { Button } from "@heroui/react";
 import { useForm } from "react-hook-form";
 import {
   EventPhase,
@@ -15,7 +15,6 @@ import useUid from "../hooks/useUid";
 import TourneySetting from "./setting/TourneySetting";
 import TeamsSetting from "./setting/TeamsSetting";
 import { useCJoli } from "../hooks/useCJoli";
-import useScreenSize from "../hooks/useScreenSize";
 import PhasesSetting from "./setting/PhasesSetting";
 import Loading from "../components/Loading";
 import { SettingProvider } from "../contexts/SettingContext";
@@ -27,11 +26,11 @@ import AddTeamModal from "./setting/AddTeamModal";
 import AddPositionModal from "./setting/AddPositionModal";
 import AddMatchModal from "./setting/AddMatchModal";
 import ConfirmationModal from "../modals/ConfirmationModal";
-import { Trash3 } from "react-bootstrap-icons";
 import { useModal } from "../hooks/useModal";
 import AddPhaseModal from "./setting/AddPhaseModal";
 import AddSquadModal from "./setting/AddSquadModal";
-import CJoliStack from "../components/CJoliStack";
+import CJoliSection from "../components/CJoliSection";
+import { DeleteButton } from "./setting/SettingFields";
 import { useAddSetting } from "./setting/useAddSetting";
 import { useUser } from "../hooks/useUser";
 import AddEventModal from "./setting/AddEventModal";
@@ -58,9 +57,8 @@ const SettingPage = () => {
     values: tourney,
   });
 
-  const { isMobile } = useScreenSize();
   const { setShowWithData: showConfirmDeleteTourney } = useModal<Tourney>(
-    "confirmDeleteTourney"
+    "confirmDeleteTourney",
   );
 
   const { isLoading } = useQuery(getRanking(uid));
@@ -95,41 +93,6 @@ const SettingPage = () => {
     return <Loading ready={false}>wait</Loading>;
   }
 
-  const buttons = (
-    <CJoliStack direction={isMobile ? "vertical" : "horizontal"} gap={3}>
-      <div className="p-2">
-        <Button variant="primary" type="submit" style={{ width: 200 }}>
-          Save
-        </Button>
-      </div>
-      {tourney.tournify && (
-        <div>
-          <Button
-            variant="primary"
-            onClick={async () => {
-              await doSynchro();
-              showToast("success", "Synchro done");
-            }}
-          >
-            Synchronize
-          </Button>
-        </div>
-      )}
-
-      {isRootAdmin && (
-        <div className="p-2">
-          <Button
-            variant="danger"
-            onClick={() => showConfirmDeleteTourney(true, tourney)}
-            data-testid="deleteTourney"
-          >
-            <Trash3 />
-          </Button>
-        </div>
-      )}
-    </CJoliStack>
-  );
-
   return (
     <Loading ready={!isLoading}>
       <SettingProvider
@@ -138,129 +101,135 @@ const SettingPage = () => {
         setValue={setValue}
         control={control}
       >
-        <Container>
-          <Card>
-            <Row>
-              <Col xs={12} className={isMobile ? "p-3" : "p-5"}>
-                <Form onSubmit={handleSubmit(submit)}>
-                  {buttons}
-                  <TourneySetting />
-                  <TeamsSetting />
-                  <PhasesSetting />
-                  <RanksSetting />
-                  {buttons}
-                </Form>
-
-                <AddTeamModal
-                  onAddTeam={(team) => addTeam({ tourney, team })}
-                />
-                <AddPhaseModal
-                  onAddPhase={(phase) => addPhase({ tourney, phase })}
-                />
-                <AddSquadModal
-                  onAddSquad={(squad, phase) =>
-                    addSquad({ tourney, phase, squad })
-                  }
-                />
-                <AddPositionModal
-                  onAddPosition={(position, { phase, squad }) =>
-                    addPosition({ tourney, phase, squad, position })
-                  }
-                />
-                <AddMatchModal
-                  onAddMatch={(match, { phase, squad }) =>
-                    addMatch({ tourney, phase, squad, match })
-                  }
-                />
-                <AddRankModal
-                  onAddRank={(rank) => addRank({ tourney, rank })}
-                />
-                <AddEventModal
-                  onAddEvent={(event, phase) =>
-                    addEvent({ tourney, phase, event })
-                  }
-                />
-
-                <ConfirmationModal
-                  id="confirmDeleteTourney"
-                  title="Remove Tourney"
-                  onConfirm={async () => {
-                    doRemoveTourney();
-                    return true;
+        <CJoliSection>
+          <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
+            <TourneySetting />
+            <TeamsSetting />
+            <PhasesSetting />
+            <RanksSetting />
+            {isRootAdmin && (
+              <DeleteButton
+                label="Remove tourney"
+                testId="deleteTourney"
+                onPress={() => showConfirmDeleteTourney(true, tourney)}
+              />
+            )}
+            {/* always visible, above the menu on mobile */}
+            <div className="sticky bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-20 mx-auto flex gap-2 rounded-full border border-border bg-white p-2 shadow-lg md:bottom-4">
+              <Button type="submit" className="min-w-32">
+                Save
+              </Button>
+              {tourney.tournify && (
+                <Button
+                  variant="outline"
+                  onPress={async () => {
+                    await doSynchro();
+                    showToast("success", "Synchro done");
                   }}
                 >
-                  Are you sure you want to remove this tourney &apos;
-                  {tourney.name}&apos;?
-                </ConfirmationModal>
+                  Synchronize
+                </Button>
+              )}
+            </div>
+          </form>
 
-                <ConfirmationModal<Team>
-                  id="confirmDeleteTeam"
-                  title="Remove Team"
-                  onConfirm={doRemoveTeam}
-                  message={(team) =>
-                    `Are you sure you want to remove this team '${team.name}'?`
-                  }
-                />
-                <ConfirmationModal<Phase>
-                  id="confirmDeletePhase"
-                  title="Remove Phase"
-                  onConfirm={doRemovePhase}
-                  message={(phase) =>
-                    `Are you sure you want to remove this Phase '${phase.name}'?`
-                  }
-                />
-                <ConfirmationModal<{ squad: Squad; phase: Phase }>
-                  id="confirmDeleteSquad"
-                  title="Remove Squad"
-                  onConfirm={doRemoveSquad}
-                  message={({ squad }) =>
-                    `Are you sure you want to remove this squad '${squad.name}'?`
-                  }
-                />
-                <ConfirmationModal<{
-                  position: Position;
-                  squad: Squad;
-                  phase: Phase;
-                }>
-                  id="confirmDeletePosition"
-                  title="Remove Position"
-                  onConfirm={doRemovePosition}
-                  message={({
-                    position,
-                  }) => `Are you sure you want to remove this position '
+          <AddTeamModal onAddTeam={(team) => addTeam({ tourney, team })} />
+          <AddPhaseModal onAddPhase={(phase) => addPhase({ tourney, phase })} />
+          <AddSquadModal
+            onAddSquad={(squad, phase) => addSquad({ tourney, phase, squad })}
+          />
+          <AddPositionModal
+            onAddPosition={(position, { phase, squad }) =>
+              addPosition({ tourney, phase, squad, position })
+            }
+          />
+          <AddMatchModal
+            onAddMatch={(match, { phase, squad }) =>
+              addMatch({ tourney, phase, squad, match })
+            }
+          />
+          <AddRankModal onAddRank={(rank) => addRank({ tourney, rank })} />
+          <AddEventModal
+            onAddEvent={(event, phase) => addEvent({ tourney, phase, event })}
+          />
+
+          <ConfirmationModal
+            id="confirmDeleteTourney"
+            title="Remove Tourney"
+            onConfirm={async () => {
+              doRemoveTourney();
+              return true;
+            }}
+          >
+            Are you sure you want to remove this tourney &apos;
+            {tourney.name}&apos;?
+          </ConfirmationModal>
+
+          <ConfirmationModal<Team>
+            id="confirmDeleteTeam"
+            title="Remove Team"
+            onConfirm={doRemoveTeam}
+            message={(team) =>
+              `Are you sure you want to remove this team '${team.name}'?`
+            }
+          />
+          <ConfirmationModal<Phase>
+            id="confirmDeletePhase"
+            title="Remove Phase"
+            onConfirm={doRemovePhase}
+            message={(phase) =>
+              `Are you sure you want to remove this Phase '${phase.name}'?`
+            }
+          />
+          <ConfirmationModal<{ squad: Squad; phase: Phase }>
+            id="confirmDeleteSquad"
+            title="Remove Squad"
+            onConfirm={doRemoveSquad}
+            message={({ squad }) =>
+              `Are you sure you want to remove this squad '${squad.name}'?`
+            }
+          />
+          <ConfirmationModal<{
+            position: Position;
+            squad: Squad;
+            phase: Phase;
+          }>
+            id="confirmDeletePosition"
+            title="Remove Position"
+            onConfirm={doRemovePosition}
+            message={({
+              position,
+            }) => `Are you sure you want to remove this position '
                   ${
                     position.name ??
                     tourney.teams.find((t) => t.id == position.teamId)?.name
                   }'?`}
-                />
-                <ConfirmationModal<{ match: Match; squad: Squad; phase: Phase }>
-                  id="confirmDeleteMatch"
-                  title="Remove Match"
-                  onConfirm={doRemoveMatch}
-                  message={({ match }) =>
-                    `Are you sure you want to remove this match '${match.positionA} - ${match.positionB}'?`
-                  }
-                />
-                <ConfirmationModal<Rank>
-                  id="confirmDeleteRank"
-                  title="Remove Rank"
-                  onConfirm={doRemoveRank}
-                  message={(rank) =>
-                    `Are you sure you want to remove this rank '${rank.value}'?`
-                  }
-                />
-                <ConfirmationModal<{ event: EventPhase; phase: Phase }>
-                  id="confirmDeleteEvent"
-                  title="Remove Event"
-                  onConfirm={doRemoveEvent}
-                  message={({ event }) =>
-                    `Are you sure you want to remove this event '${event.name}'?`
-                  }
-                />
-              </Col>
-            </Row>
-          </Card>
-        </Container>
+          />
+          <ConfirmationModal<{ match: Match; squad: Squad; phase: Phase }>
+            id="confirmDeleteMatch"
+            title="Remove Match"
+            onConfirm={doRemoveMatch}
+            message={({ match }) =>
+              `Are you sure you want to remove this match '${match.positionA} - ${match.positionB}'?`
+            }
+          />
+          <ConfirmationModal<Rank>
+            id="confirmDeleteRank"
+            title="Remove Rank"
+            onConfirm={doRemoveRank}
+            message={(rank) =>
+              `Are you sure you want to remove this rank '${rank.value}'?`
+            }
+          />
+          <ConfirmationModal<{ event: EventPhase; phase: Phase }>
+            id="confirmDeleteEvent"
+            title="Remove Event"
+            onConfirm={doRemoveEvent}
+            message={({ event }) =>
+              `Are you sure you want to remove this event '${event.name}'?`
+            }
+          />
+        </CJoliSection>
       </SettingProvider>
     </Loading>
   );

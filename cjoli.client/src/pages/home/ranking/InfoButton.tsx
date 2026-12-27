@@ -1,13 +1,3 @@
-import styled from "@emotion/styled";
-import {
-  Popover,
-  Button,
-  ListGroup,
-  Row,
-  Col,
-  OverlayTrigger,
-  PopoverProps,
-} from "react-bootstrap";
 import {
   CaretDownFill,
   CaretUpFill,
@@ -16,15 +6,22 @@ import {
 } from "react-bootstrap-icons";
 import { Fragment, ReactNode } from "react";
 import { Phase, Score, ScoreSource, Squad } from "../../../models";
-import { Trans } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
+import CJoliPopover from "../../../components/CJoliPopover";
 import { useCJoli } from "../../../hooks/useCJoli";
 
-const MyButton = styled(InfoCircle)`
-  color: #bbb;
-  &:hover {
-    color: black;
-  }
-`;
+const Line = ({
+  label,
+  children,
+}: {
+  label: ReactNode;
+  children: ReactNode;
+}) => (
+  <div className="border-b border-separator py-2">
+    <div className="font-bold">{label}</div>
+    {children}
+  </div>
+);
 
 interface InfoButtonProps {
   score: Score;
@@ -36,6 +33,7 @@ const InfoButton = ({ score, phase, squad }: InfoButtonProps) => {
   const { getTeamInfo, tourney, getScoreFromPosition, findTeam, getTeamLogo } =
     useCJoli();
 
+  const { t } = useTranslation();
   const { name } = getTeamInfo(score.positionId);
   const team = findTeam(score);
   if (!tourney) {
@@ -74,17 +72,17 @@ const InfoButton = ({ score, phase, squad }: InfoButtonProps) => {
     switch (source.type) {
       case "direct":
         return source.winner ? (
-          <Col className="fw-bold">
+          <div className="font-bold">
             <Trans i18nKey="ranking.victory-direct">Direct victory</Trans>
-          </Col>
+          </div>
         ) : (
-          <Col className="fw-bold">
+          <div className="font-bold">
             <Trans i18nKey="ranking.defeat-direct">Direct defeat</Trans>
-          </Col>
+          </div>
         );
     }
     return (
-      <Col>
+      <div>
         <Trans
           i18nKey={`ranking.source.${source.type}${
             source.winner ? "" : "-min"
@@ -92,109 +90,62 @@ const InfoButton = ({ score, phase, squad }: InfoButtonProps) => {
         >
           {source.type}
         </Trans>{" "}
-        : <span className="fw-bold">{source.value}</span>
-      </Col>
+        : <span className="font-bold">{source.value}</span>
+      </div>
     );
   };
 
-  const InfoPopover = (props: PopoverProps) => (
-    <Popover {...props}>
-      <Popover.Header style={{ color: "black" }}>
-        <img
-          src={getTeamLogo(team)}
-          style={{ maxWidth: "20px", maxHeight: "20px" }}
-          className="mx-2"
-        />
-        {name}
-      </Popover.Header>
-      <Popover.Body>
-        <ListGroup className="mb-3">
-          <ListGroup.Item className="d-flex justify-content-between align-items-start">
-            <div className="ms-2 me-auto">
-              <div className="fw-bold">
-                <Trans i18nKey={"ranking.rank"}>Rank</Trans>
-              </div>
-              {score.rank}
-            </div>
-          </ListGroup.Item>
-          <ListGroup.Item className="d-flex justify-content-between align-items-start">
-            <div className="ms-2 me-auto">
-              <div className="fw-bold">PTS</div>
-              {score.total}
-            </div>
-          </ListGroup.Item>
-          {score.total != 0 && (
-            <ListGroup.Item className="d-flex justify-content-between align-items-start">
-              <div className="ms-2 me-auto">
-                <div className="fw-bold">
-                  <Trans i18nKey="ranking.calculation">Calculation</Trans>
-                </div>
-                {result.map((r) => r)} = {score.total}
-              </div>
-            </ListGroup.Item>
-          )}
-          {sources.map((s) => {
-            const positionB = s.positionId;
-            const source = score.sources[positionB];
-            const infoB = getTeamInfo(positionB);
-            const teamB = findTeam({ positionId: positionB });
-            const scoreB = getScoreFromPosition(positionB, phase, squad);
-
-            return (
-              <ListGroup.Item
-                key={positionB}
-                className="d-flex justify-content-between align-items-start"
-              >
-                <div className="ms-2 me-auto">
-                  <div className="fw-bold">
-                    <Trans i18nKey="ranking.equality">Equality</Trans>{" "}
-                    {scoreB && score.rank == scoreB.rank && (
-                      <ViewStacked className="mx-1" />
-                    )}
-                    {scoreB && score.rank < scoreB.rank && (
-                      <CaretUpFill color="rgb(25, 135, 84)" className="mx-1" />
-                    )}
-                    {scoreB && score.rank > scoreB.rank && (
-                      <CaretDownFill
-                        color="rgb(220, 53, 69)"
-                        className="mx-1"
-                      />
-                    )}
-                  </div>
-                  <Row>
-                    <Col>
-                      <img
-                        src={getTeamLogo(teamB)}
-                        style={{ maxWidth: "20px", maxHeight: "20px" }}
-                        className="mx-2"
-                      />
-                      {infoB.name}
-                    </Col>
-                  </Row>
-                  <Row>{getSourceValue(source)}</Row>
-                </div>
-              </ListGroup.Item>
-            );
-          })}
-        </ListGroup>
-        <Button onClick={() => document.body.click()} size="sm">
-          <Trans i18nKey="button.close">Close</Trans>
-        </Button>
-      </Popover.Body>
-    </Popover>
-  );
-
   return (
-    <OverlayTrigger
-      overlay={InfoPopover}
-      trigger="click"
-      rootClose
-      placement="left"
+    <CJoliPopover
+      label={`${t("ranking.calculation", "Calculation")} - ${name}`}
+      trigger={<InfoCircle size={18} />}
+      className="size-10 rounded-full text-gray-500 hover:text-black md:size-8"
+      title={
+        <span className="flex items-center gap-2">
+          <img src={getTeamLogo(team)} alt="" className="size-5" />
+          {name}
+        </span>
+      }
     >
-      <div className="d-flex">
-        <MyButton role="button" size={18} className="mx-2" />
-      </div>
-    </OverlayTrigger>
+      <Line label={<Trans i18nKey="ranking.rank">Rank</Trans>}>
+        {score.rank}
+      </Line>
+      <Line label="PTS">{score.total}</Line>
+      {score.total != 0 && (
+        <Line label={<Trans i18nKey="ranking.calculation">Calculation</Trans>}>
+          {result} = {score.total}
+        </Line>
+      )}
+      {sources.map((s) => {
+        const positionB = s.positionId;
+        const teamB = findTeam({ positionId: positionB });
+        const scoreB = getScoreFromPosition(positionB, phase, squad);
+
+        return (
+          <Line
+            key={positionB}
+            label={
+              <span className="flex items-center gap-1">
+                <Trans i18nKey="ranking.equality">Equality</Trans>
+                {scoreB && score.rank == scoreB.rank && <ViewStacked />}
+                {scoreB && score.rank < scoreB.rank && (
+                  <CaretUpFill color="rgb(25, 135, 84)" />
+                )}
+                {scoreB && score.rank > scoreB.rank && (
+                  <CaretDownFill color="rgb(220, 53, 69)" />
+                )}
+              </span>
+            }
+          >
+            <span className="flex items-center gap-2">
+              <img src={getTeamLogo(teamB)} alt="" className="size-5" />
+              {getTeamInfo(positionB).name}
+            </span>
+            {getSourceValue(score.sources[positionB])}
+          </Line>
+        );
+      })}
+    </CJoliPopover>
   );
 };
 

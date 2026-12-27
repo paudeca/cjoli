@@ -11,11 +11,13 @@
     "cz": "Čeština"
   },
   "user": {
+    "favorite": "Oblíbený tým",
     "guest": "Host",
     "favoriteSaved": "Oblíbený tým uložen",
     "favoriteRemoved": "Oblíbený tým odebrán"
   },
   "menu": {
+    "chat": "Chat",
     "home": "Domů",
     "ranking": "Tabulka",
     "login": "Přihlásit se",
@@ -53,6 +55,9 @@
     "notAuthorize": "Uživatel nemá oprávnění"
   },
   "button": {
+    "previous": "Předchozí",
+    "next": "Další",
+    "delete": "Smazat",
     "submit": "Potvrdit",
     "cancel": "Zrušit",
     "close": "Zavřít",
@@ -163,6 +168,7 @@
   },
   "message": "Zpráva",
   "rank": {
+    "details": "Podrobnosti",
     "title": "Tabulka",
     "ranking": "Tabulka",
     "team": "Tým",
@@ -195,6 +201,7 @@
     "addTourney": "Přidat turnaj"
   },
   "match": {
+    "next": "Další zápas",
     "blockShot": {
       "title": "Uložit výsledek",
       "error": "Výsledek nelze uložit.<br/>Zápas musí být rozhodnut v samostatných nájezdech.<br/>Vyberte vítěze."
