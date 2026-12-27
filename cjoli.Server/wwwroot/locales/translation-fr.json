@@ -11,11 +11,13 @@
     "cs": "Tchèque"
   },
   "user": {
+    "favorite": "Équipe favorite",
     "guest": "Invité",
     "favoriteSaved": "Équipe favorite sauvegardée",
     "favoriteRemoved": "Équipe favorite retirée"
   },
   "menu": {
+    "chat": "Chat",
     "home": "Accueil",
     "ranking": "Classement",
     "login": "Connexion",
@@ -53,6 +55,9 @@
     "notAuthorize": "Utilisateur non autorisé"
   },
   "button": {
+    "previous": "Précédent",
+    "next": "Suivant",
+    "delete": "Supprimer",
     "submit": "Envoyer",
     "cancel": "Annuler",
     "close": "Fermer",
@@ -164,6 +169,7 @@
   },
   "message": "Message",
   "rank": {
+    "details": "Détails",
     "title": "Classement",
     "ranking": "Classement",
     "team": "Équipe",
@@ -197,6 +203,7 @@
     "addTourney": "Ajouter un Tournoi"
   },
   "match": {
+    "next": "Prochain match",
     "blockShot": {
       "title": "Sauvegarder le score",
       "error": "Impossible d'enregistrer le score.<br/>Le match doit se terminer par une séance de tirs au but.<br/>Veuillez indiquer un vainqueur."

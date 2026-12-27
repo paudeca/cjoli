@@ -143,7 +143,7 @@ const TeamTime = () => {
   } = {
     datasets: defintions.map((def) => ({
       label: def.label,
-      data: (ranking?.history || {})[parseInt(teamId!)].map((s) => ({
+      data: (ranking?.history?.[parseInt(teamId!)] ?? []).map((s) => ({
         x: !isMobile ? s.time : def.value(s),
         y: !isMobile ? def.value(s) : s.time,
       })),

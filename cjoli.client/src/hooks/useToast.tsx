@@ -1,10 +1,12 @@
-import React from "react";
-import { ToastContext } from "../contexts/ToastContext";
+import { toast } from "@heroui/react";
+import { useCallback } from "react";
 
 export const useToast = () => {
-  const ctx = React.useContext(ToastContext);
-  if (!ctx) {
-    throw new Error("useToast has to be used within <ToastProvider>");
-  }
-  return ctx;
+  const showToast = useCallback(
+    (type: "danger" | "success", message: string) => {
+      toast[type](message);
+    },
+    [],
+  );
+  return { showToast };
 };

@@ -1,0 +1,90 @@
+@import "tailwindcss";
+@import "@heroui/styles";
+
+/* --cj-* are set by useTeamTheme from the colors of the favorite team */
+@theme inline {
+  --color-team: var(--cj-primary);
+  --color-team-secondary: var(--cj-secondary);
+  --color-team-secondary-foreground: var(--cj-secondary-foreground);
+  --color-team-title: var(--cj-title);
+}
+
+:root {
+  --cj-primary: #2b2937f2;
+  --cj-secondary: #952721;
+  --cj-secondary-foreground: white;
+  --cj-title: #952721;
+}
+
+@layer base {
+  body {
+    background-color: var(--cj-primary);
+    color: var(--foreground);
+  }
+  input::placeholder {
+    opacity: 0.5;
+  }
+}
+
+@layer base {
+  /* React 19 ignores the defaultProps of react-bootstrap-icons */
+  .bi:not([width]) {
+    width: 1em;
+    height: 1em;
+  }
+  .bi:not([fill]) {
+    fill: currentColor;
+  }
+}
+
+@layer components {
+  .cj-table {
+    @apply w-full border-collapse text-center;
+  }
+  .cj-table th,
+  .cj-table td {
+    @apply border border-separator px-1 py-2;
+  }
+  .cj-table tbody tr:nth-child(even) {
+    @apply bg-surface-secondary;
+  }
+  .cj-table .cj-focus {
+    @apply bg-team-secondary font-bold text-team-secondary-foreground;
+  }
+
+  .cj-progress {
+    height: 4px;
+    width: 100%;
+    --c: no-repeat linear-gradient(#6100ee 0 0);
+    background: var(--c), var(--c), #d7b8fc;
+    background-size: 60% 100%;
+    animation: cj-progress 3s infinite;
+  }
+
+  /* badges follow the large text of the fullcast screen */
+  .cj-xl .chip {
+    @apply mx-2 h-auto rounded-xl px-3 text-2xl;
+  }
+
+  .cj-select {
+    @apply h-11 w-full rounded-lg border border-gray-400 bg-white px-3 text-base md:h-10;
+  }
+}
+
+@keyframes cj-progress {
+  0% {
+    background-position:
+      -150% 0,
+      -150% 0;
+  }
+  66% {
+    background-position:
+      250% 0,
+      -150% 0;
+  }
+  100% {
+    background-position:
+      250% 0,
+      250% 0;
+  }
+}

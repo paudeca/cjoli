@@ -1,6 +1,6 @@
-import { Button, Card, Col, Container, Row } from "react-bootstrap";
-import CJoliCard from "../components/CJoliCard";
-import CJoliStack from "../components/CJoliStack";
+import { Button } from "@heroui/react";
+import CJoliCard, { CJoliTitle } from "../components/CJoliCard";
+import CJoliSection from "../components/CJoliSection";
 import { useCJoli } from "../hooks/useCJoli";
 import dayjs from "dayjs";
 import { Clock, ClockHistory, PlusLg } from "react-bootstrap-icons";
@@ -12,76 +12,9 @@ import { useUser } from "../hooks/useUser";
 import AddItemModal from "../modals/AddItemModal";
 import { useModal } from "../hooks/useModal";
 import { useMutation, useQuery } from "@tanstack/react-query";
-import styled from "@emotion/styled";
 import { useApi } from "../hooks/useApi";
 import * as cjoliService from "../services/cjoliService";
 import { useServer } from "../hooks/useServer";
-
-const MySpinner = styled("div")`
-  width: 18px;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: radial-gradient(farthest-side, #ed303c 94%, #0000),
-    radial-gradient(farthest-side, #3b8183 94%, #0000),
-    radial-gradient(farthest-side, #fad089 94%, #0000),
-    radial-gradient(farthest-side, #ff9c5b 94%, #0000), #ed303c;
-  background-size: 105% 105%;
-  background-repeat: no-repeat;
-  animation: l5 2s infinite;
-  @keyframes l5 {
-    0% {
-      background-position:
-        50% -50px,
-        -40px 50%,
-        50% calc(100% + 50px),
-        calc(100% + 50px) 50%;
-    }
-    20%,
-    25% {
-      background-position:
-        50% -50px,
-        -50px 50%,
-        50% calc(100% + 50px),
-        50% 50%;
-    }
-    45%,
-    50% {
-      background-position:
-        50% -50px,
-        -50px 50%,
-        50% 50%,
-        50% 50%;
-    }
-    75%,
-    75% {
-      background-position:
-        50% -50px,
-        50% 50%,
-        50% 50%,
-        50% 50%;
-    }
-    95%,
-    100% {
-      background-position:
-        50% 50%,
-        50% 50%,
-        50% 50%,
-        50% 50%;
-    }
-  }
-`;
-
-const Title = ({ title, icon }: { title: string; icon: React.ReactNode }) => {
-  return (
-    <h4
-      className="display-4"
-      style={{ fontSize: 24, display: "flex", alignItems: "baseline" }}
-    >
-      <span className="mx-1">{icon}</span>
-      {title}
-    </h4>
-  );
-};
 
 const SelectPage = () => {
   const { tourneys, loadTeams } = useCJoli("welcome");
@@ -122,19 +55,19 @@ const SelectPage = () => {
       {
         type: "live",
         title: t("select.live", "Live"),
-        icon: <MySpinner />,
+        icon: <span className="size-3 animate-pulse rounded-full bg-red-600" />,
         tourneys: [],
       },
       {
         type: "coming",
         title: t("select.coming", "Coming..."),
-        icon: <Clock size="1rem" className="mb-2" />,
+        icon: <Clock size="1rem" />,
         tourneys: [],
       },
       {
         type: "past",
         title: t("select.past", "Past"),
-        icon: <ClockHistory size="1rem" className="mb-2" />,
+        icon: <ClockHistory size="1rem" />,
         tourneys: [],
       },
     ];
@@ -150,44 +83,34 @@ const SelectPage = () => {
   groups[1].tourneys.sort((a, b) => (a.startTime < b.startTime ? -1 : 1));
 
   return (
-    <CJoliStack gap={0} className="col-md-8 mx-auto mt-5">
-      <div className="p-2">
-        <CJoliCard>
-          <Card.Body>
-            <Container>
-              {groups
-                .filter((group) => group.tourneys.length > 0)
-                .map((group, i) => (
-                  <React.Fragment key={i}>
-                    <Title title={group.title} icon={group.icon} />
-                    <Row>
-                      {group.tourneys.map((tourney) => (
-                        <TourneyCard
-                          key={tourney.id}
-                          tourney={tourney}
-                          isLive={group.type != "live"}
-                        />
-                      ))}
-                    </Row>
-                  </React.Fragment>
+    <CJoliSection>
+      <CJoliCard className="flex flex-col gap-6 p-3 md:p-4">
+        {groups
+          .filter((group) => group.tourneys.length > 0)
+          .map((group) => (
+            <div key={group.type}>
+              <CJoliTitle className="mb-3">
+                {group.icon}
+                {group.title}
+              </CJoliTitle>
+              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                {group.tourneys.map((tourney) => (
+                  <TourneyCard
+                    key={tourney.id}
+                    tourney={tourney}
+                    isLive={group.type != "live"}
+                  />
                 ))}
-              {isRootAdmin && (
-                <Row>
-                  <Col>
-                    <Button
-                      variant="primary"
-                      onClick={() => showAddTourney(true)}
-                    >
-                      <PlusLg />{" "}
-                      <Trans i18nKey="button.newTourney">New Tourney</Trans>
-                    </Button>
-                  </Col>
-                </Row>
-              )}
-            </Container>
-          </Card.Body>
-        </CJoliCard>
-      </div>
+              </div>
+            </div>
+          ))}
+        {isRootAdmin && (
+          <Button onPress={() => showAddTourney(true)}>
+            <PlusLg />
+            <Trans i18nKey="button.newTourney">New Tourney</Trans>
+          </Button>
+        )}
+      </CJoliCard>
       <AddItemModal
         id="addTourney"
         title={t("select.addTourney", "Add Tourney")}
@@ -197,7 +120,7 @@ const SelectPage = () => {
           return true;
         }}
       />
-    </CJoliStack>
+    </CJoliSection>
   );
 };
 

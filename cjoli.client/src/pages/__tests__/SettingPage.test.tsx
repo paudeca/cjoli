@@ -1,9 +1,11 @@
 /* eslint-disable max-lines */
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { toast } from "@heroui/react";
 import {
   createMatch,
   createPosition,
   createRank,
+  createRanking,
   createTeam,
   createTourney,
   mockDelete,
@@ -19,6 +21,7 @@ import {
 } from "../../__tests__/testUtils";
 import SettingPage from "../SettingPage";
 import { act, fireEvent, screen } from "@testing-library/react";
+import axios from "axios";
 import { Route, Routes } from "react-router-dom";
 import MainPage from "../MainPage";
 import { Tourney } from "../../models";
@@ -136,8 +139,14 @@ const render = async ({
   };
 };
 
-const deleteItem = async (path: string, name: string, btn: string) => {
-  const tourney = createTourney({
+// the positions, matches and ranks are rendered when they are open
+const openItems = () =>
+  screen
+    .queryAllByRole("button", { expanded: false })
+    .forEach((b) => fireEvent.click(b));
+
+const createFullTourney = () =>
+  createTourney({
     id: 1,
     teams: [createTeam({ id: TEAM_ID })],
     phases: [
@@ -149,7 +158,10 @@ const deleteItem = async (path: string, name: string, btn: string) => {
             id: SQUAD_ID,
             name: "squad1",
             positions: [createPosition({ id: POSITION_ID, teamId: TEAM_ID })],
-            matches: [createMatch({ id: MATCH_ID })],
+            matches: [
+              createMatch({ id: MATCH_ID, time: "2026-12-27T10:00" }),
+              createMatch({ id: 2, time: "2026-12-26T10:00" }),
+            ],
             order: 0,
             type: "Ranking",
             isBracket: false,
@@ -162,23 +174,31 @@ const deleteItem = async (path: string, name: string, btn: string) => {
     ranks: [createRank({ id: RANK_ID })],
   });
 
+const deleteItem = async (path: string, name: string, btn: string) => {
   const { yes } = await render({
-    tourney,
+    tourney: createFullTourney(),
     del: {
       path,
       name,
     },
   });
 
+  openItems();
   await yes(btn);
 };
 
+beforeEach(async () => {
+  vi.resetAllMocks();
+  reset();
+  toast.clear();
+  // a closed toast stays during its animation
+  await vi.waitFor(() =>
+    expect(toast.getQueue().visibleToasts).toHaveLength(0),
+  );
+});
+
 // eslint-disable-next-line max-lines-per-function
 describe("SettingPage", () => {
-  beforeEach(() => {
-    vi.resetAllMocks();
-    reset();
-  });
   it("render", async () => {
     mockGetRanking(UID);
     await renderPageWithRoute(UID, <SettingPage />);
@@ -393,7 +413,8 @@ describe("SettingPage", () => {
 
   it("deleteMatch", async () => {
     await deleteItem(
-      `tourney/${UID}/phases/${PHASE_ID}/squads/${SQUAD_ID}/matches/${MATCH_ID}`,
+      // the oldest match is the first one
+      `tourney/${UID}/phases/${PHASE_ID}/squads/${SQUAD_ID}/matches/2`,
       "removeMatch",
       "deleteMatch",
     );
@@ -404,6 +425,73 @@ describe("SettingPage", () => {
       `tourney/${UID}/ranks/${RANK_ID}`,
       "removeRank",
       "deleteRank",
+    );
+  });
+});
+
+describe("SettingPage data", () => {
+  it("keeps the values of a closed match", async () => {
+    const { save } = await render({
+      tourney: createFullTourney(),
+      check: (tourney) => {
+        const { matches } = tourney.phases[0].squads[0];
+        expect(matches.map((m) => m.location)).toEqual([undefined, "Rink"]);
+        return tourney;
+      },
+    });
+    const match = screen.getByText(/2026-12-26/);
+    fireEvent.click(match);
+    fireEvent.change(screen.getByLabelText("Location"), {
+      target: { value: "Rink" },
+    });
+    fireEvent.click(match);
+    expect(screen.queryByLabelText("Location")).toBeNull();
+    fireEvent.click(match);
+    expect(screen.getByLabelText<HTMLInputElement>("Location").value).toBe(
+      "Rink",
+    );
+    fireEvent.click(match);
+    await save();
+  });
+
+  it("never saves a rank without position", async () => {
+    const tourney = createFullTourney();
+    tourney.ranks[0] = { ...tourney.ranks[0], order: 1, phaseId: 0, value: 4 };
+    const { save } = await render({
+      tourney,
+      check: (tourney) => {
+        expect(tourney.ranks[0]).toMatchObject({
+          phaseId: PHASE_ID,
+          squadId: SQUAD_ID,
+          value: 1,
+        });
+        return tourney;
+      },
+    });
+    fireEvent.click(screen.getByText(/^1 - /));
+    for (const [label, option] of [
+      ["Phase", "phase1"],
+      ["Squad", "squad1"],
+    ]) {
+      fireEvent.keyDown(screen.getByLabelText(label), { key: "ArrowDown" });
+      fireEvent.click(screen.getByRole("option", { name: option }));
+    }
+    await save();
+  });
+
+  it("does not save the tourney with a team", async () => {
+    await render({
+      tourney: createFullTourney(),
+      del: { path: "unused", name: "unused" },
+    });
+    const post = vi.mocked(axios.post);
+    post.mockResolvedValue({ data: createRanking({}) });
+    fireEvent.click(screen.getByText(TEAM));
+    await act(async () => {
+      fireEvent.submit(screen.getByText("Submit"));
+    });
+    expect(post.mock.calls.map(([url]) => url)).not.toContainEqual(
+      expect.stringMatching(/tourney$/),
     );
   });
 });

@@ -11,11 +11,13 @@
     "cs": "Tsjechisch"
   },
   "user": {
+    "favorite": "Favoriete team",
     "guest": "Gast",
     "favoriteSaved": "Favoriet team opgeslagen",
     "favoriteRemoved": "Favoriet team verwijderd"
   },
   "menu": {
+    "chat": "Chat",
     "home": "Startpagina",
     "ranking": "Stand",
     "login": "Inloggen",
@@ -53,6 +55,9 @@
     "notAuthorize": "Gebruiker niet geautoriseerd"
   },
   "button": {
+    "previous": "Vorige",
+    "next": "Volgende",
+    "delete": "Verwijderen",
     "submit": "Bevestigen",
     "cancel": "Annuleren",
     "close": "Sluiten",
@@ -163,6 +168,7 @@
   },
   "message": "Bericht",
   "rank": {
+    "details": "Details",
     "title": "Stand",
     "ranking": "Stand",
     "team": "Team",
@@ -195,6 +201,7 @@
     "addTourney": "Toernooi toevoegen"
   },
   "match": {
+    "next": "Volgende wedstrijd",
     "blockShot": {
       "title": "Eindscore opslaan",
       "error": "De score kan niet worden opgeslagen.<br/>De wedstrijd moet worden beslist via een strafschoppenserie.<br/>Selecteer een winnaar."

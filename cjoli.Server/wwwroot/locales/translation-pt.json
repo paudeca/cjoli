@@ -11,11 +11,13 @@
     "cs": "Tcheco"
   },
   "user": {
+    "favorite": "Equipa favorita",
     "guest": "Convidado",
     "favoriteSaved": "Equipe favorita salva",
     "favoriteRemoved": "Equipe favorita removida"
   },
   "menu": {
+    "chat": "Chat",
     "home": "Início",
     "ranking": "Classificação",
     "login": "Entrar",
@@ -53,6 +55,9 @@
     "notAuthorize": "Usuário não autorizado"
   },
   "button": {
+    "previous": "Anterior",
+    "next": "Próximo",
+    "delete": "Eliminar",
     "submit": "Confirmar",
     "cancel": "Cancelar",
     "close": "Fechar",
@@ -163,6 +168,7 @@
   },
   "message": "Mensagem",
   "rank": {
+    "details": "Detalhes",
     "title": "Classificação",
     "ranking": "Classificação",
     "team": "Equipe",
@@ -195,6 +201,7 @@
     "addTourney": "Adicionar torneio"
   },
   "match": {
+    "next": "Próximo jogo",
     "blockShot": {
       "title": "Salvar resultado final",
       "error": "O resultado não pode ser salvo.<br/>A partida deve ser decidida em disputa de pênaltis.<br/>Selecione um vencedor."

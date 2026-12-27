@@ -1,33 +1,21 @@
-import { Card, Table } from "react-bootstrap";
 import { Match, Phase, Score, Squad } from "../../../models";
 import SimulationIcon from "../../../components/SimulationIcon";
 import CJoliTooltip from "../../../components/CJoliTooltip";
 import { Trans, useTranslation } from "react-i18next";
-import { Fragment, useCallback } from "react";
 import { useCJoli } from "../../../hooks/useCJoli";
 import { useNavigate, useParams } from "react-router-dom";
-import styled from "@emotion/styled";
 import {
   ArrowLeftSquareFill,
   ArrowRightSquareFill,
 } from "react-bootstrap-icons";
-import { bgSecondary, zoomIcon } from "../../../styles";
-import useUid from "../../../hooks/useUid";
+import useUid, { usePath } from "../../../hooks/useUid";
 import useScreenSize from "../../../hooks/useScreenSize";
 import * as cjoliService from "../../../services/cjoliService";
 import RankTableScore from "./RankTableScore";
-import { useServer } from "../../../hooks/useServer";
 import { useUser } from "../../../hooks/useUser";
-
-const MyTh = styled("th")`
-  ${bgSecondary}
-`;
-
-const MyArrowRightSquareFill = styled(ArrowRightSquareFill)`
-  ${zoomIcon}
-`;
-const MyArrowLeftSquareFill =
-  MyArrowRightSquareFill.withComponent(ArrowLeftSquareFill);
+import { CJoliTitle } from "../../../components/CJoliCard";
+import IconButton from "../../../components/IconButton";
+import { MOBILE_STATS, useStats } from "./stats";
 
 interface RankTableSquadProps {
   phase: Phase;
@@ -41,165 +29,92 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
   const { squadId } = useParams();
   const navigate = useNavigate();
   const uid = useUid();
-  const { path } = useServer();
+  const path = usePath();
   const { isMobile } = useScreenSize();
   const { t } = useTranslation();
   const { userConfig } = useUser();
-
-  let datas: Score[];
-  let matches: Match[];
-  if (squad) {
-    const scores = ranking?.scores.scoreSquads.find(
-      (s) => s.squadId == squad.id
-    );
-    datas = scores ? scores.scores : [];
-    matches = squad.matches;
-  } else {
-    datas = ranking?.scores.scorePhases[phase.id] ?? [];
-    matches = phase.squads.reduce<Match[]>(
-      (acc, s) => [...acc, ...s.matches],
-      []
-    );
-  }
-  const userMatches = matches
-    .filter((m) => m.userMatch && !m.done && userConfig.useCustomEstimate)
-    .map((m) => m.userMatch!.id);
-  const hasSimulation = userMatches.length > 0;
-
-  const handleRemove = useCallback(
-    (ids: number[]) => async () => {
-      const ranking = await cjoliService.clearSimulations(uid, ids);
-      loadRanking(ranking);
-    },
-    [loadRanking, uid]
+  const stats = useStats(tourney).filter((s) =>
+    isMobile ? MOBILE_STATS.includes(s.key) : !isXl || !s.hideXl,
   );
 
   if (!tourney) {
-    return <Fragment />;
+    return null;
   }
 
+  const datas: Score[] =
+    (squad
+      ? ranking?.scores.scoreSquads.find((s) => s.squadId == squad.id)?.scores
+      : ranking?.scores.scorePhases[phase.id]) ?? [];
+  const matches: Match[] =
+    squad?.matches ?? phase.squads.flatMap((s) => s.matches);
+  const userMatches = matches
+    .filter((m) => m.userMatch && !m.done && userConfig.useCustomEstimate)
+    .map((m) => m.userMatch!.id);
+
+  const name = squad?.name ?? phase.name;
+  const { padding } = classNamesCast;
+
   return (
-    <Card.Body>
-      <Card.Title>
+    <div className="p-2 md:p-4">
+      <CJoliTitle className="mb-2">
         {squadId && !isCastPage && (
-          <MyArrowLeftSquareFill
-            role="button"
-            className="mx-2"
-            size={26}
+          <IconButton
+            label={t("button.back", "Back")}
             onClick={() => navigate(`${path}phase/${phase.id}`)}
-          />
+          >
+            <ArrowLeftSquareFill size={24} />
+          </IconButton>
         )}
-        <span className={classNamesCast.title}>
-          {squad ? squad.name : phase.name}
-        </span>
+        <span className={classNamesCast.title}>{name}</span>
         <SimulationIcon
-          show={hasSimulation}
-          title={`${t("rank.simulation", "Simulation")} - ${squad?.name ?? phase.name}`}
-          onRemove={handleRemove(userMatches)}
+          show={userMatches.length > 0}
+          title={`${t("rank.simulation", "Simulation")} - ${name}`}
+          onRemove={async () =>
+            loadRanking(await cjoliService.clearSimulations(uid, userMatches))
+          }
         />
         {!isCastPage && squad && !squadId && squads.length > 1 && (
-          <MyArrowRightSquareFill
-            role="button"
-            className="mx-2"
-            size={26}
+          <IconButton
+            label={name}
             onClick={() =>
               navigate(`${path}phase/${phase.id}/squad/${squad.id}`)
             }
-          />
+          >
+            <ArrowRightSquareFill size={24} />
+          </IconButton>
         )}
-      </Card.Title>
-      <Table
-        striped
-        bordered
-        hover
-        size="sm"
-        style={{ textAlign: "center" }}
-        className={classNamesCast.table}
+      </CJoliTitle>
+      <table
+        className={`cj-table ${isMobile ? "table-fixed" : ""} ${classNamesCast.table ?? ""}`}
       >
         <thead>
           <tr>
-            <th rowSpan={isMobile ? 2 : 1} className={classNamesCast.padding}>
-              #
-            </th>
-            <th
-              colSpan={isMobile ? 8 : 1}
-              className={`${classNamesCast.padding} w-50`}
-            >
+            <th className={`w-9 ${padding ?? ""}`}>#</th>
+            <th className={isMobile ? "" : `w-1/2 ${padding ?? ""}`}>
               <Trans i18nKey="rank.team">Team</Trans>
             </th>
-            <MyTh rowSpan={isMobile ? 2 : 1} className={classNamesCast.padding}>
+            <th className={`cj-focus w-11 ${padding ?? ""}`}>
               <CJoliTooltip info={t("rank.total", "Points")}>PTS</CJoliTooltip>
-            </MyTh>
-            {!isMobile && (
-              <>
-                <th className={classNamesCast.padding}>
-                  <CJoliTooltip info={t("rank.game", "Games played")}>
-                    PJ
-                  </CJoliTooltip>
-                </th>
-                <th className={classNamesCast.padding}>
-                  <CJoliTooltip info={t("rank.win", "Victories")}>
-                    V
-                  </CJoliTooltip>
-                </th>
-                <th className={classNamesCast.padding}>
-                  <CJoliTooltip info={t("rank.neutral", "Drawn games")}>
-                    N
-                  </CJoliTooltip>
-                </th>
-                <th className={classNamesCast.padding}>
-                  <CJoliTooltip info={t("rank.loss", "Defeats")}>
-                    D
-                  </CJoliTooltip>
-                </th>
-                <th className={classNamesCast.padding}>
-                  <CJoliTooltip info={t("rank.goalFor", "Goals for")}>
-                    BP
-                  </CJoliTooltip>
-                </th>
-                <th className={classNamesCast.padding}>
-                  <CJoliTooltip info={t("rank.goalAgainst", "Goals against")}>
-                    BC
-                  </CJoliTooltip>
-                </th>
-                {!isXl && (
-                  <>
-                    <th className={classNamesCast.padding}>
-                      <CJoliTooltip info={t("rank.shutOut", "ShutOut")}>
-                        BL
-                      </CJoliTooltip>
-                    </th>
-                    {tourney.config?.hasPenalty && (
-                      <th className={classNamesCast.padding}>
-                        <CJoliTooltip info={t("rank.penalty", "Penalty")}>
-                          P
-                        </CJoliTooltip>
-                      </th>
-                    )}
-                    <th className={classNamesCast.padding}>
-                      <CJoliTooltip info={t("rank.goalDiff", "Goal average")}>
-                        +/-
-                      </CJoliTooltip>
-                    </th>
-                  </>
-                )}
-              </>
-            )}
+            </th>
+            {stats.map((s) => (
+              <th key={s.key} className={`w-10 ${padding ?? ""}`}>
+                <CJoliTooltip info={s.info}>{s.label}</CJoliTooltip>
+              </th>
+            ))}
           </tr>
         </thead>
         <tbody>
-          {datas.map((score, index) => (
+          {datas.map((score) => (
             <RankTableScore
-              key={index}
+              key={score.positionId}
               score={score}
-              tourney={tourney}
               phase={phase}
               squad={squad}
             />
           ))}
         </tbody>
-      </Table>
-    </Card.Body>
+      </table>
+    </div>
   );
 };
 

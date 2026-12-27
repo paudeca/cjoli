@@ -1,23 +1,11 @@
-import {
-  Fade,
-  Modal,
-  Form,
-  Button,
-  ProgressBar,
-  Spinner,
-} from "react-bootstrap";
-import {
-  useForm,
-  SubmitHandler,
-  FieldValues,
-  Path,
-  PathValue,
-} from "react-hook-form";
+import { Button, Input, Label, Modal } from "@heroui/react";
+import { useForm, SubmitHandler, FieldValues, Path } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useModal } from "../hooks/useModal";
 import { Trans, useTranslation } from "react-i18next";
 import CreatableSelect from "react-select/creatable";
 import Select, { SingleValue } from "react-select";
+import BaseModal from "../modals/BaseModal";
 
 export interface Field<T extends FieldValues> {
   id: Path<T>;
@@ -70,9 +58,19 @@ const CJoliModal = <T extends FieldValues>({
   const [running, setRunning] = useState(false);
 
   const focusField = fields.find((f) => f.autoFocus);
+  const focusId = focusField?.id;
   useEffect(() => {
-    focusField && show && setFocus(focusField.id);
-  }, [focusField, show, setFocus]);
+    focusId && show && setFocus(focusId);
+  }, [focusId, show, setFocus]);
+
+  useEffect(() => {
+    if (show) {
+      fields.forEach((f) => resetField(f.id));
+      setRunning(false);
+    }
+    // only when the modal opens
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [show]);
 
   const submit: SubmitHandler<T> = async (data) => {
     setRunning(true);
@@ -83,33 +81,32 @@ const CJoliModal = <T extends FieldValues>({
     setRunning(false);
   };
 
+  const registerField = (f: Field<T>) =>
+    register(f.id, {
+      required: f.required ? t("error.required", { field: f.label }) : false,
+      validate: (value) =>
+        f.validate && watch(f.validate) !== value
+          ? t("error.invalid", { field: f.label })
+          : undefined,
+    });
+
   const createInput = (f: Field<T>) => {
     switch (f.type) {
       case "select": {
         const onChange = (
-          v: SingleValue<{ label: string; value: string | number }>
+          v: SingleValue<{ label: string; value: string | number }>,
         ) => {
-          const value = v?.value as PathValue<T, Path<T>>;
-          setValue(f.id, value);
-          f.onChange && f.onChange(value);
+          setValue(f.id, v?.value as Parameters<typeof setValue>[1]);
+          f.onChange && f.onChange(v?.value as string | undefined);
         };
-        return f.creatable ? (
-          <CreatableSelect
+        const SelectType = f.creatable ? CreatableSelect : Select;
+        return (
+          <SelectType
             options={f.options}
             onChange={onChange}
             isClearable
             defaultValue={f.options?.find(
-              (o) => values && o.value == values[f.id]
-            )}
-            aria-label={f.label}
-          />
-        ) : (
-          <Select
-            options={f.options}
-            onChange={onChange}
-            isClearable
-            defaultValue={f.options?.find(
-              (o) => values && o.value == values[f.id]
+              (o) => values && o.value == values[f.id],
             )}
             aria-label={f.label}
           />
@@ -117,93 +114,73 @@ const CJoliModal = <T extends FieldValues>({
       }
       case "switch":
         return (
-          <Form.Check
-            type="switch"
-            label={f.label}
-            {...register(f.id, {
-              required: f.required
-                ? t("error.required", { field: f.label })
-                : false,
-              validate: (value) =>
-                f.validate && watch(f.validate) !== value
-                  ? t("error.invalid", { field: f.label })
-                  : undefined,
-            })}
-            className={`${errors[f.id] ? "is-invalid" : ""}`}
+          <input
+            id={f.id}
+            type="checkbox"
+            role="switch"
+            className="size-6 accent-accent"
+            {...registerField(f)}
           />
         );
       default:
         return (
-          <Form.Control
+          <Input
+            id={f.id}
             type={f.type}
             data-testid={f.testId}
-            autoFocus={f.autoFocus}
-            {...register(f.id, {
-              required: f.required
-                ? t("error.required", { field: f.label })
-                : false,
-              validate: (value) =>
-                f.validate && watch(f.validate) !== value
-                  ? t("error.invalid", { field: f.label })
-                  : undefined,
-            })}
-            className={`${errors[f.id] ? "is-invalid" : ""}`}
+            aria-invalid={!!errors[f.id]}
+            variant="secondary"
+            className="text-base"
+            {...registerField(f)}
           />
         );
     }
   };
 
   return (
-    <Modal
+    <BaseModal
       show={show}
-      onHide={() => setShow(false)}
-      backdrop="static"
-      keyboard={false}
-      centered
-      style={{ color: "black" }}
-      onShow={() => {
-        fields.map((f) => resetField(f.id));
-        setRunning(false);
-      }}
+      onClose={() => setShow(false)}
+      title={title}
+      isStatic
     >
-      <Form onSubmit={handleSubmit(submit)}>
-        <Modal.Header closeButton>
-          <Modal.Title>{title}</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
+      <form
+        onSubmit={(e) => {
+          // React also sends the event to a form around the modal
+          e.stopPropagation();
+          return handleSubmit(submit)(e);
+        }}
+      >
+        <Modal.Body className="flex flex-col gap-4 overflow-visible">
           {fields.map((f) => (
-            <Form.Group key={f.id} className="mb-3" controlId={f.id as string}>
-              <Form.Label>{f.label}</Form.Label>
+            <div
+              key={f.id}
+              className={
+                f.type == "switch"
+                  ? "flex flex-row-reverse items-center justify-end gap-2"
+                  : "flex flex-col gap-1"
+              }
+            >
+              <Label htmlFor={f.id}>{f.label}</Label>
               {createInput(f)}
-              <Form.Control.Feedback type="invalid">
-                {errors[f.id]?.message as string}
-              </Form.Control.Feedback>
-            </Form.Group>
+              {errors[f.id] && (
+                <span role="alert" className="text-sm text-danger">
+                  {errors[f.id]?.message as string}
+                </span>
+              )}
+            </div>
           ))}
-          <Fade in={running}>
-            <ProgressBar now={100} animated />
-          </Fade>
         </Modal.Body>
         <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShow(false)}>
+          <Button variant="tertiary" onPress={() => setShow(false)}>
             <Trans i18nKey="button.cancel">Cancel</Trans>
           </Button>
-          <Button type="submit" variant="primary" disabled={running}>
+          <Button type="submit" isPending={running}>
             <Trans i18nKey="button.submit">Submit</Trans>
-            {running && (
-              <Spinner
-                as="span"
-                animation="border"
-                size="sm"
-                role="status"
-                aria-hidden="true"
-                className="mx-2"
-              />
-            )}
           </Button>
         </Modal.Footer>
-      </Form>
-    </Modal>
+      </form>
+    </BaseModal>
   );
 };
 

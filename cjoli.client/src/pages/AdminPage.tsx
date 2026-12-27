@@ -1,20 +1,12 @@
-import {
-  Accordion,
-  Button,
-  Card,
-  Col,
-  Container,
-  Form,
-  Row,
-  Stack,
-} from "react-bootstrap";
-import CJoliStack from "../components/CJoliStack";
-import CJoliCard from "../components/CJoliCard";
+import { Button } from "@heroui/react";
+import CJoliSection from "../components/CJoliSection";
+import Collapsible from "../components/Collapsible";
+import CJoliCard, { CJoliTitle } from "../components/CJoliCard";
 import { useApi } from "../hooks/useApi";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import Loading from "../components/Loading";
 import { useCJoli } from "../hooks/useCJoli";
-import Select, { MultiValue } from "react-select";
+import Select from "react-select";
 import { useState } from "react";
 import { User } from "../models";
 import { useToast } from "../hooks/useToast";
@@ -37,76 +29,52 @@ const AdminPage = () => {
       onSuccess: () => {
         showToast("success", "User config saved");
       },
-    })
+    }),
   );
 
   const options = tourneys?.map((t) => ({ label: t.name, value: t.id }));
 
-  const onChange =
-    (u: User) => (val: MultiValue<{ label: string; value: number }>) => {
-      const values = val.map((v) => v.value);
-      setDatas({ ...datas, [u.id]: values });
-    };
-
   return (
     <Loading ready={!isLoading}>
-      <Container>
-        <Card>
-          <Row>
-            <Col xs={12} className="p-5">
-              <CJoliStack gap={0} className="col-md-8 mx-auto mt-5">
-                <div className="p-2">
-                  <CJoliCard>
-                    <Accordion>
-                      {users?.map((u) => {
-                        const adminTourneys = u.configs
-                          ?.filter((c) => c.isAdmin)
-                          .map((c) => c.tourneyId);
-                        const defaultValue = options?.filter((o) =>
-                          adminTourneys?.includes(o.value)
-                        );
-                        return (
-                          <Accordion.Item key={u.id} eventKey={u.login}>
-                            <Accordion.Header>{u.login}</Accordion.Header>
-                            <Accordion.Body>
-                              <Form.Group className="mb-3">
-                                <Form.Label>Admin in Tourneys</Form.Label>
-                                <Select
-                                  isMulti
-                                  options={options}
-                                  defaultValue={defaultValue}
-                                  onChange={onChange(u)}
-                                />
-                              </Form.Group>
-                              <Stack direction="horizontal" gap={3}>
-                                <Button
-                                  onClick={() => {
-                                    saveAdmins({
-                                      user: u,
-                                      admins: datas[u.id] || adminTourneys,
-                                    });
-                                  }}
-                                >
-                                  Save
-                                </Button>
-                                <Button
-                                  variant="danger"
-                                  onClick={() => showConfirmDeleteUser(true, u)}
-                                >
-                                  Delete User
-                                </Button>
-                              </Stack>
-                            </Accordion.Body>
-                          </Accordion.Item>
-                        );
-                      })}
-                    </Accordion>
-                  </CJoliCard>
+      <CJoliSection>
+        <CJoliCard className="flex flex-col gap-2 p-3 md:p-4">
+          <CJoliTitle>Users</CJoliTitle>
+          {users?.map((u) => {
+            const admins =
+              datas[u.id] ??
+              u.configs?.filter((c) => c.isAdmin).map((c) => c.tourneyId) ??
+              [];
+            return (
+              <Collapsible key={u.id} title={u.login}>
+                <div>
+                  <div className="mb-1 font-medium">Admin in Tourneys</div>
+                  <Select
+                    isMulti
+                    aria-label="Admin in Tourneys"
+                    options={options}
+                    value={options?.filter((o) => admins.includes(o.value))}
+                    onChange={(val) =>
+                      setDatas({ ...datas, [u.id]: val.map((v) => v.value) })
+                    }
+                    // the card hides what overflows
+                    menuPosition="fixed"
+                  />
                 </div>
-              </CJoliStack>
-            </Col>
-          </Row>
-        </Card>
+                <div className="flex justify-between">
+                  <Button onPress={() => saveAdmins({ user: u, admins })}>
+                    Save
+                  </Button>
+                  <Button
+                    variant="danger"
+                    onPress={() => showConfirmDeleteUser(true, u)}
+                  >
+                    Delete User
+                  </Button>
+                </div>
+              </Collapsible>
+            );
+          })}
+        </CJoliCard>
         <ConfirmationModal<User>
           id="confirmDeleteUser"
           title="Delete User"
@@ -115,7 +83,7 @@ const AdminPage = () => {
             `Are you sure you want to remove this user '${user.login}' ?`
           }
         />
-      </Container>
+      </CJoliSection>
     </Loading>
   );
 };

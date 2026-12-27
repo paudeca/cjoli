@@ -22,11 +22,6 @@ export const useUser = () => {
     (user?: User) => dispatch({ type: UserActions.LOAD_USER, payload: user }),
     [dispatch]
   );
-  const setCountUser = useCallback(
-    (count: number) =>
-      dispatch({ type: UserActions.COUNT_USER, payload: count }),
-    [dispatch]
-  );
 
   const handleSaveUserConfig = useCallback(
     async (userConfig: UserConfig) => {
@@ -103,7 +98,6 @@ export const useUser = () => {
     findConfig,
     userConfig,
     loadUser,
-    setCountUser,
     handleSaveUserConfig,
     saveFavoriteTeam,
     saveFilteredTeam,

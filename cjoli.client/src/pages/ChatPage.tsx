@@ -1,25 +1,15 @@
-import { Fragment, useEffect, useRef, useState } from "react";
-import {
-  Container,
-  Card,
-  Row,
-  Col,
-  InputGroup,
-  FormControl,
-  Button,
-  Form,
-  Stack,
-} from "react-bootstrap";
+import { useEffect, useRef, useState } from "react";
+import { Button } from "@heroui/react";
 import { Person, Robot, Send } from "react-bootstrap-icons";
 import { useForm } from "react-hook-form";
 import useWebSocket, { ReadyState } from "react-use-websocket";
 import dayjs from "dayjs";
 import useUid from "../hooks/useUid";
 import { useNavigate } from "react-router-dom";
-import useScreenSize from "../hooks/useScreenSize";
 import { Trans, useTranslation } from "react-i18next";
 import { useUser } from "../hooks/useUser";
-import { animateScroll } from "react-scroll";
+import CJoliCard from "../components/CJoliCard";
+import CJoliSection from "../components/CJoliSection";
 
 interface Message {
   message: string;
@@ -29,10 +19,29 @@ interface Message {
 
 const server = import.meta.env.VITE_API_WS;
 
+const ChatMessage = ({ message: m }: { message: Message }) => {
+  const isUser = m.author == "user";
+  return (
+    <div
+      className={`flex max-w-[90%] gap-2 ${isUser ? "flex-row-reverse self-end" : "self-start"}`}
+    >
+      <div className="flex shrink-0 flex-col items-center text-xs text-gray-600">
+        {isUser ? <Person size={20} /> : <Robot size={20} />}
+        {dayjs(m.time).format("LT")}
+      </div>
+      <div
+        className={`min-w-0 rounded-2xl px-3 py-2 break-words whitespace-pre-line ${isUser ? "bg-team-secondary text-team-secondary-foreground" : "bg-surface-secondary"}`}
+      >
+        {m.message}
+      </div>
+    </div>
+  );
+};
+
 const ChatPage = () => {
   const [messages, setMessages] = useState<Message[]>([]);
   const uid = useUid();
-  const { i18n } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { user } = useUser();
   const params = [
     { key: "lang", value: i18n.resolvedLanguage },
@@ -42,7 +51,7 @@ const ChatPage = () => {
     params
       .filter((p) => p.value)
       .map((p) => `${p.key}=${encodeURI(p.value!)}`)
-      .join("&")
+      .join("&"),
   ).toString()}`;
   const { sendMessage, lastMessage, readyState } = useWebSocket<{
     message: string;
@@ -52,18 +61,22 @@ const ChatPage = () => {
       setMessages((messages) => [
         ...messages,
         {
-          message: lastMessage.data.replaceAll("\n", "<br/>"),
+          message: lastMessage.data,
           author: "bot",
           time: new Date(),
         },
       ]);
-      animateScroll.scrollToBottom();
     }
   }, [lastMessage, setMessages]);
   const { register, handleSubmit, resetField } = useForm<Message>();
   const ref = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-  const { height, isMobile } = useScreenSize();
+
+  useEffect(() => {
+    if (ref.current) {
+      ref.current.scrollTop = ref.current.scrollHeight;
+    }
+  }, [messages]);
 
   const submit = (message: Message) => {
     const msg: Message = { ...message, author: "user", time: new Date() };
@@ -72,128 +85,42 @@ const ChatPage = () => {
     sendMessage(msg.message);
   };
   return (
-    <Container>
-      <Card>
-        <Row>
-          <Col xs={12}>
-            <div className="py-2 px-4 border-bottom d-none d-lg-block">
-              <div className="d-flex align-items-center py-1">
-                <div className="position-relative">
-                  <Robot style={{ fontSize: 40 }} className="mx-2" />
-                </div>
-                <div className="flex-grow-1 pl-3">
-                  <strong>BotAI</strong>
-                </div>
-              </div>
-            </div>
-            <div className="position-relative">
-              <div
-                className="chat-messages p-4"
-                style={{ maxHeight: height - (isMobile ? 220 : 240) }}
-                ref={ref}
-              >
-                {messages.map((m, i) => (
-                  <Fragment key={i}>
-                    {m.author == "user" && (
-                      <div className="chat-message-right pt-1">
-                        <div>
-                          <Person style={{ fontSize: 20 }} className="mx-2" />
-                          <div
-                            className="text-muted small text-nowrap mt-1"
-                            style={{ fontSize: "11px" }}
-                          >
-                            {dayjs(m.time).format("LT")}
-                          </div>
-                        </div>
-                        <div
-                          className="flex-shrink-1 bg-light rounded px-3 mr-3"
-                          style={{ fontSize: "12px" }}
-                          dangerouslySetInnerHTML={{
-                            __html: m.message,
-                          }}
-                        ></div>
-                      </div>
-                    )}
-                    {m.author == "bot" && (
-                      <div className="chat-message-left pt-1">
-                        <div>
-                          <Robot style={{ fontSize: 20 }} className="mx-2" />
-                          <div
-                            className="text-muted small text-nowrap mt-1"
-                            style={{ fontSize: "11px" }}
-                          >
-                            {dayjs(m.time).format("LT")}
-                          </div>
-                        </div>
-                        <div
-                          className="flex-shrink-1 bg-light rounded px-3 ml-3"
-                          style={{ fontSize: "12px" }}
-                          dangerouslySetInnerHTML={{
-                            __html: m.message,
-                          }}
-                        ></div>
-                      </div>
-                    )}
-                  </Fragment>
-                ))}
-              </div>
-            </div>
-            <div className="flex-grow-0 py-3 px-4 border-top">
-              <Form onSubmit={handleSubmit(submit)}>
-                {!isMobile && (
-                  <InputGroup>
-                    <FormControl
-                      {...register("message")}
-                      style={{ fontSize: "12px" }}
-                    />
-                    <Button
-                      type="submit"
-                      variant="primary"
-                      disabled={readyState != ReadyState.OPEN}
-                      className="px-3"
-                    >
-                      <Trans i18nKey="button.send">Send</Trans>{" "}
-                      <Send className="mx-2" />
-                    </Button>
-                    <Button
-                      variant="outline-danger"
-                      onClick={() => navigate(-1)}
-                    >
-                      <Trans i18nKey="button.close">Close</Trans>
-                    </Button>
-                  </InputGroup>
-                )}
-                {isMobile && (
-                  <Stack>
-                    <FormControl
-                      {...register("message")}
-                      style={{ fontSize: "12px" }}
-                    />
-                    <Stack direction="horizontal" className="pt-2">
-                      <Button
-                        variant="outline-danger"
-                        onClick={() => navigate(-1)}
-                      >
-                        <Trans i18nKey="button.close">Close</Trans>
-                      </Button>
-                      <Button
-                        type="submit"
-                        variant="primary"
-                        disabled={readyState != ReadyState.OPEN}
-                        className="px-3 ms-auto"
-                      >
-                        <Trans i18nKey="button.send">Send</Trans>{" "}
-                        <Send className="mx-2" />
-                      </Button>
-                    </Stack>
-                  </Stack>
-                )}
-              </Form>
-            </div>
-          </Col>
-        </Row>
-      </Card>
-    </Container>
+    <CJoliSection className="mb-0">
+      {/* screen height without the header, the menu and the fixed buttons */}
+      <CJoliCard className="flex h-[calc(100dvh-13.5rem)] min-h-72 flex-col md:h-[calc(100dvh-9.5rem)]">
+        <div className="flex items-center gap-2 border-b border-separator px-4 py-2 font-bold">
+          <Robot size={28} />
+          <span>BotAI</span>
+        </div>
+        <div
+          ref={ref}
+          role="log"
+          className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3"
+        >
+          {messages.map((m, i) => (
+            <ChatMessage key={i} message={m} />
+          ))}
+        </div>
+        <form
+          onSubmit={handleSubmit(submit)}
+          className="flex flex-wrap justify-between gap-2 border-t border-separator p-3"
+        >
+          <input
+            {...register("message")}
+            aria-label={t("menu.chat", "Chat")}
+            autoComplete="off"
+            className="h-11 min-w-0 basis-full rounded-full border border-gray-400 px-4 text-base md:h-10 md:flex-1 md:basis-0"
+          />
+          <Button variant="outline" onPress={() => navigate(-1)}>
+            <Trans i18nKey="button.close">Close</Trans>
+          </Button>
+          <Button type="submit" isDisabled={readyState != ReadyState.OPEN}>
+            <Trans i18nKey="button.send">Send</Trans>
+            <Send />
+          </Button>
+        </form>
+      </CJoliCard>
+    </CJoliSection>
   );
 };
 

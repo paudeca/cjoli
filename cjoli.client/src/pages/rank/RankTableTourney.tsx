@@ -1,5 +1,4 @@
 import { useTranslation } from "react-i18next";
-import LeftCenterDiv from "../../components/LeftCenterDiv";
 import TeamName from "../../components/TeamName";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useCallback } from "react";
@@ -43,10 +42,10 @@ const useColumnsTourney = () => {
         const positionId = getRankPosition(rank!);
         const team = findTeam({ positionId });
         return (
-          <LeftCenterDiv>
+          <div className="flex items-center justify-between">
             <TeamName positionId={positionId || 0} defaultName={rank!.name} />
             {team && <ButtonTeam team={team} />}
-          </LeftCenterDiv>
+          </div>
         );
       },
       width: "30%",

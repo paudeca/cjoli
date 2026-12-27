@@ -11,11 +11,13 @@
     "cs": "Checo"
   },
   "user": {
+    "favorite": "Equipo favorito",
     "guest": "Invitado",
     "favoriteSaved": "Equipo favorito guardado",
     "favoriteRemoved": "Equipo favorito eliminado"
   },
   "menu": {
+    "chat": "Chat",
     "home": "Inicio",
     "ranking": "Clasificación",
     "login": "Iniciar sesión",
@@ -53,6 +55,9 @@
     "notAuthorize": "Usuario no autorizado"
   },
   "button": {
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "delete": "Eliminar",
     "submit": "Confirmar",
     "cancel": "Cancelar",
     "close": "Cerrar",
@@ -163,6 +168,7 @@
   },
   "message": "Mensaje",
   "rank": {
+    "details": "Detalles",
     "title": "Clasificación",
     "ranking": "Clasificación",
     "team": "Equipo",
@@ -195,6 +201,7 @@
     "addTourney": "Añadir torneo"
   },
   "match": {
+    "next": "Próximo partido",
     "blockShot": {
       "title": "Guardar resultado final",
       "error": "El resultado no se puede guardar.<br/>El partido debe decidirse en una tanda de penaltis.<br/>Seleccione un ganador."

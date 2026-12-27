@@ -16,4 +16,9 @@ const useUid = () => {
   return getUidDomain() ?? uid!;
 };
 
+export const usePath = () => {
+  const uid = useUid();
+  return getUidDomain() ? "/" : `/${uid}/`;
+};
+
 export default useUid;

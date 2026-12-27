@@ -1,5 +1,5 @@
-import { Badge } from "react-bootstrap";
 import { Dash, Plus } from "react-bootstrap-icons";
+import IconButton from "./IconButton";
 
 interface CounterInputProps {
   count: number;
@@ -7,23 +7,18 @@ interface CounterInputProps {
 }
 const CounterInput = ({ count, onChange }: CounterInputProps) => {
   return (
-    <h5>
-      <Badge pill bg="secondary" className="user-select-none">
-        <Dash
-          onClick={() => {
-            onChange(count > 1 ? count - 1 : 0);
-          }}
-          role="button"
-        />
-        <span className="mx-1">{count}P</span>
-        <Plus
-          onClick={() => {
-            onChange(count + 1);
-          }}
-          role="button"
-        />
-      </Badge>
-    </h5>
+    <span className="inline-flex items-center rounded-full bg-surface-secondary select-none">
+      <IconButton
+        label="-1"
+        onClick={() => onChange(count > 1 ? count - 1 : 0)}
+      >
+        <Dash />
+      </IconButton>
+      <span className="mx-1 font-bold">{count}P</span>
+      <IconButton label="+1" onClick={() => onChange(count + 1)}>
+        <Plus />
+      </IconButton>
+    </span>
   );
 };
 

@@ -128,7 +128,13 @@ describe("MatchesStack", () => {
     });
     await renderPage(<Page phase={phase} />);
     screen.getByTestId("matches");
-    screen.getByTestId("match-4");
+    screen.getByTestId("match-1");
+    // only the opened day is rendered
+    expect(screen.queryByTestId("match-4")).toBeNull();
+    const tomorrow = dayjs().add(1, "day").format("YYYY-MM-DD");
+    fireEvent.click(screen.getByTestId(tomorrow).querySelector("button")!);
+    await screen.findByTestId("match-4");
+    expect(screen.queryByTestId("match-1")).toBeNull();
   });
 
   it("filterSquad", async () => {

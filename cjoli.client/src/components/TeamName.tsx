@@ -1,49 +1,49 @@
 /* eslint-disable complexity */
 import { Star, StarFill } from "react-bootstrap-icons";
 import { useCJoli } from "../hooks/useCJoli";
-import { zoomIcon } from "../styles";
-import styled from "@emotion/styled";
 import { useUser } from "../hooks/useUser";
-import { useTheme } from "@emotion/react";
 import { useParams } from "react-router-dom";
-import { useColor } from "../hooks/useColor";
+import { useTranslation } from "react-i18next";
 import useUid from "../hooks/useUid";
 import { Team } from "../models";
+import IconButton from "./IconButton";
 
-const MyStar = styled(Star)`
-  ${zoomIcon}
-`;
-const MyStarFill = styled(StarFill)`
-  ${zoomIcon}
-`;
+export const FavoriteButton = ({ team }: { team: Team }) => {
+  const { userConfig, saveFavoriteTeam } = useUser();
+  const { t } = useTranslation();
+  const isFavorite = userConfig.favoriteTeamId == team.id;
+  return (
+    <IconButton
+      label={t("user.favorite", "Favorite team")}
+      aria-pressed={isFavorite}
+      className={isFavorite ? "text-team-title" : "text-gray-500"}
+      onClick={() => saveFavoriteTeam(isFavorite ? 0 : team.id)}
+    >
+      {isFavorite ? <StarFill /> : <Star />}
+    </IconButton>
+  );
+};
 
-const MyTeam = styled("span")<{ color: string }>`
-  font-weight: 600;
-  color: ${(props) => props.color};
-`;
-
-// eslint-disable-next-line complexity
-const TeamName = ({
-  positionId,
-  teamId,
-  team,
-  defaultName,
-  hideFavorite,
-  className,
-}: {
+interface TeamNameProps {
   positionId?: number;
   teamId?: number;
   team?: Team;
   defaultName?: string;
   hideFavorite?: boolean;
   className?: string;
-}) => {
+}
+
+const TeamName = ({
+  positionId,
+  teamId,
+  team,
+  defaultName,
+  hideFavorite,
+  className = "",
+}: TeamNameProps) => {
   const { getTeamInfo, getTeam, findTeam, isXl, getTeamLogo, getTeamName } =
     useCJoli();
-  const { userConfig, saveFavoriteTeam } = useUser();
-  const theme = useTheme();
   const { teamId: currentTeamId } = useParams();
-  const { isWhite } = useColor();
   const uid = useUid();
 
   if (!team) {
@@ -61,59 +61,34 @@ const TeamName = ({
 
   const isCurrentTeam =
     currentTeamId && team && team.id == parseInt(currentTeamId);
+  const logoSize = isXl ? "size-[60px]" : "size-7";
+  const logo = getTeamLogo(team);
 
-  const color = isWhite(theme.colors.primary) ? "black" : theme.colors.primary;
   return (
-    <>
-      {!hideFavorite &&
-        //isConnected &&
-        team &&
-        userConfig.favoriteTeamId == team.id && (
-          <MyStarFill
-            color={theme.colors.secondary}
-            role="button"
-            onClick={() => saveFavoriteTeam(0)}
-          />
-        )}
-      {!hideFavorite &&
-        //isConnected &&
-        team &&
-        userConfig.favoriteTeamId != team.id && (
-          <MyStar
-            color="grey"
-            role="button"
-            onClick={() => saveFavoriteTeam(team.id)}
-          />
-        )}
-      <img
-        src={getTeamLogo(team)}
-        style={{
-          maxWidth: isXl ? "60px" : "30px",
-          maxHeight: isXl ? "60px" : "30px",
-        }}
-        className={isXl ? "mx-3" : "mx-2"}
-      />
+    <span className="inline-flex max-w-full min-w-0 items-center gap-2 align-middle">
+      {!hideFavorite && team && <FavoriteButton team={team} />}
+      {logo && (
+        <img
+          src={logo}
+          alt=""
+          loading="lazy"
+          className={`${logoSize} shrink-0 object-contain`}
+        />
+      )}
       <span
-        className={className}
-        style={{
-          maxWidth: isXl ? 350 : 150,
-          textOverflow: "ellipsis",
-          overflow: "hidden",
-          display: "inline-block",
-          whiteSpace: "nowrap",
-          verticalAlign: "middle",
-        }}
+        className={`line-clamp-3 min-w-0 text-left break-words ${isXl ? "leading-tight" : ""} ${isCurrentTeam ? "font-semibold text-team-title" : ""} ${className}`}
       >
-        {isCurrentTeam ? <MyTeam color={color}>{fullname}</MyTeam> : fullname}
+        {fullname}
       </span>
       {team?.datas?.logo && uid != "cholet2026" && (
         <img
           src={team.datas.logo}
-          style={{ maxWidth: "30px", maxHeight: "30px" }}
-          className="mx-2"
+          alt=""
+          loading="lazy"
+          className="size-7 shrink-0 object-contain"
         />
       )}
-    </>
+    </span>
   );
 };
 

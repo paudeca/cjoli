@@ -4,7 +4,6 @@ import { UserActions } from "./actions";
 
 interface UserState {
   user?: User;
-  countUser: number;
 }
 
 export const UserContext = React.createContext<{
@@ -12,14 +11,12 @@ export const UserContext = React.createContext<{
   dispatch: Dispatch<Action>;
 } | null>(null);
 
-const initialState: UserState = { countUser: 0 };
+const initialState: UserState = {};
 
-type Action =
-  | {
-      type: UserActions.LOAD_USER;
-      payload?: User;
-    }
-  | { type: UserActions.COUNT_USER; payload: number };
+type Action = {
+  type: UserActions.LOAD_USER;
+  payload?: User;
+};
 
 const reducer = (state: UserState, action: Action) => {
   switch (action.type) {
@@ -27,8 +24,6 @@ const reducer = (state: UserState, action: Action) => {
       const user = action.payload;
       return { ...state, user };
     }
-    case UserActions.COUNT_USER:
-      return { ...state, countUser: action.payload };
   }
   return state;
 };
@@ -38,10 +33,7 @@ export const UserProvider = ({ children }: { children: React.ReactNode }) => {
 
   return (
     <UserContext.Provider
-      value={{
-        state,
-        dispatch,
-      }}
+      value={React.useMemo(() => ({ state, dispatch }), [state])}
     >
       {children}
     </UserContext.Provider>

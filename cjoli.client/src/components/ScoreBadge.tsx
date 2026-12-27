@@ -1,4 +1,4 @@
-import { Badge } from "react-bootstrap";
+import { Chip } from "@heroui/react";
 import { IMatch } from "../models";
 import { useCJoli } from "../hooks/useCJoli";
 
@@ -8,35 +8,30 @@ interface ScoreBadgeProps {
   className?: string;
 }
 
-const ScoreBage = ({ match, mode, className }: ScoreBadgeProps) => {
-  const { isXl } = useCJoli();
-  let badge =
-    (mode == "A" && (match.scoreA > match.scoreB || match.winnerA)) ||
-    (mode == "B" && (match.scoreA < match.scoreB || match.winnerB))
-      ? "success"
-      : match.scoreA === match.scoreB && !match.winnerA && !match.winnerB
-        ? "warning"
-        : "danger";
-  if (match.forfeitA) {
-    badge = mode == "A" ? "danger" : "success";
-  } else if (match.forfeitB) {
-    badge = mode == "A" ? "success" : "danger";
+const getColor = (match: IMatch, isA: boolean) => {
+  if (match.forfeitA || match.forfeitB) {
+    return !!match.forfeitA == isA ? "danger" : "success";
   }
-  const text = badge == "warning" ? "black" : "white";
+  const diff = isA ? match.scoreA - match.scoreB : match.scoreB - match.scoreA;
+  if (diff > 0 || (isA ? match.winnerA : match.winnerB)) {
+    return "success";
+  }
+  return diff == 0 && !match.winnerA && !match.winnerB ? "warning" : "danger";
+};
+
+const ScoreBadge = ({ match, mode, className = "" }: ScoreBadgeProps) => {
+  const { isXl } = useCJoli();
+  const isA = mode == "A";
 
   return (
-    <Badge
-      bg={badge}
-      text={text}
-      style={{
-        fontSize: isXl ? "32px" : "18px",
-        opacity: match.done ? 1 : 0.6,
-      }}
-      className={`my-1 ${className}`}
+    <Chip
+      variant="primary"
+      color={getColor(match, isA)}
+      className={`min-w-9 justify-center rounded-lg font-bold ${isXl ? "text-3xl" : "text-lg"} ${match.done ? "" : "opacity-60"} ${className}`}
     >
-      {mode == "A" ? match.scoreA : match.scoreB}
-    </Badge>
+      {isA ? match.scoreA : match.scoreB}
+    </Chip>
   );
 };
 
-export default ScoreBage;
+export default ScoreBadge;

@@ -1,23 +1,22 @@
-import { Button } from "react-bootstrap";
+import { Button } from "@heroui/react";
 import { ChatLeftDots } from "react-bootstrap-icons";
 import { useNavigate } from "react-router-dom";
-import useScreenSize from "../../../hooks/useScreenSize";
 import { useTranslation } from "react-i18next";
-import { useServer } from "../../../hooks/useServer";
+import { usePath } from "../../../hooks/useUid";
 
 const ChatButton = () => {
   const navigate = useNavigate();
-  const { path } = useServer();
-  const { isMobile } = useScreenSize();
+  const path = usePath();
   const { t } = useTranslation();
 
   return (
     <Button
-      onClick={() => navigate(`${path}chat`)}
-      variant={isMobile ? "primary" : "light"}
+      onPress={() => navigate(`${path}chat`)}
+      variant="secondary"
+      className="shadow-lg"
     >
-      {!isMobile && t("button.botAI", "Chat with BotAI")}
-      <ChatLeftDots className="mx-1" />
+      {t("button.botAI", "Chat with BotAI")}
+      <ChatLeftDots />
     </Button>
   );
 };

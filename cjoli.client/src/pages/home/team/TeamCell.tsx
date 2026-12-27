@@ -78,7 +78,7 @@ const TeamCell = <T,>({
         />
         {active && <CellEvolution result={result} valB={valB} />}
         <span
-          className="mx-1"
+          className={isXl ? "mx-3" : "mx-1"}
           style={{ fontSize: isXl ? 36 : 11, color: "grey" }}
         >
           {getInfo && value && display && getInfo(value)}

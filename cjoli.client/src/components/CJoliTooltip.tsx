@@ -1,18 +1,17 @@
-import React from "react";
-import { OverlayTrigger, Tooltip } from "react-bootstrap";
+import { ReactNode } from "react";
+import CJoliPopover from "./CJoliPopover";
 
+// native title on hover, popover on click so that it also works on touch screens
 const CJoliTooltip = ({
   children,
   info,
 }: {
-  children: React.ReactNode;
+  children: ReactNode;
   info: string;
-}) => {
-  return (
-    <OverlayTrigger overlay={<Tooltip>{info}</Tooltip>}>
-      <span className="user-select-none">{children}</span>
-    </OverlayTrigger>
-  );
-};
+}) => (
+  <CJoliPopover label={info} trigger={children} hideClose>
+    {info}
+  </CJoliPopover>
+);
 
 export default CJoliTooltip;

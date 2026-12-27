@@ -1,25 +1,15 @@
-/* eslint-disable max-lines */
 /* eslint-disable complexity */
-import {
-  Badge,
-  Card,
-  Stack,
-  Form,
-  Col,
-  Button,
-  Row,
-  Nav,
-} from "react-bootstrap";
+import { Button, Chip } from "@heroui/react";
 import Select from "react-select";
 import CJoliCard from "../../components/CJoliCard";
-import CJoliStack from "../../components/CJoliStack";
+import CJoliSection from "../../components/CJoliSection";
+import CJoliTabs from "../../components/CJoliTabs";
 import { useNavigate, useParams } from "react-router-dom";
 import { useCJoli } from "../../hooks/useCJoli";
 import dayjs from "dayjs";
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Team } from "../../models";
 import { ArrowLeft } from "react-bootstrap-icons";
-import useScreenSize from "../../hooks/useScreenSize";
 import TeamModal from "../../modals/TeamModal";
 import { useUser } from "../../hooks/useUser";
 import TeamRadar from "./team/TeamRadar";
@@ -31,40 +21,131 @@ import TeamSelect from "../../components/TeamSelect";
 import { ModeScoreType } from "../../contexts/CJoliContext";
 import useUid from "../../hooks/useUid";
 
-interface TeamStackProps extends JSX.IntrinsicAttributes {
+const toOptions = (values: string[] = []) =>
+  values.map((s) => ({ label: s, value: s }));
+
+const TeamHeader = ({ team }: { team: Team }) => {
+  const { getTeamRank, getTeamLogo, getTeamName, tourney, classNamesCast } =
+    useCJoli();
+  const uid = useUid();
+  return (
+    <div className="flex items-center gap-4 border-b border-separator p-4">
+      <img
+        src={getTeamLogo(team)}
+        alt=""
+        className="size-20 shrink-0 object-contain md:size-24"
+      />
+      <div className={`min-w-0 ${classNamesCast.table ?? ""}`}>
+        <h2
+          className={`font-semibold text-team-title ${classNamesCast.table ?? "text-xl"}`}
+        >
+          {getTeamName(team)}
+        </h2>
+        {uid && (
+          <div className="text-gray-600">
+            <Trans i18nKey="team.position">Position</Trans>:{" "}
+            {getTeamRank(team)?.order}
+          </div>
+        )}
+        {tourney?.config.hasYoungest && (
+          <div className="text-gray-600">
+            <Trans i18nKey="team.youngest">Youngest</Trans>:{" "}
+            {team.youngest ? dayjs(team.youngest).format("L") : "-"}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+};
+
+// other team to compare with, and period of the scores
+const TeamFilters = ({
+  team,
+  onChangeTeam,
+}: {
+  team: Team;
+  onChangeTeam: (team?: Team) => void;
+}) => {
+  const { ranking, teams, tourney, modeScore, selectModeScore, getTeamName } =
+    useCJoli();
+  const uid = useUid();
+  const { t } = useTranslation();
+  const [seasons, setSeasons] = useState<string[]>([]);
+  const [categories, setCategories] = useState<string[]>([]);
+
+  return (
+    <div className="grid items-center gap-3 md:grid-cols-2">
+      <div className="flex items-center gap-3 text-lg font-semibold">
+        {getTeamName(team)}
+        <Chip>VS</Chip>
+      </div>
+      <TeamSelect
+        teams={teams?.filter((t) => t.id != team.id) ?? []}
+        onChangeTeam={onChangeTeam}
+        placeholder={t("match.compare", "Compare")}
+        isClearable
+      />
+      {uid ? (
+        <select
+          className="cj-select md:col-start-2"
+          aria-label={t("team.season", "Season")}
+          defaultValue={modeScore as string}
+          onChange={(e) => selectModeScore(e.target.value as ModeScoreType)}
+        >
+          <option value="tourney">{tourney?.name}</option>
+          <option value="season">
+            {t("team.currentSeason", "Current season")}
+          </option>
+          <option value="allTime">{t("team.allSeasons", "All seasons")}</option>
+        </select>
+      ) : (
+        <>
+          <Select
+            placeholder={t("team.season", "Season")}
+            aria-label={t("team.season", "Season")}
+            options={toOptions(ranking?.seasons)}
+            isMulti
+            onChange={(e) => {
+              const s = e.map((a) => a.label);
+              setSeasons(s);
+              selectModeScore({ seasons: s, categories });
+            }}
+          />
+          <Select
+            placeholder={t("team.category", "Category")}
+            aria-label={t("team.category", "Category")}
+            options={toOptions(ranking?.categories)}
+            isMulti
+            onChange={(e) => {
+              const c = e.map((a) => a.label);
+              setCategories(c);
+              selectModeScore({ categories: c, seasons });
+            }}
+          />
+        </>
+      )}
+    </div>
+  );
+};
+
+interface TeamStackProps {
   teamId?: number;
   teamIdB?: number;
   modeCast?: boolean;
 }
 
-// eslint-disable-next-line max-lines-per-function
 const TeamStack = ({ teamId, teamIdB, modeCast }: TeamStackProps) => {
-  const {
-    ranking,
-    teams,
-    getTeam,
-    getTeamRank,
-    tourney,
-    isCastPage,
-    modeScore,
-    selectModeScore,
-    classNamesCast,
-    isXl,
-    getTeamLogo,
-    getTeamName,
-  } = useCJoli();
+  const { getTeam, classNamesCast } = useCJoli();
   const uid = useUid();
   const { teamId: teamIdParam } = useParams();
-  const { isMobile } = useScreenSize();
   const { t } = useTranslation();
-
-  const [teamB, setTeamB] = React.useState<Team | undefined>(
-    teamIdB ? getTeam(teamIdB) : undefined
+  const [teamB, setTeamB] = useState<Team | undefined>(
+    teamIdB ? getTeam(teamIdB) : undefined,
   );
   const { setShow: showTeam } = useModal("team");
   const { isRootAdmin } = useUser();
   const navigate = useNavigate();
-  const [activeKey, setActiveKey] = React.useState("general");
+  const [active, setActive] = useState("general");
 
   useEffect(() => {
     if (teamIdB) {
@@ -73,230 +154,51 @@ const TeamStack = ({ teamId, teamIdB, modeCast }: TeamStackProps) => {
   }, [teamIdB, setTeamB, getTeam]);
 
   const team = getTeam(teamId ?? parseInt(teamIdParam!));
-
-  const [seasons, setSeasons] = useState<string[]>([]);
-  const [categories, setCategories] = useState<string[]>([]);
-
   if (!team) {
-    return <></>;
+    return null;
   }
-  const rank = getTeamRank(team);
-
-  const optionSeasons =
-    ranking?.seasons?.map((s) => ({
-      label: s,
-      value: s,
-    })) || [];
-  const optionCategories =
-    ranking?.categories?.map((s) => ({
-      label: s,
-      value: s,
-    })) || [];
 
   return (
-    <CJoliStack
-      gap={0}
-      className={`${isXl ? "col-md-12" : isCastPage ? "col-md-10" : "col-md-8"} mx-auto mt-5`}
-      data-testid="team"
-    >
-      <div className="p-2">
-        <CJoliCard>
-          <Card.Header>
-            <Stack direction="horizontal" gap={5}>
-              <Card.Img
-                variant="top"
-                src={getTeamLogo(team)}
-                style={{ width: 100 }}
-              />
-              <Stack>
-                <Card.Title className={`ms-auto ${classNamesCast.table}`}>
-                  {team && getTeamName(team)}
-                </Card.Title>
-                <Card.Subtitle
-                  className={`ms-auto mb-2 text-muted ${classNamesCast.table}`}
-                >
-                  {uid && (
-                    <Stack>
-                      <Trans i18nKey="team.position">Position</Trans>:{" "}
-                      {rank?.order}
-                    </Stack>
-                  )}
-                  {tourney?.config.hasYoungest && (
-                    <Stack>
-                      <Trans i18nKey="team.youngest">Youngest</Trans>:
-                      {team.youngest ? dayjs(team.youngest).format("L") : "-"}
-                    </Stack>
-                  )}
-                </Card.Subtitle>
-              </Stack>
-            </Stack>
-          </Card.Header>
-          <Card.Body>
-            {!modeCast && uid && (
-              <Nav variant="underline" defaultActiveKey={activeKey}>
-                <Nav.Item>
-                  <Nav.Link
-                    eventKey="general"
-                    onClick={() => setActiveKey("general")}
-                  >
-                    <Trans i18nKey="team.chart.general">General</Trans>
-                  </Nav.Link>
-                </Nav.Item>
-                <Nav.Item>
-                  <Nav.Link
-                    eventKey="timeline"
-                    onClick={() => setActiveKey("timeline")}
-                  >
-                    <Trans i18nKey="team.chart.timeline">Timeline</Trans>
-                  </Nav.Link>
-                </Nav.Item>
-              </Nav>
-            )}
-            {activeKey == "general" && (
-              <Card className={`p-2 ${classNamesCast.table}`}>
-                {!modeCast && (
-                  <>
-                    <Stack className="py-2">
-                      <Form className="mx-autoo">
-                        <Row
-                          className={`justify-content-md-center align-items-center ${!isMobile ? "flex-nowrap" : ""}`}
-                        >
-                          <Col xs="auto">
-                            <Form.Label as={isXl ? "h1" : "h4"}>
-                              {team && getTeamName(team)}
-                            </Form.Label>
-                          </Col>
-                          <Col xs="auto">
-                            <Badge bg="secondary">VS</Badge>
-                          </Col>
-                          {!modeCast && (
-                            <>
-                              <Col xs={isMobile ? 12 : 6}>
-                                <TeamSelect
-                                  teams={
-                                    teams?.filter((t) => t.id != team?.id) ?? []
-                                  }
-                                  onChangeTeam={(team) => setTeamB(team)}
-                                  isClearable
-                                />
-                              </Col>
-                              {uid && (
-                                <Col xs="auto" className="py-3">
-                                  <Form.Select
-                                    defaultValue={
-                                      modeScore as
-                                        | "tourney"
-                                        | "season"
-                                        | "allTime"
-                                    }
-                                    onChange={(e) =>
-                                      selectModeScore(
-                                        e.target.value as ModeScoreType
-                                      )
-                                    }
-                                  >
-                                    <option value="tourney">
-                                      {tourney?.name}
-                                    </option>
-                                    <option value="season">
-                                      <Trans i18nKey="team.currentSeason">
-                                        Current season
-                                      </Trans>
-                                    </option>
-                                    <option value="allTime">
-                                      <Trans i18nKey="team.allSeasons">
-                                        All seasons
-                                      </Trans>
-                                    </option>
-                                  </Form.Select>
-                                </Col>
-                              )}
-                            </>
-                          )}
-                          {modeCast && (
-                            <Col xs={12}>
-                              <Form.Label as={isXl ? "h1" : "h4"}>
-                                {teamB && getTeamName(teamB)}
-                              </Form.Label>
-                            </Col>
-                          )}
-                        </Row>
-                        {!uid && (
-                          <Row
-                            className={`mx-2 ${!isMobile ? "flex-nowrap" : ""}`}
-                          >
-                            <Col xs={12} lg={6} className="py-2">
-                              <Select
-                                placeholder={t("team.season", "Season")}
-                                options={optionSeasons}
-                                isMulti
-                                onChange={(e) => {
-                                  const s = e.map((a) => a.label);
-                                  setSeasons(s);
-                                  selectModeScore({
-                                    seasons: s,
-                                    categories,
-                                  });
-                                }}
-                              ></Select>
-                            </Col>
-                            <Col className="py-2">
-                              <Select
-                                placeholder={t("team.category", "Category")}
-                                options={optionCategories}
-                                isMulti
-                                onChange={(e) => {
-                                  const c = e.map((a) => a.label);
-                                  setCategories(c);
-                                  selectModeScore({
-                                    categories: c,
-                                    seasons,
-                                  });
-                                }}
-                              ></Select>
-                            </Col>
-                          </Row>
-                        )}
-                      </Form>
-                    </Stack>
-                  </>
-                )}
-                <Stack
-                  direction={isMobile ? "vertical" : "horizontal"}
-                  className="align-items-start"
-                >
-                  <TeamRadar team={team} teamB={teamB} />
-                  <TeamTable team={team} teamB={teamB} />
-                </Stack>
-              </Card>
-            )}
-            {activeKey == "timeline" && (
-              <Card className="p-2">
-                <Stack className="py-3">
-                  <TeamTime />
-                </Stack>
-              </Card>
-            )}
-
-            {!modeCast && uid && (
-              <Stack direction="horizontal" className="p-3">
-                <Button variant="primary" onClick={() => navigate(-1)}>
-                  <ArrowLeft /> <Trans i18nKey="button.back">Back</Trans>
+    <CJoliSection data-testid="team">
+      {!modeCast && uid && (
+        <CJoliTabs
+          tabs={[
+            { id: "general", label: t("team.chart.general", "General") },
+            { id: "timeline", label: t("team.chart.timeline", "Timeline") },
+          ]}
+          active={active}
+          onSelect={setActive}
+        />
+      )}
+      <CJoliCard>
+        <TeamHeader team={team} />
+        <div className={`p-3 md:p-4 ${classNamesCast.table ?? ""}`}>
+          {active == "general" && (
+            <>
+              {!modeCast && <TeamFilters team={team} onChangeTeam={setTeamB} />}
+              <div className="mt-4 flex flex-col items-center gap-4 lg:flex-row lg:items-start">
+                <TeamRadar team={team} teamB={teamB} />
+                <TeamTable team={team} teamB={teamB} />
+              </div>
+            </>
+          )}
+          {active == "timeline" && <TeamTime />}
+          {!modeCast && uid && (
+            <div className="mt-4 flex justify-between">
+              <Button variant="outline" onPress={() => navigate(-1)}>
+                <ArrowLeft /> <Trans i18nKey="button.back">Back</Trans>
+              </Button>
+              {isRootAdmin && (
+                <Button onPress={() => showTeam(true)}>
+                  <Trans i18nKey="button.edit">Edit</Trans>
                 </Button>
-                {isRootAdmin && (
-                  <div className="ms-auto">
-                    <Button variant="primary" onClick={() => showTeam(true)}>
-                      <Trans i18nKey="button.edit">Edit</Trans>
-                    </Button>
-                  </div>
-                )}
-              </Stack>
-            )}
-          </Card.Body>
-        </CJoliCard>
-      </div>
+              )}
+            </div>
+          )}
+        </div>
+      </CJoliCard>
       <TeamModal team={team} />
-    </CJoliStack>
+    </CJoliSection>
   );
 };
 

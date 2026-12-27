@@ -1,17 +1,6 @@
-/* eslint-disable max-lines */
-import {
-  Alert,
-  Badge,
-  Button,
-  Card,
-  Col,
-  Container,
-  Pagination,
-  Row,
-  Stack,
-} from "react-bootstrap";
+import { Alert, Button, Chip } from "@heroui/react";
 import CJoliCard from "../components/CJoliCard";
-import CJoliStack from "../components/CJoliStack";
+import CJoliSection from "../components/CJoliSection";
 import { useCJoli } from "../hooks/useCJoli";
 import Loading from "../components/Loading";
 import { useEffect, useState } from "react";
@@ -26,8 +15,9 @@ import CJoliTabs from "../components/CJoliTabs";
 import { useNavigate, useParams } from "react-router-dom";
 import ConfirmationModal from "../modals/ConfirmationModal";
 import { Message } from "../models";
-import { Trans } from "react-i18next";
+import { Trans, useTranslation } from "react-i18next";
 import { Image } from "react-bootstrap-icons";
+import GalleryPagination from "./gallery/GalleryPagination";
 
 /* eslint-disable complexity */
 /* eslint-disable max-lines-per-function */
@@ -38,7 +28,7 @@ const GalleryPage = () => {
   const uid = useUid();
   const { setShowWithData: showImage } = useModal<string>("image");
   const { setShowWithData: showConfirmDeleteMessage } = useModal<Message>(
-    "confirmDeleteMessage"
+    "confirmDeleteMessage",
   );
   const { setShow: showUploadImage } = useModal("uploadImage");
 
@@ -46,24 +36,29 @@ const GalleryPage = () => {
   const { isAdmin } = useUser();
   const { mode } = useParams();
   const navigate = useNavigate();
+  const { t } = useTranslation();
+  const isWaiting = mode == "waiting";
 
   const [page, setPage] = useState(gallery?.page ?? 0);
   const { isLoading, refetch } = useQuery(
-    getGallery(uid, page, mode == "waiting", false)
+    getGallery(uid, page, isWaiting, false),
   );
 
   const { mutate: doUpdateMessage } = useMutation(
     updateMessage({
       uid,
       onSuccess: refetch,
-    })
+    }),
   );
   const { mutate: doDeleteMessage } = useMutation(
     deleteMessage({
       uid,
       onSuccess: refetch,
-    })
+    }),
   );
+
+  const publish = (message: Message, isPublished: boolean) =>
+    doUpdateMessage({ ...message, isPublished });
 
   useEffect(() => {
     register("updateRanking", async () => {
@@ -72,8 +67,7 @@ const GalleryPage = () => {
   }, [register, refetch]);
 
   const count = isMobile ? 2 : 4;
-  const messages =
-    gallery?.messages.map((m, i) => ({ ...m, col: i % count })) ?? [];
+  const messages = gallery?.messages ?? [];
 
   const total = gallery?.total ?? 0;
   const totalWaiting = gallery?.totalWaiting ?? 0;
@@ -82,165 +76,107 @@ const GalleryPage = () => {
 
   return (
     <Loading ready={!isLoading}>
-      <CJoliStack gap={0} className="col-md-8 mx-auto mt-5">
+      <CJoliSection>
         {isAdmin && (
           <CJoliTabs
             tabs={[
-              { id: "gallery", label: "Gallery" },
+              { id: "gallery", label: t("menu.gallery", "Gallery") },
               {
                 id: "waiting",
                 label: (
-                  <span>
-                    Waiting{" "}
+                  <span className="inline-flex items-center gap-2">
+                    Waiting
                     {totalWaiting > 0 && (
-                      <Badge bg="warning" text="black">
+                      <Chip variant="primary" color="warning">
                         {totalWaiting}
-                      </Badge>
+                      </Chip>
                     )}
                   </span>
                 ),
               },
             ]}
             onSelect={(key) => navigate(`${path}gallery/${key}`)}
-            defaultKey={mode}
+            active={isWaiting ? "waiting" : "gallery"}
           />
         )}
-
-        <div className="p-2">
-          <CJoliCard>
-            <Card.Body>
-              <Container>
-                {mode != "waiting" && (
-                  <Row className="mb-4">
-                    <Col>
-                      <Button
-                        variant="success"
-                        className="d-flex align-items-center"
-                        onClick={() => showUploadImage(true)}
+        <CJoliCard className="p-3">
+          {!isWaiting && (
+            <Button className="mb-3" onPress={() => showUploadImage(true)}>
+              <Trans i18nKey="gallery.sendPhoto">Send your best photos</Trans>
+              <Image />
+            </Button>
+          )}
+          {messages.length == 0 && (
+            <Alert status="warning">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Title>
+                  <Trans i18nKey="home.noImage">
+                    No photos for the tourney
+                  </Trans>
+                </Alert.Title>
+              </Alert.Content>
+            </Alert>
+          )}
+          <div className="flex gap-3">
+            {[...Array(count).keys()].map((col) => (
+              <div key={col} className="flex min-w-0 flex-1 flex-col gap-3">
+                {messages
+                  .filter((_, i) => i % count == col)
+                  .map((m) => (
+                    <div key={m.id}>
+                      <button
+                        type="button"
+                        aria-label={t("menu.gallery", "Gallery")}
+                        className="block w-full cursor-pointer"
+                        onClick={() => showImage(true, m.mediaUrl)}
                       >
-                        <Trans i18nKey="gallery.sendPhoto">
-                          Send your best photos
-                        </Trans>
-                        <Image className="mx-2" />
-                      </Button>
-                    </Col>
-                  </Row>
-                )}
-                {messages.length == 0 && (
-                  <Row>
-                    <Col>
-                      <Alert variant="warning" className="mb-0">
-                        <Trans i18nKey="home.noImage">
-                          No photos for the tourney
-                        </Trans>
-                      </Alert>
-                    </Col>
-                  </Row>
-                )}
-
-                <Row>
-                  {[...Array(count).keys()].map((i) => (
-                    <Col key={i} xs={12 / count}>
-                      {messages
-                        .filter((m) => m.col == i)
-                        .map((m) => (
-                          <div key={m.id} className="mb-4">
-                            <img
-                              src={m.mediaUrl}
-                              className="w-100 shadow-1-strong rounded"
-                              role="button"
-                              onClick={() => showImage(true, m.mediaUrl)}
-                            />
-                            {isAdmin && (
-                              <Stack
-                                direction="horizontal"
-                                gap={2}
-                                className="mt-1"
+                        <img
+                          src={m.mediaUrl}
+                          alt=""
+                          loading="lazy"
+                          className="w-full rounded-xl"
+                        />
+                      </button>
+                      {isAdmin && (
+                        <div className="mt-1 flex flex-wrap gap-2">
+                          {isWaiting ? (
+                            <>
+                              <Button
+                                size="sm"
+                                onPress={() => publish(m, true)}
                               >
-                                {mode == "waiting" && (
-                                  <>
-                                    <Button
-                                      size="sm"
-                                      variant="success"
-                                      onClick={() =>
-                                        doUpdateMessage({
-                                          ...m,
-                                          isPublished: true,
-                                        })
-                                      }
-                                    >
-                                      Valid
-                                    </Button>
-                                    <Button
-                                      size="sm"
-                                      variant="danger"
-                                      onClick={() =>
-                                        showConfirmDeleteMessage(true, m)
-                                      }
-                                    >
-                                      Delete
-                                    </Button>
-                                  </>
-                                )}
-                                {mode != "waiting" && (
-                                  <Button
-                                    size="sm"
-                                    variant="warning"
-                                    onClick={() =>
-                                      doUpdateMessage({
-                                        ...m,
-                                        isPublished: false,
-                                      })
-                                    }
-                                  >
-                                    Remove
-                                  </Button>
-                                )}
-                              </Stack>
-                            )}
-                          </div>
-                        ))}
-                    </Col>
-                  ))}
-                </Row>
-                {pages > 1 && (
-                  <Row>
-                    <Col>
-                      <Pagination className="justify-content-center">
-                        {pages > 4 && page > 0 && (
-                          <Pagination.First onClick={() => setPage(0)} />
-                        )}
-                        {pages > 4 && page > 0 && (
-                          <Pagination.Prev onClick={() => setPage(page - 1)} />
-                        )}
-                        {page >= 4 && <Pagination.Ellipsis disabled />}
-                        {[...Array(pages).keys()]
-                          .filter((i) => i > page - 4 && i < page + 4)
-                          .map((i) => (
-                            <Pagination.Item
-                              key={i}
-                              active={page == i}
-                              onClick={() => setPage(i)}
+                                Valid
+                              </Button>
+                              <Button
+                                size="sm"
+                                variant="danger"
+                                onPress={() =>
+                                  showConfirmDeleteMessage(true, m)
+                                }
+                              >
+                                {t("button.delete", "Delete")}
+                              </Button>
+                            </>
+                          ) : (
+                            <Button
+                              size="sm"
+                              variant="danger-soft"
+                              onPress={() => publish(m, false)}
                             >
-                              {i + 1}
-                            </Pagination.Item>
-                          ))}
-                        {pages - page > 4 && <Pagination.Ellipsis disabled />}
-                        {pages > 4 && page + 1 != pages && (
-                          <Pagination.Next onClick={() => setPage(page + 1)} />
-                        )}
-                        {pages > 4 && page + 1 != pages && (
-                          <Pagination.Last onClick={() => setPage(pages - 1)} />
-                        )}
-                      </Pagination>
-                    </Col>
-                  </Row>
-                )}
-              </Container>
-            </Card.Body>
-          </CJoliCard>
-        </div>
-      </CJoliStack>
+                              Remove
+                            </Button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+              </div>
+            ))}
+          </div>
+          <GalleryPagination page={page} pages={pages} onChange={setPage} />
+        </CJoliCard>
+      </CJoliSection>
       <ConfirmationModal<Message>
         id="confirmDeleteMessage"
         title="Delete Message"

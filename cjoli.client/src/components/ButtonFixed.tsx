@@ -5,9 +5,11 @@ const ButtonFixed = ({ children }: { children: ReactNode }) => {
   const { isMobile } = useScreenSize();
   return (
     <div
-      className={`my-3 ${isMobile ? "mx-1" : "mx-5"} position-fixed bottom-0 ${
-        isMobile ? "start-0" : "end-0"
-      } z-3`}
+      className={`fixed z-30 flex flex-col gap-2 ${
+        isMobile
+          ? "start-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] mx-2"
+          : "end-0 bottom-0 m-4 items-end"
+      }`}
     >
       {children}
     </div>

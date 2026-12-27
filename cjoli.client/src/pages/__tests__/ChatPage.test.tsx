@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createUser,
   initPage,
@@ -7,7 +7,7 @@ import {
   setDesktop,
 } from "../../__tests__/testUtils";
 import ChatPage from "../ChatPage";
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import WS from "jest-websocket-mock";
 import { useEffect } from "react";
 import { useUser } from "../../hooks/useUser";
@@ -54,6 +54,13 @@ describe("ChatPage", () => {
   it("render", async () => {
     const uid = "123";
     await renderChatPage({ uid });
+  });
+
+  it("shows the messages as text", async () => {
+    const { container } = await renderChatPage({ uid: "123" });
+    await act(async () => server.send("<img src=x>\nline"));
+    screen.getByText(/<img src=x>/);
+    expect(container.querySelector("img")).toBeNull();
   });
 
   it("desktop", async () => {

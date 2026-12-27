@@ -1,7 +1,6 @@
 import { render } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import ButtonFixed from "../ButtonFixed";
-import { beforeEach } from "node:test";
 import { reset, setDesktop } from "../../__tests__/testUtils";
 
 describe("ButtonFixed", () => {

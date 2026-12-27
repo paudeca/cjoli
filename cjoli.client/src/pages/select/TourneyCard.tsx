@@ -1,18 +1,9 @@
-import { Card, Col, Row } from "react-bootstrap";
 import { Tourney } from "../../models";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useNavigate } from "react-router-dom";
 import { useTools } from "../../hooks/useTools";
-import styled from "@emotion/styled";
 import dayjs from "dayjs";
 import { memo } from "react";
-
-const MyCard = styled(Card)`
-  transition: transform 0.1s;
-  &:hover {
-    transform: scale(1.02);
-  }
-`;
 
 interface TourneyCardProps {
   tourney: Tourney;
@@ -23,50 +14,28 @@ const TourneyCard = ({ tourney, isLive }: TourneyCardProps) => {
   const navigate = useNavigate();
   const { formatDate } = useTools();
   return (
-    <Col
-      lg="4"
-      role="button"
-      className="mb-3"
+    <button
+      type="button"
+      className="flex cursor-pointer flex-col gap-1 rounded-xl border border-border bg-white p-3 text-left shadow-sm transition-transform hover:scale-[1.02]"
       onClick={() => {
-        const uid = tourney.uid;
         selectTourney(tourney);
-        navigate(uid);
+        navigate(tourney.uid);
       }}
     >
-      <MyCard className="shadow">
-        <Card.Title className="p-2">{tourney.name}</Card.Title>
-        <Card.Subtitle className="ms-auto mx-2 fw-normal">
-          {tourney.category}
-        </Card.Subtitle>
-        <Card.Subtitle className="ms-auto mx-2 fw-normal mb-1">
-          {tourney.season}
-        </Card.Subtitle>
-        <Card.Body>
-          <Row>
-            <Col>
-              <span className="mx-1">
-                <span style={{ fontWeight: 500 }}>
-                  {formatDate(tourney.startTime)}
-                </span>
-              </span>
-              -
-              <span className="mx-1">
-                <span style={{ fontWeight: 500 }}>
-                  {formatDate(tourney.endTime, { upper: false })}
-                </span>
-              </span>
-            </Col>
-          </Row>
-          {isLive && (
-            <Row>
-              <Col lg="auto" className="ms-auto">
-                {dayjs(tourney.startTime).fromNow()}
-              </Col>
-            </Row>
-          )}
-        </Card.Body>
-      </MyCard>
-    </Col>
+      <span className="text-lg font-semibold">{tourney.name}</span>
+      <span className="text-sm text-gray-600">
+        {[tourney.category, tourney.season].filter(Boolean).join(" · ")}
+      </span>
+      <span className="mt-auto font-medium">
+        {formatDate(tourney.startTime)} -{" "}
+        {formatDate(tourney.endTime, { upper: false })}
+      </span>
+      {isLive && (
+        <span className="self-end text-sm text-gray-600">
+          {dayjs(tourney.startTime).fromNow()}
+        </span>
+      )}
+    </button>
   );
 };
 

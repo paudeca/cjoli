@@ -1,202 +1,163 @@
-import { Carousel, Col, Container, Row } from "react-bootstrap";
+import { ReactNode, TouchEvent, useEffect, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
+import dayjs from "dayjs";
+import { useSearchParams } from "react-router-dom";
 import { useCJoli } from "../hooks/useCJoli";
 import { useApi } from "../hooks/useApi";
+import { useServer } from "../hooks/useServer";
 import useUid from "../hooks/useUid";
-import { ReactNode, useEffect, useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import Loading from "../components/Loading";
+import { Phase, Team } from "../models";
 import RankingStack from "./home/RankingStack";
 import MatchesStack from "./home/MatchesStack";
-import useScreenSize from "../hooks/useScreenSize";
 import TeamStack from "./home/TeamStack";
-import { useRef } from "react";
-import dayjs from "dayjs";
-import { Match, Phase } from "../models";
-import { useSearchParams } from "react-router-dom";
+import CastControls from "./cast/CastControls";
+import useAutoAdvance from "./cast/useAutoAdvance";
 
-interface CastPageProps {
-  xl?: boolean;
+const SWIPE = 50;
+
+const shuffle = <T,>(values: T[]) =>
+  values
+    .map((value) => ({ value, sort: Math.random() }))
+    .sort((a, b) => a.sort - b.sort)
+    .map(({ value }) => value);
+
+// teams of the next match of the phase, or two random teams
+const chooseTeams = (phase: Phase, teams: Team[]) => {
+  const [next] = phase.squads
+    .flatMap((s) => s.matches)
+    .filter(
+      (m) =>
+        dayjs(m.time) > dayjs() && !m.done && m.teamIdA > 0 && m.teamIdB > 0,
+    )
+    .sort((a, b) => (a.time > b.time ? 1 : -1));
+  return next
+    ? [next.teamIdA, next.teamIdB]
+    : shuffle(teams)
+        .slice(0, 2)
+        .map((team) => team.id);
+};
+
+// keeps the fullcast screen, which has no menu, in the connected users
+const ServerConnection = () => {
+  useServer();
+  return null;
+};
+
+const CastImage = ({ src, xl }: { src: string; xl?: boolean }) => (
+  <img
+    src={src}
+    alt=""
+    className={`mx-auto w-full object-contain ${xl ? "h-dvh" : "h-[calc(100dvh-6rem)]"}`}
+  />
+);
+
+interface Slide {
+  type: "ranking" | "match" | "team" | "image" | "qrcode";
+  content: ReactNode;
+  phase: Phase;
 }
 
-const CastPage = ({ xl }: CastPageProps) => {
+const CastPage = ({ xl }: { xl?: boolean }) => {
   const { gallery, phases, teams, tourney } = useCJoli(
     xl ? "fullcast" : "cast",
   );
   const { getGallery, getRanking } = useApi();
   const uid = useUid();
-  const { isMobile } = useScreenSize();
-  const { isXl } = useCJoli();
-
-  const [teamId, setTeamId] = useState(0);
-  const [teamIdB, setTeamIdB] = useState(0);
+  const [[teamId, teamIdB], setTeamIds] = useState<number[]>([]);
   const [images, setImages] = useState(gallery?.messages ?? []);
   const [index, setIndex] = useState(0);
   const [searchParams] = useSearchParams();
-  const time = searchParams.get("time");
+  const time = parseInt(searchParams.get("time") ?? "");
+  const touchX = useRef(0);
 
   useEffect(() => {
     if (gallery) {
-      const images = (gallery?.messages ?? [])
-        .map((value) => ({ value, sort: Math.random() }))
-        .sort((a, b) => a.sort - b.sort)
-        .map(({ value }) => value);
-      setImages(images);
+      setImages(shuffle(gallery.messages));
     }
   }, [gallery]);
 
-  useQuery({
-    ...getRanking(uid),
-    refetchInterval: 10000,
-  });
-  const { isLoading, refetch } = useQuery({
-    ...getGallery(uid, 0, false, true),
-  });
+  useQuery({ ...getRanking(uid), refetchInterval: 10000 });
+  const { isLoading, refetch } = useQuery(getGallery(uid, 0, false, true));
 
-  type TypePage = "ranking" | "match" | "team" | "image" | "qrcode";
-
-  const items: { type: TypePage; content: ReactNode; phase: Phase }[] = (
-    phases ?? []
-  ).reduce(
-    (acc, phase, i) => {
-      acc.push({
+  const slides = (phases ?? []).flatMap((phase, i) => {
+    const slides: Slide[] = [
+      {
         type: "ranking",
         content: <RankingStack phase={phase} modeCast />,
         phase,
-      });
-      acc.push({
+      },
+      {
         type: "match",
         content: <MatchesStack phase={phase} modeCast />,
         phase,
-      });
-      acc.push({
+      },
+      {
         type: "team",
         content: <TeamStack teamId={teamId} teamIdB={teamIdB} modeCast />,
         phase,
+      },
+    ];
+    if (images[i]) {
+      slides.push({
+        type: "image",
+        content: <CastImage src={images[i].mediaUrl} xl={xl} />,
+        phase,
       });
-      const m = images[i];
-      if (m) {
-        acc.push({
-          type: "image",
-          content: (
-            <div className="ratioo ratioo-1x1">
-              <img
-                src={m.mediaUrl}
-                className="img-fluid mx-auto d-block"
-                style={{
-                  height:
-                    isMobile && !isXl ? "inherit" : isXl ? "100vh" : "80vh",
-                }}
-              />
-            </div>
-          ),
-          phase,
-        });
-      }
-      if (i == 0 && tourney?.whatsappNumber) {
-        acc.push({
-          type: "qrcode",
-          content: (
-            <img
-              src={`/qrcodes/${uid}.png`}
-              className="img-fluid mx-auto d-block"
-              style={{
-                height: isMobile ? "inherit" : isXl ? "50vh" : "80vh",
-                padding: "100px 100px 0px 100px",
-                width: "60%",
-              }}
-            />
-          ),
-          phase,
-        });
-      }
-
-      return acc;
-    },
-    [] as { type: TypePage; content: ReactNode; phase: Phase }[],
-  );
-
-  const id = useRef<ReturnType<typeof setInterval>>();
-  useEffect(() => {
-    try {
-      id.current = setInterval(() => {
-        const height = screen.height;
-        if (window.scrollY + height < document.body.scrollHeight) {
-          window.scrollTo({
-            top: window.scrollY + height - 250,
-            behavior: "smooth",
-          });
-        } else {
-          setIndex((index + 1) % items.length);
-        }
-      }, 5000);
-    } catch (e) {
-      console.error("exception in scroll down", e);
     }
-    return () => {
-      clearInterval(id.current);
-    };
-  }, [index, items.length]);
+    if (i == 0 && tourney?.whatsappNumber) {
+      slides.push({
+        type: "qrcode",
+        content: <CastImage src={`/qrcodes/${uid}.png`} xl={xl} />,
+        phase,
+      });
+    }
+    return slides;
+  });
+  // the number of photos can change after a refresh
+  const active = slides.length ? index % slides.length : 0;
+  const slide = slides[active];
 
-  const interval =
-    Math.floor(document.body.scrollHeight / (screen.height - 250)) + 1;
+  const goTo = (target: number) => {
+    const next = slides[target];
+    if (!next) {
+      return;
+    }
+    window.scrollTo({ top: 0, behavior: "instant" });
+    // the teams are shown on the slide after the matches
+    if (next.type == "match" || !teamId) {
+      setTeamIds(chooseTeams(next.phase, teams ?? []));
+    }
+    if (next.type == "match") {
+      refetch();
+    }
+    setIndex(target);
+  };
+  const move = (step: number) =>
+    goTo((active + step + slides.length) % slides.length);
+
+  useAutoAdvance(active, time, () => move(1));
+
+  const onTouchEnd = (e: TouchEvent) => {
+    const delta = e.changedTouches[0].clientX - touchX.current;
+    if (Math.abs(delta) > SWIPE) {
+      move(delta < 0 ? 1 : -1);
+    }
+  };
 
   return (
     <Loading ready={!isLoading}>
-      <Container fluid>
-        <Row>
-          <Col>
-            <Carousel
-              fade={false}
-              wrap
-              slide={false}
-              interval={time ? parseInt(time) : interval * 5000}
-              activeIndex={index}
-              onSelect={setIndex}
-              pause={false}
-              onSlide={(eventKey) => {
-                window.scrollTo({ top: 0, behavior: "instant" });
-                if (items[eventKey] && items[eventKey].type == "match") {
-                  if (teams) {
-                    const phase = items[eventKey].phase;
-                    const matchesPhase = phase.squads.reduce<Match[]>(
-                      (acc, s) => [...acc, ...s.matches],
-                      [],
-                    );
-                    matchesPhase.sort((a, b) => (a.time > b.time ? 1 : -1));
-                    const nextMatches = matchesPhase.filter(
-                      (m) =>
-                        dayjs(m.time) > dayjs() &&
-                        !m.done &&
-                        m.teamIdA > 0 &&
-                        m.teamIdB > 0,
-                    );
-                    if (nextMatches.length > 0) {
-                      setTeamId(nextMatches[0].teamIdA);
-                      setTeamIdB(nextMatches[0].teamIdB);
-                    } else {
-                      const team =
-                        teams[Math.floor(Math.random() * teams.length)];
-                      setTeamId(team.id);
-                      const teamFilter = teams.filter((t) => t.id != team.id);
-                      const teamB =
-                        teamFilter[
-                          Math.floor(Math.random() * teamFilter.length)
-                        ];
-                      setTeamIdB(teamB.id);
-                    }
-                    refetch();
-                  }
-                }
-              }}
-              onSlid={() => {}}
-            >
-              {items?.map((item, i) => (
-                <Carousel.Item key={i}>{item.content}</Carousel.Item>
-              ))}
-            </Carousel>
-          </Col>
-        </Row>
-      </Container>
+      {xl && <ServerConnection />}
+      <div
+        className={
+          slide?.type == "image" || slide?.type == "qrcode" ? "" : "pt-2 pb-14"
+        }
+        onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
+        onTouchEnd={onTouchEnd}
+      >
+        <div key={active}>{slide?.content}</div>
+      </div>
+      <CastControls index={active} count={slides.length} onChange={goTo} />
     </Loading>
   );
 };

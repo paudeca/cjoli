@@ -1,14 +1,10 @@
-import styled from "@emotion/styled";
 import { CaretRight } from "react-bootstrap-icons";
 import { animateScroll } from "react-scroll";
-import { zoomIcon } from "../styles";
 import { useNavigate } from "react-router-dom";
-import { useServer } from "../hooks/useServer";
+import { usePath } from "../hooks/useUid";
+import { useCJoli } from "../hooks/useCJoli";
 import { Team } from "../models";
-
-const MyCaretRight = styled(CaretRight)`
-  ${zoomIcon}
-`;
+import IconButton from "./IconButton";
 
 interface ButtonTeamProps {
   team: Team;
@@ -16,17 +12,19 @@ interface ButtonTeamProps {
 
 const ButtonTeam = ({ team }: ButtonTeamProps) => {
   const navigate = useNavigate();
-  const { path } = useServer();
+  const path = usePath();
+  const { getTeamName } = useCJoli();
 
   return (
-    <MyCaretRight
-      role="button"
-      className="mx-2"
+    <IconButton
+      label={getTeamName(team)}
       onClick={() => {
         navigate(`${path}team/${team.id}`);
         animateScroll.scrollToTop();
       }}
-    />
+    >
+      <CaretRight />
+    </IconButton>
   );
 };
 

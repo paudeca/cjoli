@@ -1,11 +1,9 @@
 /* eslint-disable max-lines */
-import { JSX, ComponentType, ReactNode } from "react";
+import { ComponentType, ReactNode } from "react";
 import { render, act } from "@testing-library/react";
 import { CJoliProvider } from "../contexts/CJoliContext";
 import { UserProvider } from "../contexts/UserContext";
-import { ToastProvider } from "../contexts/ToastContext";
 import { ModalProvider } from "../contexts/ModalContext";
-import { ThemeProvider } from "@emotion/react";
 import { MemoryRouter, Route, Routes } from "react-router-dom";
 import {
   Match,
@@ -66,6 +64,14 @@ Object.defineProperty(window, "matchMedia", {
   }),
 });
 
+// missing in jsdom, used by HeroUI
+global.ResizeObserver = class {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+};
+global.CSS = { escape: (value: string) => value } as typeof CSS;
+
 export const reset = () => {
   setMobile();
 };
@@ -74,7 +80,7 @@ export const setDesktop = () => {
   global.innerWidth = 1200;
 };
 export const setMobile = () => {
-  global.innerWidth = 800;
+  global.innerWidth = 375;
 };
 
 export const renderPageWithRoute = (uid: string, page: ReactNode) => {
@@ -88,23 +94,17 @@ export const renderPageWithRoute = (uid: string, page: ReactNode) => {
 export const renderPage = (page: ReactNode, path?: string) => {
   return act(async () => {
     return render(
-      <ThemeProvider
-        theme={{ colors: { primary: "primary", secondary: "secondary" } }}
-      >
-        <CJoliProvider>
-          <UserProvider>
-            <ToastProvider>
-              <QueryClientProvider client={new QueryClient()}>
-                <ModalProvider>
-                  <MemoryRouter initialEntries={path ? [path] : undefined}>
-                    {page}
-                  </MemoryRouter>
-                </ModalProvider>
-              </QueryClientProvider>
-            </ToastProvider>
-          </UserProvider>
-        </CJoliProvider>
-      </ThemeProvider>,
+      <CJoliProvider>
+        <UserProvider>
+          <QueryClientProvider client={new QueryClient()}>
+            <ModalProvider>
+              <MemoryRouter initialEntries={path ? [path] : undefined}>
+                {page}
+              </MemoryRouter>
+            </ModalProvider>
+          </QueryClientProvider>
+        </UserProvider>
+      </CJoliProvider>,
     );
   });
 };
@@ -326,13 +326,14 @@ export const mockGetTourneys = (uid: string) =>
 export const mockGetTeams = (teams: Team[]) =>
   mockGet("teams", teams, "mockGetTeams");
 
-export const initPage = <T extends JSX.IntrinsicAttributes, P = Partial<T>>(
+export const initPage = <T extends object, P = Partial<T>>(
   Component: ComponentType<T>,
   init: () => P,
 ) => {
+  const Page = Component as ComponentType<object>;
   const component = (props: Omit<T, keyof P>) => {
     const p = init();
-    return <Component {...(props as T)} {...p} />;
+    return <Page {...props} {...p} />;
   };
   return component;
 };

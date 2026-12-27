@@ -1,16 +1,15 @@
-import RankingStack from "./home/RankingStack";
-import MatchesStack from "./home/MatchesStack";
+import { RankingStackMemo } from "./home/RankingStack";
+import { MatchesStackMemo } from "./home/MatchesStack";
 import Loading from "../components/Loading";
 import { useParams } from "react-router-dom";
 import { useCJoli } from "../hooks/useCJoli";
 import useUid from "../hooks/useUid";
-//import SummaryStack from "./home/SummaryStack";
 import { useQuery } from "@tanstack/react-query";
 import { useServer } from "../hooks/useServer";
 import { useEffect, useState } from "react";
-import CJoliStack from "../components/CJoliStack";
+import CJoliSection from "../components/CJoliSection";
 import CJoliCard from "../components/CJoliCard";
-import { Alert, Button, Col, Row } from "react-bootstrap";
+import { Alert, Button } from "@heroui/react";
 import { Trans } from "react-i18next";
 import { useApi } from "../hooks/useApi";
 import RankStack from "./home/RankStack";
@@ -49,33 +48,28 @@ const HomePage = () => {
   return (
     <Loading ready={!loading}>
       {allMatchesDone && <RankStack />}
-      {phase && <RankingStack phase={phase} />}
-      {phase && <MatchesStack phase={phase} />}
+      {phase && <RankingStackMemo phase={phase} />}
+      {phase && <MatchesStackMemo phase={phase} />}
       {!phase && (
-        <CJoliStack gap={0} className="col-md-8 mx-auto mt-5">
-          <div className="p-2">
-            <CJoliCard>
-              <Alert variant="warning" className="mb-0">
-                <Trans i18nKey="home.tourneyNotConfigured">
-                  Tourney not configured
-                </Trans>
-              </Alert>
-              {isInFrame && (
-                <Row className="p-3">
-                  <Col>
-                    <Button
-                      onClick={() => {
-                        showLogin(true);
-                      }}
-                    >
-                      Login
-                    </Button>
-                  </Col>
-                </Row>
-              )}
-            </CJoliCard>
-          </div>
-        </CJoliStack>
+        <CJoliSection>
+          <CJoliCard className="flex flex-col items-start gap-3 p-3">
+            <Alert status="warning">
+              <Alert.Indicator />
+              <Alert.Content>
+                <Alert.Title>
+                  <Trans i18nKey="home.tourneyNotConfigured">
+                    Tourney not configured
+                  </Trans>
+                </Alert.Title>
+              </Alert.Content>
+            </Alert>
+            {isInFrame && (
+              <Button onPress={() => showLogin(true)}>
+                <Trans i18nKey="menu.login">Login</Trans>
+              </Button>
+            )}
+          </CJoliCard>
+        </CJoliSection>
       )}
     </Loading>
   );

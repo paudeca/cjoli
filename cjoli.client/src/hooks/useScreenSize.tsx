@@ -1,30 +1,19 @@
-import { useState, useEffect } from "react";
+import { useSyncExternalStore } from "react";
+
+export const MOBILE_WIDTH = 768;
+
+const subscribe = (callback: () => void) => {
+  window.addEventListener("resize", callback);
+  return () => window.removeEventListener("resize", callback);
+};
 
 const useScreenSize = () => {
-  const [screenSize, setScreenSize] = useState({
-    width: window.innerWidth,
-    height: window.innerHeight,
-  });
-
-  useEffect(() => {
-    const handleResize = () => {
-      setScreenSize({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
-    };
-
-    window.addEventListener("resize", handleResize);
-
-    return () => {
-      window.removeEventListener("resize", handleResize);
-    };
-  }, []);
-  return {
-    ...screenSize,
-    isMobile: screenSize.width < 1200,
-    isInFrame: window.self !== window.top,
-  };
+  // renders again only when the breakpoint is crossed, not on every resize
+  const isMobile = useSyncExternalStore(
+    subscribe,
+    () => window.innerWidth < MOBILE_WIDTH,
+  );
+  return { isMobile, isInFrame: window.self !== window.top };
 };
 
 export default useScreenSize;

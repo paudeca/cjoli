@@ -1,3 +1,5 @@
+import CJoliCard from "../components/CJoliCard";
+import CJoliSection from "../components/CJoliSection";
 import Loading from "../components/Loading";
 import { useParams } from "react-router-dom";
 import { useCJoli } from "../hooks/useCJoli";
@@ -49,7 +51,11 @@ const TeamPage = () => {
   }, [uid, loadTeams]);
 
   if (!team) {
-    return <>no team</>;
+    return (
+      <CJoliSection>
+        <CJoliCard className="p-3">no team</CJoliCard>
+      </CJoliSection>
+    );
   }
   return (
     <Loading ready={!loading}>

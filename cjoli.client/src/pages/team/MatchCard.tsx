@@ -1,8 +1,9 @@
-import { Card, Stack } from "react-bootstrap";
 import { IMatch, Match } from "../../models";
 import dayjs from "dayjs";
+import { FieldValues, UseFormRegister } from "react-hook-form";
+import { MatchRowProvider } from "../home/match/MatchRowContext";
 import TeamName from "../../components/TeamName";
-import ScoreCellView from "../home/match/ScoreCellView";
+import ScoreBadge from "../../components/ScoreBadge";
 import { useUser } from "../../hooks/useUser";
 import SimulationIcon from "../../components/SimulationIcon";
 import ScoreCellInput from "../home/match/ScoreCellInput";
@@ -13,89 +14,67 @@ import ScoreButton from "../home/match/ScoreButton";
 interface MatchCardProps {
   match: Match;
 }
-// eslint-disable-next-line complexity
+
 const MatchCard = ({ match }: MatchCardProps) => {
   const { isAdmin, isConnected, userConfig } = useUser();
   const uid = useUid();
   const { saveMatch, updateMatch, clearMatch, register } = useMatch(uid);
 
-  const hasUserMatch =
-    match.userMatch && (!isAdmin || (isAdmin && userConfig.useCustomEstimate));
-
-  const imatch: IMatch = match.done
-    ? match
-    : match.userMatch && hasUserMatch
-      ? match.userMatch
-      : match;
-  const done = hasUserMatch || match.done;
-  const isSimulation = !!hasUserMatch;
+  const isSimulation =
+    !!match.userMatch && (!isAdmin || userConfig.useCustomEstimate);
+  const imatch: IMatch = !match.done && isSimulation ? match.userMatch! : match;
+  const done = isSimulation || match.done;
+  const teams = [
+    { team: "A", positionId: match.positionIdA },
+    { team: "B", positionId: match.positionIdB },
+  ] as const;
 
   return (
-    <Card>
-      <Card.Header>
-        <SimulationIcon show={isSimulation} />
-        {dayjs(match.time).format("dddd LL LT")}
-      </Card.Header>
-      <Card.Body>
-        <Stack direction="horizontal">
-          <TeamName positionId={match.positionIdA} />
-          <div className="ms-auto">
-            {done && <ScoreCellView match={imatch} mode="A" />}
-            {!done && isConnected && (
-              <ScoreCellInput
-                id={`m${match.id}.scoreA`}
-                match={match}
-                saveMatch={saveMatch}
-                updateMatch={updateMatch}
-                register={register}
-                teamA
-              />
+    <MatchRowProvider
+      match={match}
+      imatch={imatch}
+      saveMatch={saveMatch}
+      updateMatch={updateMatch}
+      clearMatch={clearMatch}
+      register={register as unknown as UseFormRegister<FieldValues>}
+      done={done}
+      isSimulation={isSimulation}
+      hasLocation={!!match.location}
+    >
+      <div className="flex flex-col gap-1 rounded-xl border border-border bg-white p-2">
+        <div className="flex items-center gap-1 text-sm text-gray-600">
+          <span className="min-w-0 flex-1">
+            {dayjs(match.time).format("dddd LL LT")}
+            {match.location && ` · ${match.location}`}
+          </span>
+          <SimulationIcon show={isSimulation} />
+        </div>
+        {teams.map(({ team, positionId }) => (
+          <div
+            key={team}
+            className="flex min-h-10 items-center justify-between gap-2"
+          >
+            <TeamName positionId={positionId} />
+            {done ? (
+              <ScoreBadge match={imatch} mode={team} />
+            ) : isConnected ? (
+              <ScoreCellInput match={match} team={team} />
+            ) : (
+              "-"
             )}
-            {!done && !isConnected && <div>-</div>}
           </div>
-        </Stack>
-        <Stack direction="horizontal">
-          <TeamName positionId={match.positionIdB} />
-          <div className="ms-auto">
-            {done && <ScoreCellView match={imatch} mode="B" />}
-            {!done && isConnected && (
-              <ScoreCellInput
-                id={`m${match.id}.scoreB`}
-                match={match}
-                saveMatch={saveMatch}
-                updateMatch={updateMatch}
-                register={register}
-                teamB
-              />
-            )}
-            {!done && !isConnected && <div>-</div>}
-          </div>
-        </Stack>
+        ))}
         {isConnected && (
-          <Stack>
-            <div className="ms-auto">
-              {!done && (
-                <ScoreButton
-                  id={`btn-m${match.id}`}
-                  action="save"
-                  onClick={() => saveMatch(match)}
-                />
-              )}
-              {done && (
-                <ScoreButton
-                  id={`btn-m${match.id}`}
-                  action="remove"
-                  onClick={() => clearMatch(match)}
-                />
-              )}
-            </div>
-          </Stack>
+          <div className="mt-auto flex justify-end">
+            <ScoreButton
+              id={`btn-m${match.id}`}
+              action={done ? "remove" : "save"}
+              onClick={() => (done ? clearMatch(match) : saveMatch(match))}
+            />
+          </div>
         )}
-      </Card.Body>
-      {match.location && (
-        <Card.Footer className="text-muted">{match.location}</Card.Footer>
-      )}
-    </Card>
+      </div>
+    </MatchRowProvider>
   );
 };
 

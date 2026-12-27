@@ -11,11 +11,13 @@
     "cs": "Tschechisch"
   },
   "user": {
+    "favorite": "Lieblingsteam",
     "guest": "Gast",
     "favoriteSaved": "Lieblingsteam gespeichert",
     "favoriteRemoved": "Lieblingsteam entfernt"
   },
   "menu": {
+    "chat": "Chat",
     "home": "Startseite",
     "ranking": "Tabelle",
     "login": "Anmelden",
@@ -53,6 +55,9 @@
     "notAuthorize": "Benutzer nicht autorisiert"
   },
   "button": {
+    "previous": "Zurück",
+    "next": "Weiter",
+    "delete": "Löschen",
     "submit": "Bestätigen",
     "cancel": "Abbrechen",
     "close": "Schließen",
@@ -163,6 +168,7 @@
   },
   "message": "Nachricht",
   "rank": {
+    "details": "Details",
     "title": "Tabelle",
     "ranking": "Tabelle",
     "team": "Team",
@@ -195,6 +201,7 @@
     "addTourney": "Turnier hinzufügen"
   },
   "match": {
+    "next": "Nächstes Spiel",
     "blockShot": {
       "title": "Endergebnis speichern",
       "error": "Das Ergebnis kann nicht gespeichert werden.<br/>Das Spiel muss im Penaltyschießen entschieden werden.<br/>Bitte wählen Sie einen Sieger."

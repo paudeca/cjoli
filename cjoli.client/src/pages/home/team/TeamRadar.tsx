@@ -167,8 +167,10 @@ const TeamRadar = ({ team, teamB }: TeamRadarProps) => {
 
   return (
     <div
+      className="min-w-0"
       style={{
         width: isXl ? "70%" : "100%",
+        maxWidth: isXl ? undefined : 450,
         maxHeight: isXl ? 1000 : 450,
       }}
     >

@@ -1,4 +1,3 @@
-import { Form } from "react-bootstrap";
 import { useTranslation } from "react-i18next";
 import TimeLine, { LIST_COLORS } from "./TimeLine";
 import { useState } from "react";
@@ -22,7 +21,7 @@ const TimeLineUser = () => {
   ];
 
   const users = Object.keys(ranking?.scores.bet.history || {}).map((k) =>
-    parseInt(k)
+    parseInt(k),
   );
   users.sort((a, b) => {
     const rankA =
@@ -34,7 +33,7 @@ const TimeLineUser = () => {
 
   const names: Record<number, string> = ranking!.scores.bet.users.reduce(
     (acc, u) => ({ ...acc, [u.id]: u.login }),
-    {}
+    {},
   );
 
   const defintions = (users || []).map((user, i) => {
@@ -48,7 +47,7 @@ const TimeLineUser = () => {
 
   const data = {
     datasets: defintions.map((def) => {
-      const data = (ranking?.scores.bet.history || {})[def.userId];
+      const data = (ranking?.scores.bet.history || {})[def.userId] ?? [];
       return {
         label: def.label,
         data: data
@@ -76,8 +75,10 @@ const TimeLineUser = () => {
   };
 
   return (
-    <Form>
-      <Form.Select
+    <>
+      <select
+        className="cj-select mb-3"
+        aria-label={t("rank.title", "Ranking")}
         onChange={(e) => setType(e.currentTarget.value as keyof BetScore)}
         data-testid="select"
       >
@@ -86,10 +87,10 @@ const TimeLineUser = () => {
             {o.label}
           </option>
         ))}
-      </Form.Select>
+      </select>
 
       <TimeLine data={data as ChartData<"line">} />
-    </Form>
+    </>
   );
 };
 
