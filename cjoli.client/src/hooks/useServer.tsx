@@ -37,6 +37,7 @@ export const useServer = () => {
     uidDomain != "www" &&
     uidDomain != "cjoli-hockey" &&
     uidDomain != "cjolihockey" &&
+    uidDomain != "cjolifront" &&
     !uidDomain.startsWith("localhost");
   const path = isUseDomain ? "/" : `/${uid}/`;
 

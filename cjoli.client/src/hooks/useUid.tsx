@@ -11,6 +11,7 @@ const useUid = () => {
     uidDomain != "www" &&
     uidDomain != "cjoli-hockey" &&
     uidDomain != "cjolihockey" &&
+    uidDomain != "cjolifront" &&
     uidDomain != "cjoliserver" &&
     !uidDomain.startsWith("localhost")
   ) {
