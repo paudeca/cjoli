@@ -190,6 +190,24 @@ namespace cjoli.Server.Controllers
 
         [HttpPost]
         [Authorize("EditTourney")]
+        [Route("{uuid}/Match/{matchId}/SaveEvent")]
+        public async Task<RankingDto> SaveMatchEvent([FromRoute] string uuid, [FromRoute] int matchId, [FromBody] MatchEventDto dto, CancellationToken ct)
+        {
+            await _service.SaveMatchEvent(uuid, matchId, dto, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Match/{matchId}/RemoveEvent/{eventId}")]
+        public async Task<RankingDto> RemoveMatchEvent([FromRoute] string uuid, [FromRoute] int matchId, [FromRoute] int eventId, CancellationToken ct)
+        {
+            await _service.RemoveMatchEvent(uuid, matchId, eventId, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
         [Route("{uuid}/UpdateTeam")]
         public async Task<RankingDto> UpdateTeam([FromRoute] string uuid, [FromBody] TeamDto teamDto, CancellationToken ct)
         {

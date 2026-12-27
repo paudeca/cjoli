@@ -3,6 +3,7 @@ import {
   Ranking,
   User,
   Match,
+  MatchEvent,
   Team,
   Tourney,
   UserConfig,
@@ -137,6 +138,29 @@ export const saveMatch = async (uid: string, match: Match) => {
 
 export const updateMatch = async (uid: string, match: Match) => {
   const { data } = await axios.post(`${url}/cjoli/${uid}/updateMatch`, match);
+  return data;
+};
+
+export const saveMatchEvent = async (
+  uid: string,
+  matchId: number,
+  event: MatchEvent,
+) => {
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/match/${matchId}/saveEvent`,
+    event,
+  );
+  return data;
+};
+
+export const removeMatchEvent = async (
+  uid: string,
+  matchId: number,
+  eventId: number,
+) => {
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/match/${matchId}/removeEvent/${eventId}`,
+  );
   return data;
 };
 

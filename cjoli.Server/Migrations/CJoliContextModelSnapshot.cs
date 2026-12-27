@@ -192,6 +192,48 @@ namespace cjoli.Server.Migrations
                     b.ToTable("MatchEstimate");
                 });
 
+            modelBuilder.Entity("cjoli.Server.Models.MatchEvent", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("Assist1")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Assist2")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Duration")
+                        .HasColumnType("int");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Minute")
+                        .HasColumnType("int");
+
+                    b.Property<int?>("Player")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Team")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("Text")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<int>("Type")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId");
+
+                    b.ToTable("MatchEvent");
+                });
+
             modelBuilder.Entity("cjoli.Server.Models.MatchResult", b =>
                 {
                     b.Property<int>("Id")
@@ -530,6 +572,9 @@ namespace cjoli.Server.Migrations
                     b.Property<int>("Penalty")
                         .HasColumnType("int");
 
+                    b.Property<string>("Players")
+                        .HasColumnType("nvarchar(max)");
+
                     b.Property<string>("PrimaryColor")
                         .HasColumnType("nvarchar(max)");
 
@@ -818,6 +863,17 @@ namespace cjoli.Server.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("cjoli.Server.Models.MatchEvent", b =>
+                {
+                    b.HasOne("cjoli.Server.Models.Match", "Match")
+                        .WithMany("MatchEvents")
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Match");
+                });
+
             modelBuilder.Entity("cjoli.Server.Models.MatchResult", b =>
                 {
                     b.HasOne("cjoli.Server.Models.Match", "Match")
@@ -1014,6 +1070,8 @@ namespace cjoli.Server.Migrations
             modelBuilder.Entity("cjoli.Server.Models.Match", b =>
                 {
                     b.Navigation("Estimates");
+
+                    b.Navigation("MatchEvents");
 
                     b.Navigation("MatchResults");
 

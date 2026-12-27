@@ -125,6 +125,7 @@
       "shortName": "Nombre corto",
       "fullName": "Nombre completo",
       "tourneyName": "Nombre solo para este torneo",
+      "players": "Jugadores para este torneo (opcional, uno por línea: 9 García)",
       "alias": "Apodo",
       "primaryColor": "Color principal",
       "secondaryColor": "Color secundario"
@@ -200,7 +201,29 @@
     "past": "Finalizados",
     "addTourney": "Añadir torneo"
   },
+  "matchSheet": {
+    "title": "Acta del partido",
+    "goal": "Gol",
+    "penalty": "Penalización",
+    "timeout": "Tiempo muerto",
+    "note": "Nota",
+    "minute": "Minuto",
+    "scorer": "Goleador (número)",
+    "assist1": "Asistencia 1 (número)",
+    "assist2": "Asistencia 2 (número)",
+    "assists": "Asistencias",
+    "player": "Jugador (número)",
+    "duration": "Duración",
+    "reason": "Motivo",
+    "empty": "Nada anotado por ahora",
+    "finish": "Terminar el partido",
+    "reopen": "Reabrir el partido",
+    "simulation": "Desactive la simulación para rellenar el acta",
+    "notFound": "Partido no encontrado",
+    "error": "No guardado, compruebe la conexión e inténtelo de nuevo"
+  },
   "match": {
+    "live": "En directo",
     "next": "Próximo partido",
     "blockShot": {
       "title": "Guardar resultado final",

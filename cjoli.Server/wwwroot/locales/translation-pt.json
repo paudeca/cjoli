@@ -125,6 +125,7 @@
       "shortName": "Nome curto",
       "fullName": "Nome completo",
       "tourneyName": "Nome apenas para este torneio",
+      "players": "Jogadores para este torneio (opcional, um por linha: 9 Silva)",
       "alias": "Apelido",
       "primaryColor": "Cor principal",
       "secondaryColor": "Cor secundária"
@@ -200,7 +201,29 @@
     "past": "Encerrados",
     "addTourney": "Adicionar torneio"
   },
+  "matchSheet": {
+    "title": "Súmula do jogo",
+    "goal": "Gol",
+    "penalty": "Penalidade",
+    "timeout": "Tempo técnico",
+    "note": "Nota",
+    "minute": "Minuto",
+    "scorer": "Goleador (número)",
+    "assist1": "Assistência 1 (número)",
+    "assist2": "Assistência 2 (número)",
+    "assists": "Assistências",
+    "player": "Jogador (número)",
+    "duration": "Duração",
+    "reason": "Motivo",
+    "empty": "Nada anotado ainda",
+    "finish": "Encerrar o jogo",
+    "reopen": "Reabrir o jogo",
+    "simulation": "Desative a simulação para preencher a súmula",
+    "notFound": "Jogo não encontrado",
+    "error": "Não salvo, verifique a conexão e tente novamente"
+  },
   "match": {
+    "live": "Ao vivo",
     "next": "Próximo jogo",
     "blockShot": {
       "title": "Salvar resultado final",

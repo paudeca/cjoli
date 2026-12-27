@@ -25,6 +25,14 @@ const TeamModal = ({ team }: { team?: Team }) => {
       type: "text",
     },
     {
+      id: "datas.players",
+      label: t(
+        "team.form.players",
+        "Players for this tourney (optional, one per line: 9 Smith)",
+      ),
+      type: "textarea",
+    },
+    {
       id: "shortName",
       label: t("team.form.shortName", "Short Name"),
       type: "text",

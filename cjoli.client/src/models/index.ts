@@ -3,6 +3,7 @@ import { IMatch } from "./IMatch";
 import { Tourney } from "./Tourney";
 import { TourneyConfig } from "./TourneyConfig";
 import { Match, MatchType } from "./Match";
+import { MatchEvent, MatchEventType } from "./MatchEvent";
 import { Message } from "./Message";
 import { MessageServer } from "./MessageServer";
 import { ParentPosition } from "./ParentPosition";
@@ -25,6 +26,7 @@ import { EventPhase } from "./EventPhase";
 type TypePage =
   | "welcome"
   | "home"
+  | "match"
   | "team"
   | "ranking"
   | "setting"
@@ -39,6 +41,8 @@ export type {
   TourneyConfig,
   Match,
   MatchType,
+  MatchEvent,
+  MatchEventType,
   Message,
   MessageServer,
   ParentPosition,

@@ -126,6 +126,7 @@
       "shortName": "Nom court",
       "fullName": "Nom complet",
       "tourneyName": "Nom pour ce tournoi uniquement",
+      "players": "Joueurs pour ce tournoi (facultatif, un par ligne : 9 Dupont)",
       "alias": "Alias",
       "primaryColor": "Couleur primaire",
       "secondaryColor": "Couleur secondaire"
@@ -202,7 +203,29 @@
     "past": "Passé",
     "addTourney": "Ajouter un Tournoi"
   },
+  "matchSheet": {
+    "title": "Feuille de match",
+    "goal": "But",
+    "penalty": "Pénalité",
+    "timeout": "Temps mort",
+    "note": "Note",
+    "minute": "Minute",
+    "scorer": "Buteur (numéro)",
+    "assist1": "Passe 1 (numéro)",
+    "assist2": "Passe 2 (numéro)",
+    "assists": "Passes",
+    "player": "Joueur (numéro)",
+    "duration": "Durée",
+    "reason": "Motif",
+    "empty": "Rien de noté pour le moment",
+    "finish": "Terminer le match",
+    "reopen": "Rouvrir le match",
+    "simulation": "Désactivez la simulation pour remplir la feuille",
+    "notFound": "Match introuvable",
+    "error": "Non enregistré, vérifiez la connexion et réessayez"
+  },
   "match": {
+    "live": "En direct",
     "next": "Prochain match",
     "blockShot": {
       "title": "Sauvegarder le score",

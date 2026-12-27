@@ -9,6 +9,8 @@ import { useTranslation } from "react-i18next";
 import ScoreCellInput from "./ScoreCellInput";
 import CJoliTooltip from "../../../components/CJoliTooltip";
 import { BracesAsterisk } from "react-bootstrap-icons";
+import LiveChip from "./LiveChip";
+import MatchSheetButton from "./MatchSheetButton";
 import TeamCell from "./TeamCell";
 import BetScore from "./BetScore";
 import ScoreBadge from "../../../components/ScoreBadge";
@@ -16,6 +18,7 @@ import ScoreBadge from "../../../components/ScoreBadge";
 const Header = () => {
   const { getSquad } = useCJoli();
   const { match, teamA, teamB, isSimulation } = useMatchRow();
+  const { isLive } = useMatchRights();
   const squad = getSquad(match.squadId);
   const { t } = useTranslation();
   return (
@@ -28,8 +31,10 @@ const Header = () => {
           : t("event.friendly", "🤝 Friendly match")}
         {match.location && ` · ${match.location}`}
       </span>
-      {!match.done && <SimulationIcon show={isSimulation} />}
+      {isLive && <LiveChip />}
+      {!match.done && !isLive && <SimulationIcon show={isSimulation} />}
       <BetScore match={match} />
+      <MatchSheetButton />
       {teamA && teamB && (
         <CompareButton team={teamA} teamB={teamB} squad={squad} />
       )}
@@ -38,10 +43,10 @@ const Header = () => {
 };
 
 const Score = ({ team }: { team: "A" | "B" }) => {
-  const { match, imatch, done, modeCast, teamA, teamB } = useMatchRow();
-  const { canEdit } = useMatchRights();
+  const { match, imatch, modeCast, teamA, teamB } = useMatchRow();
+  const { canEdit, showScore } = useMatchRights();
   const { t } = useTranslation();
-  if (done) {
+  if (showScore) {
     return <ScoreBadge match={imatch} mode={team} />;
   }
   if (canEdit) {

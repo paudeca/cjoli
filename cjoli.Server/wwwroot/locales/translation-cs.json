@@ -125,6 +125,7 @@
       "shortName": "Zkratka",
       "fullName": "Oficiální název",
       "tourneyName": "Název pouze pro tento turnaj",
+      "players": "Hráči pro tento turnaj (nepovinné, jeden na řádek: 9 Novák)",
       "alias": "Přezdívka",
       "primaryColor": "Hlavní barva",
       "secondaryColor": "Vedlejší barva"
@@ -200,7 +201,29 @@
     "past": "Ukončené",
     "addTourney": "Přidat turnaj"
   },
+  "matchSheet": {
+    "title": "Zápis o utkání",
+    "goal": "Gól",
+    "penalty": "Trest",
+    "timeout": "Oddechový čas",
+    "note": "Poznámka",
+    "minute": "Minuta",
+    "scorer": "Střelec (číslo)",
+    "assist1": "Asistence 1 (číslo)",
+    "assist2": "Asistence 2 (číslo)",
+    "assists": "Asistence",
+    "player": "Hráč (číslo)",
+    "duration": "Délka",
+    "reason": "Důvod",
+    "empty": "Zatím nic zapsáno",
+    "finish": "Ukončit zápas",
+    "reopen": "Znovu otevřít zápas",
+    "simulation": "Pro vyplnění zápisu vypněte simulaci",
+    "notFound": "Zápas nenalezen",
+    "error": "Neuloženo, zkontrolujte připojení a zkuste to znovu"
+  },
   "match": {
+    "live": "Živě",
     "next": "Další zápas",
     "blockShot": {
       "title": "Uložit výsledek",

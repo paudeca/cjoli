@@ -17,8 +17,11 @@ const ButtonLoading = ({
   const [loading, setLoading] = React.useState(false);
   const handleClick = async () => {
     setLoading(true);
-    await onClick();
-    setLoading(false);
+    try {
+      await onClick();
+    } finally {
+      setLoading(false);
+    }
   };
   return (
     <Button

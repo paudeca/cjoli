@@ -1,4 +1,4 @@
-import { Button, Input, Label, Modal, Spinner } from "@heroui/react";
+import { Button, Input, Label, Modal, Spinner, TextArea } from "@heroui/react";
 import { useForm, SubmitHandler, FieldValues, Path } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useModal } from "../hooks/useModal";
@@ -17,7 +17,8 @@ export interface Field<T extends FieldValues> {
     | "datetime-local"
     | "number"
     | "select"
-    | "switch";
+    | "switch"
+    | "textarea";
   required?: boolean;
   validate?: Path<T>;
   autoFocus?: boolean;
@@ -121,6 +122,16 @@ const CJoliModal = <T extends FieldValues>({
             type="checkbox"
             role="switch"
             className="size-6 accent-accent"
+            {...registerField(f)}
+          />
+        );
+      case "textarea":
+        return (
+          <TextArea
+            id={f.id}
+            rows={5}
+            variant="secondary"
+            className="text-base"
             {...registerField(f)}
           />
         );

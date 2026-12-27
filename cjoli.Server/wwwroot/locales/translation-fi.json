@@ -125,6 +125,7 @@
       "shortName": "Lyhenne",
       "fullName": "Virallinen nimi",
       "tourneyName": "Nimi vain tässä turnauksessa",
+      "players": "Pelaajat tähän turnaukseen (valinnainen, yksi per rivi: 9 Virtanen)",
       "alias": "Lempinimi",
       "primaryColor": "Pääväri",
       "secondaryColor": "Tehosteväri"
@@ -200,7 +201,29 @@
     "past": "Päättyneet",
     "addTourney": "Lisää turnaus"
   },
+  "matchSheet": {
+    "title": "Ottelupöytäkirja",
+    "goal": "Maali",
+    "penalty": "Rangaistus",
+    "timeout": "Aikalisä",
+    "note": "Huomautus",
+    "minute": "Minuutti",
+    "scorer": "Maalintekijä (numero)",
+    "assist1": "Syöttö 1 (numero)",
+    "assist2": "Syöttö 2 (numero)",
+    "assists": "Syötöt",
+    "player": "Pelaaja (numero)",
+    "duration": "Kesto",
+    "reason": "Syy",
+    "empty": "Ei vielä merkintöjä",
+    "finish": "Päätä ottelu",
+    "reopen": "Avaa ottelu uudelleen",
+    "simulation": "Poista simulaatio käytöstä täyttääksesi pöytäkirjan",
+    "notFound": "Ottelua ei löytynyt",
+    "error": "Ei tallennettu, tarkista yhteys ja yritä uudelleen"
+  },
   "match": {
+    "live": "Live",
     "next": "Seuraava ottelu",
     "blockShot": {
       "title": "Tallenna lopputulos",

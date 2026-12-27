@@ -18,6 +18,7 @@ const queryClient = new QueryClient({
 
 const HomePage = lazy(() => import("./pages/HomePage"));
 const SelectPage = lazy(() => import("./pages/SelectPage"));
+const MatchPage = lazy(() => import("./pages/MatchPage"));
 const RankPage = lazy(() => import("./pages/RankPage"));
 const ChatPage = lazy(() => import("./pages/ChatPage"));
 const TeamPage = lazy(() => import("./pages/TeamPage"));
@@ -46,6 +47,10 @@ const router = createBrowserRouter([
       {
         path: isUseDomain ? "ranking/:mode?" : ":uid/ranking/:mode?",
         element: <RankPage />,
+      },
+      {
+        path: isUseDomain ? "match/:matchId" : ":uid/match/:matchId",
+        element: <MatchPage />,
       },
       {
         path: isUseDomain ? "phase/:phaseId" : ":uid/phase/:phaseId",

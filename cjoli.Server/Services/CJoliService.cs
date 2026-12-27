@@ -207,6 +207,7 @@ namespace cjoli.Server.Services
                 .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(
                     m => m.Estimates.Where(s => user != null && user.HasCustomEstimate() ? s.User == user : s.User == null)
                  )
+                .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(m => m.MatchEvents.OrderBy(e => e.Minute).ThenBy(e => e.Id))
                 .Include(t => t.Phases).ThenInclude(p => p.Events.OrderBy(e => e.Time)).ThenInclude(e => e.Positions)
                 .Include(t => t.Teams).ThenInclude(t => t.TeamDatas.Where(d => d.Tourney.Uid == tourneyUid))
                 .Include(t => t.Teams).ThenInclude(t => t.Alias)
@@ -1448,6 +1449,74 @@ namespace cjoli.Server.Services
             ClearCache(uuid, user, context);
         }
 
+        private async Task<Match> GetMatchInProgress(string uuid, int matchId, CJoliContext context, CancellationToken ct)
+        {
+            Match? match = await context.Match
+                .Include(m => m.MatchEvents)
+                .SingleOrDefaultAsync(m => m.Id == matchId && m.Squad!.Phase.Tourney.Uid == uuid, ct);
+            if (match == null)
+            {
+                throw new NotFoundException("Match", matchId);
+            }
+            // the final score is saved: the sheet has to stay equal to it
+            if (match.Done)
+            {
+                throw new AlreadyException($"Match {matchId} is done");
+            }
+            return match;
+        }
+
+        public async Task SaveMatchEvent(string uuid, int matchId, MatchEventDto dto, CJoliContext context, CancellationToken ct)
+        {
+            if (dto.Team == null && dto.Type != MatchEventType.Note)
+            {
+                throw new IllegalArgumentException("Team");
+            }
+            Match match = await GetMatchInProgress(uuid, matchId, context, ct);
+            MatchEvent? matchEvent;
+            if (dto.Id == 0)
+            {
+                matchEvent = new MatchEvent() { Match = match };
+                match.MatchEvents.Add(matchEvent);
+            }
+            else
+            {
+                matchEvent = match.MatchEvents.SingleOrDefault(e => e.Id == dto.Id);
+                if (matchEvent == null)
+                {
+                    throw new NotFoundException("MatchEvent", dto.Id);
+                }
+            }
+            matchEvent.Type = dto.Type;
+            matchEvent.Team = dto.Team;
+            matchEvent.Minute = dto.Minute;
+            matchEvent.Player = dto.Player;
+            matchEvent.Assist1 = dto.Assist1;
+            matchEvent.Assist2 = dto.Assist2;
+            matchEvent.Duration = dto.Duration;
+            matchEvent.Text = dto.Text;
+            await SaveMatchSheet(uuid, context, ct);
+        }
+
+        public async Task RemoveMatchEvent(string uuid, int matchId, int eventId, CJoliContext context, CancellationToken ct)
+        {
+            Match match = await GetMatchInProgress(uuid, matchId, context, ct);
+            MatchEvent? matchEvent = match.MatchEvents.SingleOrDefault(e => e.Id == eventId);
+            // already removed by another admin: nothing to do
+            if (matchEvent != null)
+            {
+                context.Remove(matchEvent);
+                await SaveMatchSheet(uuid, context, ct);
+            }
+        }
+
+        private async Task SaveMatchSheet(string uuid, CJoliContext context, CancellationToken ct)
+        {
+            await context.SaveChangesAsync(ct);
+            _memoryCache.Remove(uuid);
+            _serverService.UpdateRanking(uuid);
+        }
+
         private async Task NotifyWebhook(Match match)
         {
             if (match.HasWebhook)
@@ -1676,6 +1745,7 @@ namespace cjoli.Server.Services
             if (teamDto.Datas != null)
             {
                 data.Name = string.IsNullOrWhiteSpace(teamDto.Datas.Name) ? null : teamDto.Datas.Name.Trim();
+                data.Players = string.IsNullOrWhiteSpace(teamDto.Datas.Players) ? null : teamDto.Datas.Players.Trim();
             }
             await context.SaveChangesAsync(ct);
             _memoryCache.Remove(uuid);

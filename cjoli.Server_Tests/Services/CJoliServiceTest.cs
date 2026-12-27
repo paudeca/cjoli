@@ -450,6 +450,53 @@ namespace cjoli.Server_Tests.Services
 
 
         [Fact]
+        public async Task MatchEvent_SaveUpdateRemove()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var ct = new CancellationToken();
+            var dto = new MatchEventDto() { Type = MatchEventType.Goal, Team = "A", Minute = 12, Player = 9 };
+            //Act
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
+            //Assert
+            var matchEvent = Assert.Single(match.MatchEvents);
+            Assert.Equal(9, matchEvent.Player);
+            Assert.False(match.Done);
+            Assert.Equal(0, match.ScoreA);
+
+            dto.Id = matchEvent.Id;
+            dto.Assist1 = 7;
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
+            Assert.Equal(7, Assert.Single(match.MatchEvents).Assist1);
+
+            var ranking = await _service.CreateRanking(tourney.Uid, null, false, _context, ct);
+            var matchDto = ranking.Tourney!.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches!).Single(m => m.Id == match.Id);
+            Assert.Equal(12, Assert.Single(matchDto.MatchEvents).Minute);
+
+            await _service.RemoveMatchEvent(tourney.Uid, match.Id, dto.Id, _context, ct);
+            Assert.Empty(match.MatchEvents);
+        }
+
+        [Fact]
+        public async Task MatchEvent_Refused()
+        {
+            //Arrange
+            var user = CreateUser();
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var ct = new CancellationToken();
+            var dto = new MatchEventDto() { Type = MatchEventType.Goal, Team = "A" };
+            //Act
+            //Assert
+            await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto(), _context, ct));
+            // the rights are given by tourney: the match of another one is not found
+            await Assert.ThrowsAsync<NotFoundException>(() => _service.SaveMatchEvent("other", match.Id, dto, _context, ct));
+            await _service.SaveMatch(_mapper.Map<MatchDto>(match), user.Login, tourney.Uid, _context, ct);
+            await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct));
+        }
+
+        [Fact]
         public async Task SaveUserConfig()
         {
             //Arrange

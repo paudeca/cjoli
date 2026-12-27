@@ -9,16 +9,18 @@ import ScoreCellInput from "./ScoreCellInput";
 import ScoreButton from "./ScoreButton";
 import dayjs from "dayjs";
 import SimulationIcon from "../../../components/SimulationIcon";
+import LiveChip from "./LiveChip";
+import MatchSheetButton from "./MatchSheetButton";
 import TeamCell from "./TeamCell";
 import BetScore from "./BetScore";
 import ScoreMatchView from "./ScoreMatchView";
 
 const Score = () => {
   const { t } = useTranslation();
-  const { match, imatch, done, teamA, teamB, modeCast } = useMatchRow();
-  const { canEdit } = useMatchRights();
+  const { match, imatch, teamA, teamB, modeCast } = useMatchRow();
+  const { canEdit, showScore } = useMatchRights();
 
-  if (done) {
+  if (showScore) {
     return <ScoreMatchView match={imatch} />;
   }
   if (canEdit) {
@@ -60,6 +62,7 @@ const ScoreCell = () => {
           squad={getSquad(match.squadId)}
         />
       )}
+      <MatchSheetButton />
       <Score />
       {done && canDelete && (
         <ScoreButton
@@ -83,6 +86,7 @@ interface MatchRowDeskProps {
 const MatchRowDesk = ({ index, rowSpan }: MatchRowDeskProps) => {
   const { getSquad, classNamesCast } = useCJoli();
   const { match, imatch, isSimulation, hasLocation } = useMatchRow();
+  const { isLive } = useMatchRights();
   const squad = getSquad(match.squadId);
   const { t } = useTranslation();
   const { padding } = classNamesCast;
@@ -98,7 +102,8 @@ const MatchRowDesk = ({ index, rowSpan }: MatchRowDeskProps) => {
           {!match.isEvent
             ? squad?.name
             : t("event.friendly", "🤝 Friendly match")}
-          {!match.done && <SimulationIcon show={isSimulation} />}
+          {isLive && <LiveChip />}
+          {!match.done && !isLive && <SimulationIcon show={isSimulation} />}
           <BetScore match={match} />
         </Element>
         {match.location && (

@@ -125,6 +125,7 @@
       "shortName": "Korte naam",
       "fullName": "Volledige naam",
       "tourneyName": "Naam alleen voor dit toernooi",
+      "players": "Spelers voor dit toernooi (optioneel, één per regel: 9 Jansen)",
       "alias": "Bijnaam",
       "primaryColor": "Primaire kleur",
       "secondaryColor": "Secundaire kleur"
@@ -200,7 +201,29 @@
     "past": "Afgelopen",
     "addTourney": "Toernooi toevoegen"
   },
+  "matchSheet": {
+    "title": "Wedstrijdformulier",
+    "goal": "Doelpunt",
+    "penalty": "Straf",
+    "timeout": "Time-out",
+    "note": "Notitie",
+    "minute": "Minuut",
+    "scorer": "Doelpuntenmaker (nummer)",
+    "assist1": "Assist 1 (nummer)",
+    "assist2": "Assist 2 (nummer)",
+    "assists": "Assists",
+    "player": "Speler (nummer)",
+    "duration": "Duur",
+    "reason": "Reden",
+    "empty": "Nog niets genoteerd",
+    "finish": "Wedstrijd beëindigen",
+    "reopen": "Wedstrijd heropenen",
+    "simulation": "Zet de simulatie uit om het formulier in te vullen",
+    "notFound": "Wedstrijd niet gevonden",
+    "error": "Niet opgeslagen, controleer de verbinding en probeer opnieuw"
+  },
   "match": {
+    "live": "Live",
     "next": "Volgende wedstrijd",
     "blockShot": {
       "title": "Eindscore opslaan",

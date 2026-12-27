@@ -125,6 +125,7 @@
       "shortName": "Kurzname",
       "fullName": "Offizieller Name",
       "tourneyName": "Name nur für dieses Turnier",
+      "players": "Spieler für dieses Turnier (optional, einer pro Zeile: 9 Müller)",
       "alias": "Spitzname",
       "primaryColor": "Hauptfarbe",
       "secondaryColor": "Sekundärfarbe"
@@ -200,7 +201,29 @@
     "past": "Beendet",
     "addTourney": "Turnier hinzufügen"
   },
+  "matchSheet": {
+    "title": "Spielbericht",
+    "goal": "Tor",
+    "penalty": "Strafe",
+    "timeout": "Auszeit",
+    "note": "Notiz",
+    "minute": "Minute",
+    "scorer": "Torschütze (Nummer)",
+    "assist1": "Assist 1 (Nummer)",
+    "assist2": "Assist 2 (Nummer)",
+    "assists": "Assists",
+    "player": "Spieler (Nummer)",
+    "duration": "Dauer",
+    "reason": "Grund",
+    "empty": "Noch nichts notiert",
+    "finish": "Spiel beenden",
+    "reopen": "Spiel wieder öffnen",
+    "simulation": "Simulation ausschalten, um den Bericht auszufüllen",
+    "notFound": "Spiel nicht gefunden",
+    "error": "Nicht gespeichert, Verbindung prüfen und erneut versuchen"
+  },
   "match": {
+    "live": "Live",
     "next": "Nächstes Spiel",
     "blockShot": {
       "title": "Endergebnis speichern",

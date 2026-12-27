@@ -125,6 +125,7 @@
       "shortName": "Short Name",
       "fullName": "Full Name",
       "tourneyName": "Name for this tourney only",
+      "players": "Players for this tourney (optional, one per line: 9 Smith)",
       "alias": "Alias",
       "primaryColor": "Primary Color",
       "secondaryColor": "Secondary Color"
@@ -200,7 +201,29 @@
     "past": "Past",
     "addTourney": "Add a Tourney"
   },
+  "matchSheet": {
+    "title": "Match sheet",
+    "goal": "Goal",
+    "penalty": "Penalty",
+    "timeout": "Timeout",
+    "note": "Note",
+    "minute": "Minute",
+    "scorer": "Scorer (number)",
+    "assist1": "Assist 1 (number)",
+    "assist2": "Assist 2 (number)",
+    "assists": "Assists",
+    "player": "Player (number)",
+    "duration": "Duration",
+    "reason": "Reason",
+    "empty": "Nothing noted yet",
+    "finish": "Finish the match",
+    "reopen": "Reopen the match",
+    "simulation": "Turn off the simulation to fill in the sheet",
+    "notFound": "Match not found",
+    "error": "Not saved, check the connection and try again"
+  },
   "match": {
+    "live": "Live",
     "next": "Next match",
     "blockShot": {
       "title": "Save Score",

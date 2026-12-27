@@ -14,6 +14,7 @@ namespace cjoli.Server.Models
         public DbSet<MatchResult> MatchResult { get; set; }
         public DbSet<UserMatch> UserMatch { get; set; }
         public DbSet<MatchEstimate> MatchEstimate { get; set; }
+        public DbSet<MatchEvent> MatchEvent { get; set; }
         public DbSet<Position> Position { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<Event> Event { get; set; }
@@ -49,6 +50,7 @@ namespace cjoli.Server.Models
             modelBuilder.Entity<Match>().HasMany(m => m.UserMatches).WithOne(u => u.Match).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Match>().HasMany(m => m.MatchResults).WithOne(m => m.Match).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Match>().HasMany(m => m.Estimates).WithOne(e => e.Match).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Match>().HasMany(m => m.MatchEvents).WithOne(e => e.Match).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Match>().Property(m => m.MatchType).HasDefaultValue(MatchType.Normal);
 
 
