@@ -1,24 +1,19 @@
 import { useParams } from "react-router-dom";
 
+// hosts that serve the tourney list; any other first host label is a tourney uid
+const NO_UID_HOSTS = ["61c140aa187f", "www", "cjoli-hockey", "cjolihockey", "cjolifront", "cjoliserver"];
+
+export const getUidDomain = () => {
+  const uidDomain = window.location.host.split(".")[0];
+  return uidDomain && !NO_UID_HOSTS.includes(uidDomain) && !uidDomain.startsWith("localhost")
+    ? uidDomain
+    : undefined;
+};
+
 const useUid = () => {
   const { uid } = useParams();
 
-  const host = window.location.host;
-  const uidDomain = host.split(".")[0];
-  if (
-    uidDomain &&
-    uidDomain != "61c140aa187f" &&
-    uidDomain != "www" &&
-    uidDomain != "cjoli-hockey" &&
-    uidDomain != "cjolihockey" &&
-    uidDomain != "cjolifront" &&
-    uidDomain != "cjoliserver" &&
-    !uidDomain.startsWith("localhost")
-  ) {
-    return uidDomain;
-  }
-
-  return uid!;
+  return getUidDomain() ?? uid!;
 };
 
 export default useUid;
