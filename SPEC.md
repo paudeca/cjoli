@@ -77,7 +77,7 @@ cjoli.client (React/Vite) ──HTTP/WS──> cjoli.Server (ASP.NET Core 8) ─
 
 - `cjoli.Server_Tests` : xUnit, environ 40 tests, dont 26 sur `CJoliService`.
 - `perf/CJoli.jmx` : scénario JMeter.
-- GitHub Actions (`azure-webapps-dotnet-core.yml`) : build, tests, publication et déploiement sur l'App Service Azure `cjoliServer` à chaque push sur `main`. Une PR vers `develop` lance seulement build et tests.
+- GitHub Actions (`azure-webapps-dotnet-core.yml`) : build, tests, publication et déploiement sur l'App Service Azure `cjoliServer` à chaque push sur `main`. Une PR vers `develop` ou `main` lance seulement build et tests.
 
 ### Configuration
 
