@@ -30,15 +30,21 @@ namespace cjoli.Server.Models
             modelBuilder.Entity<Tourney>().HasMany(t => t.Teams).WithMany(t => t.Tourneys);
 
             modelBuilder.Entity<Phase>().HasMany(p => p.Squads).WithOne(s => s.Phase).OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<Phase>().HasMany(p => p.ParentPositions).WithOne(p => p.Phase).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Phase>().HasMany(p => p.ParentPositions).WithOne(p => p.Phase).OnDelete(DeleteBehavior.ClientCascade);
 
             modelBuilder.Entity<Squad>().HasMany(s => s.Positions).WithOne(p => p.Squad).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Squad>().HasMany(s => s.Matches).WithOne(m => m.Squad).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Squad>().HasMany(s => s.ParentPositions).WithOne(p => p.Squad).OnDelete(DeleteBehavior.Cascade);
 
-            modelBuilder.Entity<Position>().HasOne(p => p.ParentPosition).WithOne(p => p.Position).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Position>().HasOne(p => p.ParentPosition).WithOne(p => p.Position).OnDelete(DeleteBehavior.ClientCascade);
 
-            modelBuilder.Entity<ParentPosition>().HasOne(p => p.Position).WithOne(p => p.ParentPosition).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<ParentPosition>().HasOne(p => p.Position).WithOne(p => p.ParentPosition).OnDelete(DeleteBehavior.ClientCascade);
+
+            // SQL Server forbids several cascade paths to one table: these cascade in EF (tracked entities) only
+            modelBuilder.Entity<Rank>().HasOne(r => r.Tourney).WithMany(t => t.Ranks).OnDelete(DeleteBehavior.ClientCascade);
+            modelBuilder.Entity<Match>().HasOne(m => m.PositionA).WithMany().OnDelete(DeleteBehavior.ClientCascade);
+            modelBuilder.Entity<Match>().HasOne(m => m.PositionB).WithMany().OnDelete(DeleteBehavior.ClientCascade);
+            modelBuilder.Entity<MatchResult>().HasOne(m => m.TeamAgainst).WithMany().OnDelete(DeleteBehavior.ClientCascade);
 
             modelBuilder.Entity<Match>().HasMany(m => m.UserMatches).WithOne(u => u.Match).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Match>().HasMany(m => m.MatchResults).WithOne(m => m.Match).OnDelete(DeleteBehavior.Cascade);
@@ -50,7 +56,7 @@ namespace cjoli.Server.Models
 
             modelBuilder.Entity<Team>().HasMany(t => t.Positions).WithOne(p => p.Team).OnDelete(DeleteBehavior.SetNull);
             modelBuilder.Entity<Team>().HasMany(t => t.MatchResults).WithOne(m => m.Team).OnDelete(DeleteBehavior.Cascade);
-            modelBuilder.Entity<Team>().HasOne(t => t.Alias).WithMany(t => t.Children).OnDelete(DeleteBehavior.SetNull);
+            modelBuilder.Entity<Team>().HasOne(t => t.Alias).WithMany(t => t.Children).OnDelete(DeleteBehavior.ClientSetNull);
             modelBuilder.Entity<Team>().HasMany(t => t.UserConfigs).WithOne(c => c.FavoriteTeam).OnDelete(DeleteBehavior.SetNull);
 
             var provider = Database.GetService<IDataProtectionProvider>();
