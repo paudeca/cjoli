@@ -10,6 +10,25 @@ namespace cjoli.Server.Extensions
             return user.IsInRole("ADMIN") || (!string.IsNullOrEmpty(uid) && user.IsInRole($"ADMIN_{uid}"));
         }
 
+        public static string TableRole(string? uid) => $"TABLE_{uid}";
+        public static string TeamRole(string? uid, object? teamId) => $"TEAM_{uid}_{teamId}";
+
+        // with the link of the scoring table
+        public static bool IsTable(this ClaimsPrincipal user, string? uid)
+        {
+            return !string.IsNullOrEmpty(uid) && user.IsInRole(TableRole(uid));
+        }
+
+        public static bool CanScoreTourney(this ClaimsPrincipal user, string? uid)
+        {
+            return user.CanEditTourney(uid) || user.IsTable(uid);
+        }
+
+        public static bool CanEditTeam(this ClaimsPrincipal user, string? uid, object? teamId)
+        {
+            return user.CanEditTourney(uid) || (!string.IsNullOrEmpty(uid) && user.IsInRole(TeamRole(uid, teamId)));
+        }
+
         public static bool IsAdmin(this User? user, string uid)
         {
             var config = user?.Configs.FirstOrDefault(c=>c.Tourney.Uid==uid);

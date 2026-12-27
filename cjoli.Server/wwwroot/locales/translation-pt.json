@@ -224,6 +224,16 @@
     "past": "Encerrados",
     "addTourney": "Adicionar torneio"
   },
+  "proposal": {
+    "toDo": "Resultados por introduzir",
+    "send": "Enviar o resultado",
+    "sent": "Resultado enviado",
+    "confirm": "Confirmar",
+    "dispute": "As equipas deram resultados diferentes",
+    "disputeHelp": "Corrija o seu resultado, ou a mesa de jogo decidirá",
+    "waiting": "A outra equipa ou a mesa de jogo tem de confirmar",
+    "auto": "Definitivo às {{time}} sem outra resposta"
+  },
   "matchSheet": {
     "title": "Súmula do jogo",
     "button": "Súmula",

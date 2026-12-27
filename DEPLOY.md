@@ -23,7 +23,7 @@ az storage blob service-properties update --account-name cjolifront --static-web
 ```
 
 `appServiceSku=B1` (≈ 12 €/mois) active Always On et le domaine personnalisé. Les noms (`cjoliServer`, `cjoli-sql`, `cjolistorage`, `cjolifront`) sont globaux : en changer via `-p` s'ils sont déjà pris, et reporter `cjolifront` / `cjoliServer` dans le workflow GitHub.
-Les médias sont envoyés dans un conteneur nommé d'après l'uid du tournoi, que l'appli ne crée pas : le créer avec accès public blob quand un tournoi utilise les messages (`az storage container create --account-name cjolistorage -n <uid> --public-access blob`).
+Les médias sont envoyés dans un conteneur nommé d'après l'uid du tournoi, que l'appli crée au premier envoi, avec accès public blob.
 
 ## 2. Chaîne de connexion pour les étapes suivantes
 

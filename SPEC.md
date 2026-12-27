@@ -29,12 +29,22 @@
 
 `Cholet`, `Henderson`, `Hogly`, `Lyon`, `NordCup`, `Scooby`, `Simple210`, `Simple310`, `Simple310Average`, `Simple310Goal` (implémentations de `IRule`). La règle est choisie par tournoi (`Tourney.Rule`, avec une config optionnelle `RuleConfig`).
 
+### Scores saisis par les équipes
+
+Les liens se créent et se retirent dans les réglages du tournoi (pas pour un tournoi Tournify, dont la synchro écrase les scores). Le jeton est dans le hash de l'adresse, puis envoyé dans l'en-tête `CJoli-Links` et relu en base à chaque requête : un lien retiré s'arrête aussitôt.
+
+- Deux scores égaux : validé tout de suite. Deux scores différents : la table de marque ou un admin tranche, ou une équipe corrige.
+- Une seule équipe : validé 10 min après la fin prévue du match ou après sa dernière saisie, au plus tard des deux. Jamais dans une phase finale (`Shot`, `MatchType` ou poule `Bracket`).
+- `ScoreEntry` garde qui a saisi quoi et quand.
+
 ### Rôles
 
 | Rôle | Droits |
 |---|---|
 | Anonyme | Consultation (classements, équipes, galerie, export) |
 | Utilisateur connecté | Pronostics, configuration perso (`SaveUserConfig`) |
+| Lien d'équipe (`TEAM_{uid}_{teamId}`) | Sans compte, jusqu'au dernier jour du tournoi : propose le score de ses matchs, ajoute ses joueurs, leur numéro du tournoi et leur présence |
+| Lien de la table de marque (`TABLE_{uid}`) | Sans compte, jusqu'au dernier jour du tournoi : scores, feuilles et pénalités de tous les matchs |
 | `ADMIN_{uid}` | Administration d'un tournoi donné (règle `EditTourney`) |
 | `ADMIN_LOCAL` | Accès aux routes `IsAdmin` |
 | `ADMIN` | Super-admin (`IsRootAdmin`) : tous les tournois, gestion des admins, suppression d'un tournoi |

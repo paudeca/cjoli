@@ -35,7 +35,8 @@ const EventRow = ({
     <TeamName key={positionId} positionId={positionId} hideFavorite />
   ));
   const { isMobile } = useScreenSize();
-  const { isAdmin } = useUser();
+  const { isAdmin, isTable } = useUser();
+  const canEdit = (isAdmin || isTable) && !modeCast;
   const time = dayjs(event.time).format("LT");
 
   const label =
@@ -60,7 +61,7 @@ const EventRow = ({
 
   const [selected, setSelected] = useState(datas);
 
-  const editMode = isAdmin && !datas.done && !modeCast;
+  const editMode = canEdit && !datas.done;
 
   const podium = [
     { key: "first", icon: "🥇" },
@@ -89,7 +90,7 @@ const EventRow = ({
           )}
         </div>
       ))}
-      {isAdmin && !modeCast && (
+      {canEdit && (
         <ScoreButton
           action={datas.done ? "remove" : "save"}
           id={`event-${event.id}`}

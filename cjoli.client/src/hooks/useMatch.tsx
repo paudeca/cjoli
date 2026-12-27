@@ -12,7 +12,7 @@ export const useMatch = (uid: string) => {
   const { register, getValues } =
     useForm<Record<string, { scoreA: number | ""; scoreB: number | "" }>>();
   const { setShow } = useModal("blockShot");
-  const { userConfig, isAdmin, handleSaveUserConfig } = useUser();
+  const { userConfig, isAdmin, isTable, handleSaveUserConfig } = useUser();
 
   const saveMatch = async (match: Match) => {
     const sheet = getSheetScore(match);
@@ -41,7 +41,7 @@ export const useMatch = (uid: string) => {
           done: true,
         });
     loadRanking(ranking);
-    if (!isAdmin) {
+    if (!isAdmin && !isTable) {
       handleSaveUserConfig({ ...userConfig, useCustomEstimate: true });
     }
   };

@@ -6,6 +6,7 @@ interface ButtonLoadingProps {
   children: ReactNode;
   onClick: () => Promise<void>;
   label?: string;
+  isDisabled?: boolean;
 }
 
 const ButtonLoading = ({
@@ -13,6 +14,7 @@ const ButtonLoading = ({
   children,
   onClick,
   label,
+  isDisabled,
 }: ButtonLoadingProps) => {
   const [loading, setLoading] = React.useState(false);
   const handleClick = async () => {
@@ -28,6 +30,7 @@ const ButtonLoading = ({
       variant={variant}
       onPress={handleClick}
       isPending={loading}
+      isDisabled={isDisabled}
       aria-label={label}
       className="mx-2"
     >

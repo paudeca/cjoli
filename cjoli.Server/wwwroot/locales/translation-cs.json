@@ -224,6 +224,16 @@
     "past": "Ukončené",
     "addTourney": "Přidat turnaj"
   },
+  "proposal": {
+    "toDo": "Skóre k vyplnění",
+    "send": "Odeslat skóre",
+    "sent": "Skóre odesláno",
+    "confirm": "Potvrdit",
+    "dispute": "Týmy zadaly různá skóre",
+    "disputeHelp": "Opravte své skóre, jinak rozhodne stolek rozhodčích",
+    "waiting": "Druhý tým nebo stolek rozhodčích musí potvrdit",
+    "auto": "Konečné v {{time}}, pokud nepřijde jiná odpověď"
+  },
   "matchSheet": {
     "title": "Zápis o utkání",
     "button": "Zápis",

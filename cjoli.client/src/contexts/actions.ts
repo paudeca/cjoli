@@ -13,4 +13,5 @@ export enum CJoliActions {
 
 export enum UserActions {
   LOAD_USER = "LOAD_USER",
+  LOAD_SHARE_RIGHTS = "LOAD_SHARE_RIGHTS",
 }

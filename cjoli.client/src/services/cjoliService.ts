@@ -14,18 +14,25 @@ import {
   Gallery,
   EventPhase,
 } from "../models";
+import { getLinks, openLink } from "./shareLinks";
 import { ModeScoreType } from "../contexts/CJoliContext";
 
 const url = import.meta.env.VITE_API_URL;
 
-const setHeader = () => {
+export const setHeader = () => {
   const token = localStorage.getItem("CJOLI_AUTH_TOKEN");
   axios.defaults.headers.common = {
     Authorization: `Bearer ${token}`,
     "CJoli-UseEstimate": localStorage.getItem("useEstimate"),
+    "CJoli-Links": getLinks(),
   };
 };
+openLink();
 setHeader();
+// the link pasted in a page already open does not load it again
+window.addEventListener("hashchange", () => {
+  openLink() && window.location.reload();
+});
 
 export const getTourneys = async (teamId: number) => {
   const { data } = await axios.get<Tourney[]>(

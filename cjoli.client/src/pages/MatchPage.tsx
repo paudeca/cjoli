@@ -25,13 +25,14 @@ import LiveChip from "./home/match/LiveChip";
 import MatchEventList from "./match/MatchEventList";
 import MatchEventModal from "./match/MatchEventModal";
 import { getSheetScore, isLiveMatch } from "./match/matchSheet";
+import ScoreProposal from "./match/ScoreProposal";
 import { EVENT_ICONS, useEventLabel } from "./match/useEventLabel";
 
 const TEAM_EVENTS: MatchEventType[] = ["Goal", "Penalty"];
 
 const MatchSheet = ({ match }: { match: Match }) => {
   const { loadRanking, getSquad } = useCJoli();
-  const { isAdmin, userConfig } = useUser();
+  const { isAdmin, canScore } = useUser();
   const uid = useUid();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -47,7 +48,6 @@ const MatchSheet = ({ match }: { match: Match }) => {
   }>({ key: 0, event: { type: "Goal", team: "A" } });
   const eventLabel = useEventLabel(match);
 
-  const canScore = isAdmin && !userConfig.useCustomEstimate;
   const canEdit = canScore && !match.done;
   const { scoreA, scoreB } = match.done ? match : getSheetScore(match);
 
@@ -149,6 +149,7 @@ const MatchSheet = ({ match }: { match: Match }) => {
             </div>
           ))}
         </div>
+        <ScoreProposal match={match} />
         {canEdit && (
           <Button
             variant="outline"

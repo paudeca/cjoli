@@ -23,6 +23,7 @@ namespace cjoli.Server_Tests
             services.AddSingleton<EstimateService>();
             services.AddSingleton<UserService>();
             services.AddSingleton<SettingService>();
+            services.AddSingleton<ShareService>();
             services.AddSingleton<AIService>();
             services.AddSingleton<ServerService>();
             services.AddSingleton<StorageService>();

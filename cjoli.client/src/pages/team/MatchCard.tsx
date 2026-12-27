@@ -12,6 +12,7 @@ import useUid from "../../hooks/useUid";
 import LiveChip from "../home/match/LiveChip";
 import MatchSheetButton from "../home/match/MatchSheetButton";
 import { isLiveMatch, toLiveScore } from "../match/matchSheet";
+import ScoreProposal from "../match/ScoreProposal";
 import ScoreButton from "../home/match/ScoreButton";
 
 interface MatchCardProps {
@@ -19,14 +20,15 @@ interface MatchCardProps {
 }
 
 const MatchCard = ({ match }: MatchCardProps) => {
-  const { isAdmin, isConnected, userConfig } = useUser();
+  const { isConnected, canScore, getLinkTeamId } = useUser();
   const uid = useUid();
   const { saveMatch, updateMatch, clearMatch, register } = useMatch(uid);
 
-  const isSimulation =
-    !!match.userMatch && (!isAdmin || userConfig.useCustomEstimate);
+  const isSimulation = !!match.userMatch && !canScore;
   const isLive = isLiveMatch(match);
-  const showLive = isLive && (!isAdmin || userConfig.useCustomEstimate);
+  const showLive = isLive && !canScore;
+  // the managers of the teams give the score below, not a forecast
+  const canEnter = canScore || (isConnected && !getLinkTeamId(match));
   const imatch: IMatch = isLive
     ? toLiveScore(match)
     : !match.done && isSimulation
@@ -68,14 +70,14 @@ const MatchCard = ({ match }: MatchCardProps) => {
             <TeamName positionId={positionId} />
             {done || showLive ? (
               <ScoreBadge match={imatch} mode={team} />
-            ) : isConnected ? (
+            ) : canEnter ? (
               <ScoreCellInput match={match} team={team} />
             ) : (
               "-"
             )}
           </div>
         ))}
-        {isConnected && (done || !showLive) && (
+        {canEnter && (done || !showLive) && (
           <div className="mt-auto flex justify-end">
             <ScoreButton
               id={`btn-m${match.id}`}
@@ -84,6 +86,7 @@ const MatchCard = ({ match }: MatchCardProps) => {
             />
           </div>
         )}
+        <ScoreProposal match={match} />
       </div>
     </MatchRowProvider>
   );

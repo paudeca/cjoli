@@ -49,6 +49,7 @@ namespace cjoli.Server.Models
         public IList<UserMatch> UserMatches { get; set; } = new List<UserMatch>();
         public IList<MatchEvent> MatchEvents { get; set; } = new List<MatchEvent>();
         public IList<MatchResult> MatchResults { get; set; } = new List<MatchResult>();
+        public IList<ScoreEntry> ScoreEntries { get; set; } = new List<ScoreEntry>();
 
         public static MatchType GetMatchTypeFromNum(int round)
         {
@@ -66,6 +67,28 @@ namespace cjoli.Server.Models
 
         public bool HasWebhook => !string.IsNullOrEmpty(Squad?.Phase.Tourney.WebhookConfig);
         [NotMapped]
-        public Tourney? Tourney => Squad?.Phase.Tourney;
+        public Tourney? Tourney => Squad?.Phase?.Tourney;
+
+        // the score that each team gives now
+        [NotMapped]
+        public List<ScoreEntry> TeamEntries => Done ? [] : new[] { ScoreEntrySource.TeamA, ScoreEntrySource.TeamB }
+            .Select(source => ScoreEntries.Where(e => !e.IsCancelled && e.Source == source).MaxBy(e => e.Id))
+            .OfType<ScoreEntry>().ToList();
+
+        [NotMapped]
+        public bool HasAgreedScore => TeamEntries is [var a, var b] && a.ScoreA == b.ScoreA && a.ScoreB == b.ScoreB;
+
+        // when the score of only one team becomes final, null: never
+        public DateTime? GetScoreValidationTime()
+        {
+            // a wrong score would qualify the wrong team
+            bool isFinalPhase = Shot || MatchType != MatchType.Normal || Squad?.Type == SquadType.Bracket;
+            if (isFinalPhase || TeamEntries is not [var entry])
+            {
+                return null;
+            }
+            var end = Time.AddMinutes(Tourney?.MatchDuration ?? 0);
+            return (end > entry.Time ? end : entry.Time).AddMinutes(10);
+        }
     }
 }

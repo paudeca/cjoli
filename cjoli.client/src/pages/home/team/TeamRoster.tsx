@@ -8,6 +8,7 @@ import { useCJoli } from "../../../hooks/useCJoli";
 import { useModal } from "../../../hooks/useModal";
 import { useToast } from "../../../hooks/useToast";
 import useUid from "../../../hooks/useUid";
+import { useUser } from "../../../hooks/useUser";
 import ConfirmationModal from "../../../modals/ConfirmationModal";
 import { Team, TeamPlayer } from "../../../models";
 import * as cjoliService from "../../../services/cjoliService";
@@ -19,7 +20,7 @@ interface PlayerRowProps {
   isActive: boolean;
   onPresent: (isPresent: boolean) => Promise<void>;
   onEdit: () => void;
-  onRemove: () => void;
+  onRemove?: () => void;
 }
 
 const PlayerRow = ({
@@ -71,20 +72,23 @@ const PlayerRow = ({
       >
         <PencilSquare size={18} />
       </IconButton>
-      <IconButton
-        label={`${t("button.delete", "Delete")} ${player.name}`}
-        className="text-red-600"
-        onClick={onRemove}
-      >
-        <Trash size={18} />
-      </IconButton>
+      {onRemove && (
+        <IconButton
+          label={`${t("button.delete", "Delete")} ${player.name}`}
+          className="text-red-600"
+          onClick={onRemove}
+        >
+          <Trash size={18} />
+        </IconButton>
+      )}
     </li>
   );
 };
 
-// for the admins: the permanent players, and who plays the tourney
+// for the admins and the manager of the team: the permanent players, and who plays the tourney
 const TeamRoster = ({ team }: { team: Team }) => {
   const { tourney, loadRanking } = useCJoli();
+  const { isAdmin } = useUser();
   const { showToast } = useToast();
   const uid = useUid();
   const { t } = useTranslation();
@@ -152,7 +156,7 @@ const TeamRoster = ({ team }: { team: Team }) => {
               );
             }}
             onEdit={() => edit(player)}
-            onRemove={() => confirmRemove(true, player)}
+            onRemove={isAdmin ? () => confirmRemove(true, player) : undefined}
           />
         ))}
       </ul>

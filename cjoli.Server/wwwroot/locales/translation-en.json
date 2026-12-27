@@ -224,6 +224,16 @@
     "past": "Past",
     "addTourney": "Add a Tourney"
   },
+  "proposal": {
+    "toDo": "Scores to fill in",
+    "send": "Send the score",
+    "sent": "Score sent",
+    "confirm": "Confirm",
+    "dispute": "The teams gave different scores",
+    "disputeHelp": "Correct your score, or the scoring table will decide",
+    "waiting": "The other team or the scoring table has to confirm",
+    "auto": "Final at {{time}} without another answer"
+  },
   "matchSheet": {
     "title": "Match sheet",
     "button": "Sheet",

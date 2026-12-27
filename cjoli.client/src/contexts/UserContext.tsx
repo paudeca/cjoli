@@ -1,9 +1,10 @@
 import React, { Dispatch } from "react";
-import { User } from "../models";
+import { ShareRights, User } from "../models";
 import { UserActions } from "./actions";
 
 interface UserState {
   user?: User;
+  shareRights?: ShareRights;
 }
 
 export const UserContext = React.createContext<{
@@ -13,10 +14,12 @@ export const UserContext = React.createContext<{
 
 const initialState: UserState = {};
 
-type Action = {
-  type: UserActions.LOAD_USER;
-  payload?: User;
-};
+type Action =
+  | {
+      type: UserActions.LOAD_USER;
+      payload?: User;
+    }
+  | { type: UserActions.LOAD_SHARE_RIGHTS; payload: ShareRights };
 
 const reducer = (state: UserState, action: Action) => {
   switch (action.type) {
@@ -24,6 +27,8 @@ const reducer = (state: UserState, action: Action) => {
       const user = action.payload;
       return { ...state, user };
     }
+    case UserActions.LOAD_SHARE_RIGHTS:
+      return { ...state, shareRights: action.payload };
   }
   return state;
 };

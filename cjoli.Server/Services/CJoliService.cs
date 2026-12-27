@@ -208,6 +208,7 @@ namespace cjoli.Server.Services
                     m => m.Estimates.Where(s => user != null && user.HasCustomEstimate() ? s.User == user : s.User == null)
                  )
                 .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(m => m.MatchEvents.OrderBy(e => e.Minute).ThenBy(e => e.Id))
+                .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(m => m.ScoreEntries.Where(e => !e.IsCancelled))
                 .Include(t => t.Phases).ThenInclude(p => p.Events.OrderBy(e => e.Time)).ThenInclude(e => e.Positions)
                 .Include(t => t.Teams).ThenInclude(t => t.TeamDatas.Where(d => d.Tourney.Uid == tourneyUid))
                 .Include(t => t.Teams).ThenInclude(t => t.Alias)
@@ -249,8 +250,12 @@ namespace cjoli.Server.Services
         {
             _logger.LogInformation($"ClearCache for user:{user?.Login}");
 
-            bool isAdmin = user.IsAdminWithNoCustomEstimate(uuid);
-            if (isAdmin)
+            ClearCache(uuid, user, user.IsAdminWithNoCustomEstimate(uuid));
+        }
+
+        private void ClearCache(string uuid, User? user, bool isOfficial)
+        {
+            if (isOfficial)
             {
                 _memoryCache.Remove(uuid);
                 _memoryCache.Remove("teamScores");
@@ -394,13 +399,12 @@ namespace cjoli.Server.Services
             return new GalleryDto() { Page = page, PageSize = pageSize, Total = count, TotalWaiting = countWaiting, Messages = m };
         }
 
-        private async Task UpdateEstimate(string uuid, string login, CJoliContext context, CancellationToken ct)
+        private async Task UpdateEstimate(string uuid, string? login, bool isOfficial, CJoliContext context, CancellationToken ct)
         {
             User? user = await GetUserWithConfig(login, uuid, context, ct);
             User? originalUser = user;
 
-            bool isAdmin = user.IsAdminWithNoCustomEstimate(uuid);
-            if (isAdmin)
+            if (isOfficial)
             {
                 user = null;
             }
@@ -414,8 +418,8 @@ namespace cjoli.Server.Services
             {
                 _logger.LogError(e, "Unable to calculate Estimation");
             }
-            ClearCache(uuid, originalUser, context);
-            if (isAdmin)
+            ClearCache(uuid, originalUser, isOfficial);
+            if (isOfficial)
             {
                 _serverService.UpdateRanking(uuid);
             }
@@ -1373,25 +1377,31 @@ namespace cjoli.Server.Services
         }
 
 
-        public async Task SaveMatch(MatchDto dto, string login, string uuid, CJoliContext context, CancellationToken ct)
+        // the real score, not a forecast. An admin keeps the own mode, even with a link
+        private static bool IsOfficial(User? user, string uuid, ScoreEntrySource? source)
         {
-            var source = _configuration["Source"];
+            return user.IsAdminWithNoCustomEstimate(uuid) || (source != null && !user.IsAdmin(uuid));
+        }
 
-            User user = await GetUserWithConfigMatch(login, uuid, context, ct);
+        public async Task SaveMatch(MatchDto dto, string? login, string uuid, CJoliContext context, CancellationToken ct, ScoreEntrySource? source = null)
+        {
+            var serverSource = _configuration["Source"];
+
+            User? user = login == null ? null : await GetUserWithConfigMatch(login, uuid, context, ct);
             Match? match = await context.Match
                 .Include(m => m.PositionA).ThenInclude(p => p.Team).ThenInclude(t => t != null ? t.MatchResults : null)
                 .Include(m => m.PositionB).ThenInclude(p => p.Team).ThenInclude(t => t != null ? t.MatchResults : null)
-                .Include(m => m.UserMatches.Where(u => u.User == null || u.User.Source == source)).ThenInclude(u => u.User)
+                .Include(m => m.UserMatches.Where(u => u.User == null || u.User.Source == serverSource)).ThenInclude(u => u.User)
                 .Include(m => m.Squad).ThenInclude(s => s!.Phase).ThenInclude(p => p.Tourney)
                 .Include(m => m.Estimates.Where(e => e.User == null))
-                .SingleOrDefaultAsync(m => m.Id == dto.Id, ct);
+                .SingleOrDefaultAsync(m => m.Id == dto.Id && m.Squad!.Phase.Tourney.Uid == uuid, ct);
             if (match == null)
             {
                 throw new NotFoundException("Match", dto.Id);
             }
-            bool isAdmin = user.IsAdminWithNoCustomEstimate(uuid);
+            bool isOfficial = IsOfficial(user, uuid, source);
             IRule rule = GetRule(match.Squad!.Phase.Tourney);
-            if (isAdmin)
+            if (isOfficial)
             {
                 match.Done = true;
                 if (dto.ForfeitA || dto.ForfeitB)
@@ -1403,6 +1413,17 @@ namespace cjoli.Server.Services
                     match.ScoreA = dto.ScoreA;
                     match.ScoreB = dto.ScoreB;
                 }
+                match.ScoreEntries.Add(new ScoreEntry()
+                {
+                    Match = match,
+                    Source = source ?? ScoreEntrySource.Admin,
+                    Login = login,
+                    ScoreA = match.ScoreA,
+                    ScoreB = match.ScoreB,
+                    ForfeitA = match.ForfeitA,
+                    ForfeitB = match.ForfeitB,
+                    Time = DateExtension.FrenchNow
+                });
                 SaveMatchResult(match.PositionA, match.PositionB, match, match.ScoreA, match.ScoreB);
                 SaveMatchResult(match.PositionB, match.PositionA, match, match.ScoreB, match.ScoreA);
 
@@ -1421,33 +1442,31 @@ namespace cjoli.Server.Services
                 await NotifyWebhook(match);
 
             }
-            else
+            else if (user != null)
             {
                 UpsertUserMatch(dto, match, user);
             }
             await context.SaveChangesAsync(ct);
-            ClearCache(uuid, user, context);
-            RunThread(async (CJoliContext context) => await UpdateEstimate(uuid, login, context, new CancellationToken()), context);
+            ClearCache(uuid, user, isOfficial);
+            RunThread(async (CJoliContext context) => await UpdateEstimate(uuid, login, isOfficial, context, new CancellationToken()), context);
         }
 
-        public async Task UpdateMatch(MatchDto dto, string login, string uuid, CJoliContext context, CancellationToken ct)
+        public async Task UpdateMatch(MatchDto dto, string? login, string uuid, CJoliContext context, CancellationToken ct, ScoreEntrySource? source = null)
         {
-            var source = _configuration["Source"];
-
-            User user = await GetUserWithConfigMatch(login, uuid, context, ct);
-            Match? match = await context.Match.SingleOrDefaultAsync(m => m.Id == dto.Id, ct);
+            User? user = login == null ? null : await GetUserWithConfigMatch(login, uuid, context, ct);
+            Match? match = await context.Match.SingleOrDefaultAsync(m => m.Id == dto.Id && m.Squad!.Phase.Tourney.Uid == uuid, ct);
             if (match == null)
             {
                 throw new NotFoundException("Match", dto.Id);
             }
-            bool isAdmin = user.IsAdminWithNoCustomEstimate(uuid);
-            if (isAdmin)
+            bool isOfficial = IsOfficial(user, uuid, source);
+            if (isOfficial)
             {
                 match.PenaltyA = dto.PenaltyA;
                 match.PenaltyB = dto.PenaltyB;
             }
             await context.SaveChangesAsync(ct);
-            ClearCache(uuid, user, context);
+            ClearCache(uuid, user, isOfficial);
         }
 
         private async Task<Match> GetMatchInProgress(string uuid, int matchId, CJoliContext context, CancellationToken ct)
@@ -1514,6 +1533,11 @@ namespace cjoli.Server.Services
         private async Task SaveMatchSheet(string uuid, CJoliContext context, CancellationToken ct)
         {
             await context.SaveChangesAsync(ct);
+            RefreshRanking(uuid);
+        }
+
+        public void RefreshRanking(string uuid)
+        {
             _memoryCache.Remove(uuid);
             _serverService.UpdateRanking(uuid);
         }
@@ -1582,31 +1606,37 @@ namespace cjoli.Server.Services
             userMatch.LogTime = DateTime.Now;
         }
 
-        public async Task ClearMatch(MatchDto dto, string login, string uuid, CJoliContext context, CancellationToken ct)
+        public async Task ClearMatch(MatchDto dto, string? login, string uuid, CJoliContext context, CancellationToken ct, ScoreEntrySource? source = null)
         {
             Stopwatch sw = Stopwatch.StartNew();
-            User user = await GetUserWithConfigMatch(login, uuid, context, ct);
+            User? user = login == null ? null : await GetUserWithConfigMatch(login, uuid, context, ct);
             Match? match = await context.Match
                 .Include(m => m.UserMatches.Where(u => u.User == user))
                 .Include(m => m.PositionA).ThenInclude(p => p.Team).ThenInclude(t => t != null ? t.MatchResults : null)
                 .Include(m => m.PositionB).ThenInclude(p => p.Team).ThenInclude(t => t != null ? t.MatchResults : null)
                 .Include(m => m.Squad).ThenInclude(s => s!.Phase).ThenInclude(p => p.Tourney)
                 .Include(m => m.UserMatches)
-                .SingleOrDefaultAsync(m => m.Id == dto.Id, ct);
+                .Include(m => m.ScoreEntries)
+                .Include(m => m.MatchResults)
+                .SingleOrDefaultAsync(m => m.Id == dto.Id && m.Squad!.Phase.Tourney.Uid == uuid, ct);
 
 
             if (match == null)
             {
                 throw new NotFoundException("Match", dto.Id);
             }
-            bool isAdmin = user.IsAdminWithNoCustomEstimate(uuid);
-            if (isAdmin && match.Done)
+            bool isOfficial = IsOfficial(user, uuid, source);
+            if (isOfficial && match.Done)
             {
                 match.Done = false;
                 match.ScoreA = 0;
                 match.ScoreB = 0;
                 match.ForfeitA = false;
                 match.ForfeitB = false;
+                foreach (var entry in match.ScoreEntries)
+                {
+                    entry.IsCancelled = true;
+                }
 
                 foreach (var matchResult in match.MatchResults)
                 {
@@ -1622,7 +1652,7 @@ namespace cjoli.Server.Services
                 }
                 await NotifyWebhook(match);
             }
-            else
+            else if (user != null)
             {
                 List<UserMatch> userMatches = match.UserMatches.Where(u => u.User == user).ToList();
                 foreach (var userMatch in userMatches)
@@ -1631,10 +1661,10 @@ namespace cjoli.Server.Services
                 }
             }
             await context.SaveChangesAsync(ct);
-            ClearCache(uuid, user, context);
-            RunThread(async (CJoliContext context) => await UpdateEstimate(uuid, login, context, ct), context);
+            ClearCache(uuid, user, isOfficial);
+            RunThread(async (CJoliContext context) => await UpdateEstimate(uuid, login, isOfficial, context, new CancellationToken()), context);
 
-            if (user.IsAdmin(uuid))
+            if (isOfficial || user.IsAdmin(uuid))
             {
                 _serverService.UpdateRanking(uuid);
             }
@@ -1683,14 +1713,12 @@ namespace cjoli.Server.Services
             ClearCache(uuid, user, context);
         }
 
-        public async Task UpdateEvent(string uuid, string? login, EventDto dto, CJoliContext context, CancellationToken ct)
+        public async Task UpdateEvent(string uuid, EventDto dto, CJoliContext context, CancellationToken ct)
         {
-            User? user = await GetUserWithConfig(login, uuid, context, ct);
             Event evt = context.Tourneys.Where(t => t.Uid == uuid).SelectMany(t => t.Phases).SelectMany(p => p.Events).Single(e => e.Id == dto.Id);
             evt.Datas = dto.Datas;
             await context.SaveChangesAsync(ct);
-            ClearCache(uuid, user, context);
-            _serverService.UpdateRanking(uuid);
+            RefreshRanking(uuid);
         }
 
 

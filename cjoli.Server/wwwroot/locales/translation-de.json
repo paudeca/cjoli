@@ -224,6 +224,16 @@
     "past": "Beendet",
     "addTourney": "Turnier hinzufügen"
   },
+  "proposal": {
+    "toDo": "Einzutragende Ergebnisse",
+    "send": "Ergebnis senden",
+    "sent": "Ergebnis gesendet",
+    "confirm": "Bestätigen",
+    "dispute": "Die Teams haben unterschiedliche Ergebnisse angegeben",
+    "disputeHelp": "Korrigiert euer Ergebnis, sonst entscheidet das Kampfgericht",
+    "waiting": "Das andere Team oder das Kampfgericht muss bestätigen",
+    "auto": "Endgültig um {{time}} ohne weitere Antwort"
+  },
   "matchSheet": {
     "title": "Spielbericht",
     "button": "Bericht",

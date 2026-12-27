@@ -119,12 +119,12 @@ const StatsTable = ({ team }: { team: Team }) => {
 };
 
 const TeamPlayers = ({ team }: { team: Team }) => {
-  const { isAdmin } = useUser();
+  const { isAdmin, linkTeamIds } = useUser();
   return (
     <>
       <ModeScoreSelect className="mb-4 w-full md:w-80" />
       <StatsTable team={team} />
-      {isAdmin && <TeamRoster team={team} />}
+      {(isAdmin || linkTeamIds.includes(team.id)) && <TeamRoster team={team} />}
     </>
   );
 };

@@ -51,13 +51,14 @@ const MainPage = () => {
   const isOnChat = pathname.endsWith("chat");
   const { i18n } = useTranslation();
   const { userConfig } = useUser();
-  const { getUser, getTourneys } = useApi();
+  const { getUser, getTourneys, getShareRights } = useApi();
   const location = useLocation();
   const { t } = useTranslation();
   useTeamTheme(primary, secondary);
   const { isMobile, isInFrame } = useScreenSize();
 
   useQuery(getUser());
+  useQuery(getShareRights(uid));
 
   const { isLoading, data: tourneys } = useQuery(getTourneys({}));
 

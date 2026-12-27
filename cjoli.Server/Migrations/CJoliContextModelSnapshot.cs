@@ -498,6 +498,80 @@ namespace cjoli.Server.Migrations
                     b.ToTable("Rank");
                 });
 
+            modelBuilder.Entity("cjoli.Server.Models.ScoreEntry", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<bool>("ForfeitA")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("ForfeitB")
+                        .HasColumnType("bit");
+
+                    b.Property<bool>("IsCancelled")
+                        .HasColumnType("bit");
+
+                    b.Property<string>("Login")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<int>("MatchId")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ScoreA")
+                        .HasColumnType("int");
+
+                    b.Property<int>("ScoreB")
+                        .HasColumnType("int");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("int");
+
+                    b.Property<DateTime>("Time")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MatchId");
+
+                    b.ToTable("ScoreEntry");
+                });
+
+            modelBuilder.Entity("cjoli.Server.Models.ShareLink", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("TeamId")
+                        .HasColumnType("int");
+
+                    b.Property<string>("Token")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("nvarchar(64)");
+
+                    b.Property<int>("TourneyId")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TeamId");
+
+                    b.HasIndex("Token")
+                        .IsUnique();
+
+                    b.HasIndex("TourneyId");
+
+                    b.ToTable("ShareLink");
+                });
+
             modelBuilder.Entity("cjoli.Server.Models.Squad", b =>
                 {
                     b.Property<int>("Id")
@@ -1065,6 +1139,35 @@ namespace cjoli.Server.Migrations
                     b.Navigation("Tourney");
                 });
 
+            modelBuilder.Entity("cjoli.Server.Models.ScoreEntry", b =>
+                {
+                    b.HasOne("cjoli.Server.Models.Match", "Match")
+                        .WithMany("ScoreEntries")
+                        .HasForeignKey("MatchId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Match");
+                });
+
+            modelBuilder.Entity("cjoli.Server.Models.ShareLink", b =>
+                {
+                    b.HasOne("cjoli.Server.Models.Team", "Team")
+                        .WithMany()
+                        .HasForeignKey("TeamId")
+                        .OnDelete(DeleteBehavior.Cascade);
+
+                    b.HasOne("cjoli.Server.Models.Tourney", "Tourney")
+                        .WithMany()
+                        .HasForeignKey("TourneyId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Team");
+
+                    b.Navigation("Tourney");
+                });
+
             modelBuilder.Entity("cjoli.Server.Models.Squad", b =>
                 {
                     b.HasOne("cjoli.Server.Models.Phase", "Phase")
@@ -1193,6 +1296,8 @@ namespace cjoli.Server.Migrations
                     b.Navigation("MatchEvents");
 
                     b.Navigation("MatchResults");
+
+                    b.Navigation("ScoreEntries");
 
                     b.Navigation("UserMatches");
                 });
