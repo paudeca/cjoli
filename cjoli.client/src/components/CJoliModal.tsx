@@ -1,4 +1,4 @@
-import { Button, Input, Label, Modal } from "@heroui/react";
+import { Button, Input, Label, Modal, Spinner } from "@heroui/react";
 import { useForm, SubmitHandler, FieldValues, Path } from "react-hook-form";
 import { useEffect, useState } from "react";
 import { useModal } from "../hooks/useModal";
@@ -74,11 +74,13 @@ const CJoliModal = <T extends FieldValues>({
 
   const submit: SubmitHandler<T> = async (data) => {
     setRunning(true);
-    const result = await onSubmit(data);
-    if (result) {
-      setShow(false);
+    try {
+      if (await onSubmit(data)) {
+        setShow(false);
+      }
+    } finally {
+      setRunning(false);
     }
-    setRunning(false);
   };
 
   const registerField = (f: Field<T>) =>
@@ -176,6 +178,7 @@ const CJoliModal = <T extends FieldValues>({
             <Trans i18nKey="button.cancel">Cancel</Trans>
           </Button>
           <Button type="submit" isPending={running}>
+            {running && <Spinner size="sm" color="current" />}
             <Trans i18nKey="button.submit">Submit</Trans>
           </Button>
         </Modal.Footer>
