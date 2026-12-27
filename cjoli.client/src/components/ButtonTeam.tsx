@@ -1,4 +1,4 @@
-import { CaretRight } from "react-bootstrap-icons";
+import { ChevronRight } from "react-bootstrap-icons";
 import { animateScroll } from "react-scroll";
 import { useNavigate } from "react-router-dom";
 import { usePath } from "../hooks/useUid";
@@ -23,7 +23,9 @@ const ButtonTeam = ({ team }: ButtonTeamProps) => {
         animateScroll.scrollToTop();
       }}
     >
-      <CaretRight />
+      <span className="flex size-7 items-center justify-center rounded-full bg-accent text-accent-foreground">
+        <ChevronRight size={14} strokeWidth={1} stroke="currentColor" />
+      </span>
     </IconButton>
   );
 };
