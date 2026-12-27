@@ -1,7 +1,5 @@
 import { Bar } from "react-chartjs-2";
 
-import "chartjs-adapter-moment";
-
 import {
   Chart as ChartJS,
   CategoryScale,

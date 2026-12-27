@@ -14,6 +14,9 @@ using cjoli.Server.Middlewares;
 using Serilog.Enrichers.Sensitive;
 using cjoli.Server.Authorizations;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.HttpOverrides;
+using System.Threading.RateLimiting;
+using Twilio.AspNet.Core;
 using PhotoSauce.MagicScaler;
 using PhotoSauce.NativeCodecs.Libpng;
 using PhotoSauce.NativeCodecs.Libjpeg;
@@ -37,7 +40,7 @@ builder.Services.AddAuthentication(opt =>
         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JwtKey"] ?? "")),
         ValidateIssuer = true,
         ValidateAudience = true,
-        ValidateLifetime = false,
+        ValidateLifetime = true,
         ValidateIssuerSigningKey = true
     };
 });
@@ -85,6 +88,22 @@ builder.Services.AddSwaggerGen(c =>
       new string[] { }
     }
   });
+});
+// Azure App Service terminates TLS: restore the real scheme (Twilio signature) and client IP (rate limit)
+builder.Services.Configure<ForwardedHeadersOptions>(opt =>
+{
+    opt.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    opt.KnownNetworks.Clear();
+    opt.KnownProxies.Clear();
+});
+builder.Services.AddTwilioRequestValidation((_, opt) => opt.AuthToken = builder.Configuration["TwilioAuthToken"]!);
+builder.Services.AddRateLimiter(opt =>
+{
+    opt.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+    // shortcut: 30/min per IP, shared by everyone on the rink's wifi, raise it if visitors get 429
+    opt.AddPolicy("public", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
 });
 builder.Services.AddDataProtection();
 builder.Services.AddAutoMapper(typeof(Program));
@@ -145,6 +164,7 @@ builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
+app.UseForwardedHeaders();
 app.UseDefaultFiles();
 app.UseCors();
 app.UseStaticFiles();
@@ -163,6 +183,7 @@ app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();
 app.UseMiddleware<LoggerMiddleware>();
 app.UseMiddleware<CancellationMiddleware>();
 

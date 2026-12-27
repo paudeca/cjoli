@@ -526,6 +526,16 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task UpdatePosition_OtherTourney()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var dto = _mapper.Map<PositionDto>(tourney.Phases.First().Squads.First().Positions.First());
+            //Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UpdatePosition("other", dto, _context, new CancellationToken()));
+        }
+
+        [Fact]
         public async Task UpdateTeam()
         {
             //Arrange

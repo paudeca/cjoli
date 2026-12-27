@@ -1,9 +1,14 @@
 ﻿using cjoli.Server.Models;
+using System.Security.Claims;
 
 namespace cjoli.Server.Extensions
 {
     public static class UserExtension
     {
+        public static bool CanEditTourney(this ClaimsPrincipal user, string? uid)
+        {
+            return user.IsInRole("ADMIN") || (!string.IsNullOrEmpty(uid) && user.IsInRole($"ADMIN_{uid}"));
+        }
 
         public static bool IsAdmin(this User? user, string uid)
         {

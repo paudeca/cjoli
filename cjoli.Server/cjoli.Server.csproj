@@ -7,7 +7,7 @@
     <!-- SqlClient needs ICU cultures -->
     <InvariantGlobalization>false</InvariantGlobalization>
     <SpaRoot>..\cjoli.client</SpaRoot>
-    <SpaProxyLaunchCommand>npm run devv</SpaProxyLaunchCommand>
+    <SpaProxyLaunchCommand>npm run dev</SpaProxyLaunchCommand>
     <SpaProxyServerUrl>https://localhost:5173</SpaProxyServerUrl>
   </PropertyGroup>
 

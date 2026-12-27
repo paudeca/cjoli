@@ -10,7 +10,6 @@ namespace cjoli.Server.Models.Tournify
         public List<FirestoreChangeListener> Listeners { get; set; } = new List<FirestoreChangeListener>();
         public Dictionary<string, Team> Teams { get; set; } = new Dictionary<string, Team>();
         public Dictionary<string, BracketTournify> Brackets = new Dictionary<string, BracketTournify>();
-        public SemaphoreSlim Lock { get; set; } = new SemaphoreSlim(1, 1);
 
         public string? GetRootBracket(string bracketId)
         {

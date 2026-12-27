@@ -5,6 +5,7 @@ using Google.Cloud.Firestore;
 using Google.Cloud.Firestore.V1;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using System.Collections.Concurrent;
 using System.Text.Json;
 
 namespace cjoli.Server.Services
@@ -19,6 +20,8 @@ namespace cjoli.Server.Services
         private readonly ILogger<SynchroService> _logger;
         private readonly ServerService _serverService;
         private readonly CJoliService _cjoliService;
+        // one writer per tourney: the live listeners and a manual synchro would insert the same items twice
+        private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new ConcurrentDictionary<string, SemaphoreSlim>();
 
         public SynchroService(
             SettingService settingService,
@@ -68,11 +71,9 @@ namespace cjoli.Server.Services
             }
         }
 
-        public async Task<Tourney?> ExecuteSynchro(string uid, CJoliContext context, CancellationToken? stoppingToken)
+        private Tourney LoadTourney(string uid, CJoliContext context)
         {
-            var session = new SessionTournify();
-
-            var tourney = context.Tourneys
+            return context.Tourneys
             .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Positions).ThenInclude(p => p.ParentPosition)
             .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches)
             .Include(t => t.Phases).ThenInclude(p => p.Events).ThenInclude(e => e.Positions)
@@ -80,6 +81,13 @@ namespace cjoli.Server.Services
             .Include(t => t.Teams).ThenInclude(t => t.MatchResults)
             .Include(t => t.Ranks)
             .Single(t => t.Uid == uid);
+        }
+
+        public async Task<Tourney?> ExecuteSynchro(string uid, CJoliContext context, CancellationToken? stoppingToken)
+        {
+            var session = new SessionTournify();
+
+            var tourney = LoadTourney(uid, context);
 
             if (string.IsNullOrEmpty(tourney.Tournify))
             {
@@ -139,26 +147,39 @@ namespace cjoli.Server.Services
             }
             else
             {
-                foreach (var action in list)
+                var sem = GetLock(uid);
+                await sem.WaitAsync();
+                try
                 {
-                    var snap = await action.Query.GetSnapshotAsync();
-                    await action.Action(snap);
+                    LoadTourney(uid, context);
+                    foreach (var action in list)
+                    {
+                        var snap = await action.Query.GetSnapshotAsync();
+                        await action.Action(snap);
+                    }
+                    context.SaveChanges();
+                    _memoryCache.Remove(tourney.Uid);
                 }
-                context.SaveChanges();
-                _memoryCache.Remove(tourney.Uid);
-
+                finally
+                {
+                    sem.Release();
+                }
             }
 
             return tourney;
         }
 
 
+        private SemaphoreSlim GetLock(string uid) => _locks.GetOrAdd(uid, _ => new SemaphoreSlim(1, 1));
+
         private async Task Update(Func<Task> callback, SessionTournify session, Tourney tourney, CJoliContext context)
         {
-            await session.Lock.WaitAsync();
+            var sem = GetLock(tourney.Uid);
+            await sem.WaitAsync();
             try
             {
                 await context.Entry(tourney).ReloadAsync();
+                LoadTourney(tourney.Uid, context); // tracks what a manual synchro added meanwhile
                 await callback();
                 context.SaveChanges();
                 _memoryCache.Remove(tourney.Uid);
@@ -170,7 +191,7 @@ namespace cjoli.Server.Services
             }
             finally
             {
-                session.Lock.Release();
+                sem.Release();
             }
         }
 

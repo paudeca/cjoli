@@ -1,20 +1,16 @@
-﻿using cjoli.Server.Dtos;
-using cjoli.Server.Exceptions;
+﻿using cjoli.Server.Extensions;
 using Microsoft.AspNetCore.Authorization;
 
 namespace cjoli.Server.Authorizations
 {
-    public class AdminTourneyAuthorizationHandler : AuthorizationHandler<AdminTourneyRequirement, string>
+    public class AdminTourneyAuthorizationHandler : AuthorizationHandler<AdminTourneyRequirement, HttpContext>
     {
-        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, AdminTourneyRequirement requirement, string resource)
+        protected override Task HandleRequirementAsync(AuthorizationHandlerContext context, AdminTourneyRequirement requirement, HttpContext resource)
         {
-            string role = $"ADMIN_{resource}";
-            if (context.User.IsInRole(role) || context.User.IsInRole("ADMIN"))
+            var uid = resource.GetRouteValue("uuid") ?? resource.GetRouteValue("uid");
+            if (context.User.CanEditTourney(uid as string))
             {
                 context.Succeed(requirement);
-            } else
-            {
-                throw new AuthorizationException($"Role:{role} not found");
             }
             return Task.CompletedTask;
         }

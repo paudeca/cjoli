@@ -121,7 +121,7 @@ namespace cjoli.Server.Services
             return m;
         }
 
-        public async Task UploadImage(Stream stream, string contentType, string uuid, CJoliContext context)
+        public async Task UploadImage(Stream stream, string uuid, CJoliContext context)
         {
             Tourney? tourney = context.Tourneys.SingleOrDefault(t => t.Uid == uuid);
             if (tourney == null)
@@ -133,12 +133,14 @@ namespace cjoli.Server.Services
                 Width = 600,
             };
             using var streamSized = new MemoryStream();
+            // throws if the content is not a decodable image; the output is always re-encoded
             MagicImageProcessor.ProcessImage(stream, streamSized, settings);
+            streamSized.Position = 0;
+            string contentType = ImageFileInfo.Load(streamSized).MimeType!;
 
             string messageId = Guid.NewGuid().ToString();
             string name = $"{DateTime.Now.ToString("yyyy-MM-dd")}/{messageId}";
 
-            stream.Position = 0;
             streamSized.Position = 0;
 
             string url = await _storageService.SaveBlob(streamSized, uuid, name, contentType);

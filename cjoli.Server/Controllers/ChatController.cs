@@ -1,6 +1,7 @@
 ﻿using cjoli.Server.Models;
 using cjoli.Server.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Serilog.Context;
 using System.Net.WebSockets;
 using System.Text;
@@ -28,6 +29,7 @@ namespace cjoli.Server.Controllers
 
         [HttpGet]
         [Route("{uuid}/ws")]
+        [EnableRateLimiting("public")]
         public async Task Get(string uuid, [FromQuery] string lang, [FromQuery] string? login, CancellationToken ct)
         {
             try

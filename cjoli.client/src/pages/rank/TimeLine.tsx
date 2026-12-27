@@ -1,7 +1,7 @@
 import { Line } from "react-chartjs-2";
 import dayjs from "dayjs";
 
-import "chartjs-adapter-moment";
+import "chartjs-adapter-dayjs-4/dist/chartjs-adapter-dayjs-4.esm.js";
 
 import {
   Chart as ChartJS,
