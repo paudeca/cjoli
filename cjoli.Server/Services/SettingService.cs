@@ -313,9 +313,9 @@ namespace cjoli.Server.Services
                 .Single(t => t.Uid == uid);
         }
 
-        public void UpdateMessage(MessageDto dto, CJoliContext context)
+        public void UpdateMessage(MessageDto dto, string uid, CJoliContext context)
         {
-            Message message = context.Messages.Single(m => m.Id == dto.Id);
+            Message message = context.Messages.Single(m => m.Id == dto.Id && m.Tourney.Uid == uid);
             message.IsPublished = dto.IsPublished;
             context.SaveChanges();
         }
@@ -343,7 +343,7 @@ namespace cjoli.Server.Services
 
         public void DeleteMessage(int msgId, string uid, CJoliContext context)
         {
-            Message message = context.Messages.Single(m => m.Id == msgId);
+            Message message = context.Messages.Single(m => m.Id == msgId && m.Tourney.Uid == uid);
             if (message.MediaName != null)
             {
                 _storageService.DeleteBlob(uid, message.MediaName);

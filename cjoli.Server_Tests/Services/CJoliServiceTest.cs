@@ -526,6 +526,16 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task UpdatePosition_OtherTourney()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var dto = _mapper.Map<PositionDto>(tourney.Phases.First().Squads.First().Positions.First());
+            //Act & Assert
+            await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UpdatePosition("other", dto, _context, new CancellationToken()));
+        }
+
+        [Fact]
         public async Task UpdateTeam()
         {
             //Arrange
@@ -541,6 +551,27 @@ namespace cjoli.Server_Tests.Services
             //Assert
             Assert.Equal(dto.Logo, team.Logo);
             Assert.Equal(dto.Youngest, team.Youngest);
+        }
+
+        [Fact]
+        public async Task UpdateTeam_TourneyName()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var team = tourney.Teams.First();
+            var name = team.Name;
+            var dto = _mapper.Map<TeamDto>(team);
+            dto.Datas = new TeamDataDto() { Name = " Blanc " };
+            //Act & Assert
+            await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
+            Assert.Equal("Blanc", team.TeamDatas.Single().Name);
+            Assert.Equal(name, team.Name);
+            dto.Datas = null;
+            await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
+            Assert.Equal("Blanc", team.TeamDatas.Single().Name);
+            dto.Datas = new TeamDataDto() { Name = "" };
+            await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
+            Assert.Null(team.TeamDatas.Single().Name);
         }
 
         [Fact]

@@ -65,6 +65,7 @@ interface TeamRadarProps {
 const TeamRadar = ({ team, teamB }: TeamRadarProps) => {
   const {
     ranking,
+    getTeamName,
     getTeamRank,
     getScoreForTeam,
     modeScore,
@@ -143,7 +144,7 @@ const TeamRadar = ({ team, teamB }: TeamRadarProps) => {
         : ["V", "N", "D", "BP", "BC", "BL", "GA"],
     datasets: [
       {
-        label: team.name,
+        label: getTeamName(team),
         data: getData(score, rank),
         borderWidth: 1,
         borderColor: "rgb(255, 99, 132)",
@@ -155,7 +156,7 @@ const TeamRadar = ({ team, teamB }: TeamRadarProps) => {
     data.datasets = [
       ...data.datasets,
       {
-        label: teamB.name,
+        label: getTeamName(teamB),
         data: getData(scoreB, rankB),
         borderWidth: 1,
         borderColor: "rgb(54, 162, 235)",

@@ -6,6 +6,7 @@ using cjoli.Server.Models;
 using cjoli.Server.Services.Rules;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
+using System.Collections.Concurrent;
 using System.Data;
 using System.Diagnostics;
 using System.Text.Json;
@@ -23,7 +24,7 @@ namespace cjoli.Server.Services
         private readonly ILogger<CJoliService> _logger;
         private readonly IMemoryCache _memoryCache;
         private readonly IConfiguration _configuration;
-        private readonly Dictionary<string, ReaderWriterLockSlim> locks = new Dictionary<string, ReaderWriterLockSlim>();
+        private readonly ConcurrentDictionary<string, ReaderWriterLockSlim> locks = new ConcurrentDictionary<string, ReaderWriterLockSlim>();
 
 
         private readonly Dictionary<string, IRule> _rules = new Dictionary<string, IRule>();
@@ -115,7 +116,7 @@ namespace cjoli.Server.Services
         {
             Stopwatch sw = Stopwatch.StartNew();
 
-            Dictionary<string, T> map = _memoryCache.GetOrCreate(key, entry => new Dictionary<string, T>())!;
+            ConcurrentDictionary<string, T> map = _memoryCache.GetOrCreate(key, entry => new ConcurrentDictionary<string, T>())!;
 
             var dto = await GetOrUpdateWithLock(keyItem, get: () =>
             {
@@ -255,9 +256,9 @@ namespace cjoli.Server.Services
             }
             else if (user != null)
             {
-                var map = _memoryCache.GetOrCreate(uuid, entry => new Dictionary<string, RankingDto>());
-                map!.Remove($"{uuid}-{user.Login}-True");
-                map!.Remove($"{uuid}-{user.Login}-False");
+                var map = _memoryCache.GetOrCreate(uuid, entry => new ConcurrentDictionary<string, RankingDto>());
+                map!.TryRemove($"{uuid}-{user.Login}-True", out _);
+                map!.TryRemove($"{uuid}-{user.Login}-False", out _);
             }
         }
 
@@ -321,12 +322,7 @@ namespace cjoli.Server.Services
         private async Task<T> GetOrUpdateWithLock<T>(string key, Func<T?> get, Func<Task<T>> update)
 #pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
         {
-            ReaderWriterLockSlim? cacheLock;
-            if (!locks.TryGetValue(key, out cacheLock))
-            {
-                cacheLock = new ReaderWriterLockSlim();
-                locks.TryAdd(key, cacheLock);
-            }
+            var cacheLock = locks.GetOrAdd(key, _ => new ReaderWriterLockSlim());
 
             cacheLock.EnterUpgradeableReadLock();
             try
@@ -1620,7 +1616,7 @@ namespace cjoli.Server.Services
         public async Task UpdateEvent(string uuid, string? login, EventDto dto, CJoliContext context, CancellationToken ct)
         {
             User? user = await GetUserWithConfig(login, uuid, context, ct);
-            Event evt = context.Event.Single(e => e.Id == dto.Id);
+            Event evt = context.Tourneys.Where(t => t.Uid == uuid).SelectMany(t => t.Phases).SelectMany(p => p.Events).Single(e => e.Id == dto.Id);
             evt.Datas = dto.Datas;
             await context.SaveChangesAsync(ct);
             ClearCache(uuid, user, context);
@@ -1642,7 +1638,7 @@ namespace cjoli.Server.Services
 
         public async Task UpdatePosition(string uuid, PositionDto positionDto, CJoliContext context, CancellationToken ct)
         {
-            Position position = context.Position.Single(p => p.Id == positionDto.Id);
+            Position position = context.Position.Single(p => p.Id == positionDto.Id && p.Squad!.Phase.Tourney.Uid == uuid);
             position.Penalty = positionDto.Penalty;
             await context.SaveChangesAsync(ct);
             _memoryCache.Remove(uuid);
@@ -1677,6 +1673,10 @@ namespace cjoli.Server.Services
                 team.TeamDatas.Add(data);
             }
             data.Penalty = teamDto.Datas?.Penalty ?? data.Penalty;
+            if (teamDto.Datas != null)
+            {
+                data.Name = string.IsNullOrWhiteSpace(teamDto.Datas.Name) ? null : teamDto.Datas.Name.Trim();
+            }
             await context.SaveChangesAsync(ct);
             _memoryCache.Remove(uuid);
             _memoryCache.Remove("teamScores");

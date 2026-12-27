@@ -2,6 +2,7 @@
 using cjoli.Server.Models.Twilio;
 using cjoli.Server.Services;
 using Microsoft.AspNetCore.Mvc;
+using Twilio.AspNet.Core;
 
 namespace cjoli.Server.Controllers
 {
@@ -30,6 +31,7 @@ namespace cjoli.Server.Controllers
         }
         [HttpPost]
         [Route("{uid}/Inbound")]
+        [ValidateRequest]
         public async Task Inbound([FromRoute] string uid, [FromForm] MessageTwilio message, CancellationToken ct)
         {
             await _messageService.InboundMessage(uid, message, _context, ct);

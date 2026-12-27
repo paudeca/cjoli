@@ -71,7 +71,7 @@ namespace cjoli.Server.Controllers
         [Route("Login")]
         public IResult Login(UserDto userDto)
         {
-            _logger.LogInformation("Login user {@data}",userDto);
+            _logger.LogInformation("Login user {login}", userDto.Login);
             if (string.IsNullOrEmpty(userDto.Password))
             {
                 throw new IllegalArgumentException("password");
@@ -86,7 +86,7 @@ namespace cjoli.Server.Controllers
         [Route("Update")]
         public bool Update(UserDto user)
         {
-            _logger.LogInformation("Update user {@data}", user);
+            _logger.LogInformation("Update user {login}", GetLogin());
             var login = GetLogin();
             if (login == null || user.Password == null)
             {

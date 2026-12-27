@@ -119,6 +119,7 @@
       "name": "Nombre",
       "shortName": "Nombre corto",
       "fullName": "Nombre completo",
+      "tourneyName": "Nombre solo para este torneo",
       "alias": "Apodo",
       "primaryColor": "Color principal",
       "secondaryColor": "Color secundario"

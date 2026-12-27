@@ -6,6 +6,7 @@ using cjoli.Server.Services;
 using Google.Cloud.Firestore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Serilog.Context;
 using System.Security.Claims;
 
@@ -121,6 +122,7 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpPost]
+        [Authorize("IsRootAdmin")]
         [Route("Import")]
         public string Import(TourneyDto tourneyDto, CancellationToken ct)
         {
@@ -187,7 +189,7 @@ namespace cjoli.Server.Controllers
 
 
         [HttpPost]
-        [Authorize]
+        [Authorize("EditTourney")]
         [Route("{uuid}/UpdateTeam")]
         public async Task<RankingDto> UpdateTeam([FromRoute] string uuid, [FromBody] TeamDto teamDto, CancellationToken ct)
         {
@@ -197,7 +199,7 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpPost]
-        [Authorize]
+        [Authorize("EditTourney")]
         [Route("{uuid}/UpdatePosition")]
         public async Task<RankingDto> UpdatePosition([FromRoute] string uuid, [FromBody] PositionDto positionDto, CancellationToken ct)
         {
@@ -221,6 +223,7 @@ namespace cjoli.Server.Controllers
 
         [HttpGet]
         [Route("{uuid}/Prompt")]
+        [EnableRateLimiting("public")]
         public async Task<string?> Prompt(string uuid, [FromQuery] string lang, [FromQuery] bool useEstimate, CancellationToken ct)
         {
             var login = GetLogin();
@@ -229,7 +232,7 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpPost]
-        [Authorize("IsAdmin")]
+        [Authorize("EditTourney")]
         [Route("{uuid}/UpdateEvent")]
         public async Task<RankingDto> UpdatEvent([FromRoute] string uuid, [FromBody] EventDto dto, [FromQuery] bool useEstimate, CancellationToken ct)
         {
@@ -243,6 +246,7 @@ namespace cjoli.Server.Controllers
 
         [HttpPost]
         [Route("{uuid}/Upload")]
+        [EnableRateLimiting("public")]
         [RequestSizeLimit(10_000_000)]
         public async Task<IActionResult> OnPostUploadAsync([FromRoute] string uuid, List<IFormFile> files, CancellationToken ct)
         {
@@ -252,15 +256,8 @@ namespace cjoli.Server.Controllers
             {
                 if (formFile.Length > 0)
                 {
-                    var filePath = Path.GetTempFileName();
-
-                    using (var stream = System.IO.File.Create(filePath))
-                    {
-                        await formFile.CopyToAsync(stream);
-                        stream.Position = 0;
-
-                        await _messageService.UploadImage(stream, "image/png", uuid, _context);
-                    }
+                    using var stream = formFile.OpenReadStream();
+                    await _messageService.UploadImage(stream, uuid, _context);
                 }
             }
 

@@ -119,6 +119,7 @@
       "name": "Nimi",
       "shortName": "Lyhenne",
       "fullName": "Virallinen nimi",
+      "tourneyName": "Nimi vain tässä turnauksessa",
       "alias": "Lempinimi",
       "primaryColor": "Pääväri",
       "secondaryColor": "Tehosteväri"

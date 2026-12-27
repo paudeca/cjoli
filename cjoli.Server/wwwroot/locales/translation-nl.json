@@ -119,6 +119,7 @@
       "name": "Naam",
       "shortName": "Korte naam",
       "fullName": "Volledige naam",
+      "tourneyName": "Naam alleen voor dit toernooi",
       "alias": "Bijnaam",
       "primaryColor": "Primaire kleur",
       "secondaryColor": "Secundaire kleur"

@@ -51,6 +51,7 @@ const TeamStack = ({ teamId, teamIdB, modeCast }: TeamStackProps) => {
     classNamesCast,
     isXl,
     getTeamLogo,
+    getTeamName,
   } = useCJoli();
   const uid = useUid();
   const { teamId: teamIdParam } = useParams();
@@ -109,7 +110,7 @@ const TeamStack = ({ teamId, teamIdB, modeCast }: TeamStackProps) => {
               />
               <Stack>
                 <Card.Title className={`ms-auto ${classNamesCast.table}`}>
-                  {team?.name}
+                  {team && getTeamName(team)}
                 </Card.Title>
                 <Card.Subtitle
                   className={`ms-auto mb-2 text-muted ${classNamesCast.table}`}
@@ -162,7 +163,7 @@ const TeamStack = ({ teamId, teamIdB, modeCast }: TeamStackProps) => {
                         >
                           <Col xs="auto">
                             <Form.Label as={isXl ? "h1" : "h4"}>
-                              {team?.name}
+                              {team && getTeamName(team)}
                             </Form.Label>
                           </Col>
                           <Col xs="auto">
@@ -215,7 +216,7 @@ const TeamStack = ({ teamId, teamIdB, modeCast }: TeamStackProps) => {
                           {modeCast && (
                             <Col xs={12}>
                               <Form.Label as={isXl ? "h1" : "h4"}>
-                                {teamB?.name}
+                                {teamB && getTeamName(teamB)}
                               </Form.Label>
                             </Col>
                           )}

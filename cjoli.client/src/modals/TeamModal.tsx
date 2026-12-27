@@ -20,6 +20,11 @@ const TeamModal = ({ team }: { team?: Team }) => {
       autoFocus: true,
     },
     {
+      id: "datas.name",
+      label: t("team.form.tourneyName", "Name for this tourney only"),
+      type: "text",
+    },
+    {
       id: "shortName",
       label: t("team.form.shortName", "Short Name"),
       type: "text",

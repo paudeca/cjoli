@@ -86,5 +86,21 @@ namespace cjoli.Server_Tests.Services
             //Assert
             Assert.Equal("newName", tourney.Name);
         }
+
+        [Fact]
+        public void UpdateMessage()
+        {
+            //Arrange
+            var tourney = _service.Import(CreateTourney(), _context);
+            var message = new Message() { MessageId = "id", From = "from", To = "to", MessageType = "text", Destination = "inbound", Tourney = tourney };
+            _context.Messages.Add(message);
+            _context.SaveChanges();
+            var dto = new MessageDto() { Id = message.Id, MessageId = "id", MessageType = "text", IsPublished = true };
+            //Act & Assert
+            Assert.Throws<InvalidOperationException>(() => _service.UpdateMessage(dto, "other", _context));
+            Assert.False(message.IsPublished);
+            _service.UpdateMessage(dto, tourney.Uid, _context);
+            Assert.True(message.IsPublished);
+        }
     }
 }
