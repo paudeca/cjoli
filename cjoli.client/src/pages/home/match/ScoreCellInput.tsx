@@ -15,7 +15,7 @@ interface ScoreCellInputProps {
 }
 
 const ScoreCellInput = ({ match, team }: ScoreCellInputProps) => {
-  const { isAdmin, userConfig } = useUser();
+  const { canScore } = useUser();
   const { tourney, getTeamInfo } = useCJoli();
   const { register, saveMatch, updateMatch } = useMatchRow();
   const { t } = useTranslation();
@@ -25,9 +25,8 @@ const ScoreCellInput = ({ match, team }: ScoreCellInputProps) => {
   const id = `m${match.id}.score${team}`;
   const { name } = getTeamInfo(isA ? match.positionIdA : match.positionIdB);
   const hasOption =
-    isAdmin &&
+    canScore &&
     (tourney?.config?.hasForfeit || tourney?.config?.hasPenalty) &&
-    !userConfig.useCustomEstimate &&
     !match.isEvent;
 
   return (

@@ -13,6 +13,7 @@ import { Alert, Button } from "@heroui/react";
 import { Trans } from "react-i18next";
 import { useApi } from "../hooks/useApi";
 import RankStack from "./home/RankStack";
+import ScoresToDo from "./home/ScoresToDo";
 import { useModal } from "../hooks/useModal";
 import useScreenSize from "../hooks/useScreenSize";
 
@@ -47,6 +48,7 @@ const HomePage = () => {
   const allMatchesDone = matches.length > 0 && matches.every((m) => m.done);
   return (
     <Loading ready={!loading}>
+      <ScoresToDo />
       {allMatchesDone && <RankStack />}
       {phase && <RankingStackMemo phase={phase} />}
       {phase && <MatchesStackMemo phase={phase} />}

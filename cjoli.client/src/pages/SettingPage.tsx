@@ -13,6 +13,7 @@ import {
 } from "../models";
 import useUid from "../hooks/useUid";
 import TourneySetting from "./setting/TourneySetting";
+import LinksSetting from "./setting/LinksSetting";
 import TeamsSetting from "./setting/TeamsSetting";
 import { useCJoli } from "../hooks/useCJoli";
 import PhasesSetting from "./setting/PhasesSetting";
@@ -105,6 +106,7 @@ const SettingPage = () => {
           <form onSubmit={handleSubmit(submit)} className="flex flex-col gap-4">
             <TourneySetting />
             <TeamsSetting />
+            <LinksSetting />
             <PhasesSetting />
             <RanksSetting />
             {isRootAdmin && (

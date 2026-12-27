@@ -5,6 +5,7 @@ import { useCJoli } from "../../../hooks/useCJoli";
 import { useToast } from "../../../hooks/useToast";
 import useUid from "../../../hooks/useUid";
 import { Team, TeamPlayer } from "../../../models";
+import { useUser } from "../../../hooks/useUser";
 import * as cjoliService from "../../../services/cjoliService";
 import { toNumber } from "../../match/matchSheet";
 
@@ -18,17 +19,19 @@ const TeamPlayerModal = ({ team, player }: TeamPlayerModalProps) => {
   const { showToast } = useToast();
   const uid = useUid();
   const { t } = useTranslation();
+  const { isAdmin } = useUser();
   const isNew = !player.id;
 
   const { data: players = [] } = useQuery({
     queryKey: ["getPlayers", uid, team.roster],
     queryFn: () => cjoliService.getPlayers(uid),
+    enabled: isAdmin,
   });
   const others = players.filter(
     ({ id }) => !team.roster?.some((p) => p.playerId == id),
   );
 
-  const fields: Field<TeamPlayer>[] = [
+  const allFields: Field<TeamPlayer>[] = [
     {
       id: "name",
       label:
@@ -61,6 +64,11 @@ const TeamPlayerModal = ({ team, player }: TeamPlayerModalProps) => {
       type: "date",
     },
   ];
+  // the other fields are shared with the other tourneys
+  const linkFields = isNew ? ["name", "number"] : ["tourneyNumber"];
+  const fields = allFields.filter(
+    ({ id }) => isAdmin || linkFields.includes(id),
+  );
   if (isNew && others.length > 0) {
     fields.unshift({
       id: "playerId",

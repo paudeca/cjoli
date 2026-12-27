@@ -14,21 +14,22 @@ export const useMatchRow = () => {
 
 export const useMatchRights = () => {
   const { match, modeCast, isSimulation, done } = useMatchRow();
-  const { isAdmin, isConnected, userConfig } = useUser();
+  const { isAdmin, isConnected, canScore: hasRights } = useUser();
   const isLive = isLiveMatch(match);
-  // in simulation an admin saves a forecast, not the real score
-  const canScore = !modeCast && isAdmin && !userConfig.useCustomEstimate;
+  const canScore = !modeCast && hasRights;
   return {
     isLive,
     showScore: done || (isLive && !canScore),
     canEdit:
       !modeCast &&
       (canScore || !isLive) &&
-      (isAdmin ||
+      (canScore ||
+        isAdmin ||
         (isConnected &&
           !match.isEvent &&
           match.time > dayjs().format("YYYY-MM-DDTHH:mm:ss"))),
     canDelete:
-      !modeCast && (isAdmin || (isConnected && isSimulation && !match.done)),
+      !modeCast &&
+      (canScore || isAdmin || (isConnected && isSimulation && !match.done)),
   };
 };

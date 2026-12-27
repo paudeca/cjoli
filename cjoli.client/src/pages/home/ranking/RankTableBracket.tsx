@@ -9,9 +9,9 @@ type Bracket = Partial<Record<MatchType, Match[]>>;
 
 const MatchBracket = ({ match }: { match: Match }) => {
   const { isXl } = useCJoli();
-  const { isAdmin, userConfig } = useUser();
+  const { canScore } = useUser();
   const hasUserMatch =
-    match.userMatch && (!isAdmin || userConfig.useCustomEstimate);
+    match.userMatch && !canScore;
   const imatch: IMatch =
     !match.done && match.userMatch && hasUserMatch
       ? { ...match.userMatch, done: true }

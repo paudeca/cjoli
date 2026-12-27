@@ -25,6 +25,8 @@ namespace cjoli.Server
                 .ForMember(x => x.Phase, opt => opt.MapFrom(a => a.Squad != null ? a.Squad.Phase.Name : a.Phase != null ? a.Phase.Name : null));
 
             CreateMap<Match, MatchDto>()
+                .ForMember(x => x.ScoreEntries, opt => opt.MapFrom(a => a.TeamEntries))
+                .ForMember(x => x.ScoreValidationTime, opt => opt.MapFrom(a => a.GetScoreValidationTime()))
                 .ForMember(x => x.PositionA, opt => opt.MapFrom(a => a.PositionA.Value))
                 .ForMember(x => x.PositionIdA, opt => opt.MapFrom(a => a.PositionA.Id))
                 .ForMember(x => x.PositionB, opt => opt.MapFrom(a => a.PositionB.Value))
@@ -46,6 +48,7 @@ namespace cjoli.Server
             CreateMap<UserMatch, UserMatchDto>().ForMember(x => x.Time, opt => opt.MapFrom(u => u.Match.Time));
             CreateMap<MatchEstimate, MatchEstimateDto>();
             CreateMap<MatchEvent, MatchEventDto>();
+            CreateMap<ScoreEntry, ScoreEntryDto>();
             CreateMap<Event, EventDto>()
                 .ForMember(x => x.PositionIds, opt => opt.MapFrom(a => a.Positions.Select(p => p.Id)))
                 .ForMember(x => x.SquadIds, opt => opt.MapFrom(a => a.Positions.GroupBy(p => p.Squad).Select(s => s.Key!.Id)));

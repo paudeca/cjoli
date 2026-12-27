@@ -21,6 +21,8 @@ namespace cjoli.Server.Models
         public DbSet<Position> Position { get; set; }
         public DbSet<Message> Messages { get; set; }
         public DbSet<Event> Event { get; set; }
+        public DbSet<ShareLink> ShareLink { get; set; }
+        public DbSet<ScoreEntry> ScoreEntry { get; set; }
 
         private const string CRYPT_PURPOSE = "CJoliCryptPurpose";
 
@@ -54,6 +56,7 @@ namespace cjoli.Server.Models
             modelBuilder.Entity<Match>().HasMany(m => m.MatchResults).WithOne(m => m.Match).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Match>().HasMany(m => m.Estimates).WithOne(e => e.Match).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Match>().HasMany(m => m.MatchEvents).WithOne(e => e.Match).OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Match>().HasMany(m => m.ScoreEntries).WithOne(e => e.Match).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Match>().Property(m => m.MatchType).HasDefaultValue(MatchType.Normal);
 
 
@@ -68,6 +71,11 @@ namespace cjoli.Server.Models
             modelBuilder.Entity<TeamPlayer>().HasMany(p => p.TourneyPlayers).WithOne(p => p.TeamPlayer).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<TourneyPlayer>().HasOne(p => p.Tourney).WithMany().OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<TeamPlayer>().HasOne(p => p.Team).WithMany().OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<ShareLink>().HasIndex(l => l.Token).IsUnique();
+            modelBuilder.Entity<ShareLink>().HasOne(l => l.Tourney).WithMany().OnDelete(DeleteBehavior.Cascade);
+            // never SetNull: a link without team is the one of the scoring table
+            modelBuilder.Entity<ShareLink>().HasOne(l => l.Team).WithMany().OnDelete(DeleteBehavior.Cascade);
 
             var provider = Database.GetService<IDataProtectionProvider>();
 

@@ -23,6 +23,7 @@ import { User } from "./User";
 import { UserConfig } from "./UserConfig";
 import { UserMatch } from "./UserMatch";
 import { EventPhase } from "./EventPhase";
+import { ScoreEntry, ShareLink, ShareRights } from "./ShareLink";
 
 type TypePage =
   | "welcome"
@@ -66,4 +67,7 @@ export type {
   UserConfig,
   UserMatch,
   EventPhase,
+  ScoreEntry,
+  ShareLink,
+  ShareRights,
 };

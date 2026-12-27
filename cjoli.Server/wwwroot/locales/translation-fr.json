@@ -226,6 +226,16 @@
     "past": "Passé",
     "addTourney": "Ajouter un Tournoi"
   },
+  "proposal": {
+    "toDo": "Scores à saisir",
+    "send": "Envoyer le score",
+    "sent": "Score envoyé",
+    "confirm": "Confirmer",
+    "dispute": "Les équipes ont donné des scores différents",
+    "disputeHelp": "Corrigez votre score, sinon la table de marque tranchera",
+    "waiting": "L'autre équipe ou la table de marque doit confirmer",
+    "auto": "Définitif à {{time}} sans autre réponse"
+  },
   "matchSheet": {
     "title": "Feuille de match",
     "button": "Feuille",

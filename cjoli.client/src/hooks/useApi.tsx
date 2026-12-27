@@ -7,6 +7,8 @@ import {
 import { useCallback } from "react";
 import * as cjoliService from "../services/cjoliService";
 import * as settingService from "../services/settingService";
+import { getLinks } from "../services/shareLinks";
+import * as shareService from "../services/shareService";
 import { useUser } from "./useUser";
 import { useCJoli } from "./useCJoli";
 import {
@@ -38,7 +40,7 @@ export const mutationOptions = <
 const useApiGet = () => {
   const { loadTourneys, loadRanking, loadGallery, loadRankingTeam } =
     useCJoli();
-  const { loadUser, userConfig } = useUser();
+  const { loadUser, loadShareRights, userConfig } = useUser();
 
   const getUser = useCallback(
     () =>
@@ -51,6 +53,20 @@ const useApiGet = () => {
         },
       }),
     [loadUser]
+  );
+
+  const getShareRights = useCallback(
+    (uid: string) =>
+      queryOptions({
+        queryKey: ["getShareRights", uid],
+        queryFn: async () => {
+          const rights = await shareService.getShareRights(uid);
+          loadShareRights(rights);
+          return rights;
+        },
+        enabled: !!uid && !!getLinks(),
+      }),
+    [loadShareRights]
   );
 
   const listUsers = useCallback(
@@ -141,6 +157,7 @@ const useApiGet = () => {
   );
   return {
     getUser,
+    getShareRights,
     listUsers,
     getTourneys,
     getRankingTeam,

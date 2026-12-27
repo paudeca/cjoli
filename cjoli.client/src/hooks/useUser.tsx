@@ -1,6 +1,6 @@
 import { useCallback, useContext } from "react";
 import { UserContext } from "../contexts/UserContext";
-import { User, UserConfig } from "../models";
+import { Match, ShareRights, User, UserConfig } from "../models";
 import { UserActions } from "../contexts/actions";
 import { useCJoli } from "./useCJoli";
 import * as cjoliService from "../services/cjoliService";
@@ -20,6 +20,12 @@ export const useUser = () => {
   const { state, dispatch } = ctx;
   const loadUser = useCallback(
     (user?: User) => dispatch({ type: UserActions.LOAD_USER, payload: user }),
+    [dispatch]
+  );
+
+  const loadShareRights = useCallback(
+    (rights: ShareRights) =>
+      dispatch({ type: UserActions.LOAD_SHARE_RIGHTS, payload: rights }),
     [dispatch]
   );
 
@@ -90,11 +96,26 @@ export const useUser = () => {
 
   const isRootAdmin = state.user?.role === "ADMIN";
 
+  const isAdmin = isRootAdmin || userConfig.isAdmin;
+  const rights =
+    !isAdmin && state.shareRights?.uid == uid ? state.shareRights : undefined;
+  // link of the scoring table
+  const isTable = !!rights?.isTable;
+  // links of the team managers
+  const linkTeamIds = rights?.teamIds ?? [];
+
   return {
     ...state,
     isConnected,
     isRootAdmin,
-    isAdmin: isRootAdmin || userConfig.isAdmin,
+    isAdmin,
+    isTable,
+    // the real scores: in simulation an admin saves a forecast
+    canScore: isTable || (isAdmin && !userConfig.useCustomEstimate),
+    linkTeamIds,
+    getLinkTeamId: ({ teamIdA, teamIdB }: Match) =>
+      linkTeamIds.find((id) => id == teamIdA || id == teamIdB),
+    loadShareRights,
     findConfig,
     userConfig,
     loadUser,

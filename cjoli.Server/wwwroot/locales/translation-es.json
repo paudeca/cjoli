@@ -224,6 +224,16 @@
     "past": "Finalizados",
     "addTourney": "Añadir torneo"
   },
+  "proposal": {
+    "toDo": "Resultados por introducir",
+    "send": "Enviar el resultado",
+    "sent": "Resultado enviado",
+    "confirm": "Confirmar",
+    "dispute": "Los equipos han dado resultados diferentes",
+    "disputeHelp": "Corrige tu resultado o decidirá la mesa de anotación",
+    "waiting": "El otro equipo o la mesa de anotación debe confirmar",
+    "auto": "Definitivo a las {{time}} si no hay otra respuesta"
+  },
   "matchSheet": {
     "title": "Acta del partido",
     "button": "Acta",

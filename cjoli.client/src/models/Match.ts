@@ -1,6 +1,7 @@
 import { EventPhase } from "./EventPhase";
 import { IMatch } from "./IMatch";
 import { MatchEvent } from "./MatchEvent";
+import { ScoreEntry } from "./ShareLink";
 import { UserMatch } from "./UserMatch";
 
 export interface BracketType {
@@ -62,4 +63,7 @@ export interface Match extends IMatch {
   matchType?: MatchType;
   matchOrder: number;
   matchEvents?: MatchEvent[];
+  scoreEntries?: ScoreEntry[];
+  // when the score of a single team becomes final
+  scoreValidationTime?: string | null;
 }

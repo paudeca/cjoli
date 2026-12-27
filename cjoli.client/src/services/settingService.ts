@@ -1,16 +1,8 @@
 import axios from "axios";
 import { Message, Team, Tourney, User } from "../models";
+import "./cjoliService"; // sets the headers
 
 const url = import.meta.env.VITE_API_URL;
-
-const setHeader = () => {
-  const token = localStorage.getItem("CJOLI_AUTH_TOKEN");
-  axios.defaults.headers.common = {
-    Authorization: `Bearer ${token}`,
-    "CJoli-UseEstimate": localStorage.getItem("useEstimate"),
-  };
-};
-setHeader();
 
 export const getTeams = async () => {
   const { data } = await axios.get<Team[]>(`${url}/setting/teams`);

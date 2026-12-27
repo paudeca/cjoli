@@ -7,6 +7,7 @@ using Google.Cloud.Firestore;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
+using Microsoft.EntityFrameworkCore;
 using Serilog.Context;
 using System.Security.Claims;
 
@@ -27,6 +28,7 @@ namespace cjoli.Server.Controllers
     {
         private readonly CJoliService _service;
         private readonly SettingService _settingService;
+        private readonly ShareService _shareService;
         private readonly AIService _aiService;
         private readonly MessageService _messageService;
         private readonly IMapper _mapper;
@@ -37,6 +39,7 @@ namespace cjoli.Server.Controllers
         public CJoliController(
             CJoliService service,
             SettingService settingService,
+            ShareService shareService,
             AIService aiService,
             MessageService messageService,
             IMapper mapper,
@@ -45,6 +48,7 @@ namespace cjoli.Server.Controllers
         {
             _service = service;
             _settingService = settingService;
+            _shareService = shareService;
             _aiService = aiService;
             _messageService = messageService;
             _mapper = mapper;
@@ -61,6 +65,8 @@ namespace cjoli.Server.Controllers
             return User.Claims.First(i => i.Type == ClaimTypes.NameIdentifier).Value;
         }
 
+
+        private ScoreEntrySource? GetSource(string uuid) => User.IsTable(uuid) ? ScoreEntrySource.Table : null;
 
         [HttpGet]
         [Route("Tourneys")]
@@ -131,28 +137,28 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpPost]
-        [Authorize]
+        [Authorize("SaveMatch")]
         [Route("{uuid}/SaveMatch")]
         public async Task<RankingDto> SaveMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct)
         {
             using (LogContext.PushProperty("uid", uuid))
             {
                 var login = GetLogin();
-                await _service.SaveMatch(match, login!, uuid, _context, ct);
+                await _service.SaveMatch(match, login, uuid, _context, ct, GetSource(uuid));
                 _logger.LogInformationWithData("SaveMatch", match);
                 return await GetRanking(uuid, ct);
             }
         }
 
         [HttpPost]
-        [Authorize]
+        [Authorize("SaveMatch")]
         [Route("{uuid}/UpdateMatch")]
         public async Task<RankingDto> UpdateMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct)
         {
             using (LogContext.PushProperty("uid", uuid))
             {
                 var login = GetLogin();
-                await _service.UpdateMatch(match, login!, uuid, _context, ct);
+                await _service.UpdateMatch(match, login, uuid, _context, ct, GetSource(uuid));
                 _logger.LogInformationWithData("SaveMatch", match);
                 return await GetRanking(uuid, ct);
             }
@@ -160,14 +166,14 @@ namespace cjoli.Server.Controllers
 
 
         [HttpPost]
-        [Authorize]
+        [Authorize("SaveMatch")]
         [Route("{uuid}/ClearMatch")]
         public async Task<RankingDto> ClearMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct)
         {
             using (LogContext.PushProperty("uid", uuid))
             {
                 var login = GetLogin();
-                await _service.ClearMatch(match, login!, uuid, _context, ct);
+                await _service.ClearMatch(match, login, uuid, _context, ct, GetSource(uuid));
                 _logger.LogInformationWithData("ClearMatch", match);
                 return await GetRanking(uuid, ct);
             }
@@ -189,7 +195,7 @@ namespace cjoli.Server.Controllers
 
 
         [HttpPost]
-        [Authorize("EditTourney")]
+        [Authorize("ScoreTourney")]
         [Route("{uuid}/Match/{matchId}/SaveEvent")]
         public async Task<RankingDto> SaveMatchEvent([FromRoute] string uuid, [FromRoute] int matchId, [FromBody] MatchEventDto dto, CancellationToken ct)
         {
@@ -198,7 +204,7 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpPost]
-        [Authorize("EditTourney")]
+        [Authorize("ScoreTourney")]
         [Route("{uuid}/Match/{matchId}/RemoveEvent/{eventId}")]
         public async Task<RankingDto> RemoveMatchEvent([FromRoute] string uuid, [FromRoute] int matchId, [FromRoute] int eventId, CancellationToken ct)
         {
@@ -232,12 +238,66 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpPost]
-        [Authorize("EditTourney")]
+        [Authorize("EditTeam")]
         [Route("{uuid}/Team/{teamId}/SavePlayer")]
         public async Task<RankingDto> SaveTeamPlayer([FromRoute] string uuid, [FromRoute] int teamId, [FromBody] TeamPlayerDto dto, CancellationToken ct)
         {
-            await _service.SaveTeamPlayer(uuid, teamId, dto, _context, ct);
+            if (User.CanEditTourney(uuid))
+            {
+                await _service.SaveTeamPlayer(uuid, teamId, dto, _context, ct);
+            }
+            else
+            {
+                await _shareService.SaveOwnPlayer(uuid, teamId, dto, _context, ct);
+            }
             return await GetRanking(uuid, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTeam")]
+        [Route("{uuid}/Team/{teamId}/Match/{matchId}/ProposeScore")]
+        public async Task<RankingDto> ProposeScore([FromRoute] string uuid, [FromRoute] int teamId, [FromRoute] int matchId, [FromBody] ScoreEntryDto dto, CancellationToken ct)
+        {
+            await _shareService.ProposeScore(uuid, teamId, matchId, dto, _context, ct);
+            return await GetRanking(uuid, ct);
+        }
+
+        [HttpGet]
+        [Route("{uuid}/ShareRights")]
+        public async Task<ShareRightsDto> GetShareRights([FromRoute] string uuid, CancellationToken ct)
+        {
+            var teams = await _context.Team.Where(t => t.Tourneys.Any(x => x.Uid == uuid)).Select(t => t.Id).ToListAsync(ct);
+            return new ShareRightsDto()
+            {
+                IsTable = User.IsTable(uuid),
+                TeamIds = teams.Where(id => User.IsInRole(UserExtension.TeamRole(uuid, id))).ToList()
+            };
+        }
+
+        [HttpGet]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Links")]
+        public async Task<List<ShareLinkDto>> ListLinks([FromRoute] string uuid, CancellationToken ct)
+        {
+            return await _shareService.ListLinks(uuid, _context, ct);
+        }
+
+        [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Links")]
+        public async Task<List<ShareLinkDto>> CreateLink([FromRoute] string uuid, [FromQuery] int? teamId, CancellationToken ct)
+        {
+            await _shareService.CreateLink(uuid, teamId, _context, ct);
+            return await _shareService.ListLinks(uuid, _context, ct);
+        }
+
+        [HttpDelete]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Links/{id}")]
+        public async Task<List<ShareLinkDto>> RemoveLink([FromRoute] string uuid, [FromRoute] int id, CancellationToken ct)
+        {
+            await _shareService.RemoveLink(uuid, id, _context, ct);
+            return await _shareService.ListLinks(uuid, _context, ct);
         }
 
         [HttpPost]
@@ -283,14 +343,13 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpPost]
-        [Authorize("EditTourney")]
+        [Authorize("ScoreTourney")]
         [Route("{uuid}/UpdateEvent")]
         public async Task<RankingDto> UpdatEvent([FromRoute] string uuid, [FromBody] EventDto dto, [FromQuery] bool useEstimate, CancellationToken ct)
         {
             using (LogContext.PushProperty("uid", uuid))
             {
-                var login = GetLogin();
-                await _service.UpdateEvent(uuid, login, dto, _context, ct);
+                await _service.UpdateEvent(uuid, dto, _context, ct);
                 return await GetRanking(uuid, ct);
             }
         }

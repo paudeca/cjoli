@@ -10,6 +10,7 @@ using Serilog;
 using System.Text;
 using Serilog.Exceptions;
 using cjoli.Server.Exceptions;
+using cjoli.Server.Extensions;
 using cjoli.Server.Middlewares;
 using Serilog.Enrichers.Sensitive;
 using cjoli.Server.Authorizations;
@@ -58,6 +59,14 @@ builder.Services.AddAuthorization(opt =>
     {
         policy.AddRequirements(new AdminTourneyRequirement());
     });
+    // the admins, and the shared links
+    opt.AddPolicy("ScoreTourney", policy => policy.RequireAssertion(ctx =>
+        ctx.Resource is HttpContext http && ctx.User.CanScoreTourney(http.GetRouteValue("uuid") as string)));
+    opt.AddPolicy("EditTeam", policy => policy.RequireAssertion(ctx =>
+        ctx.Resource is HttpContext http && ctx.User.CanEditTeam(http.GetRouteValue("uuid") as string, http.GetRouteValue("teamId"))));
+    // a connected user saves a forecast
+    opt.AddPolicy("SaveMatch", policy => policy.RequireAssertion(ctx =>
+        ctx.User.Identity?.IsAuthenticated == true || (ctx.Resource is HttpContext http && ctx.User.CanScoreTourney(http.GetRouteValue("uuid") as string))));
 });
 
 builder.Services
@@ -114,6 +123,7 @@ builder.Services.AddMemoryCache(opt =>
 
 
 builder.Services.AddSingleton<CJoliService>();
+builder.Services.AddSingleton<ShareService>();
 builder.Services.AddSingleton<SettingService>();
 builder.Services.AddSingleton<UserService>();
 builder.Services.AddSingleton<EstimateService>();
@@ -126,11 +136,13 @@ builder.Services.AddSingleton<SynchroService>();
 builder.Services.AddSingleton(new OpenAIClient(builder.Configuration["OpenAIKey"]));
 builder.Services.AddSingleton<LoggerMiddleware>();
 builder.Services.AddSingleton<CancellationMiddleware>();
+builder.Services.AddScoped<ShareLinkMiddleware>();
 
 builder.Services.AddSingleton<IAuthorizationHandler, AdminTourneyAuthorizationHandler>();
 
 builder.Services.AddHostedService<SynchroHostedService>();
 builder.Services.AddHostedService<MetricHostedService>();
+builder.Services.AddHostedService<ScoreHostedService>();
 
 builder.Services.AddDbContextPool<CJoliContext>(options =>
 {
@@ -182,6 +194,7 @@ if (app.Environment.IsDevelopment())
 app.UseHttpsRedirection();
 
 app.UseAuthentication();
+app.UseMiddleware<ShareLinkMiddleware>();
 app.UseAuthorization();
 app.UseRateLimiter();
 app.UseMiddleware<LoggerMiddleware>();

@@ -33,10 +33,9 @@ const MatchRow = ({
 }: MatchRowProps) => {
   const { findTeam } = useCJoli();
   const { isMobile } = useScreenSize();
-  const { isAdmin, userConfig } = useUser();
+  const { canScore } = useUser();
 
-  const hasUserMatch =
-    match.userMatch && (!isAdmin || (isAdmin && userConfig.useCustomEstimate));
+  const hasUserMatch = match.userMatch && !canScore;
   const imatch: IMatch = match.done
     ? match
     : isLiveMatch(match)

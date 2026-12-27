@@ -35,6 +35,9 @@ namespace cjoli.Server.Dtos
         public Models.MatchType MatchType { get; set; }
         public int MatchOrder { get; set; }
         public List<MatchEventDto> MatchEvents { get; set; } = new List<MatchEventDto>();
+        // scores given by the teams, waiting for a validation
+        public List<ScoreEntryDto> ScoreEntries { get; set; } = new List<ScoreEntryDto>();
+        public DateTime? ScoreValidationTime { get; set; }
     }
 
     public class MatchWebhookDto

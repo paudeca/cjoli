@@ -224,6 +224,16 @@
     "past": "Afgelopen",
     "addTourney": "Toernooi toevoegen"
   },
+  "proposal": {
+    "toDo": "In te vullen scores",
+    "send": "Score versturen",
+    "sent": "Score verstuurd",
+    "confirm": "Bevestigen",
+    "dispute": "De teams gaven verschillende scores op",
+    "disputeHelp": "Corrigeer je score, anders beslist de wedstrijdtafel",
+    "waiting": "Het andere team of de wedstrijdtafel moet bevestigen",
+    "auto": "Definitief om {{time}} zonder ander antwoord"
+  },
   "matchSheet": {
     "title": "Wedstrijdformulier",
     "button": "Formulier",
