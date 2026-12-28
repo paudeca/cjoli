@@ -25,6 +25,12 @@ using PhotoSauce.NativeCodecs.Libjpeg;
 
 var builder = WebApplication.CreateBuilder(args);
 
+// App Service passes the reference itself, a public text, when it can't read the Key Vault: never sign tokens with it
+if (builder.Configuration["JwtKey"]?.StartsWith("@Microsoft.KeyVault(") == true)
+{
+    throw new InvalidOperationException("JwtKey could not be read from the Key Vault");
+}
+
 // Add services to the container.
 builder.Services.AddAuthentication(opt =>
 {

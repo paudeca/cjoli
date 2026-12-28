@@ -13,12 +13,12 @@ L'offre SQL gratuite : une seule base par abonnement ; quand le quota mensuel es
 ## 1. Créer les ressources (Bicep)
 
 Tout est dans le resource group `rg-cjoli` :
-- [infra/bootstrap.bicep](infra/bootstrap.bicep) : le Key Vault des secrets et l'identité du workflow GitHub. Lancé **une seule fois, à la main**.
+- [infra/bootstrap.bicep](infra/bootstrap.bicep) : le Key Vault des secrets, l'identité de l'App Service (`cjoli-app`, lecture des secrets) et celle du workflow GitHub. Lancé **une seule fois, à la main**.
 - [infra/main.bicep](infra/main.bicep) : le reste. Rejoué par le workflow **à chaque livraison**, avec les valeurs de [infra/main.bicepparam](infra/main.bicepparam).
 
 Un réglage de l'App Service changé dans le portail est donc écrasé à la livraison suivante : le changer dans le bicep.
 
-### Key Vault et identité GitHub
+### Key Vault et identités
 
 ```powershell
 $rg="rg-cjoli"
@@ -31,30 +31,26 @@ gh variable set AZURE_SUBSCRIPTION_ID -b (az account show --query id -o tsv)
 
 ### Secrets
 
-Les 7 secrets lus par `main.bicepparam` doivent exister, sinon le déploiement échoue. Un secret ne peut pas être vide : pour un service non utilisé, retirer sa ligne de `main.bicepparam`.
+L'App Service lit lui-même les secrets dans le Key Vault : ses réglages ne contiennent que des références `@Microsoft.KeyVault(...)`, et la livraison ne voit aucune valeur du Key Vault. Il faut 7 secrets : `sqlConnectionString`, `jwtKey`, `openAIKey`, `datadogKey`, `twilioAccountSid`, `twilioAuthToken`, `firebaseApiKey`. Sans `jwtKey` lisible, l'appli refuse de démarrer.
 
-Depuis un App Service existant, sans afficher les valeurs (attendre une à deux minutes après l'étape précédente, le temps que le droit soit actif) :
+Créer ou changer une valeur (après la création du Key Vault, attendre une à deux minutes que le droit soit actif) :
 
 ```powershell
-$app = az webapp config appsettings list -g rg-cjoli -n cjoliServer | ConvertFrom-Json
-$cnx = az webapp config connection-string list -g rg-cjoli -n cjoliServer | ConvertFrom-Json
-$secrets = @{ sqlAdminPassword = [regex]::Match(($cnx | Where-Object name -eq DefaultConnection).value, 'Password=([^;]+)').Groups[1].Value }
-"jwtKey","openAIKey","datadogKey","twilioAccountSid","twilioAuthToken","firebaseApiKey" |
-  ForEach-Object { $n = $_; $secrets[$n] = ($app | Where-Object name -eq $n).value }
-$tmp = New-TemporaryFile
-foreach ($n in $secrets.Keys) {
-  if (-not $secrets[$n]) { Write-Warning "$n est vide"; continue }
-  Set-Content $tmp $secrets[$n] -NoNewline
-  az keyvault secret set --vault-name cjoli-kv -n $n --file $tmp --encoding utf-8 -o none
-}
-Remove-Item $tmp
+az keyvault secret set --vault-name cjoli-kv -n <nom> --file <fichier> --encoding utf-8 -o none
 ```
 
-Pour une nouvelle installation ou pour changer une valeur : `az keyvault secret set --vault-name cjoli-kv -n <nom> --file <fichier>`, puis relancer le workflow.
+L'App Service relit les secrets sous 24 h. Pour l'appliquer tout de suite :
+
+```powershell
+az rest --method post --url "$(az webapp show -g rg-cjoli -n cjoliServer --query id -o tsv)/config/configreferences/appsettings/refresh?api-version=2022-03-01"
+```
+
+`sqlConnectionString` (le timeout de 60 s laisse à la base serverless le temps de sortir de pause) :
+`Server=tcp:cjoli-sql.database.windows.net,1433;Database=cjoli;User ID=cjoliadmin;Password=<mot de passe>;Encrypt=True;Connection Timeout=60`
 
 ### Le reste
 
-Voir ce qui changerait, puis déployer (le workflow fait la même chose, sans `clientIp`) :
+Voir ce qui changerait, puis déployer (le workflow fait la même chose, sans `clientIp`). À la toute première création du serveur SQL, ajouter `-p sqlAdminPassword=<mot de passe>` ; ensuite, le serveur garde le sien :
 
 ```powershell
 $myIp=(Invoke-RestMethod https://api.ipify.org)

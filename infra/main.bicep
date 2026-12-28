@@ -5,8 +5,9 @@ param location string = resourceGroup().location
 param webAppName string = 'cjoliServer'
 param sqlServerName string = 'cjoli-sql'
 param sqlAdminLogin string = 'cjoliadmin'
+@description('Only to create the SQL server. Empty: the existing server keeps its password.')
 @secure()
-param sqlAdminPassword string
+param sqlAdminPassword string = ''
 @description('Public IP allowed on the SQL server (to run migrations and import). Empty: none.')
 param clientIp string = ''
 param mediaStorageName string = 'cjolistorage'
@@ -15,18 +16,7 @@ param frontStorageName string = 'cjolifront'
 param appServiceSku string = 'F1'
 
 param source string = 'prod'
-@secure()
-param jwtKey string
-@secure()
-param openAIKey string = ''
-@secure()
-param datadogKey string = ''
-@secure()
-param twilioAccountSid string = ''
-@secure()
-param twilioAuthToken string = ''
-@secure()
-param firebaseApiKey string = ''
+param vaultName string = 'cjoli-kv'
 param firebaseProject string = ''
 
 resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
@@ -34,7 +24,7 @@ resource sqlServer 'Microsoft.Sql/servers@2023-08-01-preview' = {
   location: location
   properties: {
     administratorLogin: sqlAdminLogin
-    administratorLoginPassword: sqlAdminPassword
+    administratorLoginPassword: empty(sqlAdminPassword) ? null : sqlAdminPassword
     minimalTlsVersion: '1.2'
   }
 }
@@ -94,11 +84,24 @@ resource plan 'Microsoft.Web/serverfarms@2023-12-01' = {
   properties: { reserved: true }
 }
 
+// created by bootstrap.bicep, with the right to read the vault
+resource appIdentity 'Microsoft.ManagedIdentity/userAssignedIdentities@2023-01-31' existing = {
+  name: 'cjoli-app'
+}
+
+// The App Service reads the secret itself: its value never goes through the deployment
+func secretRef(vault string, name string) string => '@Microsoft.KeyVault(VaultName=${vault};SecretName=${name})'
+
 resource webApp 'Microsoft.Web/sites@2023-12-01' = {
   name: webAppName
   location: location
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: { '${appIdentity.id}': {} }
+  }
   properties: {
     serverFarmId: plan.id
+    keyVaultReferenceIdentity: appIdentity.id
     httpsOnly: true
     siteConfig: {
       linuxFxVersion: 'DOTNETCORE|10.0'
@@ -110,8 +113,7 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
         {
           name: 'DefaultConnection'
           type: 'SQLAzure'
-          // timeout 60: the serverless database may be resuming from pause
-          connectionString: 'Server=tcp:${sqlServer.properties.fullyQualifiedDomainName},1433;Database=${sqlDb.name};User ID=${sqlAdminLogin};Password=${sqlAdminPassword};Encrypt=True;Connection Timeout=60'
+          connectionString: secretRef(vaultName, 'sqlConnectionString')
         }
         {
           name: 'AzureStorage'
@@ -121,12 +123,12 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
       ]
       appSettings: [
         { name: 'Source', value: source }
-        { name: 'JwtKey', value: jwtKey }
-        { name: 'OpenAIKey', value: openAIKey }
-        { name: 'DatadogKey', value: datadogKey }
-        { name: 'TwilioAccountSid', value: twilioAccountSid }
-        { name: 'TwilioAuthToken', value: twilioAuthToken }
-        { name: 'FirebaseApiKey', value: firebaseApiKey }
+        { name: 'JwtKey', value: secretRef(vaultName, 'jwtKey') }
+        { name: 'OpenAIKey', value: secretRef(vaultName, 'openAIKey') }
+        { name: 'DatadogKey', value: secretRef(vaultName, 'datadogKey') }
+        { name: 'TwilioAccountSid', value: secretRef(vaultName, 'twilioAccountSid') }
+        { name: 'TwilioAuthToken', value: secretRef(vaultName, 'twilioAuthToken') }
+        { name: 'FirebaseApiKey', value: secretRef(vaultName, 'firebaseApiKey') }
         { name: 'FirebaseProject', value: firebaseProject }
       ]
     }
