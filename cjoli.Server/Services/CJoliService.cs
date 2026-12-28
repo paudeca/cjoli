@@ -22,7 +22,8 @@ namespace cjoli.Server.Services
         private readonly ILogger<CJoliService> _logger;
         private readonly IMemoryCache _memoryCache;
         private readonly IConfiguration _configuration;
-        private readonly ConcurrentDictionary<string, ReaderWriterLockSlim> locks = new ConcurrentDictionary<string, ReaderWriterLockSlim>();
+        private readonly ConcurrentDictionary<string, SemaphoreSlim> locks = new ConcurrentDictionary<string, SemaphoreSlim>();
+        public TimeSpan LockTimeout { get; set; } = TimeSpan.FromSeconds(10);
 
 
         private readonly Dictionary<string, IRule> _rules = new Dictionary<string, IRule>();
@@ -90,7 +91,7 @@ namespace cjoli.Server.Services
                     t.Config = GetRule(t);
                     return t;
                 }).ToList();
-            });
+            }, ct);
         }
 
         public async Task<List<Team>> ListTeams(CJoliContext context, CancellationToken ct, bool onlyMainTeam = false)
@@ -105,10 +106,10 @@ namespace cjoli.Server.Services
                 {
                     return await context.Team.OrderBy(t => t.Name).ToListAsync(ct);
                 }
-            });
+            }, ct);
         }
 
-        private async Task<T> GetCache<T>(string key, string keyItem, Func<Task<T>> create)
+        public async Task<T> GetCache<T>(string key, string keyItem, Func<Task<T>> create, CancellationToken ct)
         {
             Stopwatch sw = Stopwatch.StartNew();
 
@@ -125,7 +126,7 @@ namespace cjoli.Server.Services
                 map[keyItem] = dto;
 
                 return dto;
-            });
+            }, ct);
             _logger.LogInformation($"Time[{key}]:{sw.ElapsedMilliseconds}ms");
             return dto;
         }
@@ -163,8 +164,7 @@ namespace cjoli.Server.Services
                         Seasons = seas
                     };
 
-                }
-                );
+                }, ct);
         }
 
         public class TeamScore
@@ -279,7 +279,7 @@ namespace cjoli.Server.Services
                 CalculateHistoryByTimes(dto, ranking.Tourney, context);
                 CalculateAllBetScores(dto, user, context);
                 return dto;
-            });
+            }, ct);
         }
 
 
@@ -321,47 +321,29 @@ namespace cjoli.Server.Services
 
         }
 
-#pragma warning disable CS1998 // Async method lacks 'await' operators and will run synchronously
-        private async Task<T> GetOrUpdateWithLock<T>(string key, Func<T?> get, Func<Task<T>> update)
-#pragma warning restore CS1998 // Async method lacks 'await' operators and will run synchronously
+        private async Task<T> GetOrUpdateWithLock<T>(string key, Func<T?> get, Func<Task<T>> update, CancellationToken ct)
         {
-            var cacheLock = locks.GetOrAdd(key, _ => new ReaderWriterLockSlim());
+            var data = get();
+            if (data != null)
+            {
+                return data;
+            }
 
-            cacheLock.EnterUpgradeableReadLock();
+            var cacheLock = locks.GetOrAdd(key, _ => new SemaphoreSlim(1, 1));
+            if (!await cacheLock.WaitAsync(LockTimeout, ct))
+            {
+                // the calculation in progress may never end: leave its lock aside, or this key is blocked until a restart
+                _logger.LogWarning("Lock timeout for {key}", key);
+                locks.TryRemove(KeyValuePair.Create(key, cacheLock));
+                return await update();
+            }
             try
             {
-                T? data;
-                cacheLock.EnterReadLock();
-                try
-                {
-                    data = get();
-                }
-                finally
-                {
-                    cacheLock.ExitReadLock();
-                }
-
-                if (data == null)
-                {
-                    cacheLock.EnterWriteLock();
-                    try
-                    {
-                        data = get();
-                        if (data == null)
-                        {
-                            data = update().Result;
-                        }
-                    }
-                    finally
-                    {
-                        cacheLock.ExitWriteLock();
-                    }
-                }
-                return data;
+                return get() ?? await update();
             }
             finally
             {
-                cacheLock.ExitUpgradeableReadLock();
+                cacheLock.Release();
             }
         }
 
