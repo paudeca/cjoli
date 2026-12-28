@@ -103,7 +103,7 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
     serverFarmId: plan.id
     httpsOnly: true
     siteConfig: {
-      linuxFxVersion: 'DOTNETCORE|8.0'
+      linuxFxVersion: 'DOTNETCORE|10.0'
       appCommandLine: 'dotnet cjoli.Server.dll' // the workflow publishes the whole solution: Oryx can't pick the entry dll
       alwaysOn: appServiceSku != 'F1' // not available on F1
       minTlsVersion: '1.2'

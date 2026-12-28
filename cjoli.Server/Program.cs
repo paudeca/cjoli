@@ -102,7 +102,7 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.Configure<ForwardedHeadersOptions>(opt =>
 {
     opt.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    opt.KnownNetworks.Clear();
+    opt.KnownIPNetworks.Clear();
     opt.KnownProxies.Clear();
 });
 builder.Services.AddTwilioRequestValidation((_, opt) => opt.AuthToken = builder.Configuration["TwilioAuthToken"]!);
