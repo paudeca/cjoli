@@ -1,5 +1,5 @@
-// CJoli infra at ~0 €: Azure SQL free offer + App Service F1 + storage.
-// Deploy: see DEPLOY.md. Secure parameters are prompted by `az deployment group create`.
+// CJoli infra: Azure SQL free offer + App Service + storage.
+// Deployed by the GitHub workflow with main.bicepparam, see DEPLOY.md.
 
 param location string = resourceGroup().location
 param webAppName string = 'cjoliServer'

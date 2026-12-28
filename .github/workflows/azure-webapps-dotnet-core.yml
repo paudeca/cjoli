@@ -69,11 +69,33 @@ jobs:
           name: .net-app
           path: ${{env.DOTNET_ROOT}}/myapp
 
+  infra:
+    permissions:
+      contents: read
+      id-token: write # Azure sign-in without a stored secret
+    runs-on: ubuntu-latest
+    needs: build
+    if: github.event_name != 'pull_request'
+    environment:
+      name: 'Development'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy the infrastructure
+        run: az deployment group create -g rg-cjoli -p infra/main.bicepparam -o none
+
   deploy:
     permissions:
       contents: none
     runs-on: ubuntu-latest
-    needs: build
+    needs: infra
     if: github.event_name != 'pull_request'    
     environment:
       name: 'Development'

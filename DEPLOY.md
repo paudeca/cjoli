@@ -1,9 +1,10 @@
-# Déploiement Azure (SQL Server, coût ~0 €)
+# Déploiement Azure (SQL Server)
 
 | Ressource | Offre | Coût |
 |---|---|---|
 | Azure SQL Database | offre gratuite serverless (100 000 vCore-s/mois, 32 Go, pause auto) | 0 € |
-| App Service (API + front) | F1 Linux | 0 € (B1 ≈ 12 €/mois si besoin d'Always On / domaine perso) |
+| App Service (API + front) | B1 Linux | ≈ 12 €/mois (F1 : 0 €, sans Always On ni domaine perso) |
+| Key Vault (secrets) | Standard | moins d'un centime |
 | Storage (médias + `$web`) | LRS | quelques centimes |
 
 Limites de F1 : 60 min CPU/jour, pas d'Always On (les services en tâche de fond `SynchroHostedService` / `MetricHostedService` s'arrêtent quand l'appli dort), pas de domaine personnalisé.
@@ -11,18 +12,58 @@ L'offre SQL gratuite : une seule base par abonnement ; quand le quota mensuel es
 
 ## 1. Créer les ressources (Bicep)
 
-Toute l'infra est dans [infra/main.bicep](infra/main.bicep). Les paramètres secrets (mot de passe SQL, `jwtKey`, clés OpenAI/Datadog/Twilio/Firebase) sont demandés au lancement ; laisser vide ceux qui ne servent pas. Tout est créé dans le resource group dédié `rg-cjoli` (le template déploie dans le groupe passé à `-g`).
+Tout est dans le resource group `rg-cjoli` :
+- [infra/bootstrap.bicep](infra/bootstrap.bicep) : le Key Vault des secrets et l'identité du workflow GitHub. Lancé **une seule fois, à la main**.
+- [infra/main.bicep](infra/main.bicep) : le reste. Rejoué par le workflow **à chaque livraison**, avec les valeurs de [infra/main.bicepparam](infra/main.bicepparam).
+
+Un réglage de l'App Service changé dans le portail est donc écrasé à la livraison suivante : le changer dans le bicep.
+
+### Key Vault et identité GitHub
 
 ```powershell
-$rg="rg-cjoli"; $loc="francecentral"
-az group create -n $rg -l $loc
+$rg="rg-cjoli"
+az group create -n $rg -l francecentral
+$clientId = az deployment group create -g $rg -f infra/bootstrap.bicep --query properties.outputs.githubClientId.value -o tsv
+gh variable set AZURE_CLIENT_ID -b $clientId
+gh variable set AZURE_TENANT_ID -b (az account show --query tenantId -o tsv)
+gh variable set AZURE_SUBSCRIPTION_ID -b (az account show --query id -o tsv)
+```
+
+### Secrets
+
+Les 8 secrets lus par `main.bicepparam` doivent exister, sinon le déploiement échoue. Un secret ne peut pas être vide : pour un service non utilisé, retirer sa ligne de `main.bicepparam`.
+
+Depuis un App Service existant, sans afficher les valeurs (attendre une à deux minutes après l'étape précédente, le temps que le droit soit actif) :
+
+```powershell
+$app = az webapp config appsettings list -g rg-cjoli -n cjoliServer | ConvertFrom-Json
+$cnx = az webapp config connection-string list -g rg-cjoli -n cjoliServer | ConvertFrom-Json
+$secrets = @{ sqlAdminPassword = [regex]::Match(($cnx | Where-Object name -eq DefaultConnection).value, 'Password=([^;]+)').Groups[1].Value }
+"jwtKey","openAIKey","datadogKey","twilioAccountSid","twilioAuthToken","firebaseApiKey","firebaseProject" |
+  ForEach-Object { $n = $_; $secrets[$n] = ($app | Where-Object name -eq $n).value }
+$tmp = New-TemporaryFile
+foreach ($n in $secrets.Keys) {
+  if (-not $secrets[$n]) { Write-Warning "$n est vide"; continue }
+  Set-Content $tmp $secrets[$n] -NoNewline
+  az keyvault secret set --vault-name cjoli-kv -n $n --file $tmp --encoding utf-8 -o none
+}
+Remove-Item $tmp
+```
+
+Pour une nouvelle installation ou pour changer une valeur : `az keyvault secret set --vault-name cjoli-kv -n <nom> --file <fichier>`, puis relancer le workflow.
+
+### Le reste
+
+Voir ce qui changerait, puis déployer (le workflow fait la même chose, sans `clientIp`) :
+
+```powershell
 $myIp=(Invoke-RestMethod https://api.ipify.org)
-az deployment group what-if -g $rg -f infra/main.bicep -p clientIp=$myIp
-az deployment group create -g $rg -f infra/main.bicep -p clientIp=$myIp
+az deployment group what-if -g rg-cjoli -p infra/main.bicepparam -p clientIp=$myIp
+az deployment group create -g rg-cjoli -p infra/main.bicepparam -p clientIp=$myIp
 az storage blob service-properties update --account-name cjolifront --static-website --index-document index.html --404-document index.html
 ```
 
-`appServiceSku=B1` (≈ 12 €/mois) active Always On et le domaine personnalisé. Les noms (`cjoliServer`, `cjoli-sql`, `cjolistorage`, `cjolifront`) sont globaux : en changer via `-p` s'ils sont déjà pris, et reporter `cjolifront` / `cjoliServer` dans le workflow GitHub.
+`appServiceSku=B1` active Always On et permet les domaines personnalisés ; F1 est gratuit, sans les deux. Les noms (`cjoliServer`, `cjoli-sql`, `cjolistorage`, `cjolifront`, `cjoli-kv`) sont globaux : s'ils sont déjà pris, les changer dans les fichiers bicep et le workflow.
 Les médias sont envoyés dans un conteneur nommé d'après l'uid du tournoi, que l'appli crée au premier envoi, avec accès public blob.
 
 ## 2. Chaîne de connexion pour les étapes suivantes
