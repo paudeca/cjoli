@@ -113,7 +113,6 @@ const TourneyView = ({
 }) => {
   const insets = useSafeAreaInsets();
   const refreshControl = useRefresh(refetch);
-  const [view, setView] = useState<"ranking" | "matches">("ranking");
   const [phaseId, setPhaseId] = useState<number>();
   const { myTeamId, saveMyTeam } = useMyTeam(ranking.tourney);
   const getTeam = useMemo(
@@ -147,32 +146,22 @@ const TourneyView = ({
         getTeam={getTeam}
         getTeamById={getTeamById}
       />
-      <Tabs
-        tabs={[
-          { id: "ranking", label: "Classement" },
-          { id: "matches", label: "Matchs" },
-        ]}
-        selected={view}
-        onSelect={setView}
-      />
-      {view == "ranking" && (
-        <FinalRanking ranking={ranking} getTeam={getTeam} />
-      )}
+      <FinalRanking ranking={ranking} getTeam={getTeam} />
       <Tabs
         tabs={phases.map((p) => ({ id: p.id, label: p.name }))}
         selected={phase.id}
         onSelect={setPhaseId}
       />
-      {view == "ranking" ? (
-        <PhaseRanking ranking={ranking} phase={phase} getTeam={getTeam} />
-      ) : (
-        <MatchList
-          phase={phase}
-          hasMyTeam={!!myTeamId}
-          getTeam={getTeam}
-          getTeamById={getTeamById}
-        />
-      )}
+      <PhaseRanking ranking={ranking} phase={phase} getTeam={getTeam} />
+      <Text accessibilityRole="header" style={styles.title}>
+        Matchs
+      </Text>
+      <MatchList
+        phase={phase}
+        hasMyTeam={!!myTeamId}
+        getTeam={getTeam}
+        getTeamById={getTeamById}
+      />
     </ScrollView>
   );
 };
@@ -204,6 +193,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 18, fontWeight: "bold" },
   rank: { flexDirection: "row", alignItems: "center", minHeight: 40, gap: 8 },
   order: { width: 28, fontSize: 16, textAlign: "center" },
+  title: { color: "white", fontSize: 18, fontWeight: "bold" },
   message: { color: "white", fontSize: 16, padding: 16, textAlign: "center" },
 });
 
