@@ -8,6 +8,7 @@ import { getRanking } from "../api";
 import Bracket from "../Bracket";
 import { isMatchDay } from "../matches";
 import MatchList from "../MatchList";
+import MyTeam from "../MyTeam";
 import QueryStatus from "../QueryStatus";
 import {
   createGetTeam,
@@ -21,6 +22,7 @@ import RankTable from "../RankTable";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
 import TeamName from "../TeamName";
+import { useMyTeam } from "../useMyTeam";
 import { useRefresh } from "../useRefresh";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -113,8 +115,15 @@ const TourneyView = ({
   const refreshControl = useRefresh(refetch);
   const [view, setView] = useState<"ranking" | "matches">("ranking");
   const [phaseId, setPhaseId] = useState<number>();
-  const getTeam = useMemo(() => createGetTeam(ranking), [ranking]);
-  const getTeamById = useMemo(() => createGetTeamById(ranking), [ranking]);
+  const { myTeamId, saveMyTeam } = useMyTeam(ranking.tourney);
+  const getTeam = useMemo(
+    () => createGetTeam(ranking, myTeamId),
+    [ranking, myTeamId],
+  );
+  const getTeamById = useMemo(
+    () => createGetTeamById(ranking, myTeamId),
+    [ranking, myTeamId],
+  );
   const { phases } = ranking.tourney;
   const phase = phases.find((p) => p.id == phaseId) ?? phases[0];
 
@@ -131,6 +140,13 @@ const TourneyView = ({
         paddingBottom: insets.bottom + 16,
       }}
     >
+      <MyTeam
+        tourney={ranking.tourney}
+        myTeamId={myTeamId}
+        saveMyTeam={saveMyTeam}
+        getTeam={getTeam}
+        getTeamById={getTeamById}
+      />
       <Tabs
         tabs={[
           { id: "ranking", label: "Classement" },
@@ -150,7 +166,12 @@ const TourneyView = ({
       {view == "ranking" ? (
         <PhaseRanking ranking={ranking} phase={phase} getTeam={getTeam} />
       ) : (
-        <MatchList phase={phase} getTeam={getTeam} getTeamById={getTeamById} />
+        <MatchList
+          phase={phase}
+          hasMyTeam={!!myTeamId}
+          getTeam={getTeam}
+          getTeamById={getTeamById}
+        />
       )}
     </ScrollView>
   );

@@ -6,6 +6,7 @@ import type {
   Phase,
   Tourney,
 } from "../../cjoli.client/src/models";
+import type { GetTeam } from "./ranking";
 
 export type DayItem =
   | { type: "match"; key: string; time: string; location?: string; match: Match }
@@ -63,6 +64,29 @@ export const getDays = (phase: Phase) => {
   });
   return days;
 };
+
+export const isTeamMatch = (match: Match, getTeam: GetTeam) =>
+  !!getTeam(match.positionIdA).isMine || !!getTeam(match.positionIdB).isMine;
+
+// only the matches of my team, without the days it does not play
+export const getTeamDays = (days: Map<string, DayItem[]>, getTeam: GetTeam) =>
+  new Map(
+    [...days]
+      .map(([day, items]): [string, DayItem[]] => [
+        day,
+        items.filter((i) => i.type == "match" && isTeamMatch(i.match, getTeam)),
+      ])
+      .filter(([, items]) => items.length > 0),
+  );
+
+// matches still to play, sorted by time. A match stays one hour after its start:
+// it may be late or not scored yet, but a score never entered must not block the next one
+export const getUpcomingMatches = ({ phases }: Tourney, now = dayjs()) =>
+  phases
+    .flatMap((phase) => [...getDays(phase).values()].flat())
+    .flatMap((item) => (item.type == "match" ? [item.match] : []))
+    .filter((m) => !m.done && dayjs(m.time).isAfter(now.subtract(1, "hour")))
+    .sort((a, b) => String(a.time).localeCompare(String(b.time)));
 
 // the times of the tourney are not reliable: some start after their first match
 export const isMatchDay = (

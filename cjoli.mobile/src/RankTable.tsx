@@ -34,17 +34,18 @@ const RankTable = ({ title, tourney, scores, getTeam }: RankTableProps) => {
       </View>
       {scores.map((score) => {
         const isOpen = opened == score.positionId;
+        const team = getTeam(score.positionId);
         const penalty = penalties.get(score.positionId);
         return (
           <View key={score.positionId}>
             <Pressable
               accessibilityRole="button"
               accessibilityState={{ expanded: isOpen }}
-              style={styles.row}
+              style={[styles.row, team.isMine && styles.mine]}
               onPress={() => setOpened(isOpen ? undefined : score.positionId)}
             >
               <Text style={styles.rank}>{score.rank}</Text>
-              <TeamName team={getTeam(score.positionId)} />
+              <TeamName team={team} />
               {!!penalty && <Text style={styles.penalty}>{-penalty}P</Text>}
               <Text style={[styles.cell, styles.points]}>{score.total}</Text>
               <Text style={styles.cell}>{score.game}</Text>
@@ -78,6 +79,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     borderColor: "#9ca3af",
   },
+  mine: { backgroundColor: "#fef3c7" },
   head: { fontWeight: "bold" },
   rank: { width: 28, textAlign: "center" },
   cell: { width: 38, textAlign: "center" },

@@ -12,6 +12,7 @@ import {
   getDisplayScore,
   getEventLabel,
   getPodium,
+  getTeamDays,
   isLiveMatch,
 } from "./matches";
 import type { GetTeam, TeamInfo } from "./ranking";
@@ -19,7 +20,7 @@ import ScoreBadge from "./ScoreBadge";
 import Tabs from "./Tabs";
 import TeamName from "./TeamName";
 
-const MatchCard = ({
+export const MatchCard = ({
   match,
   squadName,
   getTeam,
@@ -115,30 +116,48 @@ const EventCard = ({
 
 interface MatchListProps {
   phase: Phase;
+  hasMyTeam: boolean;
   getTeam: GetTeam;
   getTeamById: (teamId?: number) => TeamInfo | undefined;
 }
 
-const MatchList = ({ phase, getTeam, getTeamById }: MatchListProps) => {
+const MatchList = ({
+  phase,
+  hasMyTeam,
+  getTeam,
+  getTeamById,
+}: MatchListProps) => {
+  const [onlyMine, setOnlyMine] = useState(false);
   const [selected, setSelected] = useState<string>();
-  const days = useMemo(() => getDays(phase), [phase]);
+  const isFiltered = hasMyTeam && onlyMine;
+  const days = useMemo(() => {
+    const allDays = getDays(phase);
+    return isFiltered ? getTeamDays(allDays, getTeam) : allDays;
+  }, [phase, isFiltered, getTeam]);
   const day = selected && days.has(selected) ? selected : getDefaultDay(days);
-
-  if (!day) {
-    return <Text style={styles.message}>Aucun match.</Text>;
-  }
 
   return (
     <View style={{ gap: 12 }}>
+      {hasMyTeam && (
+        <Tabs
+          tabs={[
+            { id: "all", label: "Tous les matchs" },
+            { id: "mine", label: "⭐ Mon équipe" },
+          ]}
+          selected={onlyMine ? "mine" : "all"}
+          onSelect={(id) => setOnlyMine(id == "mine")}
+        />
+      )}
+      {!day && <Text style={styles.message}>Aucun match.</Text>}
       <Tabs
         tabs={[...days.keys()].map((key) => ({
           id: key,
           label: dayjs(key).format("ddd D MMM"),
         }))}
-        selected={day}
+        selected={day ?? ""}
         onSelect={setSelected}
       />
-      {days.get(day)!.map((item) =>
+      {(days.get(day ?? "") ?? []).map((item) =>
         item.type == "match" ? (
           <MatchCard
             key={item.key}
