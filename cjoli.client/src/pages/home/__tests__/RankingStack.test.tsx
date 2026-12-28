@@ -119,8 +119,7 @@ describe("RankingStack", () => {
     });
     reset();
     await renderPage(<Page phase={phase} />);
-    expect(screen.queryByText("7")).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: /details.*team1/i }));
-    screen.getByText("7");
+    screen.getByRole("button", { name: /favorite/i });
+    screen.getByText("BL:7");
   });
 });

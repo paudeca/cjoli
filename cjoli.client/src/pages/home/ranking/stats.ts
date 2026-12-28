@@ -44,6 +44,3 @@ export const useStats = (tourney?: Tourney) => {
   });
   return stats;
 };
-
-// stats kept in the row on mobile, the others are in the details
-export const MOBILE_STATS: (keyof Score)[] = ["game", "goalDiff"];
