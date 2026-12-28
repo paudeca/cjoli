@@ -1,0 +1,187 @@
+import dayjs from "dayjs";
+import { useMemo, useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import type {
+  EventPhase,
+  Match,
+  Phase,
+} from "../../cjoli.client/src/models";
+import {
+  getDays,
+  getDefaultDay,
+  getDisplayScore,
+  getEventLabel,
+  getPodium,
+  isLiveMatch,
+} from "./matches";
+import type { GetTeam, TeamInfo } from "./ranking";
+import ScoreBadge from "./ScoreBadge";
+import Tabs from "./Tabs";
+import TeamName from "./TeamName";
+
+const MatchCard = ({
+  match,
+  squadName,
+  getTeam,
+}: {
+  match: Match;
+  squadName?: string;
+  getTeam: GetTeam;
+}) => {
+  const isLive = isLiveMatch(match);
+  const score = getDisplayScore(match);
+  // simulated from the history, only once both teams are known
+  const estimate =
+    !match.done && !isLive && match.teamIdA && match.teamIdB
+      ? match.estimate
+      : undefined;
+  const details = [
+    match.isEvent ? "🤝 Match amical" : squadName,
+    match.location,
+  ].filter(Boolean);
+
+  return (
+    <View style={styles.card}>
+      <View style={styles.row}>
+        <Text style={styles.header}>
+          <Text style={styles.time}>{dayjs(match.time).format("LT")}</Text>
+          {details.map((detail) => ` · ${detail}`)}
+        </Text>
+        {isLive && <Text style={styles.live}>En direct</Text>}
+        {estimate && <Text style={styles.estimate}>Résultat simulé</Text>}
+      </View>
+      {[true, false].map((isA) => {
+        const penalty = isA ? match.penaltyA : match.penaltyB;
+        return (
+          <View key={String(isA)} style={[styles.row, styles.team]}>
+            <TeamName
+              team={getTeam(isA ? match.positionIdA : match.positionIdB)}
+            />
+            {(isA ? match.forfeitA : match.forfeitB) && (
+              <Text style={styles.forfeit}>Forfait</Text>
+            )}
+            {!!penalty && <Text style={styles.penalty}>{penalty}P</Text>}
+            {(match.done || isLive) && <ScoreBadge match={score} isA={isA} />}
+            {estimate && (
+              <Text style={[styles.estimate, styles.estimateScore]}>
+                {isA ? estimate.scoreA : estimate.scoreB}
+              </Text>
+            )}
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+const EventCard = ({
+  event,
+  getTeam,
+  getTeamById,
+}: {
+  event: EventPhase;
+  getTeam: GetTeam;
+  getTeamById: (teamId?: number) => TeamInfo | undefined;
+}) => {
+  const { first, second, third } = getPodium(event);
+  const podium = [
+    { icon: "🥇", team: getTeamById(first) },
+    { icon: "🥈", team: getTeamById(second) },
+    { icon: "🥉", team: getTeamById(third) },
+  ];
+  return (
+    <View style={[styles.card, styles.event]}>
+      <Text>
+        <Text style={styles.time}>{dayjs(event.time).format("LT")}</Text>
+        {` · ${getEventLabel(event)}`}
+      </Text>
+      {event.positionIds.map((positionId) => (
+        <View key={positionId} style={[styles.row, styles.team]}>
+          <TeamName team={getTeam(positionId)} />
+        </View>
+      ))}
+      {podium.map(
+        ({ icon, team }) =>
+          team && (
+            <View key={icon} style={[styles.row, styles.team]}>
+              <Text>{icon}</Text>
+              <TeamName team={team} />
+            </View>
+          ),
+      )}
+    </View>
+  );
+};
+
+interface MatchListProps {
+  phase: Phase;
+  getTeam: GetTeam;
+  getTeamById: (teamId?: number) => TeamInfo | undefined;
+}
+
+const MatchList = ({ phase, getTeam, getTeamById }: MatchListProps) => {
+  const [selected, setSelected] = useState<string>();
+  const days = useMemo(() => getDays(phase), [phase]);
+  const day = selected && days.has(selected) ? selected : getDefaultDay(days);
+
+  if (!day) {
+    return <Text style={styles.message}>Aucun match.</Text>;
+  }
+
+  return (
+    <View style={{ gap: 12 }}>
+      <Tabs
+        tabs={[...days.keys()].map((key) => ({
+          id: key,
+          label: dayjs(key).format("ddd D MMM"),
+        }))}
+        selected={day}
+        onSelect={setSelected}
+      />
+      {days.get(day)!.map((item) =>
+        item.type == "match" ? (
+          <MatchCard
+            key={item.key}
+            match={item.match}
+            squadName={
+              phase.squads.find((s) => s.id == item.match.squadId)?.name
+            }
+            getTeam={getTeam}
+          />
+        ) : (
+          <EventCard
+            key={item.key}
+            event={item.event}
+            getTeam={getTeam}
+            getTeamById={getTeamById}
+          />
+        ),
+      )}
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  card: { backgroundColor: "white", borderRadius: 12, padding: 12 },
+  event: { backgroundColor: "#e5e7eb" },
+  row: { flexDirection: "row", alignItems: "center", gap: 8 },
+  team: { minHeight: 40 },
+  header: { flex: 1, color: "#4b5563" },
+  time: { color: "black", fontSize: 16, fontWeight: "bold" },
+  live: {
+    backgroundColor: "#b91c1c",
+    borderRadius: 8,
+    color: "white",
+    fontWeight: "bold",
+    overflow: "hidden",
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+  },
+  forfeit: { color: "#b91c1c", fontWeight: "bold" },
+  penalty: { color: "#92400e", fontWeight: "bold" },
+  estimate: { color: "#4b5563", fontStyle: "italic" },
+  estimateScore: { fontSize: 18, minWidth: 36, textAlign: "center" },
+  message: { color: "white", fontSize: 16, textAlign: "center" },
+});
+
+export default MatchList;
