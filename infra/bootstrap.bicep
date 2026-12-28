@@ -17,7 +17,7 @@ resource vault 'Microsoft.KeyVault/vaults@2023-07-01' = {
     tenantId: tenant().tenantId
     sku: { family: 'A', name: 'standard' }
     enableRbacAuthorization: true
-    enabledForTemplateDeployment: true // only for deliveries older than the Key Vault references: to remove once they are live
+    enabledForTemplateDeployment: false // only the App Service reads the secrets
   }
 }
 
