@@ -45,6 +45,45 @@ namespace cjoli.Server_Tests.Services
 
 
         [Fact]
+        public async Task GetCache_CalculatedOnce()
+        {
+            //Arrange
+            int count = 0;
+            var start = new TaskCompletionSource();
+            async Task<string> Create() { count++; await start.Task; return "value"; }
+
+            //Act
+            var calls = Enumerable.Range(0, 5).Select(_ => _service.GetCache("once", "once", Create, CancellationToken.None)).ToList();
+            start.SetResult();
+
+            //Assert
+            Assert.All(await Task.WhenAll(calls), v => Assert.Equal("value", v));
+            Assert.Equal(1, count);
+        }
+
+        [Fact]
+        public async Task GetCache_CalculationNeverEnds()
+        {
+            //Arrange
+            var timeout = _service.LockTimeout;
+            _service.LockTimeout = TimeSpan.FromMilliseconds(50);
+            try
+            {
+                _ = _service.GetCache("stuck", "stuck", () => new TaskCompletionSource<string>().Task, CancellationToken.None);
+
+                //Act
+                var result = await _service.GetCache("stuck", "stuck", () => Task.FromResult("value"), CancellationToken.None).WaitAsync(TimeSpan.FromSeconds(5));
+
+                //Assert
+                Assert.Equal("value", result);
+            }
+            finally
+            {
+                _service.LockTimeout = timeout;
+            }
+        }
+
+        [Fact]
         public async Task GetTourney_NotFound()
         {
             //Act & Assert
