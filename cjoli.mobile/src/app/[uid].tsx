@@ -7,9 +7,10 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Phase, Ranking } from "../../../cjoli.client/src/models";
 import { rankingQuery } from "../api";
 import Bracket from "../Bracket";
+import FavoriteButton from "../FavoriteButton";
 import { isMatchDay } from "../matches";
 import MatchList from "../MatchList";
-import MyTeam from "../MyTeam";
+import NextMatch from "../NextMatch";
 import QueryStatus from "../QueryStatus";
 import {
   createGetTeam,
@@ -30,13 +31,13 @@ import { useRefresh } from "../useRefresh";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
-const FinalRanking = ({
-  ranking,
-  getTeam,
-}: {
+interface RankingProps {
   ranking: Ranking;
   getTeam: GetTeam;
-}) => {
+  saveMyTeam: (teamId?: number) => void;
+}
+
+const FinalRanking = ({ ranking, getTeam, saveMyTeam }: RankingProps) => {
   const { card } = useTheme();
   const ranks = getFinalRanks(ranking);
   if (ranks.length == 0) return null;
@@ -45,12 +46,16 @@ const FinalRanking = ({
       <Text accessibilityRole="header" style={styles.cardTitle}>
         Classement final
       </Text>
-      {ranks.map(({ id, order, positionId, name }) => (
-        <View key={id} style={styles.rank}>
-          <Text style={styles.order}>{MEDALS[order - 1] ?? order}</Text>
-          <TeamName team={getTeam(positionId, name)} />
-        </View>
-      ))}
+      {ranks.map(({ id, order, positionId, name }) => {
+        const team = getTeam(positionId, name);
+        return (
+          <View key={id} style={styles.rank}>
+            <Text style={styles.order}>{MEDALS[order - 1] ?? order}</Text>
+            <TeamName team={team} hideStar />
+            <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
+          </View>
+        );
+      })}
     </View>
   );
 };
@@ -59,11 +64,8 @@ const PhaseRanking = ({
   ranking,
   phase,
   getTeam,
-}: {
-  ranking: Ranking;
-  phase: Phase;
-  getTeam: GetTeam;
-}) => {
+  saveMyTeam,
+}: RankingProps & { phase: Phase }) => {
   const [mode, setMode] = useState<"squad" | "phase">("squad");
   const { tourney } = ranking;
   const squads = getSquads(phase);
@@ -88,6 +90,7 @@ const PhaseRanking = ({
           tourney={tourney}
           scores={getScores(ranking, phase)}
           getTeam={getTeam}
+          saveMyTeam={saveMyTeam}
         />
       ) : (
         squads.map((squad) =>
@@ -100,6 +103,7 @@ const PhaseRanking = ({
               tourney={tourney}
               scores={getScores(ranking, phase, squad)}
               getTeam={getTeam}
+              saveMyTeam={saveMyTeam}
             />
           ),
         )
@@ -156,20 +160,23 @@ const TourneyView = ({
           paddingBottom: insets.bottom + 16,
         }}
       >
-        <MyTeam
-          tourney={ranking.tourney}
-          myTeamId={myTeamId}
-          saveMyTeam={saveMyTeam}
+        {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
+        <FinalRanking
+          ranking={ranking}
           getTeam={getTeam}
-          getTeamById={getTeamById}
+          saveMyTeam={saveMyTeam}
         />
-        <FinalRanking ranking={ranking} getTeam={getTeam} />
         <Tabs
           tabs={phases.map((p) => ({ id: p.id, label: p.name }))}
           selected={phase.id}
           onSelect={setPhaseId}
         />
-        <PhaseRanking ranking={ranking} phase={phase} getTeam={getTeam} />
+        <PhaseRanking
+          ranking={ranking}
+          phase={phase}
+          getTeam={getTeam}
+          saveMyTeam={saveMyTeam}
+        />
         <Text
           accessibilityRole="header"
           style={[styles.title, { color: theme.onPrimary }]}

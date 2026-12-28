@@ -23,11 +23,14 @@ export const getTheme = (team?: Team) => {
     team?.datas?.secondaryColor ?? team?.secondaryColor,
     SECONDARY,
   );
+  const isDark = (color: string) => getTextColor(color) == "white";
   return {
     primary,
     secondary,
     onPrimary: getTextColor(primary),
     onSecondary: getTextColor(secondary),
+    // readable on a white card
+    star: [secondary, primary].find(isDark) ?? "black",
     // white cards stay visible on a white background
     card: { borderColor: secondary, borderWidth: 2 },
   };
