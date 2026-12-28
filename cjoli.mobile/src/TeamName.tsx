@@ -12,7 +12,10 @@ const TeamName = ({ team }: { team: TeamInfo }) => (
         resizeMode="contain"
       />
     ))}
-    <Text style={styles.name}>{team.name}</Text>
+    <Text style={[styles.name, team.isMine && styles.mine]}>
+      {team.isMine && "⭐ "}
+      {team.name}
+    </Text>
   </View>
 );
 
@@ -20,6 +23,7 @@ const styles = StyleSheet.create({
   team: { flex: 1, flexDirection: "row", alignItems: "center", gap: 8 },
   logo: { width: 28, height: 28 },
   name: { flexShrink: 1 },
+  mine: { fontWeight: "bold" },
 });
 
 export default TeamName;

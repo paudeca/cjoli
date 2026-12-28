@@ -12,6 +12,7 @@ import type {
 export interface TeamInfo {
   name: string;
   logos: string[];
+  isMine?: boolean;
 }
 
 export type GetTeam = (
@@ -20,7 +21,10 @@ export type GetTeam = (
 ) => TeamInfo;
 
 // same names and logos as TeamName on the web
-export const createGetTeamById = ({ tourney }: Ranking) => {
+export const createGetTeamById = (
+  { tourney }: Ranking,
+  myTeamId?: number,
+) => {
   const teams = new Map(tourney.teams.map((t) => [t.id, t]));
   return (teamId?: number): TeamInfo | undefined => {
     const team = teams.get(teamId ?? 0);
@@ -34,12 +38,16 @@ export const createGetTeamById = ({ tourney }: Ranking) => {
         : `${team.name} ${name}`;
     const logos =
       tourney.uid == "cholet2026" ? [logo || team.logo] : [team.logo, logo];
-    return { name: fullName, logos: logos.filter((l) => !!l) as string[] };
+    return {
+      name: fullName,
+      logos: logos.filter((l) => !!l) as string[],
+      isMine: team.id == myTeamId,
+    };
   };
 };
 
-export const createGetTeam = (ranking: Ranking): GetTeam => {
-  const getTeamById = createGetTeamById(ranking);
+export const createGetTeam = (ranking: Ranking, myTeamId?: number): GetTeam => {
+  const getTeamById = createGetTeamById(ranking, myTeamId);
   const positions = new Map(
     ranking.tourney.phases
       .flatMap((phase) => phase.squads)

@@ -1,13 +1,17 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import dayjs from "dayjs";
 import {
   getDays,
   getDefaultDay,
   getDisplayScore,
   getEventLabel,
   getPodium,
+  getTeamDays,
+  getUpcomingMatches,
   isLiveMatch,
   isMatchDay,
+  isTeamMatch,
 } from "./matches.ts";
 
 const phase = {
@@ -86,4 +90,51 @@ test("is a match day when a phase has something planned", () => {
   const tourney = { phases: [{ squads: [], events: [] }, phase] };
   assert.equal(isMatchDay(tourney, "2026-05-10"), true);
   assert.equal(isMatchDay(tourney, "2026-05-12"), false);
+});
+
+// my team is on position 10
+const getTeam = (positionId) => ({ name: "", logos: [], isMine: positionId == 10 });
+
+test("keeps the matches of my team, friendly ones too", () => {
+  const days = getTeamDays(getDays(phase), getTeam);
+  assert.deepEqual([...days.keys()], ["2026-05-10"]);
+  assert.deepEqual(
+    days.get("2026-05-10").map((item) => item.key),
+    ["event-2"],
+  );
+});
+
+test("finds the next match of my team", () => {
+  const match = (id, time, positionIdB, done = false) => ({
+    id,
+    time: `2026-05-${time}:00`,
+    positionIdA: 11,
+    positionIdB,
+    done,
+  });
+  // the phases are not sorted by time
+  const tourney = {
+    phases: [
+      { squads: [{ matches: [match(4, "11T09:00", 10)] }], events: [] },
+      {
+        squads: [
+          {
+            matches: [
+              match(1, "10T09:00", 10, true),
+              match(2, "10T10:00", 10),
+              match(3, "10T11:00", 12),
+            ],
+          },
+        ],
+        events: [],
+      },
+    ],
+  };
+  const getNextId = (now) =>
+    getUpcomingMatches(tourney, dayjs(now)).find((m) => isTeamMatch(m, getTeam))
+      ?.id;
+  assert.equal(getNextId("2026-05-10T08:00"), 2);
+  assert.equal(getNextId("2026-05-10T10:30"), 2, "started, not scored yet");
+  assert.equal(getNextId("2026-05-10T11:30"), 4, "score never entered");
+  assert.equal(getNextId("2026-05-12T09:00"), undefined);
 });
