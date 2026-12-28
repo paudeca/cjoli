@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using cjoli.Server.Dtos;
+﻿using cjoli.Server.Dtos;
 using cjoli.Server.Exceptions;
 using cjoli.Server.Extensions;
 using cjoli.Server.Models;
@@ -19,7 +18,6 @@ namespace cjoli.Server.Services
         private readonly EstimateService _estimateService;
         private readonly ServerService _serverService;
         private readonly UserService _userService;
-        private readonly IMapper _mapper;
         private readonly IServiceProvider _service;
         private readonly ILogger<CJoliService> _logger;
         private readonly IMemoryCache _memoryCache;
@@ -33,7 +31,6 @@ namespace cjoli.Server.Services
             EstimateService estimateService,
             ServerService serverService,
             UserService userService,
-            IMapper mapper,
             IServiceProvider service,
             ILogger<CJoliService> logger,
             IMemoryCache memoryCache,
@@ -43,7 +40,6 @@ namespace cjoli.Server.Services
             _estimateService = estimateService;
             _serverService = serverService;
             _userService = userService;
-            _mapper = mapper;
             _service = service;
             _logger = logger;
             _memoryCache = memoryCache;
@@ -140,7 +136,7 @@ namespace cjoli.Server.Services
                 async () =>
                 {
                     var team = context.Team.Single(t => t.Id == teamId);
-                    var teamDto = _mapper.Map<TeamDto>(team);
+                    var teamDto = team.ToDto();
                     var scores = await CalculateFullHistory(seasons, categories, context, ct);
                     var scoresDto = new ScoresDto()
                     {
@@ -275,7 +271,7 @@ namespace cjoli.Server.Services
             {
                 User? user = await GetUserWithConfig(login, tourneyUid, context, ct);
                 var ranking = await GetRanking(tourneyUid, user, useEstimate, context, ct);
-                var dto = _mapper.Map<RankingDto>(ranking);
+                var dto = ranking.ToDto();
                 AffectationTeams(dto);
                 await LoadRosters(dto, ranking.Tourney, context, ct);
                 UpdateMatchResult(dto, ranking.Tourney, context);
@@ -395,7 +391,7 @@ namespace cjoli.Server.Services
             {
                 messages = await query.Where(m => m.IsPublished == !waiting).Skip(pageSize * page).Take(pageSize).ToListAsync(ct);
             }
-            var m = _mapper.Map<List<MessageDto>>(messages);
+            var m = messages.ToDto();
             return new GalleryDto() { Page = page, PageSize = pageSize, Total = count, TotalWaiting = countWaiting, Messages = m };
         }
 
@@ -1118,7 +1114,7 @@ namespace cjoli.Server.Services
                     }).OrderByDescending(s => s.Score).ToList();
             ranking.Scores!.Bet!.Scores = scores;
             var allUsers = scores.Select(s => s.UserId);
-            ranking.Scores.Bet.Users = _mapper.Map<List<UserDto>>(context.Users.Include(c => c.Configs.Where(c => c.Tourney.Id == tourneyId)).Where(u => allUsers.Contains(u.Id)).ToList());
+            ranking.Scores.Bet.Users = context.Users.Include(c => c.Configs.Where(c => c.Tourney.Id == tourneyId)).Where(u => allUsers.Contains(u.Id)).ToList().ToDto();
 
             int index = scores.FindIndex(s => s.UserId == user?.Id);
             List<int> users = scores.Where((s, i) => i < 3 || s.UserId == 0 || Math.Abs(index - i) < 3).Select(s => s.UserId).ToList();
@@ -1571,7 +1567,7 @@ namespace cjoli.Server.Services
                 if (webhook?.Url != null)
                 {
                     HttpClient client = new HttpClient();
-                    var dto = _mapper.Map<MatchWebhookDto>(match);
+                    var dto = match.ToWebhookDto();
                     await client.PostAsJsonAsync(webhook.Url, dto);
                 }
             }
@@ -1812,7 +1808,7 @@ namespace cjoli.Server.Services
                 Players = t.Players,
                 Numbers = numbers.Where(n => n.TourneyId == t.Id && n.Number != null).ToDictionary(n => n.Id, n => n.Number!.Value),
                 Absents = numbers.Where(n => n.TourneyId == t.Id && n.IsAbsent).Select(n => n.Id).ToList(),
-                Events = events.Where(e => e.TourneyId == t.Id).Select(e => _mapper.Map<MatchEventDto>(e.Event)).ToList()
+                Events = events.Where(e => e.TourneyId == t.Id).Select(e => e.Event.ToDto()).ToList()
             }).ToList();
         }
 

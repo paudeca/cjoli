@@ -1,5 +1,4 @@
-﻿using AutoMapper.Configuration.Annotations;
-using System.ComponentModel.DataAnnotations;
+﻿using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace cjoli.Server.Models
@@ -39,9 +38,7 @@ namespace cjoli.Server.Models
         public MatchType MatchType { get; set; }
         public int MatchOrder { get; set; }
 
-        [Ignore]
         public bool WinnerA => Winner == PositionA;
-        [Ignore]
         public bool WinnerB => Winner == PositionB;
 
 

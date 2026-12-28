@@ -102,7 +102,7 @@ builder.Services.AddSwaggerGen(c =>
 builder.Services.Configure<ForwardedHeadersOptions>(opt =>
 {
     opt.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
-    opt.KnownNetworks.Clear();
+    opt.KnownIPNetworks.Clear();
     opt.KnownProxies.Clear();
 });
 builder.Services.AddTwilioRequestValidation((_, opt) => opt.AuthToken = builder.Configuration["TwilioAuthToken"]!);
@@ -115,7 +115,6 @@ builder.Services.AddRateLimiter(opt =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
 });
 builder.Services.AddDataProtection();
-builder.Services.AddAutoMapper(typeof(Program));
 builder.Services.AddMemoryCache(opt =>
 {
     //opt.SizeLimit = 1024;

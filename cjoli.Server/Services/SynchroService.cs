@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using cjoli.Server.Models;
+﻿using cjoli.Server.Models;
 using cjoli.Server.Models.Tournify;
 using Google.Cloud.Firestore;
 using Google.Cloud.Firestore.V1;
@@ -16,7 +15,6 @@ namespace cjoli.Server.Services
         private SettingService _settingService;
         private readonly IMemoryCache _memoryCache;
         private readonly IConfiguration _configuration;
-        private readonly IMapper _mapper;
         private readonly ILogger<SynchroService> _logger;
         private readonly ServerService _serverService;
         private readonly CJoliService _cjoliService;
@@ -27,7 +25,6 @@ namespace cjoli.Server.Services
             SettingService settingService,
             IMemoryCache memoryCache,
             IConfiguration configuration,
-            IMapper mapper,
             ILogger<SynchroService> logger,
             ServerService serverService,
             CJoliService cJoliService
@@ -36,7 +33,6 @@ namespace cjoli.Server.Services
             _settingService = settingService;
             _memoryCache = memoryCache;
             _configuration = configuration;
-            _mapper = mapper;
             _logger = logger;
             _serverService = serverService;
             _cjoliService = cJoliService;

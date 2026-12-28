@@ -1,6 +1,6 @@
-﻿using AutoMapper;
-using Azure;
+﻿using Azure;
 using Azure.AI.OpenAI;
+using cjoli.Server;
 using cjoli.Server.Dtos;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
@@ -15,14 +15,12 @@ namespace cjoli.Server_Tests.Services
         private readonly AIService _service;
         private readonly IDbContextTransaction _transaction;
         private readonly Mock<Response<ChatCompletions>> _response;
-        private readonly IMapper _mapper;
 
-        public AIServiceTest(AIService service, CJoliContext context, Mock<Response<ChatCompletions>> response, IMapper mapper) : base(context)
+        public AIServiceTest(AIService service, CJoliContext context, Mock<Response<ChatCompletions>> response) : base(context)
         {
             _service = service;
             _transaction = _context.Database.BeginTransaction();
             _response = response;
-            _mapper = mapper;
         }
 
         public void Dispose()
@@ -54,7 +52,7 @@ namespace cjoli.Server_Tests.Services
             _context.SaveChanges();
             SetResponse("myMessage");
 
-            var tourneyDto = _mapper.Map<TourneyDto>(tourney);
+            var tourneyDto = tourney.ToDto();
             var scoresDto = new ScoresDto() { ScoreTeams = new Dictionary<int, Score>(), Bet = new BetDto(), ScoreTourney = new Score() };
             RankingDto dto = new RankingDto() { Scores = scoresDto, Tourney = tourneyDto };
             var session = _service.CreateSessionForChat(tourney.Uid, "fr", null, dto, _context);

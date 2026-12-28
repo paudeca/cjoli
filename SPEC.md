@@ -54,7 +54,7 @@ Les liens se créent et se retirent dans les réglages du tournoi (pas pour un t
 ## 2. Architecture
 
 ```
-cjoli.client (React/Vite) ──HTTP/WS──> cjoli.Server (ASP.NET Core 8) ──> MySQL (EF Core / Pomelo)
+cjoli.client (React/Vite) ──HTTP/WS──> cjoli.Server (ASP.NET Core 10) ──> MySQL (EF Core / Pomelo)
                                               ├──> Azure Blob Storage (images)
                                               ├──> OpenAI (résumés, chat)
                                               ├──> Twilio (WhatsApp entrant/sortant)
@@ -64,7 +64,7 @@ cjoli.client (React/Vite) ──HTTP/WS──> cjoli.Server (ASP.NET Core 8) ─
 
 ### Backend — `cjoli.Server`
 
-- **.NET 8**, contrôleurs MVC, JWT Bearer, AutoMapper, Serilog (vers Datadog EU), Swagger (en dev uniquement).
+- **.NET 10**, contrôleurs MVC, JWT Bearer, Mapperly, Serilog (vers Datadog EU), Swagger (en dev uniquement).
 - Les services sont tous des **singletons** ; le `CJoliContext` (EF) leur est passé en paramètre à chaque appel.
 - Cache des classements en `IMemoryCache`, protégé par des `ReaderWriterLockSlim` (un par clé).
 - Services en tâche de fond : `SynchroHostedService` (écoute Firestore en continu) et `MetricHostedService`.
@@ -102,7 +102,7 @@ Côté front (`.env`) : `VITE_API_URL`, `VITE_API_WS`, `VITE_DATADOG_TOKEN` (cli
 
 ## 3. Points ouverts
 
-Mis à jour le 2026-12-27. Les identifiants sont conservés ; les points corrigés sont résumés en fin de section.
+Mis à jour le 2026-12-28. Les identifiants sont conservés ; les points corrigés sont résumés en fin de section.
 
 ### À faire
 
@@ -113,7 +113,6 @@ Mis à jour le 2026-12-27. Les identifiants sont conservés ; les points corrig�
 | D3 | `Azure.AI.OpenAI` est figé en `1.0.0-beta.17` et les codecs PhotoSauce sont en préversion. Le passage à `Azure.AI.OpenAI` 2.x change toute l'API : à faire avec une clé OpenAI pour vérifier. |
 | D7 | Pas de test sur `AIService` (1 seul), les règles de classement et les contrôleurs. |
 | D10 | Une position parente enregistrée ne peut pas être retirée dans les réglages : `SettingService` ignore une valeur vide. À corriger côté serveur. |
-| D9 | `AutoMapper` 13.0.1 a des vulnérabilités connues de gravité élevée (NU1903 : GHSA-rvv3-g6hj-g44x, GHSA-6vhm-j9h7-f9gh, GHSA-gpwp-5797-mjff). |
 
 ### Questions à trancher
 
@@ -149,3 +148,4 @@ Mis à jour le 2026-12-27. Les identifiants sont conservés ; les points corrig�
 | D5 | Script `npm run dev` ajouté, utilisé par `SpaProxyLaunchCommand` et le `.esproj`. |
 | D6 | README complété. |
 | D8 | Clé de cache NuGet basée sur les `.csproj`. |
+| D9 | `AutoMapper` (vulnérable, puis payant) remplacé par Mapperly : `DtoMapper`. |

@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using cjoli.Server.Dtos;
+﻿using cjoli.Server.Dtos;
 using cjoli.Server.Extensions;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
@@ -17,16 +16,14 @@ namespace cjoli.Server.Controllers
         private readonly CJoliService _service;
         private readonly SettingService _settingService;
         private readonly UserService _userService;
-        private readonly IMapper _mapper;
         private readonly CJoliContext _context;
         private readonly SynchroService _synchroService;
 
-        public SettingController(CJoliService service, SettingService settingService, UserService userService, SynchroService synchroService, IMapper mapper, CJoliContext context)
+        public SettingController(CJoliService service, SettingService settingService, UserService userService, SynchroService synchroService, CJoliContext context)
         {
             _service = service;
             _settingService = settingService;
             _userService = userService;
-            _mapper = mapper;
             _context = context;
             _synchroService = synchroService;
         }
@@ -36,7 +33,7 @@ namespace cjoli.Server.Controllers
         [Route("Teams")]
         public async Task<List<TeamDto>> ListTeams(CancellationToken ct)
         {
-            return (await _service.ListTeams(_context, ct)).Select(_mapper.Map<TeamDto>).ToList();
+            return (await _service.ListTeams(_context, ct)).Select(x => x.ToDto()).ToList();
         }
 
         [HttpPost]
@@ -47,15 +44,15 @@ namespace cjoli.Server.Controllers
             {
                 return Forbid();
             }
-            return _mapper.Map<TourneyDto>(_settingService.Import(tourney, _context));
+            return _settingService.Import(tourney, _context).ToDto();
         }
 
         [HttpPost]
         [Route("Tourney/{uid}/Synchro")]
         [Authorize("EditTourney")]
-        public async Task<TourneyDto> SynchroAsync(string uid)
+        public async Task<TourneyDto?> SynchroAsync(string uid)
         {
-            return _mapper.Map<TourneyDto>(await _synchroService.Synchro(uid, _context, null));
+            return (await _synchroService.Synchro(uid, _context, null))?.ToDto();
         }
 
 
@@ -98,7 +95,7 @@ namespace cjoli.Server.Controllers
         [Authorize("EditTourney")]
         public TourneyDto ReplaceTeam(string uid, int teamId, int newTeamId)
         {
-            return _mapper.Map<TourneyDto>(_settingService.ReplaceTeam(uid, teamId, newTeamId, _context));
+            return _settingService.ReplaceTeam(uid, teamId, newTeamId, _context).ToDto();
         }
 
 
@@ -108,7 +105,7 @@ namespace cjoli.Server.Controllers
         [Authorize("EditTourney")]
         public TourneyDto RemoveTeam(string uid, int teamId)
         {
-            return _mapper.Map<TourneyDto>(_settingService.RemoveTeam(uid, teamId, _context));
+            return _settingService.RemoveTeam(uid, teamId, _context).ToDto();
         }
 
         [HttpDelete]
@@ -116,7 +113,7 @@ namespace cjoli.Server.Controllers
         [Authorize("EditTourney")]
         public TourneyDto RemovePhase(string uid, int phaseId)
         {
-            return _mapper.Map<TourneyDto>(_settingService.RemovePhase(uid, phaseId, _context));
+            return _settingService.RemovePhase(uid, phaseId, _context).ToDto();
         }
 
         [HttpDelete]
@@ -124,7 +121,7 @@ namespace cjoli.Server.Controllers
         [Authorize("EditTourney")]
         public TourneyDto RemoveSquad(string uid, int phaseId, int squadId)
         {
-            return _mapper.Map<TourneyDto>(_settingService.RemoveSquad(uid, phaseId, squadId, _context));
+            return _settingService.RemoveSquad(uid, phaseId, squadId, _context).ToDto();
         }
 
         [HttpDelete]
@@ -132,7 +129,7 @@ namespace cjoli.Server.Controllers
         [Authorize("EditTourney")]
         public TourneyDto RemovePosition(string uid, int phaseId, int squadId, int positionId)
         {
-            return _mapper.Map<TourneyDto>(_settingService.RemovePosition(uid, phaseId, squadId, positionId, _context));
+            return _settingService.RemovePosition(uid, phaseId, squadId, positionId, _context).ToDto();
         }
 
         [HttpDelete]
@@ -140,7 +137,7 @@ namespace cjoli.Server.Controllers
         [Authorize("EditTourney")]
         public TourneyDto RemoveMatch(string uid, int phaseId, int squadId, int matchId)
         {
-            return _mapper.Map<TourneyDto>(_settingService.RemoveMatch(uid, phaseId, squadId, matchId, _context));
+            return _settingService.RemoveMatch(uid, phaseId, squadId, matchId, _context).ToDto();
         }
 
         [HttpDelete]
@@ -148,7 +145,7 @@ namespace cjoli.Server.Controllers
         [Authorize("EditTourney")]
         public TourneyDto RemoveRank(string uid, int rankId)
         {
-            return _mapper.Map<TourneyDto>(_settingService.RemoveRank(uid, rankId, _context));
+            return _settingService.RemoveRank(uid, rankId, _context).ToDto();
         }
 
         [HttpDelete]
@@ -164,7 +161,7 @@ namespace cjoli.Server.Controllers
         [Authorize("EditTourney")]
         public TourneyDto RemoveEvent(string uid, int phaseId, int eventId)
         {
-            return _mapper.Map<TourneyDto>(_settingService.RemoveEvent(uid, phaseId, eventId, _context));
+            return _settingService.RemoveEvent(uid, phaseId, eventId, _context).ToDto();
         }
 
 

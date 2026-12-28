@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using cjoli.Server;
 using cjoli.Server.Dtos;
 using cjoli.Server.Exceptions;
 using cjoli.Server.Models;
@@ -13,12 +13,10 @@ namespace cjoli.Server_Tests.Services
     {
         private readonly CJoliService _service;
         private readonly IDbContextTransaction _transaction;
-        private readonly IMapper _mapper;
 
-        public CJoliServiceTest(CJoliService service, CJoliContext context, IMapper mapper) : base(context)
+        public CJoliServiceTest(CJoliService service, CJoliContext context) : base(context)
         {
             _service = service;
-            _mapper = mapper;
             _transaction = _context.Database.BeginTransaction();
         }
 
@@ -259,8 +257,7 @@ namespace cjoli.Server_Tests.Services
             var tourney = CreateTourney();
 
             //Act
-            var ranking = await _service.CreateRanking(tourney.Uid, null, false, _context, new CancellationToken());
-            var dto = _mapper.Map<RankingDto>(ranking);
+            var dto = await _service.CreateRanking(tourney.Uid, null, false, _context, new CancellationToken());
             //Assert
             Assert.NotNull(dto.Tourney!.Config);
         }
@@ -306,7 +303,7 @@ namespace cjoli.Server_Tests.Services
             _service.ClearCache(tourney.Uid, user, _context);
 
             var match = Match(tourney);
-            var dto = _mapper.Map<MatchDto>(match);
+            var dto = match.ToDto();
             dto.ScoreA = 1;
             dto.ScoreB = 0;
 
@@ -341,7 +338,7 @@ namespace cjoli.Server_Tests.Services
             var user = CreateUser(role);
             var tourney = CreateTourney();
             var match = Match(tourney);
-            var dto = _mapper.Map<MatchDto>(match);
+            var dto = match.ToDto();
             dto.ForfeitB = true;
 
             //Act
@@ -368,7 +365,7 @@ namespace cjoli.Server_Tests.Services
             var user = CreateUser("User");
             var tourney = CreateTourney();
             var match = Match(tourney);
-            var dto = _mapper.Map<MatchDto>(match);
+            var dto = match.ToDto();
             dto.ScoreA = 1;
             dto.ScoreB = 0;
 
@@ -396,7 +393,7 @@ namespace cjoli.Server_Tests.Services
             var user = CreateUser();
             var tourney = CreateTourney();
             var match = Match(tourney);
-            var dto = _mapper.Map<MatchDto>(match);
+            var dto = match.ToDto();
             dto.ScoreA = 1;
             dto.ScoreB = 0;
 
@@ -431,7 +428,7 @@ namespace cjoli.Server_Tests.Services
             var user = CreateUser("USER");
             var tourney = CreateTourney();
             var match = Match(tourney);
-            var dto = _mapper.Map<MatchDto>(match);
+            var dto = match.ToDto();
             dto.ScoreA = 1;
             dto.ScoreB = 0;
 
@@ -506,7 +503,7 @@ namespace cjoli.Server_Tests.Services
 
             dto.Id = 0;
             await _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct);
-            await _service.SaveMatch(_mapper.Map<MatchDto>(match), user.Login, tourney.Uid, _context, ct);
+            await _service.SaveMatch(match.ToDto(), user.Login, tourney.Uid, _context, ct);
             var ranking = await _service.CreateRanking(tourney.Uid, null, false, _context, ct);
             var scores = ranking.Scores.ScoreSquads.SelectMany(s => s.Scores);
             Assert.Equal(1, scores.Single(s => s.PositionId == match.PositionB.Id).Penalty);
@@ -528,7 +525,7 @@ namespace cjoli.Server_Tests.Services
             await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto(), _context, ct));
             // the rights are given by tourney: the match of another one is not found
             await Assert.ThrowsAsync<NotFoundException>(() => _service.SaveMatchEvent("other", match.Id, dto, _context, ct));
-            await _service.SaveMatch(_mapper.Map<MatchDto>(match), user.Login, tourney.Uid, _context, ct);
+            await _service.SaveMatch(match.ToDto(), user.Login, tourney.Uid, _context, ct);
             await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct));
         }
 
@@ -648,7 +645,7 @@ namespace cjoli.Server_Tests.Services
             await _service.SaveUserConfig(tourney.Uid, user.Login, config, _context, ct);
 
             var match = Match(tourney);
-            var dto = _mapper.Map<MatchDto>(match);
+            var dto = match.ToDto();
             dto.ScoreA = 1;
             dto.ScoreB = 0;
             await _service.SaveMatch(dto, user.Login, tourney.Uid, _context, ct);
@@ -668,7 +665,7 @@ namespace cjoli.Server_Tests.Services
             //Arrange
             var tourney = CreateTourney();
             var position = tourney.Phases.First().Squads.First().Positions.First();
-            var dto = _mapper.Map<PositionDto>(position);
+            var dto = position.ToDto();
             dto.Penalty = 1;
             Assert.Equal(0, position.Penalty);
             //Act
@@ -682,7 +679,7 @@ namespace cjoli.Server_Tests.Services
         {
             //Arrange
             var tourney = CreateTourney();
-            var dto = _mapper.Map<PositionDto>(tourney.Phases.First().Squads.First().Positions.First());
+            var dto = tourney.Phases.First().Squads.First().Positions.First().ToDto();
             //Act & Assert
             await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UpdatePosition("other", dto, _context, new CancellationToken()));
         }
@@ -693,7 +690,7 @@ namespace cjoli.Server_Tests.Services
             //Arrange
             var tourney = CreateTourney();
             var team = tourney.Teams.First();
-            var dto = _mapper.Map<TeamDto>(team);
+            var dto = team.ToDto();
             dto.Logo = "logo";
             dto.Youngest = new DateOnly();
             Assert.Null(team.Logo);
@@ -716,7 +713,7 @@ namespace cjoli.Server_Tests.Services
             var tourney = CreateTourney();
             var team = tourney.Teams.First();
             var name = team.Name;
-            var dto = _mapper.Map<TeamDto>(team);
+            var dto = team.ToDto();
             dto.Datas = new TeamDataDto() { Name = " Blanc " };
             //Act & Assert
             await _service.UpdateTeam(tourney.Uid, dto, _context, new CancellationToken());
