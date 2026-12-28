@@ -31,7 +31,7 @@ gh variable set AZURE_SUBSCRIPTION_ID -b (az account show --query id -o tsv)
 
 ### Secrets
 
-Les 8 secrets lus par `main.bicepparam` doivent exister, sinon le déploiement échoue. Un secret ne peut pas être vide : pour un service non utilisé, retirer sa ligne de `main.bicepparam`.
+Les 7 secrets lus par `main.bicepparam` doivent exister, sinon le déploiement échoue. Un secret ne peut pas être vide : pour un service non utilisé, retirer sa ligne de `main.bicepparam`.
 
 Depuis un App Service existant, sans afficher les valeurs (attendre une à deux minutes après l'étape précédente, le temps que le droit soit actif) :
 
@@ -39,7 +39,7 @@ Depuis un App Service existant, sans afficher les valeurs (attendre une à deux 
 $app = az webapp config appsettings list -g rg-cjoli -n cjoliServer | ConvertFrom-Json
 $cnx = az webapp config connection-string list -g rg-cjoli -n cjoliServer | ConvertFrom-Json
 $secrets = @{ sqlAdminPassword = [regex]::Match(($cnx | Where-Object name -eq DefaultConnection).value, 'Password=([^;]+)').Groups[1].Value }
-"jwtKey","openAIKey","datadogKey","twilioAccountSid","twilioAuthToken","firebaseApiKey","firebaseProject" |
+"jwtKey","openAIKey","datadogKey","twilioAccountSid","twilioAuthToken","firebaseApiKey" |
   ForEach-Object { $n = $_; $secrets[$n] = ($app | Where-Object name -eq $n).value }
 $tmp = New-TemporaryFile
 foreach ($n in $secrets.Keys) {
