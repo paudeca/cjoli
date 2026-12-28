@@ -1,0 +1,102 @@
+import dayjs from "dayjs";
+import type {
+  EventPhase,
+  IMatch,
+  Match,
+  Phase,
+  Tourney,
+} from "../../cjoli.client/src/models";
+
+export type DayItem =
+  | { type: "match"; key: string; time: string; location?: string; match: Match }
+  | { type: "event"; key: string; time: string; location?: string; event: EventPhase };
+
+export interface Podium {
+  first?: number;
+  second?: number;
+  third?: number;
+}
+
+const friendlyToMatch = (event: EventPhase) => {
+  const datas = event.datas ? JSON.parse(event.datas) : {};
+  return {
+    isEvent: true,
+    id: event.id,
+    time: event.time,
+    done: !!datas.done,
+    positionIdA: event.positionIds[0],
+    positionIdB: event.positionIds[1],
+    // the scores are saved as text
+    scoreA: Number(datas.scoreA ?? 0),
+    scoreB: Number(datas.scoreB ?? 0),
+  } as Match;
+};
+
+// matches and events of a phase by day (YYYY-MM-DD), sorted by time then rink
+export const getDays = (phase: Phase) => {
+  const items: DayItem[] = [
+    ...phase.squads
+      .flatMap((squad) => squad.matches)
+      .map((match) => ({
+        type: "match" as const,
+        key: `match-${match.id}`,
+        time: String(match.time),
+        location: match.location,
+        match,
+      })),
+    ...phase.events.map((event) => {
+      const base = { key: `event-${event.id}`, time: String(event.time) };
+      return event.eventType == "Friendly"
+        ? { ...base, type: "match" as const, match: friendlyToMatch(event) }
+        : { ...base, type: "event" as const, event };
+    }),
+  ];
+  items.sort(
+    (a, b) =>
+      a.time.localeCompare(b.time) ||
+      (a.location ?? "").localeCompare(b.location ?? ""),
+  );
+  const days = new Map<string, DayItem[]>();
+  items.forEach((item) => {
+    const day = dayjs(item.time).format("YYYY-MM-DD");
+    days.set(day, [...(days.get(day) ?? []), item]);
+  });
+  return days;
+};
+
+// the times of the tourney are not reliable: some start after their first match
+export const isMatchDay = (
+  { phases }: Tourney,
+  today = dayjs().format("YYYY-MM-DD"),
+) => phases.some((phase) => getDays(phase).has(today));
+
+// today, else the first day with a match
+export const getDefaultDay = (
+  days: Map<string, DayItem[]>,
+  today = dayjs().format("YYYY-MM-DD"),
+) => {
+  const keys = [...days.keys()];
+  return days.has(today)
+    ? today
+    : (keys.find((key) => days.get(key)!.some((i) => i.type == "match")) ??
+        keys[0]);
+};
+
+// a match is live from the first line of its sheet to its final score
+export const isLiveMatch = (match: Match) =>
+  !match.done && !!match.matchEvents?.length;
+
+export const getDisplayScore = (match: Match): IMatch => {
+  if (!isLiveMatch(match)) return match;
+  const countGoals = (team: "A" | "B") =>
+    match.matchEvents!.filter((e) => e.type == "Goal" && e.team == team).length;
+  return { ...match, scoreA: countGoals("A"), scoreB: countGoals("B") };
+};
+
+export const getEventLabel = ({ eventType, name }: EventPhase) => {
+  if (eventType == "Resurfacing") return "🚛 Surfaçage";
+  return name || (eventType == "Lunch" ? "Repas" : "");
+};
+
+export const getPodium = ({ eventType, datas }: EventPhase): Podium =>
+  eventType == "Competition" && datas ? JSON.parse(datas) : {};
