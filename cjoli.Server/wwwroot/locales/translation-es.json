@@ -192,7 +192,6 @@
   },
   "message": "Mensaje",
   "rank": {
-    "details": "Detalles",
     "title": "Clasificación",
     "ranking": "Clasificación",
     "team": "Equipo",
@@ -262,6 +261,8 @@
   "match": {
     "live": "En directo",
     "next": "Próximo partido",
+    "nextTeam": "Próximo partido de mi equipo",
+    "nextUnknown": "Aún no se conoce",
     "blockShot": {
       "title": "Guardar resultado final",
       "error": "El resultado no se puede guardar.<br/>El partido debe decidirse en una tanda de penaltis.<br/>Seleccione un ganador."

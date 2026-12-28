@@ -192,7 +192,6 @@
   },
   "message": "Viesti",
   "rank": {
-    "details": "Tiedot",
     "title": "Sarjataulukko",
     "ranking": "Sarjataulukko",
     "team": "Joukkue",
@@ -262,6 +261,8 @@
   "match": {
     "live": "Live",
     "next": "Seuraava ottelu",
+    "nextTeam": "Joukkueeni seuraava ottelu",
+    "nextUnknown": "Ei vielä tiedossa",
     "blockShot": {
       "title": "Tallenna lopputulos",
       "error": "Tulosta ei voi tallentaa.<br/>Ottelun on ratkettava voittolaukauskilpailussa.<br/>Valitse voittaja."

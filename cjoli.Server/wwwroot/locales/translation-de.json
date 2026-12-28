@@ -192,7 +192,6 @@
   },
   "message": "Nachricht",
   "rank": {
-    "details": "Details",
     "title": "Tabelle",
     "ranking": "Tabelle",
     "team": "Team",
@@ -262,6 +261,8 @@
   "match": {
     "live": "Live",
     "next": "Nächstes Spiel",
+    "nextTeam": "Nächstes Spiel meines Teams",
+    "nextUnknown": "Noch nicht bekannt",
     "blockShot": {
       "title": "Endergebnis speichern",
       "error": "Das Ergebnis kann nicht gespeichert werden.<br/>Das Spiel muss im Penaltyschießen entschieden werden.<br/>Bitte wählen Sie einen Sieger."
