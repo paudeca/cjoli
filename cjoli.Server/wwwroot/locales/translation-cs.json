@@ -192,7 +192,6 @@
   },
   "message": "Zpráva",
   "rank": {
-    "details": "Podrobnosti",
     "title": "Tabulka",
     "ranking": "Tabulka",
     "team": "Tým",
@@ -262,6 +261,8 @@
   "match": {
     "live": "Živě",
     "next": "Další zápas",
+    "nextTeam": "Další zápas mého týmu",
+    "nextUnknown": "Zatím není znám",
     "blockShot": {
       "title": "Uložit výsledek",
       "error": "Výsledek nelze uložit.<br/>Zápas musí být rozhodnut v samostatných nájezdech.<br/>Vyberte vítěze."

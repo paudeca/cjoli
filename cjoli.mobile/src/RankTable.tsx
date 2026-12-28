@@ -1,5 +1,4 @@
-import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import type { Score, Tourney } from "../../cjoli.client/src/models";
 import { getStats, type GetTeam } from "./ranking";
 import TeamName from "./TeamName";
@@ -12,7 +11,7 @@ interface RankTableProps {
 }
 
 const RankTable = ({ title, tourney, scores, getTeam }: RankTableProps) => {
-  const [opened, setOpened] = useState<number>();
+  const stats = getStats(tourney);
   const penalties = new Map(
     tourney.phases
       .flatMap((phase) => phase.squads)
@@ -28,39 +27,35 @@ const RankTable = ({ title, tourney, scores, getTeam }: RankTableProps) => {
       <View style={styles.row}>
         <Text style={[styles.rank, styles.head]}>#</Text>
         <Text style={[styles.head, { flex: 1 }]}>Équipe</Text>
-        <Text style={[styles.cell, styles.points]}>PTS</Text>
-        <Text style={[styles.cell, styles.head]}>PJ</Text>
-        <Text style={[styles.cell, styles.head]}>+/-</Text>
+        <Text style={[styles.points, styles.head]}>PTS</Text>
       </View>
       {scores.map((score) => {
-        const isOpen = opened == score.positionId;
         const team = getTeam(score.positionId);
         const penalty = penalties.get(score.positionId);
         return (
-          <View key={score.positionId}>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityState={{ expanded: isOpen }}
-              style={[styles.row, team.isMine && styles.mine]}
-              onPress={() => setOpened(isOpen ? undefined : score.positionId)}
-            >
-              <Text style={styles.rank}>{score.rank}</Text>
-              <TeamName team={team} />
-              {!!penalty && <Text style={styles.penalty}>{-penalty}P</Text>}
-              <Text style={[styles.cell, styles.points]}>{score.total}</Text>
-              <Text style={styles.cell}>{score.game}</Text>
-              <Text style={styles.cell}>{score.goalDiff}</Text>
-            </Pressable>
-            {isOpen && (
-              <View style={styles.details}>
-                {getStats(tourney).map(({ key, info }) => (
-                  <View key={key} style={styles.stat}>
-                    <Text>{info}</Text>
-                    <Text style={styles.head}>{String(score[key])}</Text>
-                  </View>
+          <View
+            key={score.positionId}
+            style={[styles.row, team.isMine && styles.mine]}
+          >
+            <Text style={styles.rank}>{score.rank}</Text>
+            <View style={styles.team}>
+              <View style={styles.name}>
+                <TeamName team={team} />
+                {!!penalty && <Text style={styles.penalty}>{-penalty}P</Text>}
+              </View>
+              <View style={styles.stats}>
+                {stats.map(({ key, label, info }) => (
+                  <Text
+                    key={key}
+                    accessibilityLabel={`${info} : ${score[key]}`}
+                    style={styles.stat}
+                  >
+                    {label}:{String(score[key])}
+                  </Text>
                 ))}
               </View>
-            )}
+            </View>
+            <Text style={styles.points}>{score.total}</Text>
           </View>
         );
       })}
@@ -82,8 +77,18 @@ const styles = StyleSheet.create({
   mine: { backgroundColor: "#fef3c7" },
   head: { fontWeight: "bold" },
   rank: { width: 28, textAlign: "center" },
-  cell: { width: 38, textAlign: "center" },
+  team: { flex: 1, gap: 4, paddingVertical: 8 },
+  name: { flexDirection: "row", alignItems: "center", gap: 4 },
+  stats: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    justifyContent: "space-between",
+    columnGap: 4,
+  },
+  stat: { color: "#4b5563", fontSize: 12 },
   points: {
+    width: 44,
+    textAlign: "center",
     backgroundColor: "#952721",
     borderRadius: 6,
     color: "white",
@@ -91,12 +96,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
   },
   penalty: { color: "#b91c1c", fontWeight: "bold" },
-  details: { backgroundColor: "#f3f4f6", paddingHorizontal: 12 },
-  stat: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 6,
-  },
 });
 
 export default RankTable;

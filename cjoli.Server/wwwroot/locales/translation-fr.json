@@ -193,7 +193,6 @@
   },
   "message": "Message",
   "rank": {
-    "details": "Détails",
     "title": "Classement",
     "ranking": "Classement",
     "team": "Équipe",
@@ -264,6 +263,8 @@
   "match": {
     "live": "En direct",
     "next": "Prochain match",
+    "nextTeam": "Prochain match de mon équipe",
+    "nextUnknown": "Pas encore connu",
     "blockShot": {
       "title": "Sauvegarder le score",
       "error": "Impossible d'enregistrer le score.<br/>Le match doit se terminer par une séance de tirs au but.<br/>Veuillez indiquer un vainqueur."

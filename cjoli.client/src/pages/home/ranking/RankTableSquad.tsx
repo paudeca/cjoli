@@ -15,7 +15,7 @@ import RankTableScore from "./RankTableScore";
 import { useUser } from "../../../hooks/useUser";
 import { CJoliTitle } from "../../../components/CJoliCard";
 import IconButton from "../../../components/IconButton";
-import { MOBILE_STATS, useStats } from "./stats";
+import { useStats } from "./stats";
 
 interface RankTableSquadProps {
   phase: Phase;
@@ -33,8 +33,9 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
   const { isMobile } = useScreenSize();
   const { t } = useTranslation();
   const { userConfig } = useUser();
-  const stats = useStats(tourney).filter((s) =>
-    isMobile ? MOBILE_STATS.includes(s.key) : !isXl || !s.hideXl,
+  // on mobile, they are under the name of the team
+  const stats = useStats(tourney).filter(
+    (s) => !isMobile && (!isXl || !s.hideXl),
   );
 
   if (!tourney) {

@@ -1,0 +1,122 @@
+import { screen } from "@testing-library/react";
+import dayjs from "dayjs";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import {
+  createMatch,
+  createPhase,
+  createPosition,
+  createSquad,
+  createTeam,
+  createTourney,
+  mockGetRanking,
+  renderPageWithRoute,
+} from "../../../__tests__/testUtils";
+import { EventPhase, Match } from "../../../models";
+import HomePage from "../../HomePage";
+
+const UID = "123";
+const MY_TEAM = 1;
+
+const at = (minutes: number) =>
+  dayjs().add(minutes, "minute").format("YYYY-MM-DDTHH:mm:ss");
+
+// the position of a team has the id of the team
+const match = (
+  id: number,
+  minutes: number,
+  [positionIdA, positionIdB]: [number, number],
+) => ({
+  ...createMatch({ id, squadId: 1, phaseId: 1, positionIdA, positionIdB }),
+  time: at(minutes),
+  location: `rink${id}`,
+});
+
+const render = async (
+  matches: Match[],
+  { favorite = MY_TEAM, events = [] as EventPhase[] } = {},
+) => {
+  vi.mocked(localStorage.getItem).mockImplementation((key) =>
+    key == "favoriteTeamId" ? `${favorite}` : null,
+  );
+  const ids = [1, 2, 3];
+  mockGetRanking(
+    UID,
+    createTourney({
+      id: 1,
+      teams: ids.map((id) => createTeam({ id })),
+      phases: [
+        {
+          ...createPhase({
+            id: 1,
+            squads: [
+              createSquad({
+                id: 1,
+                positions: ids.map((id) => createPosition({ id, teamId: id })),
+                matches,
+              }),
+            ],
+          }),
+          events,
+        },
+      ],
+    }),
+  );
+  await renderPageWithRoute(UID, <HomePage />);
+  return screen.queryByTestId("nextMatch")?.textContent;
+};
+
+describe("NextMatch", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+
+  it("shows the first match to play of my team", async () => {
+    const text = await render([
+      match(1, 180, [3, MY_TEAM]),
+      { ...match(2, -30, [MY_TEAM, 2]), done: true },
+      match(3, 60, [2, 3]),
+      match(4, 120, [MY_TEAM, 2]),
+    ]);
+    expect(text).toContain("rink4");
+    expect(text).toContain("squad1");
+  });
+
+  it("keeps a late match, not one never scored", async () => {
+    expect(
+      await render([
+        match(1, -90, [MY_TEAM, 2]),
+        match(2, -30, [MY_TEAM, 3]),
+        match(3, 60, [MY_TEAM, 2]),
+      ]),
+    ).toContain("rink2");
+  });
+
+  it("shows a friendly match", async () => {
+    const friendly = {
+      id: 9,
+      eventType: "Friendly",
+      name: "",
+      time: at(30),
+      positionIds: [2, MY_TEAM],
+      squadIds: [],
+    } as EventPhase;
+    expect(
+      await render([match(1, 60, [MY_TEAM, 3])], { events: [friendly] }),
+    ).toContain("Friendly");
+  });
+
+  it("tells when the next match is not known yet", async () => {
+    expect(await render([match(1, 60, [2, 3])])).toContain("Not known yet");
+  });
+
+  it("is hidden without a match to play", async () => {
+    const done = { ...match(1, 60, [MY_TEAM, 2]), done: true };
+    expect(await render([done])).toBeUndefined();
+  });
+
+  it.each([0, 99])("is hidden when the favorite team is %s", async (favorite) => {
+    expect(
+      await render([match(1, 60, [MY_TEAM, 2])], { favorite }),
+    ).toBeUndefined();
+  });
+});

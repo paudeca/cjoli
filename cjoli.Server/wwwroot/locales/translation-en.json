@@ -192,7 +192,6 @@
   },
   "message": "Message",
   "rank": {
-    "details": "Details",
     "title": "Ranking",
     "ranking": "Ranking",
     "team": "Team",
@@ -262,6 +261,8 @@
   "match": {
     "live": "Live",
     "next": "Next match",
+    "nextTeam": "Next match of my team",
+    "nextUnknown": "Not known yet",
     "blockShot": {
       "title": "Save Score",
       "error": "Unable to record the score.<br/>The match must end in a penalty shootout.<br/>Please indicate a winner."

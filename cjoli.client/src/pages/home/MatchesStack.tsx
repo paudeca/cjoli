@@ -8,6 +8,7 @@ import { useCJoli } from "../../hooks/useCJoli";
 import { useDay } from "../../hooks/useDay";
 import useUid from "../../hooks/useUid";
 import MatchRow from "./match/MatchRow";
+import { friendlyToMatch } from "./match/friendlyToMatch";
 import { useParams } from "react-router-dom";
 import { useMatch } from "../../hooks/useMatch";
 import { memo, useCallback, useEffect, useMemo } from "react";
@@ -15,25 +16,6 @@ import EventRow from "./match/EventRow";
 import useScreenSize from "../../hooks/useScreenSize";
 
 type MatchEvent = (Match | EventPhase) & { type: string; location?: string };
-
-const friendlyToMatch = (event: EventPhase, phase: Phase) => {
-  const { scoreA, scoreB, done } = event.datas
-    ? JSON.parse(event.datas)
-    : { scoreA: 0, scoreB: 0, done: false };
-  return {
-    isEvent: true,
-    event,
-    id: event.id,
-    time: event.time,
-    done,
-    positionIdA: event.positionIds[0],
-    positionIdB: event.positionIds[1],
-    squadId: 0,
-    phaseId: phase.id,
-    scoreA,
-    scoreB,
-  } as Match;
-};
 
 interface MatchesStackProps {
   phase: Phase;
@@ -166,7 +148,7 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
         key={`${me.type}-${me.id}`}
         index={index}
         match={
-          isFriendly ? friendlyToMatch(me as EventPhase, phase) : (me as Match)
+          isFriendly ? friendlyToMatch(me as EventPhase, phase.id) : (me as Match)
         }
         rowSpan={rowSpan}
         saveMatch={saveMatch}

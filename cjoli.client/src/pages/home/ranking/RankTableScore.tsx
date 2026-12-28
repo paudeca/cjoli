@@ -1,18 +1,18 @@
 import { useTranslation } from "react-i18next";
-import { ChevronDown } from "react-bootstrap-icons";
 import SimulationIcon from "../../../components/SimulationIcon";
 import TeamName, { FavoriteButton } from "../../../components/TeamName";
 import { useCJoli } from "../../../hooks/useCJoli";
 import useScreenSize from "../../../hooks/useScreenSize";
 import { Match, Phase, Score, Squad } from "../../../models";
 import PenaltyIcon from "../../../components/PenaltyIcon";
+import CJoliTooltip from "../../../components/CJoliTooltip";
 import useUid from "../../../hooks/useUid";
-import { memo, useState } from "react";
+import { memo } from "react";
 import * as cjoliService from "../../../services/cjoliService";
 import InfoButton from "./InfoButton";
 import ButtonTeam from "../../../components/ButtonTeam";
 import { useUser } from "../../../hooks/useUser";
-import { MOBILE_STATS, useStats } from "./stats";
+import { useStats } from "./stats";
 
 interface RankTableScoreProps {
   score: Score;
@@ -50,8 +50,6 @@ const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
   const { tourney, findTeam, getPosition, isCastPage, isXl, classNamesCast } =
     useCJoli();
   const { isMobile } = useScreenSize();
-  const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const simulation = useSimulation({ score, phase, squad });
   const stats = useStats(tourney);
 
@@ -65,62 +63,46 @@ const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
     </>
   );
 
+  const buttons = !isCastPage && (
+    // narrower on mobile to leave room for the name
+    <span className="ms-auto flex max-md:[&>button]:w-8">
+      {team && (
+        <>
+          <FavoriteButton team={team} />
+          <ButtonTeam team={team} />
+        </>
+      )}
+      {position && <InfoButton score={score} phase={phase} squad={squad} />}
+    </span>
+  );
+
   if (isMobile) {
     return (
       <>
         <tr>
-          <td>{score.rank}</td>
+          <td rowSpan={2}>{score.rank}</td>
           <td>
             <div className="flex items-center">
-              <button
-                type="button"
-                aria-expanded={open}
-                aria-label={`${t("rank.details", "Details")} ${simulation.title.split(" - ").slice(1).join(" - ")}`}
-                className="flex min-h-10 min-w-0 flex-1 cursor-pointer items-center gap-1"
-                onClick={() => setOpen(!open)}
-              >
-                <ChevronDown
-                  size={12}
-                  className={`shrink-0 text-gray-500 transition-transform ${open ? "rotate-180" : ""}`}
-                />
-                <TeamName positionId={score.positionId} hideFavorite />
-              </button>
+              <TeamName positionId={score.positionId} hideFavorite />
               {badges}
-              {!isCastPage && team && <ButtonTeam team={team} />}
+              {buttons}
             </div>
           </td>
-          <td className="cj-focus">{score.total}</td>
-          {stats
-            .filter((s) => MOBILE_STATS.includes(s.key))
-            .map((s) => (
-              <td key={s.key}>{score[s.key] as number}</td>
-            ))}
+          <td rowSpan={2} className="cj-focus">
+            {score.total}
+          </td>
         </tr>
-        {open && (
-          <tr>
-            <td colSpan={5} className="bg-white">
-              <dl className="grid grid-cols-2 gap-x-6 px-2 text-left text-sm">
-                {stats.map((s) => (
-                  <div
-                    key={s.key}
-                    className="flex justify-between border-b border-separator py-1"
-                  >
-                    <dt>{s.info}</dt>
-                    <dd className="font-bold">{score[s.key] as number}</dd>
-                  </div>
-                ))}
-              </dl>
-              {!isCastPage && (
-                <div className="mt-1 flex justify-end gap-2">
-                  {team && <FavoriteButton team={team} />}
-                  {position && (
-                    <InfoButton score={score} phase={phase} squad={squad} />
-                  )}
-                </div>
-              )}
-            </td>
-          </tr>
-        )}
+        <tr>
+          <td>
+            <div className="flex flex-wrap justify-between gap-x-1 text-xs">
+              {stats.map((s) => (
+                <CJoliTooltip key={s.key} info={s.info}>
+                  {s.label}:{score[s.key] as number}
+                </CJoliTooltip>
+              ))}
+            </div>
+          </td>
+        </tr>
       </>
     );
   }
@@ -130,16 +112,9 @@ const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
       <td className={padding}>{score.rank}</td>
       <td className={padding}>
         <div className="flex items-center">
-          <TeamName positionId={score.positionId} hideFavorite={isCastPage} />
+          <TeamName positionId={score.positionId} hideFavorite />
           {badges}
-          {!isCastPage && (
-            <span className="ms-auto flex">
-              {team && <ButtonTeam team={team} />}
-              {position && (
-                <InfoButton score={score} phase={phase} squad={squad} />
-              )}
-            </span>
-          )}
+          {buttons}
         </div>
       </td>
       <td className={`cj-focus ${padding ?? ""}`}>{score.total}</td>

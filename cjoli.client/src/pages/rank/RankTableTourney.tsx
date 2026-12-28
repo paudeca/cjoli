@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import TeamName from "../../components/TeamName";
+import TeamName, { FavoriteButton } from "../../components/TeamName";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useCallback } from "react";
 import { Rank, Score } from "../../models";
@@ -43,8 +43,17 @@ const useColumnsTourney = () => {
         const team = findTeam({ positionId });
         return (
           <div className="flex items-center justify-between">
-            <TeamName positionId={positionId || 0} defaultName={rank!.name} />
-            {team && <ButtonTeam team={team} />}
+            <TeamName
+              positionId={positionId || 0}
+              defaultName={rank!.name}
+              hideFavorite
+            />
+            {team && (
+              <span className="flex">
+                <FavoriteButton team={team} />
+                <ButtonTeam team={team} />
+              </span>
+            )}
           </div>
         );
       },

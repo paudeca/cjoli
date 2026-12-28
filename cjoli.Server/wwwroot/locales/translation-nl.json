@@ -192,7 +192,6 @@
   },
   "message": "Bericht",
   "rank": {
-    "details": "Details",
     "title": "Stand",
     "ranking": "Stand",
     "team": "Team",
@@ -262,6 +261,8 @@
   "match": {
     "live": "Live",
     "next": "Volgende wedstrijd",
+    "nextTeam": "Volgende wedstrijd van mijn team",
+    "nextUnknown": "Nog niet bekend",
     "blockShot": {
       "title": "Eindscore opslaan",
       "error": "De score kan niet worden opgeslagen.<br/>De wedstrijd moet worden beslist via een strafschoppenserie.<br/>Selecteer een winnaar."

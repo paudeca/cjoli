@@ -192,7 +192,6 @@
   },
   "message": "Mensagem",
   "rank": {
-    "details": "Detalhes",
     "title": "Classificação",
     "ranking": "Classificação",
     "team": "Equipe",
@@ -262,6 +261,8 @@
   "match": {
     "live": "Ao vivo",
     "next": "Próximo jogo",
+    "nextTeam": "Próximo jogo da minha equipa",
+    "nextUnknown": "Ainda não conhecido",
     "blockShot": {
       "title": "Salvar resultado final",
       "error": "O resultado não pode ser salvo.<br/>A partida deve ser decidida em disputa de pênaltis.<br/>Selecione um vencedor."

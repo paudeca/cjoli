@@ -111,16 +111,16 @@ export const getResult = (match: IMatch, isA: boolean) => {
 
 export const getStats = (
   tourney: Tourney,
-): { key: keyof Score; info: string }[] => [
-  { key: "game", info: "Matchs joués" },
-  { key: "win", info: "Victoires" },
-  { key: "neutral", info: "Matchs nuls" },
-  { key: "loss", info: "Défaites" },
-  { key: "goalFor", info: "Buts marqués" },
-  { key: "goalAgainst", info: "Buts encaissés" },
-  { key: "shutOut", info: "Blanchissages" },
+): { key: keyof Score; label: string; info: string }[] => [
+  { key: "game", label: "PJ", info: "Matchs joués" },
+  { key: "win", label: "V", info: "Victoires" },
+  { key: "neutral", label: "N", info: "Matchs nuls" },
+  { key: "loss", label: "D", info: "Défaites" },
+  { key: "goalFor", label: "BP", info: "Buts marqués" },
+  { key: "goalAgainst", label: "BC", info: "Buts encaissés" },
+  { key: "shutOut", label: "BL", info: "Blanchissages" },
   ...(tourney.config?.hasPenalty
-    ? [{ key: "penalty" as const, info: "Pénalités" }]
+    ? [{ key: "penalty" as const, label: "P", info: "Pénalités" }]
     : []),
-  { key: "goalDiff", info: "Différence de buts" },
+  { key: "goalDiff", label: "+/-", info: "Différence de buts" },
 ];

@@ -14,6 +14,7 @@ import { Trans } from "react-i18next";
 import { useApi } from "../hooks/useApi";
 import RankStack from "./home/RankStack";
 import ScoresToDo from "./home/ScoresToDo";
+import NextMatch from "./home/NextMatch";
 import { useModal } from "../hooks/useModal";
 import useScreenSize from "../hooks/useScreenSize";
 
@@ -49,6 +50,7 @@ const HomePage = () => {
   return (
     <Loading ready={!loading}>
       <ScoresToDo />
+      <NextMatch />
       {allMatchesDone && <RankStack />}
       {phase && <RankingStackMemo phase={phase} />}
       {phase && <MatchesStackMemo phase={phase} />}
