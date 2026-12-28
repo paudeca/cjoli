@@ -46,7 +46,6 @@ namespace cjoli.Server_Tests
             {
                 options.UseSqlite(fixture._connection);
             });
-            services.AddAutoMapper(typeof(TourneyDto));
 
             var config = new ConfigurationBuilder()
                 .AddInMemoryCollection(initialData: [

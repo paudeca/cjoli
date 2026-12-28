@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using cjoli.Server.Dtos;
+﻿using cjoli.Server.Dtos;
 using cjoli.Server.Extensions;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
@@ -31,7 +30,6 @@ namespace cjoli.Server.Controllers
         private readonly ShareService _shareService;
         private readonly AIService _aiService;
         private readonly MessageService _messageService;
-        private readonly IMapper _mapper;
         private readonly CJoliContext _context;
         private readonly ILogger<CJoliController> _logger;
 
@@ -42,7 +40,6 @@ namespace cjoli.Server.Controllers
             ShareService shareService,
             AIService aiService,
             MessageService messageService,
-            IMapper mapper,
             CJoliContext context,
             ILogger<CJoliController> logger)
         {
@@ -51,7 +48,6 @@ namespace cjoli.Server.Controllers
             _shareService = shareService;
             _aiService = aiService;
             _messageService = messageService;
-            _mapper = mapper;
             _context = context;
             _logger = logger;
         }
@@ -72,14 +68,14 @@ namespace cjoli.Server.Controllers
         [Route("Tourneys")]
         public async Task<List<TourneyDto>> ListTourneys(CancellationToken ct)
         {
-            return (await _service.ListTourneys(0, _context, ct)).Select(_mapper.Map<TourneyDto>).ToList();
+            return (await _service.ListTourneys(0, _context, ct)).Select(x => x.ToDto()).ToList();
         }
 
         [HttpGet]
         [Route("Tourneys/{teamId}")]
         public async Task<List<TourneyDto>> ListTourneys(int teamId, CancellationToken ct)
         {
-            return (await _service.ListTourneys(teamId, _context, ct)).Select(_mapper.Map<TourneyDto>).ToList();
+            return (await _service.ListTourneys(teamId, _context, ct)).Select(x => x.ToDto()).ToList();
         }
 
 
@@ -87,7 +83,7 @@ namespace cjoli.Server.Controllers
         [Route("Teams")]
         public async Task<List<TeamDto>> ListTeams(CancellationToken ct)
         {
-            return (await _service.ListTeams(_context, ct, onlyMainTeam: true)).Select(_mapper.Map<TeamDto>).ToList();
+            return (await _service.ListTeams(_context, ct, onlyMainTeam: true)).Select(x => x.ToDto()).ToList();
         }
 
         [HttpGet]
@@ -124,7 +120,7 @@ namespace cjoli.Server.Controllers
         [Route("{uuid}/Export")]
         public async Task<TourneyDto> Export(string uuid, CancellationToken ct)
         {
-            return _mapper.Map<TourneyDto>(await _service.GetTourney(uuid, _context, ct));
+            return (await _service.GetTourney(uuid, _context, ct)).ToDto();
         }
 
         [HttpPost]

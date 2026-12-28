@@ -115,7 +115,6 @@ builder.Services.AddRateLimiter(opt =>
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
 });
 builder.Services.AddDataProtection();
-builder.Services.AddAutoMapper(typeof(Program));
 builder.Services.AddMemoryCache(opt =>
 {
     //opt.SizeLimit = 1024;

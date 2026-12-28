@@ -1,4 +1,4 @@
-﻿using AutoMapper;
+﻿using cjoli.Server;
 using cjoli.Server.Dtos;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
@@ -11,14 +11,12 @@ namespace cjoli.Server_Tests.Services
     {
         private readonly EstimateService _service;
         private readonly CJoliService _cjoliService;
-        private readonly IMapper _mapper;
         private readonly IDbContextTransaction _transaction;
 
-        public EstimateServiceTest(EstimateService service, CJoliService cjoliService, IMapper mapper, CJoliContext context) : base(context)
+        public EstimateServiceTest(EstimateService service, CJoliService cjoliService, CJoliContext context) : base(context)
         {
             _service = service;
             _cjoliService = cjoliService;
-            _mapper = mapper;
             _transaction = _context.Database.BeginTransaction();
         }
 
@@ -56,7 +54,7 @@ namespace cjoli.Server_Tests.Services
 
             var match = Match(tourney);
             match.ScoreA = 1;
-            var dto = _mapper.Map<MatchDto>(match);
+            var dto = match.ToDto();
             var ct = new CancellationToken();
             await _cjoliService.SaveMatch(dto, user.Login, tourney.Uid, _context, ct);
 
@@ -80,7 +78,7 @@ namespace cjoli.Server_Tests.Services
 
             var match = Match(tourney);
             match.ScoreA = 1;
-            var dto = _mapper.Map<MatchDto>(match);
+            var dto = match.ToDto();
             var ct = new CancellationToken();
             await _cjoliService.SaveMatch(dto, user.Login, tourney.Uid, _context, ct);
 
@@ -90,7 +88,7 @@ namespace cjoli.Server_Tests.Services
             var match3 = new Match() { PositionA = position1, PositionB = position2 };
             squad2.Matches.Add(match3);
             _context.SaveChanges();
-            await _cjoliService.SaveMatch(_mapper.Map<MatchDto>(match3), user.Login, tourney.Uid, _context, ct);
+            await _cjoliService.SaveMatch(match3.ToDto(), user.Login, tourney.Uid, _context, ct);
 
             var ranking = await _cjoliService.CreateRanking(tourney.Uid, user.Login, true, _context, ct);
             var match2 = Match(tourney, "squad2");

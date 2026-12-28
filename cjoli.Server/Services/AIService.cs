@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using Azure;
+﻿using Azure;
 using Azure.AI.OpenAI;
 using cjoli.Server.Chat;
 using cjoli.Server.Dtos;
@@ -14,7 +13,6 @@ namespace cjoli.Server.Services
 {
     public class AIService
     {
-        private readonly IMapper _mapper;
         private readonly OpenAIClient _openAIClient;
         private readonly IConfiguration _configuration;
 
@@ -27,9 +25,8 @@ namespace cjoli.Server.Services
             { "nl", "hollandais" }
         };
 
-        public AIService(IMapper mapper, OpenAIClient openAIClient, IConfiguration configuration)
+        public AIService(OpenAIClient openAIClient, IConfiguration configuration)
         {
-            _mapper = mapper;
             _openAIClient = openAIClient;
             _configuration = configuration;
         }
@@ -125,7 +122,7 @@ Les réponses ne doivent pas dépasser 3 phrases.
         {
             var session = CreateSession(prompt);
 
-            var tourneyAI = _mapper.Map<TourneyAI>(dto.Tourney);
+            var tourneyAI = dto.Tourney!.ToAI();
             tourneyAI.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).ToList().ForEach(m =>
             {
                 m.TeamA = tourneyAI.Teams.SingleOrDefault(t => t.Id == m.TeamIdA)?.Name;

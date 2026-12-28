@@ -1,5 +1,4 @@
-﻿using AutoMapper;
-using cjoli.Server.Dtos;
+﻿using cjoli.Server.Dtos;
 using cjoli.Server.Exceptions;
 using cjoli.Server.Extensions;
 using cjoli.Server.Models;
@@ -16,15 +15,13 @@ namespace cjoli.Server.Controllers
     public class UserController : ControllerBase
     {
         private readonly UserService _service;
-        private readonly IMapper _mapper;
         private readonly CJoliContext _context;
         private readonly ILogger<UserController> _logger;
         private readonly MessageService _messageService;
 
-        public UserController(UserService service, IMapper mapper, CJoliContext context, ILogger<UserController> logger, MessageService messageService)
+        public UserController(UserService service, CJoliContext context, ILogger<UserController> logger, MessageService messageService)
         {
             _service = service;
-            _mapper = mapper;
             _context = context;
             _logger = logger;
             _messageService = messageService;
@@ -47,7 +44,7 @@ namespace cjoli.Server.Controllers
             {
                 return null;
             }
-            return _mapper.Map<UserDto>(_service.GetUserDetail(login, _context));
+            return _service.GetUserDetail(login, _context).ToDto();
         }
 
         [HttpGet]
@@ -55,7 +52,7 @@ namespace cjoli.Server.Controllers
         [Authorize("IsRootAdmin")]
         public List<UserDto>? List()
         {
-            return _mapper.Map<List<UserDto>>(_service.ListUsers(_context));
+            return _service.ListUsers(_context).ToDto();
         }
 
 
@@ -64,7 +61,7 @@ namespace cjoli.Server.Controllers
         public UserDto Register(UserDto dto)
         {
             _logger.LogInformation("User register {@data}",dto.Login);
-            return _mapper.Map<UserDto>(_service.Register(dto, _context));
+            return _service.Register(dto, _context).ToDto();
         }
 
         [HttpPost]
