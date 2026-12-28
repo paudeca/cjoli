@@ -6,6 +6,7 @@ import { getUpcomingMatches, isLiveMatch, isTeamMatch } from "./matches";
 import { MatchCard } from "./MatchList";
 import type { GetTeam, TeamInfo } from "./ranking";
 import TeamName from "./TeamName";
+import { useTheme } from "./ThemeContext";
 
 const NextMatch = ({
   tourney,
@@ -14,12 +15,15 @@ const NextMatch = ({
   tourney: Tourney;
   getTeam: GetTeam;
 }) => {
+  const { onPrimary } = useTheme();
   const upcoming = getUpcomingMatches(tourney);
   const match = upcoming.find((m) => isTeamMatch(m, getTeam));
   // the teams of the last phases are known late
   if (!match) {
     return upcoming.length > 0 ? (
-      <Text style={styles.text}>Prochain match pas encore connu.</Text>
+      <Text style={[styles.text, { color: onPrimary }]}>
+        Prochain match pas encore connu.
+      </Text>
     ) : null;
   }
   const day = dayjs(match.time);
@@ -28,7 +32,7 @@ const NextMatch = ({
     : day.format("dddd D MMMM");
   return (
     <>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={[styles.title, { color: onPrimary }]}>
         {isLiveMatch(match) ? "Match en cours" : `Prochain match · ${date}`}
       </Text>
       <MatchCard
@@ -59,6 +63,7 @@ const MyTeam = ({
   getTeam,
   getTeamById,
 }: MyTeamProps) => {
+  const { card, onPrimary } = useTheme();
   const [isOpen, setOpen] = useState(false);
   const onSelect = (teamId?: number) => {
     saveMyTeam(teamId);
@@ -72,10 +77,10 @@ const MyTeam = ({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded: isOpen }}
-        style={styles.button}
+        style={[styles.button, { borderColor: onPrimary }]}
         onPress={() => setOpen(!isOpen)}
       >
-        <Text style={styles.text}>
+        <Text style={[styles.text, { color: onPrimary }]}>
           {isOpen
             ? "Fermer"
             : myTeamId
@@ -84,7 +89,7 @@ const MyTeam = ({
         </Text>
       </Pressable>
       {isOpen && (
-        <View style={styles.card}>
+        <View style={[styles.card, card]}>
           {[...tourney.teams]
             .sort((a, b) => a.name.localeCompare(b.name))
             .map(({ id }) => (
@@ -114,11 +119,10 @@ const MyTeam = ({
 };
 
 const styles = StyleSheet.create({
-  title: { color: "white", fontSize: 18, fontWeight: "bold" },
-  text: { color: "white", fontWeight: "600" },
+  title: { fontSize: 18, fontWeight: "bold" },
+  text: { fontWeight: "600" },
   button: {
     alignSelf: "flex-start",
-    borderColor: "white",
     borderRadius: 8,
     borderWidth: 1,
     justifyContent: "center",

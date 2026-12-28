@@ -30,6 +30,8 @@ export const unstable_settings = { anchor: "index" };
 
 const RootLayout = () => (
   <QueryClientProvider client={queryClient}>
+    {/* before the screens: the last one wins */}
+    <StatusBar style="light" />
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: "#202644" },
@@ -40,7 +42,6 @@ const RootLayout = () => (
       <Stack.Screen name="index" options={{ title: "CJoli" }} />
       <Stack.Screen name="[uid]" options={{ title: "" }} />
     </Stack>
-    <StatusBar style="light" />
   </QueryClientProvider>
 );
 

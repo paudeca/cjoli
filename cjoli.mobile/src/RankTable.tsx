@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Score, Tourney } from "../../cjoli.client/src/models";
 import { getStats, type GetTeam } from "./ranking";
 import TeamName from "./TeamName";
+import { useTheme } from "./ThemeContext";
 
 interface RankTableProps {
   title: string;
@@ -12,6 +13,11 @@ interface RankTableProps {
 
 const RankTable = ({ title, tourney, scores, getTeam }: RankTableProps) => {
   const stats = getStats(tourney);
+  const { card, secondary, onSecondary } = useTheme();
+  const points = [
+    styles.points,
+    { backgroundColor: secondary, color: onSecondary },
+  ];
   const penalties = new Map(
     tourney.phases
       .flatMap((phase) => phase.squads)
@@ -20,14 +26,14 @@ const RankTable = ({ title, tourney, scores, getTeam }: RankTableProps) => {
   );
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
       <View style={styles.row}>
         <Text style={[styles.rank, styles.head]}>#</Text>
         <Text style={[styles.head, { flex: 1 }]}>Équipe</Text>
-        <Text style={[styles.points, styles.head]}>PTS</Text>
+        <Text style={points}>PTS</Text>
       </View>
       {scores.map((score) => {
         const team = getTeam(score.positionId);
@@ -55,7 +61,7 @@ const RankTable = ({ title, tourney, scores, getTeam }: RankTableProps) => {
                 ))}
               </View>
             </View>
-            <Text style={styles.points}>{score.total}</Text>
+            <Text style={points}>{score.total}</Text>
           </View>
         );
       })}
@@ -89,9 +95,7 @@ const styles = StyleSheet.create({
   points: {
     width: 44,
     textAlign: "center",
-    backgroundColor: "#952721",
     borderRadius: 6,
-    color: "white",
     fontWeight: "bold",
     paddingVertical: 6,
   },

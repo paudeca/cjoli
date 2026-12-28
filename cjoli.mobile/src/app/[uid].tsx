@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
+import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -22,6 +23,8 @@ import RankTable from "../RankTable";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
 import TeamName from "../TeamName";
+import { getTheme } from "../theme";
+import { ThemeContext, useTheme } from "../ThemeContext";
 import { useMyTeam } from "../useMyTeam";
 import { useRefresh } from "../useRefresh";
 
@@ -34,10 +37,11 @@ const FinalRanking = ({
   ranking: Ranking;
   getTeam: GetTeam;
 }) => {
+  const { card } = useTheme();
   const ranks = getFinalRanks(ranking);
   if (ranks.length == 0) return null;
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.cardTitle}>
         Classement final
       </Text>
@@ -123,7 +127,11 @@ const TourneyView = ({
     () => createGetTeamById(ranking, myTeamId),
     [ranking, myTeamId],
   );
-  const { phases } = ranking.tourney;
+  const { phases, teams } = ranking.tourney;
+  const theme = useMemo(
+    () => getTheme(teams.find((team) => team.id == myTeamId)),
+    [teams, myTeamId],
+  );
   const phase = phases.find((p) => p.id == phaseId) ?? phases[0];
 
   if (!phase) {
@@ -131,38 +139,51 @@ const TourneyView = ({
   }
 
   return (
-    <ScrollView
-      refreshControl={refreshControl}
-      contentContainerStyle={{
-        gap: 16,
-        padding: 16,
-        paddingBottom: insets.bottom + 16,
-      }}
-    >
-      <MyTeam
-        tourney={ranking.tourney}
-        myTeamId={myTeamId}
-        saveMyTeam={saveMyTeam}
-        getTeam={getTeam}
-        getTeamById={getTeamById}
+    <ThemeContext.Provider value={theme}>
+      <Stack.Screen
+        options={{
+          headerStyle: { backgroundColor: theme.primary },
+          headerTintColor: theme.onPrimary,
+          contentStyle: { backgroundColor: theme.primary },
+        }}
       />
-      <FinalRanking ranking={ranking} getTeam={getTeam} />
-      <Tabs
-        tabs={phases.map((p) => ({ id: p.id, label: p.name }))}
-        selected={phase.id}
-        onSelect={setPhaseId}
-      />
-      <PhaseRanking ranking={ranking} phase={phase} getTeam={getTeam} />
-      <Text accessibilityRole="header" style={styles.title}>
-        Matchs
-      </Text>
-      <MatchList
-        phase={phase}
-        hasMyTeam={!!myTeamId}
-        getTeam={getTeam}
-        getTeamById={getTeamById}
-      />
-    </ScrollView>
+      <StatusBar style={theme.onPrimary == "white" ? "light" : "dark"} />
+      <ScrollView
+        refreshControl={refreshControl}
+        contentContainerStyle={{
+          gap: 16,
+          padding: 16,
+          paddingBottom: insets.bottom + 16,
+        }}
+      >
+        <MyTeam
+          tourney={ranking.tourney}
+          myTeamId={myTeamId}
+          saveMyTeam={saveMyTeam}
+          getTeam={getTeam}
+          getTeamById={getTeamById}
+        />
+        <FinalRanking ranking={ranking} getTeam={getTeam} />
+        <Tabs
+          tabs={phases.map((p) => ({ id: p.id, label: p.name }))}
+          selected={phase.id}
+          onSelect={setPhaseId}
+        />
+        <PhaseRanking ranking={ranking} phase={phase} getTeam={getTeam} />
+        <Text
+          accessibilityRole="header"
+          style={[styles.title, { color: theme.onPrimary }]}
+        >
+          Matchs
+        </Text>
+        <MatchList
+          phase={phase}
+          hasMyTeam={!!myTeamId}
+          getTeam={getTeam}
+          getTeamById={getTeamById}
+        />
+      </ScrollView>
+    </ThemeContext.Provider>
   );
 };
 
@@ -193,7 +214,7 @@ const styles = StyleSheet.create({
   cardTitle: { fontSize: 18, fontWeight: "bold" },
   rank: { flexDirection: "row", alignItems: "center", minHeight: 40, gap: 8 },
   order: { width: 28, fontSize: 16, textAlign: "center" },
-  title: { color: "white", fontSize: 18, fontWeight: "bold" },
+  title: { fontSize: 18, fontWeight: "bold" },
   message: { color: "white", fontSize: 16, padding: 16, textAlign: "center" },
 });
 
