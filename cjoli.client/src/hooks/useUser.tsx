@@ -71,13 +71,16 @@ export const useUser = () => {
 
   const saveFavoriteTeam = useCallback(
     async (teamId?: number, hideNotif?: boolean) => {
-      isConnected &&
-        uid &&
-        (await handleSaveUserConfig({
+      localStorage.setItem("favoriteTeamId", (teamId || 0) + "");
+      if (isConnected && uid) {
+        await handleSaveUserConfig({
           ...userConfig,
           favoriteTeamId: teamId || 0,
-        }));
-      localStorage.setItem("favoriteTeamId", (teamId || 0) + "");
+        });
+      } else {
+        // localStorage does not redraw the page
+        loadUser(state.user);
+      }
       if (!hideNotif) {
         teamId
           ? showToast("success", t("user.favoriteSaved", "Favorite team saved"))
@@ -87,7 +90,16 @@ export const useUser = () => {
             );
       }
     },
-    [handleSaveUserConfig, uid, userConfig, showToast, t, isConnected]
+    [
+      handleSaveUserConfig,
+      uid,
+      userConfig,
+      showToast,
+      t,
+      isConnected,
+      loadUser,
+      state.user,
+    ]
   );
 
   const saveFilteredTeam = useCallback((teamId: number) => {

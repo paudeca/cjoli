@@ -9,9 +9,10 @@ import type { Match, Squad } from "../../cjoli.client/src/models";
 import { getRounds, type GetTeam } from "./ranking";
 import ScoreBadge from "./ScoreBadge";
 import TeamName from "./TeamName";
+import { useTheme } from "./ThemeContext";
 
 const BracketMatch = ({ match, getTeam }: { match: Match; getTeam: GetTeam }) => (
-  <View style={styles.card}>
+  <View style={[styles.card, useTheme().card]}>
     {!!match.name && <Text style={styles.name}>{match.name}</Text>}
     {[true, false].map((isA) => (
       <View key={String(isA)} style={styles.team}>
@@ -25,11 +26,12 @@ const BracketMatch = ({ match, getTeam }: { match: Match; getTeam: GetTeam }) =>
 // the next round is reached with a horizontal swipe
 const Bracket = ({ squad, getTeam }: { squad: Squad; getTeam: GetTeam }) => {
   const { width } = useWindowDimensions();
+  const { onPrimary } = useTheme();
   const rounds = getRounds(squad);
   const roundWidth = rounds.length > 1 ? width * 0.85 : width - 32;
   return (
     <View style={{ gap: 8 }}>
-      <Text accessibilityRole="header" style={styles.title}>
+      <Text accessibilityRole="header" style={[styles.title, { color: onPrimary }]}>
         {squad.name}
       </Text>
       <ScrollView
@@ -53,7 +55,7 @@ const Bracket = ({ squad, getTeam }: { squad: Squad; getTeam: GetTeam }) => {
 };
 
 const styles = StyleSheet.create({
-  title: { color: "white", fontSize: 18, fontWeight: "bold" },
+  title: { fontSize: 18, fontWeight: "bold" },
   round: { justifyContent: "space-around", gap: 12 },
   card: { backgroundColor: "white", borderRadius: 12, padding: 12 },
   name: { fontWeight: "bold" },

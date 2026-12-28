@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import dayjs from "dayjs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -112,6 +112,18 @@ describe("NextMatch", () => {
   it("is hidden without a match to play", async () => {
     const done = { ...match(1, 60, [MY_TEAM, 2]), done: true };
     expect(await render([done])).toBeUndefined();
+  });
+
+  it("follows the star of a visitor without an account", async () => {
+    await render([match(1, 60, [MY_TEAM, 2])], { favorite: 0 });
+    vi.mocked(localStorage.setItem).mockImplementation((key, value) =>
+      vi
+        .mocked(localStorage.getItem)
+        .mockImplementation((k) => (k == key ? value : null)),
+    );
+    fireEvent.click(screen.getAllByRole("button", { name: /favorite/i })[0]);
+    await waitFor(() => screen.getByTestId("nextMatch"));
+    screen.getAllByRole("button", { name: /favorite/i, pressed: true });
   });
 
   it.each([0, 99])("is hidden when the favorite team is %s", async (favorite) => {

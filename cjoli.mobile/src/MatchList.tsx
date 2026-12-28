@@ -19,6 +19,7 @@ import type { GetTeam, TeamInfo } from "./ranking";
 import ScoreBadge from "./ScoreBadge";
 import Tabs from "./Tabs";
 import TeamName from "./TeamName";
+import { useTheme } from "./ThemeContext";
 
 export const MatchCard = ({
   match,
@@ -42,7 +43,7 @@ export const MatchCard = ({
   ].filter(Boolean);
 
   return (
-    <View style={styles.card}>
+    <View style={[styles.card, useTheme().card]}>
       <View style={styles.row}>
         <Text style={styles.header}>
           <Text style={styles.time}>{dayjs(match.time).format("LT")}</Text>
@@ -91,7 +92,7 @@ const EventCard = ({
     { icon: "🥉", team: getTeamById(third) },
   ];
   return (
-    <View style={[styles.card, styles.event]}>
+    <View style={[styles.card, styles.event, useTheme().card]}>
       <Text>
         <Text style={styles.time}>{dayjs(event.time).format("LT")}</Text>
         {` · ${getEventLabel(event)}`}
@@ -127,6 +128,7 @@ const MatchList = ({
   getTeam,
   getTeamById,
 }: MatchListProps) => {
+  const { onPrimary } = useTheme();
   const [onlyMine, setOnlyMine] = useState(false);
   const [selected, setSelected] = useState<string>();
   const isFiltered = hasMyTeam && onlyMine;
@@ -148,7 +150,9 @@ const MatchList = ({
           onSelect={(id) => setOnlyMine(id == "mine")}
         />
       )}
-      {!day && <Text style={styles.message}>Aucun match.</Text>}
+      {!day && (
+        <Text style={[styles.message, { color: onPrimary }]}>Aucun match.</Text>
+      )}
       <Tabs
         tabs={[...days.keys()].map((key) => ({
           id: key,
@@ -200,7 +204,7 @@ const styles = StyleSheet.create({
   penalty: { color: "#92400e", fontWeight: "bold" },
   estimate: { color: "#4b5563", fontStyle: "italic" },
   estimateScore: { fontSize: 18, minWidth: 36, textAlign: "center" },
-  message: { color: "white", fontSize: 16, textAlign: "center" },
+  message: { fontSize: 16, textAlign: "center" },
 });
 
 export default MatchList;
