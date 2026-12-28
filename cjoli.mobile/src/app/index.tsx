@@ -4,7 +4,7 @@ import { router } from "expo-router";
 import { Pressable, SectionList, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tourney } from "../../../cjoli.client/src/models";
-import { getTourneys } from "../api";
+import { tourneysQuery } from "../api";
 import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
 import { groupTourneys } from "../tourneys";
@@ -42,10 +42,8 @@ const TourneyCard = ({
 
 const TourneyList = () => {
   const insets = useSafeAreaInsets();
-  const { data, isPending, isError, dataUpdatedAt, refetch } = useQuery({
-    queryKey: ["tourneys"],
-    queryFn: getTourneys,
-  });
+  const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
+    useQuery(tourneysQuery);
   const refreshControl = useRefresh(refetch);
 
   if (!data) {
@@ -54,7 +52,7 @@ const TourneyList = () => {
 
   return (
     <>
-      {isError && <StaleNotice updatedAt={dataUpdatedAt} />}
+      <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />
       <SectionList
         refreshControl={refreshControl}
         sections={groupTourneys(data)}

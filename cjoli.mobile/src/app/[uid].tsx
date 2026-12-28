@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Phase, Ranking } from "../../../cjoli.client/src/models";
-import { getRanking } from "../api";
+import { rankingQuery } from "../api";
 import Bracket from "../Bracket";
 import { isMatchDay } from "../matches";
 import MatchList from "../MatchList";
@@ -179,17 +179,17 @@ const TourneyView = ({
 
 const TourneyScreen = () => {
   const { uid } = useLocalSearchParams<{ uid: string }>();
-  const { data, isPending, isError, dataUpdatedAt, refetch } = useQuery({
-    queryKey: ["ranking", uid],
-    queryFn: () => getRanking(uid),
-    refetchInterval: ({ state }) =>
-      !!state.data && isMatchDay(state.data.tourney) && 30000,
-  });
+  const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
+    useQuery({
+      ...rankingQuery(uid),
+      refetchInterval: ({ state }) =>
+        !!state.data && isMatchDay(state.data.tourney) && 30000,
+    });
 
   return (
     <>
       <Stack.Screen options={{ title: data?.tourney.name ?? "" }} />
-      {data && isError && <StaleNotice updatedAt={dataUpdatedAt} />}
+      {data && <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />}
       {data ? (
         <TourneyView ranking={data} refetch={refetch} />
       ) : (
