@@ -25,8 +25,6 @@ param datadogKey string = ''
 param twilioAccountSid string = ''
 @secure()
 param twilioAuthToken string = ''
-param twilioNotifContentSid string = ''
-param twilioNotifWhatsapp string = ''
 @secure()
 param firebaseApiKey string = ''
 param firebaseProject string = ''
@@ -128,8 +126,6 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
         { name: 'DatadogKey', value: datadogKey }
         { name: 'TwilioAccountSid', value: twilioAccountSid }
         { name: 'TwilioAuthToken', value: twilioAuthToken }
-        { name: 'TwilioNotifContentSid', value: twilioNotifContentSid }
-        { name: 'TwilioNotifWhatsapp', value: twilioNotifWhatsapp }
         { name: 'FirebaseApiKey', value: firebaseApiKey }
         { name: 'FirebaseProject', value: firebaseProject }
       ]
