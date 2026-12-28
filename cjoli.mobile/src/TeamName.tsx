@@ -2,7 +2,12 @@ import { Image, StyleSheet, Text, View } from "react-native";
 import { URL } from "./api";
 import type { TeamInfo } from "./ranking";
 
-const TeamName = ({ team }: { team: TeamInfo }) => (
+interface TeamNameProps {
+  team: TeamInfo;
+  hideStar?: boolean;
+}
+
+const TeamName = ({ team, hideStar }: TeamNameProps) => (
   <View style={styles.team}>
     {team.logos.map((logo, i) => (
       <Image
@@ -13,7 +18,7 @@ const TeamName = ({ team }: { team: TeamInfo }) => (
       />
     ))}
     <Text style={[styles.name, team.isMine && styles.mine]}>
-      {team.isMine && "⭐ "}
+      {team.isMine && !hideStar && "⭐ "}
       {team.name}
     </Text>
   </View>

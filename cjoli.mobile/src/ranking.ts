@@ -10,6 +10,7 @@ import type {
 } from "../../cjoli.client/src/models";
 
 export interface TeamInfo {
+  id?: number;
   name: string;
   logos: string[];
   isMine?: boolean;
@@ -39,6 +40,7 @@ export const createGetTeamById = (
     const logos =
       tourney.uid == "cholet2026" ? [logo || team.logo] : [team.logo, logo];
     return {
+      id: team.id,
       name: fullName,
       logos: logos.filter((l) => !!l) as string[],
       isMine: team.id == myTeamId,

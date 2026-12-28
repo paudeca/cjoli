@@ -1,5 +1,6 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { Score, Tourney } from "../../cjoli.client/src/models";
+import FavoriteButton from "./FavoriteButton";
 import { getStats, type GetTeam } from "./ranking";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
@@ -9,9 +10,16 @@ interface RankTableProps {
   tourney: Tourney;
   scores: Score[];
   getTeam: GetTeam;
+  saveMyTeam: (teamId?: number) => void;
 }
 
-const RankTable = ({ title, tourney, scores, getTeam }: RankTableProps) => {
+const RankTable = ({
+  title,
+  tourney,
+  scores,
+  getTeam,
+  saveMyTeam,
+}: RankTableProps) => {
   const stats = getStats(tourney);
   const { card, secondary, onSecondary } = useTheme();
   const points = [
@@ -46,8 +54,9 @@ const RankTable = ({ title, tourney, scores, getTeam }: RankTableProps) => {
             <Text style={styles.rank}>{score.rank}</Text>
             <View style={styles.team}>
               <View style={styles.name}>
-                <TeamName team={team} />
+                <TeamName team={team} hideStar />
                 {!!penalty && <Text style={styles.penalty}>{-penalty}P</Text>}
+                <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
               </View>
               <View style={styles.stats}>
                 {stats.map(({ key, label, info }) => (
@@ -83,7 +92,7 @@ const styles = StyleSheet.create({
   mine: { backgroundColor: "#fef3c7" },
   head: { fontWeight: "bold" },
   rank: { width: 28, textAlign: "center" },
-  team: { flex: 1, gap: 4, paddingVertical: 8 },
+  team: { flex: 1, paddingVertical: 6 },
   name: { flexDirection: "row", alignItems: "center", gap: 4 },
   stats: {
     flexDirection: "row",

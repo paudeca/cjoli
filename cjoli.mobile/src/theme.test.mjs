@@ -18,6 +18,14 @@ test("the theme has the colors of the team, with a readable text", () => {
   );
 });
 
+test("the star is readable on a white card", () => {
+  const star = (primaryColor, secondaryColor) =>
+    getTheme({ primaryColor, secondaryColor }).star;
+  assert.equal(star("#ffffff", "#db0612"), "#db0612");
+  assert.equal(star("#001841", "#f5a000"), "#001841");
+  assert.equal(star("#ffffff", "#f5a000"), "black");
+});
+
 test("the theme prefers the colors set for the tourney", () => {
   const team = { primaryColor: "#111111", datas: { primaryColor: "#222222" } };
   assert.equal(getTheme(team).primary, "#222222");

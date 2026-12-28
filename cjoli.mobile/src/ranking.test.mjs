@@ -53,6 +53,7 @@ const createRanking = (uid = "test", done = true) => ({
 test("names a team like the web", () => {
   const getTeam = createGetTeam(createRanking());
   assert.deepEqual(getTeam(100), {
+    id: 1,
     name: "Caen Noir",
     logos: ["caen.png"],
     isMine: false,
