@@ -179,6 +179,7 @@ namespace cjoli.Server.Services
                 await callback();
                 context.SaveChanges();
                 _memoryCache.Remove(tourney.Uid);
+                _memoryCache.Remove("tourneys"); // the dates
                 _serverService.UpdateRanking(tourney.Uid);
             }
             catch (Exception e)
@@ -199,6 +200,10 @@ namespace cjoli.Server.Services
 
 
 
+        // Tournify gives the day with the hour of its creation. The day stays: the time of the matches is added to it
+        public static DateTime GetStartTime(DateTime date, IEnumerable<Match> matches) =>
+            matches.Where(m => m.Time.Date == date.Date).Select(m => m.Time).DefaultIfEmpty(date).Min();
+
         private async Task UpdateTourney(QuerySnapshot snapshot, SessionTournify session, Tourney tourney, CJoliContext context)
         {
             var docTourney = snapshot.Documents.First();
@@ -207,7 +212,9 @@ namespace cjoli.Server.Services
 
             TourneyTournify tourneyTournify = docTourney.ConvertTo<TourneyTournify>();
             tourney.Name = tourney.HasTournifySynchroName ? tourneyTournify.name ?? tourney.Name : tourney.Name;
-            tourney.StartTime = DateTimeOffset.FromUnixTimeSeconds(tourneyTournify.date).ToLocalTime().DateTime;
+            tourney.StartTime = GetStartTime(
+                DateTimeOffset.FromUnixTimeSeconds(tourneyTournify.date).ToLocalTime().DateTime,
+                tourney.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches));
 
             tourney.RuleConfig = JsonSerializer.Serialize(tourneyTournify);
 
@@ -615,6 +622,16 @@ namespace cjoli.Server.Services
 
             var squads = tourney.Phases.SelectMany(p => p.Squads);
 
+            // the context lives as long as the server: read again what the admins saved meanwhile
+            foreach (var match in squads.SelectMany(s => s.Matches).ToList())
+            {
+                await context.Entry(match).ReloadAsync();
+            }
+            var adminMatchIds = await context.ScoreEntry
+                .Where(e => !e.IsCancelled && e.Match.Squad!.Phase.Tourney.Uid == tourney.Uid)
+                .Select(e => e.Match.Id).ToListAsync();
+            var endedMatches = new List<Match>();
+
             var mapMatches = snapshot.ToDictionary(p => p.Id, p => p.ConvertTo<MatchTournify>());
             foreach (string id in mapMatches.Keys)
             {
@@ -666,6 +683,10 @@ namespace cjoli.Server.Services
                 match.Time = date;
                 if (matchTournify.score1.HasValue && matchTournify.score2.HasValue)
                 {
+                    if (!match.Done)
+                    {
+                        endedMatches.Add(match);
+                    }
                     match.ScoreA = matchTournify.score1.Value;
                     match.ScoreB = matchTournify.score2.Value;
                     match.Done = true;
@@ -684,7 +705,8 @@ namespace cjoli.Server.Services
                     //_cjoliService.SaveMatchResult(match.PositionA, match.PositionB, match, match.ScoreA, match.ScoreB);
                     //_cjoliService.SaveMatchResult(match.PositionB, match.PositionA, match, match.ScoreB, match.ScoreA);
                 }
-                else
+                // the score of an admin stays until the one of Tournify
+                else if (!adminMatchIds.Contains(match.Id))
                 {
                     match.ScoreA = 0;
                     match.ScoreB = 0;
@@ -704,6 +726,10 @@ namespace cjoli.Server.Services
                 }
             }
             context.SaveChanges();
+            foreach (var match in endedMatches)
+            {
+                _cjoliService.NotifyMatch(match.Id, context);
+            }
         }
 
 

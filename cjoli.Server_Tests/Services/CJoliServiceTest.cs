@@ -6,6 +6,7 @@ using cjoli.Server.Services;
 using cjoli.Server.Services.Rules;
 using cjoli.Server.Extensions;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Caching.Memory;
 using Moq;
 
 namespace cjoli.Server_Tests.Services
@@ -17,11 +18,12 @@ namespace cjoli.Server_Tests.Services
         private readonly Mock<PushService> _push;
         private readonly IDbContextTransaction _transaction;
 
-        public CJoliServiceTest(CJoliService service, Mock<PushService> push, CJoliContext context) : base(context)
+        public CJoliServiceTest(CJoliService service, Mock<PushService> push, IMemoryCache cache, CJoliContext context) : base(context)
         {
             _service = service;
             _push = push;
             _push.Invocations.Clear();
+            cache.Remove("uid"); // the ranking of the previous test
             _transaction = _context.Database.BeginTransaction();
         }
 
@@ -571,6 +573,56 @@ namespace cjoli.Server_Tests.Services
             await Assert.ThrowsAsync<NotFoundException>(() => _service.SaveMatchEvent("other", match.Id, dto, _context, ct));
             await _service.SaveMatch(match.ToDto(), user.Login, tourney.Uid, _context, ct);
             await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct));
+        }
+
+        [Fact]
+        public async Task SaveMatchEvent_TournifyMatchDone()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            tourney.Tournify = "tournify";
+            var match = Match(tourney);
+            (match.Time, match.Done, match.ScoreA) = (DateExtension.FrenchNow, true, 3);
+            _context.SaveChanges();
+            var ct = new CancellationToken();
+            //Act
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = MatchEventType.Goal, Team = "A" }, _context, ct);
+            //Assert
+            Assert.Equal(3, match.ScoreA);
+            Assert.Empty(_push.Invocations);
+            await _service.RemoveMatchEvent(tourney.Uid, match.Id, Assert.Single(match.MatchEvents).Id, _context, ct);
+            Assert.Empty(match.MatchEvents);
+        }
+
+        [Fact]
+        public async Task Match_NextPhase_NotifiesTheTeamsOfTheRanking()
+        {
+            //Arrange
+            var user = CreateUser();
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var dto = match.ToDto();
+            (dto.ScoreA, dto.ScoreB) = (0, 2);
+            var ct = new CancellationToken();
+            await _service.SaveMatch(dto, user.Login, tourney.Uid, _context, ct);
+            var next = Match(tourney, "squad2");
+            next.Time = DateExtension.FrenchNow;
+            _context.SaveChanges();
+            _push.Invocations.Clear();
+            //Act
+            await _service.SaveMatchEvent(tourney.Uid, next.Id, new MatchEventDto() { Type = MatchEventType.Start }, _context, ct);
+            //Assert
+            Assert.Equal("team2 - team1", Assert.Single(_push.Invocations).Arguments[2]);
+        }
+
+        [Fact]
+        public void Tournify_StartsWithTheFirstMatchOfTheDay()
+        {
+            var match = (int day, int hour) => new cjoli.Server.Models.Match() { PositionA = null!, PositionB = null!, Time = new DateTime(2027, 1, day, hour, 0, 0) };
+            var date = new DateTime(2027, 1, 2, 12, 56, 0);
+            Assert.Equal(new DateTime(2027, 1, 2, 8, 0, 0), SynchroService.GetStartTime(date, [match(2, 9), match(2, 8), match(3, 7)]));
+            // the day moved in Tournify, the matches are not updated yet
+            Assert.Equal(date, SynchroService.GetStartTime(date, [match(3, 7)]));
         }
 
         [Fact]

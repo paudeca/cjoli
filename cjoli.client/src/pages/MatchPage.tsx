@@ -31,7 +31,7 @@ import { EVENT_ICONS, useEventLabel } from "./match/useEventLabel";
 const TEAM_EVENTS: MatchEventType[] = ["Goal", "Penalty"];
 
 const MatchSheet = ({ match }: { match: Match }) => {
-  const { loadRanking, getSquad } = useCJoli();
+  const { loadRanking, getSquad, tourney } = useCJoli();
   const { isAdmin, canScore } = useUser();
   const uid = useUid();
   const navigate = useNavigate();
@@ -48,7 +48,8 @@ const MatchSheet = ({ match }: { match: Match }) => {
   }>({ key: 0, event: { type: "Goal", team: "A" } });
   const eventLabel = useEventLabel(match);
 
-  const canEdit = canScore && !match.done;
+  // Tournify gives the final score, maybe before the sheet is complete
+  const canEdit = canScore && (!match.done || !!tourney?.tournify);
   const { scoreA, scoreB } = match.done ? match : getSheetScore(match);
 
   const edit = (event: Partial<MatchEvent>) => {
@@ -98,7 +99,7 @@ const MatchSheet = ({ match }: { match: Match }) => {
             </b>
           )}
         </div>
-        {canEdit && !isLiveMatch(match) && (
+        {canEdit && !match.done && !isLiveMatch(match) && (
           <div className="flex justify-center">
             <ButtonLoading
               onClick={() =>
