@@ -1,0 +1,85 @@
+import dayjs from "dayjs";
+import type {
+  Match,
+  MatchEvent,
+  MatchEventType,
+  Tourney,
+} from "../../cjoli.client/src/models";
+import type { GetTeam } from "./ranking";
+
+export const EVENT_ICONS: Record<MatchEventType, string> = {
+  Start: "▶️",
+  Goal: "🏒",
+  Penalty: "🟥",
+  Note: "📝",
+};
+
+const LABELS: Record<MatchEventType, string> = {
+  Start: "Début du match",
+  Goal: "But",
+  Penalty: "Pénalité",
+  Note: "Note",
+};
+
+const getPositionId = (match: Match, { team }: MatchEvent) =>
+  team == "A" ? match.positionIdA : match.positionIdB;
+
+export const getEventTitle = (
+  match: Match,
+  event: MatchEvent,
+  getTeam: GetTeam,
+) =>
+  event.team
+    ? `${LABELS[event.type]} · ${getTeam(getPositionId(match, event)).name}`
+    : LABELS[event.type];
+
+// who wears a number in a tourney, same rules as getRoster on the web
+export const getPlayerName = (
+  { teams, startTime }: Tourney,
+  teamId: number | undefined,
+  number: number,
+) => {
+  const team = teams.find((t) => t.id == teamId);
+  // declared for the tourney only, one player by line: "9 Dupont"
+  const declared = (team?.datas?.players ?? "")
+    .split("\n")
+    .map((line) => line.trim().match(/^#?(\d+)[\s.:;,-]*(.*)$/))
+    .find((line) => line && Number(line[1]) == number);
+  if (declared) return declared[2];
+  const day = dayjs(startTime).format("YYYY-MM-DD");
+  return (
+    (team?.roster ?? [])
+      .filter(
+        (p) =>
+          !p.isAbsent &&
+          (!p.endDate || p.endDate >= day) &&
+          (p.tourneyNumber ?? p.number) == number,
+      )
+      // same number: the one of the tourney first, then the first player to leave
+      .sort(
+        (a, b) =>
+          Number(b.tourneyNumber != null) - Number(a.tourneyNumber != null) ||
+          (a.endDate ?? "9999").localeCompare(b.endDate ?? "9999"),
+      )[0]?.name
+  );
+};
+
+export const getEventDetails = (
+  tourney: Tourney,
+  match: Match,
+  event: MatchEvent,
+  getTeam: GetTeam,
+) => {
+  const teamId = getTeam(getPositionId(match, event)).id;
+  const getPlayer = (number?: number | null) =>
+    number == null
+      ? undefined
+      : `#${number} ${getPlayerName(tourney, teamId, number) ?? ""}`.trim();
+  const assists = [event.assist1, event.assist2]
+    .map(getPlayer)
+    .filter(Boolean)
+    .join(", ");
+  return [getPlayer(event.player), assists && `Passes ${assists}`, event.text]
+    .filter(Boolean)
+    .join(" · ");
+};

@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type {
   EventPhase,
   Match,
@@ -25,11 +26,18 @@ export const MatchCard = ({
   match,
   squadName,
   getTeam,
+  isOpen,
 }: {
   match: Match;
   squadName?: string;
   getTeam: GetTeam;
+  // on its own page
+  isOpen?: boolean;
 }) => {
+  const router = useRouter();
+  const { uid } = useLocalSearchParams<{ uid: string }>();
+  // a friendly match has no sheet
+  const canOpen = !isOpen && !match.isEvent;
   const isLive = isLiveMatch(match);
   const score = getDisplayScore(match);
   // simulated from the history, only once both teams are known
@@ -43,7 +51,18 @@ export const MatchCard = ({
   ].filter(Boolean);
 
   return (
-    <View style={[styles.card, useTheme().card]}>
+    <Pressable
+      disabled={!canOpen}
+      accessibilityRole={canOpen ? "button" : undefined}
+      accessibilityHint={canOpen ? "Ouvre la feuille de match" : undefined}
+      style={[styles.card, useTheme().card]}
+      onPress={() =>
+        router.push({
+          pathname: "/[uid]/match/[matchId]",
+          params: { uid, matchId: match.id },
+        })
+      }
+    >
       <View style={styles.row}>
         <Text style={styles.header}>
           <Text style={styles.time}>{dayjs(match.time).format("LT")}</Text>
@@ -51,6 +70,11 @@ export const MatchCard = ({
         </Text>
         {isLive && <Text style={styles.live}>En direct</Text>}
         {estimate && <Text style={styles.estimate}>Résultat simulé</Text>}
+        {canOpen && (
+          <Text importantForAccessibility="no" style={styles.arrow}>
+            ›
+          </Text>
+        )}
       </View>
       {[true, false].map((isA) => {
         const penalty = isA ? match.penaltyA : match.penaltyB;
@@ -72,7 +96,7 @@ export const MatchCard = ({
           </View>
         );
       })}
-    </View>
+    </Pressable>
   );
 };
 
@@ -200,6 +224,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
+  arrow: { color: "#4b5563", fontSize: 22, lineHeight: 24 },
   forfeit: { color: "#b91c1c", fontWeight: "bold" },
   penalty: { color: "#92400e", fontWeight: "bold" },
   estimate: { color: "#4b5563", fontStyle: "italic" },
