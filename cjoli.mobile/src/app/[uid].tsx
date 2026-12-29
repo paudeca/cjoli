@@ -14,6 +14,7 @@ import {
 } from "../ranking";
 import RankingPage, { type RankingViewProps } from "../RankingPage";
 import RankTable from "../RankTable";
+import ShareButton from "../ShareButton";
 import Tabs from "../Tabs";
 import TeamLink from "../TeamLink";
 import TeamName from "../TeamName";
@@ -111,7 +112,7 @@ const TourneyView = ({
     () => createGetTeamById(ranking, myTeamId),
     [ranking, myTeamId],
   );
-  const { phases } = ranking.tourney;
+  const { phases, name, uid } = ranking.tourney;
   const phase = phases.find((p) => p.id == phaseId) ?? phases[0];
 
   if (!phase) {
@@ -124,6 +125,7 @@ const TourneyView = ({
 
   return (
     <>
+      <ShareButton text={name} path={uid} />
       {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
       <FinalRanking
         ranking={ranking}

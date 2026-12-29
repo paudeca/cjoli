@@ -2,10 +2,12 @@ import dayjs from "dayjs";
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Ranking } from "../../../../../cjoli.client/src/models";
+import { getShareText } from "../../../matches";
 import { MatchCard } from "../../../MatchList";
 import { EVENT_ICONS, getEventDetails, getEventTitle } from "../../../matchSheet";
 import type { GetTeam } from "../../../ranking";
 import RankingPage from "../../../RankingPage";
+import ShareButton from "../../../ShareButton";
 import { useTheme } from "../../../ThemeContext";
 
 interface MatchSheetProps {
@@ -19,6 +21,10 @@ const MatchSheet = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) =
   const events = match.matchEvents ?? [];
   return (
     <>
+      <ShareButton
+        text={`${getShareText(match, getTeam)}\n${tourney.name}`}
+        path={`${tourney.uid}/match/${match.id}`}
+      />
       <Text
         accessibilityRole="header"
         style={[styles.title, { color: onPrimary }]}

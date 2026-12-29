@@ -136,6 +136,19 @@ export const getDisplayScore = (match: Match): IMatch => {
   return { ...match, scoreA: countGoals("A"), scoreB: countGoals("B") };
 };
 
+// "Reims 2 - 4 Lions", or the time of a match not started
+export const getShareText = (match: Match, getTeam: GetTeam) => {
+  const teamA = getTeam(match.positionIdA).name;
+  const teamB = getTeam(match.positionIdB).name;
+  if (!match.done && !isLiveMatch(match)) {
+    const time = dayjs(match.time).format("DD/MM à HH:mm");
+    return `${teamA} - ${teamB}, le ${time}`;
+  }
+  const { scoreA, scoreB } = getDisplayScore(match);
+  const score = `${teamA} ${scoreA} - ${scoreB} ${teamB}`;
+  return match.done ? score : `En cours : ${score}`;
+};
+
 export const getEventLabel = ({ eventType, name }: EventPhase) => {
   if (eventType == "Resurfacing") return "🚛 Surfaçage";
   return name || (eventType == "Lunch" ? "Repas" : "");

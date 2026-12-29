@@ -8,6 +8,7 @@ import {
   getEventLabel,
   getLastMatch,
   getPodium,
+  getShareText,
   getTeamDays,
   getTeamMatches,
   getUpcomingMatches,
@@ -77,6 +78,27 @@ test("counts the goals of a live match only", () => {
   assert.equal(isLiveMatch(done), false);
   assert.equal(getDisplayScore(done).scoreA, 5);
   assert.equal(isLiveMatch({ done: false, matchEvents: [] }), false);
+});
+
+test("shares the score, or the time before the match", () => {
+  const match = {
+    time: "2026-05-10T09:05:00",
+    positionIdA: 1,
+    positionIdB: 2,
+    scoreA: 0,
+    scoreB: 0,
+  };
+  const share = (values) =>
+    getShareText({ ...match, ...values }, (id) => ({
+      name: id == 1 ? "Reims" : "Lions",
+      logos: [],
+    }));
+  assert.equal(share({}), "Reims - Lions, le 10/05 à 09:05");
+  assert.equal(
+    share({ matchEvents: [{ type: "Goal", team: "B" }] }),
+    "En cours : Reims 0 - 1 Lions",
+  );
+  assert.equal(share({ done: true, scoreA: 2 }), "Reims 2 - 0 Lions");
 });
 
 test("labels the events and reads the podium", () => {
