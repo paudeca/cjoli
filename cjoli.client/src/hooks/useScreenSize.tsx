@@ -2,6 +2,8 @@ import { useSyncExternalStore } from "react";
 
 export const MOBILE_WIDTH = 768;
 
+export const isAndroid = () => /android/i.test(navigator.userAgent);
+
 const subscribe = (callback: () => void) => {
   window.addEventListener("resize", callback);
   return () => window.removeEventListener("resize", callback);

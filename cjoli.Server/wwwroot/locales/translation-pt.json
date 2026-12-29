@@ -16,7 +16,18 @@
     "favoriteSaved": "Equipe favorita salva",
     "favoriteRemoved": "Equipe favorita removida"
   },
+  "app": {
+    "title": "CJoli no Android",
+    "description": "Siga a sua equipa: resultados, classificações, fotos e uma notificação no início e no fim dos jogos.",
+    "download": "Descarregar a aplicação",
+    "step1": "Abra o ficheiro descarregado.",
+    "step2": "O Android pede a sua autorização, porque a aplicação não vem da Play Store: autorize o seu navegador a instalá-la.",
+    "step3": "Abra o CJoli e toque na estrela da sua equipa.",
+    "note": "Para atualizar a aplicação, descarregue-a novamente aqui.",
+    "androidOnly": "A aplicação é para telemóveis Android: abra esta página no seu telemóvel. No iPhone, use este site."
+  },
   "menu": {
+    "app": "Aplicação",
     "chat": "Chat",
     "home": "Início",
     "ranking": "Classificação",

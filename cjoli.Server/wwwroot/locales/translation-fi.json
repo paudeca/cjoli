@@ -16,7 +16,18 @@
     "favoriteSaved": "Suosikkijoukkue tallennettu",
     "favoriteRemoved": "Suosikkijoukkue poistettu"
   },
+  "app": {
+    "title": "CJoli Androidille",
+    "description": "Seuraa joukkuettasi: tulokset, sarjataulukot, kuvat ja ilmoitus otteluiden alkaessa ja päättyessä.",
+    "download": "Lataa sovellus",
+    "step1": "Avaa ladattu tiedosto.",
+    "step2": "Android pyytää lupaasi, koska sovellus ei tule Play Kaupasta: salli selaimesi asentaa se.",
+    "step3": "Avaa CJoli ja kosketa joukkueesi tähteä.",
+    "note": "Päivitä sovellus lataamalla se täältä uudelleen.",
+    "androidOnly": "Sovellus on Android-puhelimille: avaa tämä sivu puhelimellasi. Käytä iPhonessa tätä verkkosivustoa."
+  },
   "menu": {
+    "app": "Sovellus",
     "chat": "Chat",
     "home": "Etusivu",
     "ranking": "Sarjataulukko",

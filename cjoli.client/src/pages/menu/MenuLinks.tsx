@@ -1,5 +1,6 @@
 import { Dropdown } from "@heroui/react";
 import {
+  Android2,
   DoorOpen,
   FilePerson,
   PencilSquare,
@@ -12,6 +13,7 @@ import dayjs from "dayjs";
 import * as cjoliService from "../../services/cjoliService";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useModals } from "../../hooks/useModal";
+import { isAndroid } from "../../hooks/useScreenSize";
 import useUid from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
 import { useMenu } from "./useMenu";
@@ -106,6 +108,17 @@ const MenuLinks = ({ onNavigate }: { onNavigate?: () => void }) => {
           {item.label}
         </Link>
       ))}
+      {isAndroid() && (
+        // the header of the large screens has no room left
+        <Link
+          to="/app"
+          onClick={onNavigate}
+          className={`${linkClass} lg:hidden`}
+        >
+          <Android2 />
+          <Trans i18nKey="menu.app">App</Trans>
+        </Link>
+      )}
       {!user && (
         <>
           <button

@@ -16,7 +16,18 @@
     "favoriteSaved": "Oblíbený tým uložen",
     "favoriteRemoved": "Oblíbený tým odebrán"
   },
+  "app": {
+    "title": "CJoli pro Android",
+    "description": "Sledujte svůj tým: výsledky, tabulky, fotky a oznámení na začátku a na konci zápasů.",
+    "download": "Stáhnout aplikaci",
+    "step1": "Otevřete stažený soubor.",
+    "step2": "Android vás požádá o povolení, protože aplikace nepochází z Obchodu Play: povolte prohlížeči její instalaci.",
+    "step3": "Otevřete CJoli a klepněte na hvězdičku svého týmu.",
+    "note": "Pro aktualizaci stáhněte aplikaci znovu zde.",
+    "androidOnly": "Aplikace je pro telefony s Androidem: otevřete tuto stránku v telefonu. Na iPhonu použijte tento web."
+  },
   "menu": {
+    "app": "Aplikace",
     "chat": "Chat",
     "home": "Domů",
     "ranking": "Tabulka",

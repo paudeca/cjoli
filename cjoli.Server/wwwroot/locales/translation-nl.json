@@ -16,7 +16,18 @@
     "favoriteSaved": "Favoriet team opgeslagen",
     "favoriteRemoved": "Favoriet team verwijderd"
   },
+  "app": {
+    "title": "CJoli op Android",
+    "description": "Volg je team: uitslagen, standen, foto's en een melding bij het begin en het einde van de wedstrijden.",
+    "download": "App downloaden",
+    "step1": "Open het gedownloade bestand.",
+    "step2": "Android vraagt je toestemming, omdat de app niet uit de Play Store komt: sta je browser toe om hem te installeren.",
+    "step3": "Open CJoli en tik op de ster van je team.",
+    "note": "Download de app hier opnieuw om hem bij te werken.",
+    "androidOnly": "De app is voor Android-telefoons: open deze pagina op je telefoon. Gebruik op iPhone deze website."
+  },
   "menu": {
+    "app": "App",
     "chat": "Chat",
     "home": "Startpagina",
     "ranking": "Stand",
