@@ -4,7 +4,9 @@ using cjoli.Server.Exceptions;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
 using cjoli.Server.Services.Rules;
+using cjoli.Server.Extensions;
 using Microsoft.EntityFrameworkCore.Storage;
+using Moq;
 
 namespace cjoli.Server_Tests.Services
 {
@@ -12,11 +14,14 @@ namespace cjoli.Server_Tests.Services
     public class CJoliServiceTest : AbstractTest, IDisposable
     {
         private readonly CJoliService _service;
+        private readonly Mock<PushService> _push;
         private readonly IDbContextTransaction _transaction;
 
-        public CJoliServiceTest(CJoliService service, CJoliContext context) : base(context)
+        public CJoliServiceTest(CJoliService service, Mock<PushService> push, CJoliContext context) : base(context)
         {
             _service = service;
+            _push = push;
+            _push.Invocations.Clear();
             _transaction = _context.Database.BeginTransaction();
         }
 
@@ -566,6 +571,54 @@ namespace cjoli.Server_Tests.Services
             await Assert.ThrowsAsync<NotFoundException>(() => _service.SaveMatchEvent("other", match.Id, dto, _context, ct));
             await _service.SaveMatch(match.ToDto(), user.Login, tourney.Uid, _context, ct);
             await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveMatchEvent(tourney.Uid, match.Id, dto, _context, ct));
+        }
+
+        [Fact]
+        public async Task Match_NotifiesStartAndEnd()
+        {
+            //Arrange
+            var user = CreateUser();
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            match.Time = DateExtension.FrenchNow;
+            match.Location = "Piste 1";
+            match.PositionA.Team!.TeamDatas.Add(new TeamData() { Team = match.PositionA.Team, Tourney = tourney, Name = "Bleu" });
+            _context.SaveChanges();
+            var ct = new CancellationToken();
+            var sent = () => _push.Invocations.Select(i => $"{i.Arguments[2]} | {i.Arguments[3]}");
+            var save = (MatchEventType type) => _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = type, Team = "A" }, _context, ct);
+            //Act & Assert
+            await save(MatchEventType.Note);
+            Assert.Empty(sent());
+            await save(MatchEventType.Goal);
+            await save(MatchEventType.Goal);
+            Assert.Equal(["team1 Bleu - team2 | Le match commence · Piste 1"], sent());
+            Assert.Equal(new[] { match.PositionA.Team.Id, match.PositionB.Team!.Id }, _push.Invocations[0].Arguments[0]);
+
+            var dto = match.ToDto();
+            (dto.ScoreA, dto.ScoreB) = (2, 1);
+            await _service.SaveMatch(dto, user.Login, tourney.Uid, _context, ct);
+            await _service.SaveMatch(dto, user.Login, tourney.Uid, _context, ct);
+            Assert.Equal("team1 Bleu 2 - 1 team2 | Match terminé", sent().Last());
+            Assert.Equal(2, sent().Count());
+        }
+
+        [Fact]
+        public async Task Match_AnotherDayOrForecast_NotNotified()
+        {
+            //Arrange
+            var player = CreateUser("USER");
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            match.Time = DateExtension.FrenchNow.AddDays(1);
+            _context.SaveChanges();
+            var ct = new CancellationToken();
+            //Act
+            await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = MatchEventType.Start }, _context, ct);
+            match.Time = DateExtension.FrenchNow;
+            await _service.SaveMatch(match.ToDto(), player.Login, tourney.Uid, _context, ct);
+            //Assert
+            Assert.Empty(_push.Invocations);
         }
 
         [Fact]

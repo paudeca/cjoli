@@ -15,12 +15,12 @@ export const parseTeamIds = (text: string): number[] => {
 export const getMyTeamId = (ids: number[], tourneyTeamIds: number[]) =>
   ids.find((id) => tourneyTeamIds.includes(id));
 
-// without a team, stops following every team of the tourney
+// replaces the followed teams of the tourney, else the phone is still notified for the old one
 export const chooseTeam = (
   ids: number[],
   tourneyTeamIds: number[],
   teamId?: number,
-) =>
-  teamId
-    ? [teamId, ...ids.filter((id) => id != teamId)]
-    : ids.filter((id) => !tourneyTeamIds.includes(id));
+) => [
+  ...(teamId ? [teamId] : []),
+  ...ids.filter((id) => !tourneyTeamIds.includes(id)),
+];
