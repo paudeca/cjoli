@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import dayjs from "dayjs";
-import { groupTourneys } from "./tourneys.ts";
+import { getCategories, groupTourneys } from "./tourneys.ts";
 
 const tourney = (uid, startTime, endTime) => ({ uid, startTime, endTime });
 
@@ -23,6 +23,14 @@ test("groups the tourneys, the closest first", () => {
       ["coming", ["next", "far"]],
       ["past", ["recent", "old"]],
     ],
+  );
+});
+
+test("lists each category once, the youngest first", () => {
+  const categories = ["U11", "U9", undefined, "U11", ""];
+  assert.deepEqual(
+    getCategories(categories.map((category) => ({ category }))),
+    ["U9", "U11"],
   );
 });
 

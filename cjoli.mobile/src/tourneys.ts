@@ -1,6 +1,12 @@
 import dayjs from "dayjs";
 import type { Tourney } from "../../cjoli.client/src/models";
 
+// U9 before U11
+export const getCategories = (tourneys: Tourney[]) =>
+  [...new Set(tourneys.map((t) => t.category).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, "fr", { numeric: true }),
+  );
+
 // same groups and order as SelectPage on the web
 export const groupTourneys = (tourneys: Tourney[], now = dayjs()) => {
   const sorted = [...tourneys].sort(
