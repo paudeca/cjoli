@@ -129,6 +129,7 @@ resource webApp 'Microsoft.Web/sites@2023-12-01' = {
         { name: 'TwilioAccountSid', value: secretRef(vaultName, 'twilioAccountSid') }
         { name: 'TwilioAuthToken', value: secretRef(vaultName, 'twilioAuthToken') }
         { name: 'FirebaseApiKey', value: secretRef(vaultName, 'firebaseApiKey') }
+        { name: 'FirebasePushKey', value: secretRef(vaultName, 'firebasePushKey') }
         { name: 'FirebaseProject', value: firebaseProject }
       ]
     }
