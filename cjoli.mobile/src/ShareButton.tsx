@@ -1,7 +1,6 @@
 import { Stack } from "expo-router";
 import { Pressable, Share, StyleSheet, Text } from "react-native";
-
-const SITE = "https://cjoli-hockey.com";
+import { SITE } from "./api";
 
 interface ShareButtonProps {
   text: string;
