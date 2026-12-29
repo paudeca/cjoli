@@ -9,11 +9,13 @@ namespace cjoli.Server.Services
     {
         private readonly IMemoryCache _memoryCache;
         private readonly StorageService _storageService;
+        private readonly PushService _pushService;
 
-        public SettingService(IMemoryCache memoryCache, StorageService storageService)
+        public SettingService(IMemoryCache memoryCache, StorageService storageService, PushService pushService)
         {
             _memoryCache = memoryCache;
             _storageService = storageService;
+            _pushService = pushService;
         }
 
         private M Import<M, D>(D dto, CJoliContext context, Func<M?> select, Func<M> create, Action<M> update, List<Action<M>>? children = null)
@@ -317,8 +319,15 @@ namespace cjoli.Server.Services
         public void UpdateMessage(MessageDto dto, string uid, CJoliContext context)
         {
             Message message = context.Messages.Single(m => m.Id == dto.Id && m.Tourney.Uid == uid);
+            bool isNewPhoto = dto.IsPublished && !message.IsPublished && message.MessageType == "image";
             message.IsPublished = dto.IsPublished;
             context.SaveChanges();
+            if (isNewPhoto)
+            {
+                var tourney = context.Tourneys.Where(t => t.Uid == uid).Select(t => new { t.Name, TeamIds = t.Teams.Select(team => team.Id).ToList() }).Single();
+                // not awaited: the admin does not wait for Firebase
+                _ = _pushService.Send(tourney.TeamIds, $"photo-{uid}", "Nouvelle photo", tourney.Name, $"{uid}/gallery", CancellationToken.None, PushService.PHOTOS);
+            }
         }
 
         public Tourney ReplaceTeam(string uid, int teamId, int newTeamId, CJoliContext context)

@@ -4,6 +4,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Phase } from "../../../cjoli.client/src/models";
 import Bracket from "../Bracket";
 import FavoriteButton from "../FavoriteButton";
+import GalleryLink from "../GalleryLink";
 import MatchList from "../MatchList";
 import NextMatch from "../NextMatch";
 import {
@@ -127,6 +128,7 @@ const TourneyView = ({
     <>
       <ShareButton text={name} path={uid} />
       {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
+      <GalleryLink uid={uid} />
       <FinalRanking
         ranking={ranking}
         getTeam={getTeam}

@@ -594,6 +594,7 @@ namespace cjoli.Server_Tests.Services
             await save(MatchEventType.Goal);
             Assert.Equal(["team1 Bleu - team2 | Le match commence · Piste 1"], sent());
             Assert.Equal(new[] { match.PositionA.Team.Id, match.PositionB.Team!.Id }, _push.Invocations[0].Arguments[0]);
+            Assert.EndsWith($"/match/{match.Id}", (string)_push.Invocations[0].Arguments[4]);
 
             var dto = match.ToDto();
             (dto.ScoreA, dto.ScoreB) = (2, 1);
