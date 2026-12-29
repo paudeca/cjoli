@@ -1,5 +1,6 @@
 {
   "title": "CJoli - Torneo de Hockey sobre Hielo",
+  "shortTitle": "Hockey sobre hielo",
   "lang": {
     "en": "Inglés",
     "fr": "Francés",
@@ -53,7 +54,7 @@
   "home": {
     "tourneyNotConfigured": "Torneo no configurado",
     "noImage": "No hay fotos del torneo",
-    "selectTeam": "Seleccione un equipo para filtrar"
+    "selectTeam": "Ver los torneos de un equipo"
   },
   "gallery": {
     "sendPhoto": "Envíe sus fotos",
@@ -254,8 +255,11 @@
   "select": {
     "live": "En vivo",
     "coming": "Próximamente",
-    "past": "Finalizados",
-    "addTourney": "Añadir torneo"
+    "addTourney": "Añadir torneo",
+    "all": "Todos",
+    "season": "Temporada {{season}}",
+    "noSeason": "Otros torneos",
+    "none": "Ningún torneo"
   },
   "proposal": {
     "toDo": "Resultados por introducir",

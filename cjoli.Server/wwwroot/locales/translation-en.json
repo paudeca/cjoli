@@ -1,5 +1,6 @@
 {
   "title": "CJoli - Ice Hockey Tournament",
+  "shortTitle": "Ice Hockey",
   "lang": {
     "en": "English",
     "fr": "French",
@@ -53,7 +54,7 @@
   "home": {
     "tourneyNotConfigured": "Tourney not configured",
     "noImage": "No photos for the tourney",
-    "selectTeam": "Select your team to filter"
+    "selectTeam": "See the tourneys of a team"
   },
   "gallery": {
     "sendPhoto": "Send your photos",
@@ -253,9 +254,12 @@
   },
   "select": {
     "live": "Live",
-    "coming": "Coming...",
-    "past": "Past",
-    "addTourney": "Add a Tourney"
+    "coming": "Coming",
+    "addTourney": "Add a Tourney",
+    "all": "All",
+    "season": "Season {{season}}",
+    "noSeason": "Other tourneys",
+    "none": "No tourney"
   },
   "proposal": {
     "toDo": "Scores to fill in",

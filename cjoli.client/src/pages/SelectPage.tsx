@@ -2,12 +2,13 @@ import { Button } from "@heroui/react";
 import CJoliCard, { CJoliTitle } from "../components/CJoliCard";
 import CJoliSection from "../components/CJoliSection";
 import { useCJoli } from "../hooks/useCJoli";
-import dayjs from "dayjs";
-import { Clock, ClockHistory, PlusLg } from "react-bootstrap-icons";
+import { PlusLg } from "react-bootstrap-icons";
 import { Tourney } from "../models";
-import React, { useEffect, useMemo } from "react";
+import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import TourneyCard from "./select/TourneyCard";
+import CJoliTabs from "../components/CJoliTabs";
+import { TourneyCard, TourneyLine } from "./select/TourneyLink";
+import { getCategories, groupTourneys } from "./select/tourneys";
 import { useUser } from "../hooks/useUser";
 import AddItemModal from "../modals/AddItemModal";
 import { useModal } from "../hooks/useModal";
@@ -20,6 +21,7 @@ const SelectPage = () => {
   const { tourneys, loadTeams } = useCJoli("welcome");
   const { t } = useTranslation();
   const { isRootAdmin } = useUser();
+  const [selected, setSelected] = useState("");
   const { sendMessage } = useServer();
   const { setShow: showAddTourney } = useModal("addTourney");
   const { getTourneys, saveTourney } = useApi();
@@ -43,67 +45,63 @@ const SelectPage = () => {
     sendMessage({ type: "selectTourney", uid: "default" });
   }, [sendMessage]);
 
-  const now = dayjs();
-
-  const groups = useMemo(() => {
-    const init: {
-      type: "live" | "coming" | "past";
-      title: string;
-      icon: React.ReactNode;
-      tourneys: Tourney[];
-    }[] = [
-      {
-        type: "live",
-        title: t("select.live", "Live"),
-        icon: <span className="size-3 animate-pulse rounded-full bg-red-600" />,
-        tourneys: [],
-      },
-      {
-        type: "coming",
-        title: t("select.coming", "Coming..."),
-        icon: <Clock size="1rem" />,
-        tourneys: [],
-      },
-      {
-        type: "past",
-        title: t("select.past", "Past"),
-        icon: <ClockHistory size="1rem" />,
-        tourneys: [],
-      },
-    ];
-    return (tourneys ?? []).reduce((acc, t) => {
-      const index =
-        now > dayjs(t.endTime) ? 2 : now < dayjs(t.startTime) ? 1 : 0;
-      acc[index].tourneys = [...acc[index].tourneys, t];
-      return acc;
-    }, init);
-  }, [t, now, tourneys]);
-
-  //invert order tourney in future
-  groups[1].tourneys.sort((a, b) => (a.startTime < b.startTime ? -1 : 1));
+  const categories = getCategories(tourneys ?? []);
+  // all, also when the category is no longer in the list
+  const category = categories.includes(selected) ? selected : "";
+  const { live, coming, seasons } = groupTourneys(
+    (tourneys ?? []).filter((t) => !category || t.category == category),
+  );
 
   return (
     <CJoliSection>
+      {categories.length > 1 && (
+        <CJoliTabs
+          tabs={[
+            { id: "", label: t("select.all", "All") },
+            ...categories.map((c) => ({ id: c, label: c })),
+          ]}
+          active={category}
+          onSelect={setSelected}
+        />
+      )}
       <CJoliCard className="flex flex-col gap-6 p-3 md:p-4">
-        {groups
-          .filter((group) => group.tourneys.length > 0)
-          .map((group) => (
-            <div key={group.type}>
-              <CJoliTitle className="mb-3">
-                {group.icon}
-                {group.title}
-              </CJoliTitle>
-              <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
-                {group.tourneys.map((tourney) => (
-                  <TourneyCard
-                    key={tourney.id}
-                    tourney={tourney}
-                    isLive={group.type != "live"}
-                  />
-                ))}
-              </div>
+        {live.length > 0 && (
+          <div className="grid gap-3 md:grid-cols-2">
+            {live.map((tourney) => (
+              <TourneyCard key={tourney.id} tourney={tourney} isLive />
+            ))}
+          </div>
+        )}
+        {coming.length > 0 && (
+          <div>
+            <CJoliTitle className="mb-3">
+              {t("select.coming", "Coming")}
+            </CJoliTitle>
+            <div className="grid gap-3 md:grid-cols-2">
+              {coming.map((tourney) => (
+                <TourneyCard key={tourney.id} tourney={tourney} />
+              ))}
             </div>
-          ))}
+          </div>
+        )}
+        {seasons.map(({ season, tourneys }) => (
+          <div key={season}>
+            <CJoliTitle>
+              {season
+                ? t("select.season", {
+                    season,
+                    defaultValue: "Season {{season}}",
+                  })
+                : t("select.noSeason", "Other tourneys")}
+            </CJoliTitle>
+            <div className="divide-y divide-separator">
+              {tourneys.map((tourney) => (
+                <TourneyLine key={tourney.id} tourney={tourney} />
+              ))}
+            </div>
+          </div>
+        ))}
+        {tourneys?.length == 0 && t("select.none", "No tourney")}
         {isRootAdmin && (
           <Button onPress={() => showAddTourney(true)}>
             <PlusLg />

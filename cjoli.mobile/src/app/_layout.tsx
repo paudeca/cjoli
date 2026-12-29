@@ -10,7 +10,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { AppState } from "react-native";
+import { AppState, Image, Text, View } from "react-native";
 import { listenTaps } from "../push";
 import { followMyTeams } from "../useMyTeam";
 
@@ -40,6 +40,21 @@ const TOURNEY_PAGES = [
   "[uid]/gallery",
 ];
 
+const HomeTitle = () => (
+  <View style={{ alignItems: "center", flexDirection: "row", gap: 10 }}>
+    <Image
+      source={require("../../assets/icon.png")}
+      style={{ borderRadius: 8, height: 36, width: 36 }}
+    />
+    <Text
+      accessibilityRole="header"
+      style={{ color: "white", fontSize: 20, fontWeight: "bold" }}
+    >
+      CJoli
+    </Text>
+  </View>
+);
+
 const RootLayout = () => {
   // once the navigation is ready. navigate: a page already open is not opened twice
   useEffect(() => {
@@ -57,7 +72,10 @@ const RootLayout = () => {
           contentStyle: { backgroundColor: "#202644" },
         }}
       >
-        <Stack.Screen name="index" options={{ title: "CJoli" }} />
+        <Stack.Screen
+          name="index"
+          options={{ title: "CJoli", headerTitle: HomeTitle }}
+        />
         <Stack.Screen name="[uid]" options={{ title: "" }} />
         {TOURNEY_PAGES.map((name) => (
           <Stack.Screen

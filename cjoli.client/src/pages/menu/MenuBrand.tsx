@@ -35,7 +35,9 @@ const MenuBrand = () => {
       <span className="truncate font-semibold">
         {tourneyLabel || (
           <>
-            <span className="md:hidden">Ice Hockey</span>
+            <span className="md:hidden">
+              {t("shortTitle", "Ice Hockey")}
+            </span>
             <span className="hidden md:inline">
               {t("title", "CJoli - Ice Hockey Tournament")}
             </span>

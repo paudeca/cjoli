@@ -1,5 +1,6 @@
 {
   "title": "CJoli - IJshockeytoernooi",
+  "shortTitle": "IJshockey",
   "lang": {
     "en": "Engels",
     "fr": "Frans",
@@ -53,7 +54,7 @@
   "home": {
     "tourneyNotConfigured": "Toernooi niet geconfigureerd",
     "noImage": "Geen foto’s voor dit toernooi",
-    "selectTeam": "Selecteer een team om te filteren"
+    "selectTeam": "Bekijk de toernooien van een team"
   },
   "gallery": {
     "sendPhoto": "Stuur je foto’s",
@@ -254,8 +255,11 @@
   "select": {
     "live": "Live",
     "coming": "Binnenkort",
-    "past": "Afgelopen",
-    "addTourney": "Toernooi toevoegen"
+    "addTourney": "Toernooi toevoegen",
+    "all": "Alle",
+    "season": "Seizoen {{season}}",
+    "noSeason": "Andere toernooien",
+    "none": "Geen toernooi"
   },
   "proposal": {
     "toDo": "In te vullen scores",
