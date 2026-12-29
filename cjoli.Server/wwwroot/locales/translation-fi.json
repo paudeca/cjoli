@@ -28,11 +28,8 @@
   },
   "menu": {
     "app": "Sovellus",
-    "chat": "Chat",
     "home": "Etusivu",
-    "ranking": "Sarjataulukko",
     "login": "Kirjaudu",
-    "register": "Rekisteröidy",
     "update": "Päivitä",
     "logout": "Kirjaudu ulos",
     "refresh": "Päivitä",
@@ -43,7 +40,15 @@
     "setting": "Asetukset",
     "admin": "Hallinta",
     "gallery": "Kuvat",
-    "cast": "Diaesitys"
+    "cast": "Diaesitys",
+    "tourney": "Turnaus",
+    "myTeam": "Joukkueeni",
+    "assistant": "Avustaja",
+    "forecasts": "Ennusteet",
+    "groupTourney": "Turnaus",
+    "allTourneys": "Kaikki turnaukset",
+    "account": "Oma tili",
+    "online": "{{count}} paikalla"
   },
   "home": {
     "tourneyNotConfigured": "Turnausta ei ole määritetty",
@@ -75,7 +80,6 @@
     "close": "Sulje",
     "save": "Tallenna",
     "send": "Lähetä",
-    "botAI": "Keskustele BotAI:n kanssa",
     "back": "Takaisin",
     "edit": "Muokkaa",
     "yes": "Kyllä",
@@ -116,7 +120,10 @@
     "success": {
       "register": "Tili luotu",
       "update": "Tili päivitetty"
-    }
+    },
+    "purpose": "Tilillä voit tehdä ennusteita ja säilyttää suosikkijoukkueesi kaikilla laitteillasi.",
+    "create": "Luo tili",
+    "hasAccount": "Minulla on jo tili"
   },
   "team": {
     "win_one": "{{count}} voitto",
@@ -179,7 +186,8 @@
     },
     "error": {
       "update": "Joukkueen päivitys epäonnistui"
-    }
+    },
+    "choose": "Valitse joukkueesi"
   },
   "ranking": {
     "allStats": "Näytä kaikki tilastot",
@@ -219,7 +227,6 @@
   "rank": {
     "final": "Finaali",
     "shootout": "Voittaja voittolaukauskilpailussa",
-    "title": "Sarjataulukko",
     "ranking": "Sarjataulukko",
     "team": "Joukkue",
     "total": "Pisteet",
@@ -237,12 +244,12 @@
     "second": "2.",
     "third": "3.",
     "rankth": "{{rank}}.",
-    "users": "Käyttäjät",
     "score": "Tulos",
     "perfect": "Täydellinen",
     "winner": "Voittaja",
     "diff": "Erotus",
-    "goal": "Maali"
+    "goal": "Maali",
+    "finalRanking": "Lopputulokset"
   },
   "select": {
     "live": "Käynnissä",
@@ -313,5 +320,24 @@
     "finalScore": "Lopputulos",
     "forecastScore": "Ennustettu tulos",
     "point": "Pisteet"
+  },
+  "assistant": {
+    "ask": "Kysy kysymyksesi",
+    "notice": "Vastaukset ovat automaattisia ja voivat sisältää virheitä",
+    "waiting": "Avustaja kirjoittaa…",
+    "closed": "Avustaja on pysähtynyt: lataa sivu uudelleen",
+    "question1": "Kuka on ensimmäinen?",
+    "question2": "Mikä on seuraava ottelu?",
+    "question3": "Mitkä ovat viimeisimmät tulokset?"
+  },
+  "forecast": {
+    "player": "Pelaaja",
+    "robot": "Robotti",
+    "none": "Kukaan ei ole tehnyt ennusteita tässä turnauksessa",
+    "rules": "Pisteet ottelua kohti",
+    "exact": "Tarkka tulos",
+    "result": "Muuten oikea voittaja tai tasapeli",
+    "diff": "Oikealla maalierolla, paitsi tasapelissä",
+    "goals": "Kummankin joukkueen oikea maalimäärä"
   }
 }

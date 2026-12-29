@@ -97,7 +97,13 @@ const RankTableTourney = () => {
     };
   });
 
-  return <RankTable<RankPlace> columns={columns} datas={datas} />;
+  return (
+    <RankTable<RankPlace>
+      title={t("rank.finalRanking", "Final ranking")}
+      columns={columns}
+      datas={datas}
+    />
+  );
 };
 
 export default RankTableTourney;

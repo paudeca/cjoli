@@ -36,7 +36,7 @@ const useColumnsTourney = () => {
       return (
         <span className="flex items-center gap-2">
           <Robot className="mx-1" size={20} />
-          Bot
+          {t("forecast.robot", "The robot")}
         </span>
       );
     }
@@ -61,7 +61,7 @@ const useColumnsTourney = () => {
     },
     {
       id: "user",
-      label: t("rank.users", "Users"),
+      label: t("forecast.player", "Player"),
       value: (score: BetScore) => getUserLabel(score.userId),
       width: "30%",
     },
@@ -79,8 +79,15 @@ const useColumnsTourney = () => {
 
 const RankTableUser = () => {
   const { columns, datas } = useColumnsTourney();
+  const { t } = useTranslation();
 
-  return <RankTable<BetScore> columns={columns} datas={datas} />;
+  return (
+    <RankTable<BetScore>
+      title={t("menu.forecasts", "Forecasts")}
+      columns={columns}
+      datas={datas}
+    />
+  );
 };
 
 export default RankTableUser;

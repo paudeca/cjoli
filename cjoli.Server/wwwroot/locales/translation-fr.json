@@ -28,11 +28,8 @@
   },
   "menu": {
     "app": "Application",
-    "chat": "Chat",
     "home": "Accueil",
-    "ranking": "Classement",
-    "login": "Connexion",
-    "register": "Inscription",
+    "login": "Se connecter",
     "update": "Mise à jour",
     "logout": "Déconnexion",
     "refresh": "Actualiser",
@@ -43,7 +40,15 @@
     "setting": "Paramètres",
     "admin": "Administration",
     "gallery": "Photos",
-    "cast": "Diaporama"
+    "cast": "Diaporama",
+    "tourney": "Tournoi",
+    "myTeam": "Mon équipe",
+    "assistant": "Assistant",
+    "forecasts": "Pronostics",
+    "groupTourney": "Le tournoi",
+    "allTourneys": "Tous les tournois",
+    "account": "Mon compte",
+    "online": "{{count}} en ligne"
   },
   "home": {
     "tourneyNotConfigured": "Tournoi non configuré",
@@ -75,7 +80,6 @@
     "close": "Fermer",
     "save": "Sauvegarder",
     "send": "Envoyer",
-    "botAI": "Discuter avec BotAI",
     "back": "Retour",
     "edit": "Modifier",
     "yes": "Oui",
@@ -116,7 +120,10 @@
     "success": {
       "register": "Compte créé",
       "update": "Compte mis à jour"
-    }
+    },
+    "purpose": "Un compte sert à faire des pronostics et à garder son équipe favorite sur tous ses appareils.",
+    "create": "Créer un compte",
+    "hasAccount": "J'ai déjà un compte"
   },
   "team": {
     "win_one": "{{count}} victoire",
@@ -138,7 +145,6 @@
     "allTeams": "Toutes les équipes",
     "season": "Saison",
     "category": "Catégorie",
-
     "tab": {
       "matches": "Matchs",
       "stats": "Statistiques",
@@ -180,7 +186,8 @@
     },
     "error": {
       "update": "Impossible de mettre à jour l'équipe"
-    }
+    },
+    "choose": "Choisissez votre équipe"
   },
   "ranking": {
     "allStats": "Voir toutes les statistiques",
@@ -220,7 +227,6 @@
   "rank": {
     "final": "Finale",
     "shootout": "Vainqueur aux tirs au but",
-    "title": "Classement",
     "ranking": "Classement",
     "team": "Équipe",
     "total": "Points",
@@ -238,13 +244,12 @@
     "second": "2ème",
     "third": "3ème",
     "rankth": "{{rank}}ème",
-    "users": "Utilisateurs",
     "score": "Score",
     "perfect": "Score exacte",
     "winner": "Vainqueur trouvé",
     "diff": "Différence de buts",
-    "goal": "Nombre de buts"
-
+    "goal": "Nombre de buts",
+    "finalRanking": "Classement final"
   },
   "select": {
     "live": "En direct",
@@ -315,5 +320,24 @@
     "finalScore": "Score final",
     "forecastScore": "Score estimé",
     "point": "Points"
+  },
+  "assistant": {
+    "ask": "Pose ta question",
+    "notice": "Les réponses sont automatiques et peuvent contenir des erreurs",
+    "waiting": "L'assistant écrit…",
+    "closed": "L'assistant s'est arrêté : rechargez la page",
+    "question1": "Qui est premier ?",
+    "question2": "Quel est le prochain match ?",
+    "question3": "Quels sont les derniers résultats ?"
+  },
+  "forecast": {
+    "player": "Participant",
+    "robot": "Le robot",
+    "none": "Personne n'a fait de pronostic dans ce tournoi",
+    "rules": "Les points de chaque match",
+    "exact": "Le score exact",
+    "result": "Sinon, le bon résultat",
+    "diff": "Avec le bon écart de buts, sauf match nul",
+    "goals": "Pour chaque équipe, le bon nombre de buts"
   }
 }

@@ -1,6 +1,6 @@
 import { Button, Input, Label, Modal, Spinner, TextArea } from "@heroui/react";
 import { useForm, SubmitHandler, FieldValues, Path } from "react-hook-form";
-import { useEffect, useState } from "react";
+import { ReactNode, useEffect, useState } from "react";
 import { useModal } from "../hooks/useModal";
 import { Trans, useTranslation } from "react-i18next";
 import CreatableSelect from "react-select/creatable";
@@ -36,6 +36,8 @@ interface CJoliModalProps<T extends FieldValues> {
   fields: Field<T>[];
   onSubmit: (data: T) => Promise<boolean>;
   values?: Partial<T>;
+  // under the fields
+  children?: ReactNode;
 }
 
 const CJoliModal = <T extends FieldValues>({
@@ -44,6 +46,7 @@ const CJoliModal = <T extends FieldValues>({
   fields,
   onSubmit,
   values,
+  children,
 }: CJoliModalProps<T>) => {
   const { show, setShow } = useModal(id);
   const { t } = useTranslation();
@@ -204,6 +207,7 @@ const CJoliModal = <T extends FieldValues>({
               )}
             </div>
           ))}
+          {children}
         </Modal.Body>
         <Modal.Footer>
           <Button variant="tertiary" onPress={() => setShow(false)}>

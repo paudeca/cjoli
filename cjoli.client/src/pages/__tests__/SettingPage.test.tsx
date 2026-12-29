@@ -72,7 +72,7 @@ const render = async ({
     `/${UID}/setting`,
   );
 
-  screen.getByText("Tourney");
+  screen.getByText("Tourney", { selector: ":not(a, a *)" });
 
   const open = async ({ btn, testId }: { btn?: string; testId?: string }) => {
     const btns = testId
@@ -202,7 +202,7 @@ describe("SettingPage", () => {
   it("render", async () => {
     mockGetRanking(UID);
     await renderPageWithRoute(UID, <SettingPage />);
-    screen.getByText("Tourney");
+    screen.getByText("Tourney", { selector: ":not(a, a *)" });
   });
 
   it("waiting", async () => {
@@ -214,7 +214,7 @@ describe("SettingPage", () => {
     setDesktop();
     mockGetRanking(UID);
     await renderPageWithRoute(UID, <SettingPage />);
-    screen.getByText("Tourney");
+    screen.getByText("Tourney", { selector: ":not(a, a *)" });
   });
 
   it("save", async () => {

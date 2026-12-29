@@ -19,6 +19,7 @@ import { getCurrentMatch } from "./match/matchSheet";
 import { getPlace } from "./rank/places";
 import { useModal } from "../hooks/useModal";
 import useScreenSize from "../hooks/useScreenSize";
+import { useSimulation } from "../hooks/useSimulation";
 
 const HomePage = () => {
   const { phases, matches, ranking } = useCJoli("home");
@@ -28,6 +29,7 @@ const HomePage = () => {
   const { phaseId } = useParams();
   const [loading, setLoading] = useState(true);
   const { isInFrame } = useScreenSize();
+  const { isOn } = useSimulation();
 
   const { refetch, isFetching } = useQuery(getRanking(uid));
   const { setShow: showLogin } = useModal("login");
@@ -49,14 +51,15 @@ const HomePage = () => {
     const phaseId = getCurrentMatch(matches)?.phaseId;
     phase = phases.find((p) => p.id == phaseId) ?? phases[0];
   }
+  // the simulation also plays the finals
   const hasPlace = ranking?.tourney.ranks?.some(
-    (rank) => getPlace(rank, ranking).positionId,
+    (rank) => isOn || getPlace(rank, ranking).positionId,
   );
   return (
     <Loading ready={!loading}>
       <ScoresToDo />
-      <NextMatch />
       {hasPlace && <RankStack />}
+      <NextMatch />
       {phase && <RankingStackMemo phase={phase} />}
       {phase && <MatchesStackMemo phase={phase} />}
       {!phase && (

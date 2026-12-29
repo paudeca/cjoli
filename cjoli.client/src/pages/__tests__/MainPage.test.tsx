@@ -9,7 +9,6 @@ import {
   mockGetUser,
   renderPage,
   reset,
-  setDesktop,
 } from "../../__tests__/testUtils";
 import MainPage from "../MainPage";
 import { Route, Routes } from "react-router-dom";
@@ -105,8 +104,10 @@ describe("MainPage", async () => {
 
     server.send({ type: "users", value: count });
 
-    const countUser = await screen.getByTestId("countUser");
-    expect(countUser.childNodes[0].textContent).toBe(`${count}`);
+    // received while the menu is closed
+    fireEvent.click(screen.getAllByText("Menu")[0]);
+    const countUser = await screen.findByTestId("countUser");
+    expect(countUser.textContent).toBe(`${count} online`);
 
     server.close();
     check();
@@ -191,15 +192,24 @@ describe("MainPage", async () => {
     check();
   });
 
-  it("chat", async () => {
-    const uid = "123";
-    setDesktop();
-    mockNavigate.mockImplementation((path: string) => {
-      expect(path).toBe(`/${uid}/chat`);
-    });
-    const { check } = await renderMainPage({ uid });
-    fireEvent.click(screen.getByText("Chat with BotAI"));
-    expect(mockNavigate).toHaveBeenCalledTimes(1);
+  it("menu", async () => {
+    const { check } = await renderMainPage({ uid: "123" });
+    // in the header and in the bottom bar
+    const links = screen.getAllByText("Assistant");
+    expect(links.map((l) => l.closest("a")!.getAttribute("href"))).toEqual([
+      "/123/chat",
+      "/123/chat",
+    ]);
+    // no favorite team in this tourney: the choice of the team
+    expect(
+      screen.getAllByText("My team")[0].closest("a")!.getAttribute("href"),
+    ).toBe("/123/team");
+    fireEvent.click(screen.getAllByText("Menu")[0]);
+    await screen.findByText("The tourney");
+    screen.getByText("Cast");
+    screen.getByText("All the tourneys");
+    // nobody made a forecast
+    expect(screen.queryByText("Forecasts")).toBeNull();
     check();
   });
 });

@@ -32,7 +32,6 @@ const BetScoreTotal = () => {
 
   return (
     <span className="whitespace-nowrap">
-      <span className="hidden sm:inline">Score: </span>
       <BetScoreBadge score={score} />
       {getRank()}
     </span>

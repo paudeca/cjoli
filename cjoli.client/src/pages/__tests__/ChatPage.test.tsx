@@ -33,11 +33,8 @@ const renderChatPage = async ({ uid }: { uid: string }) => {
   const { container } = await renderPageWithRoute(uid, <InitChat />);
   await server.connected;
 
-  screen.getByText("BotAI");
+  screen.getByText("Assistant");
   screen.getByText(welcome);
-
-  const close = screen.getByText("Close");
-  fireEvent.click(close);
 
   return { container };
 };
@@ -61,6 +58,17 @@ describe("ChatPage", () => {
     await act(async () => server.send("<img src=x>\nline"));
     screen.getByText(/<img src=x>/);
     expect(container.querySelector("img")).toBeNull();
+  });
+
+  it("asks a suggested question, then waits for the answer", async () => {
+    await renderChatPage({ uid: "123" });
+    fireEvent.click(screen.getByText("Who is first?"));
+    await expect(server).toReceiveMessage("Who is first?");
+    screen.getByText("The assistant is writing…");
+    expect(screen.queryByText("What is the next match?")).toBeNull();
+    await act(async () => server.send("Caen"));
+    screen.getByText("Caen");
+    expect(screen.queryByText("The assistant is writing…")).toBeNull();
   });
 
   it("desktop", async () => {

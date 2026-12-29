@@ -1,25 +1,15 @@
-import { useEffect, useState } from "react";
-import { useServer } from "../../hooks/useServer";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useUser } from "../../hooks/useUser";
 import { useNavigate } from "react-router-dom";
 import useUid from "../../hooks/useUid";
 import { useTranslation } from "react-i18next";
-import { Person } from "react-bootstrap-icons";
 
 const MenuBrand = () => {
-  const { tourney, teams, isCastPage, getTeamLogo } = useCJoli();
+  const { tourney, teams, getTeamLogo } = useCJoli();
   const { userConfig } = useUser();
-  const { register } = useServer();
-  // local state: the count changes often and must only render this component
-  const [countUser, setCountUser] = useState(0);
   const navigate = useNavigate();
   const uid = useUid();
   const { t } = useTranslation();
-
-  useEffect(() => {
-    register("users", ({ value }) => setCountUser(value!));
-  }, [register]);
 
   const team = teams?.find((t) => t.id == userConfig.favoriteTeamId);
   const logo = getTeamLogo(team) ?? "/logo.svg";
@@ -47,20 +37,11 @@ const MenuBrand = () => {
           <>
             <span className="md:hidden">Ice Hockey</span>
             <span className="hidden md:inline">
-              {t("title", "CJoli - Ice Hockey Tournament")} - {__APP_VERSION__}
+              {t("title", "CJoli - Ice Hockey Tournament")}
             </span>
           </>
         )}
       </span>
-      {!isCastPage && (
-        <span
-          className="flex shrink-0 items-center gap-1 rounded-full bg-gray-200 px-2 py-0.5 text-xs text-gray-700"
-          data-testid="countUser"
-        >
-          {countUser}
-          <Person aria-hidden />
-        </span>
-      )}
     </div>
   );
 };
