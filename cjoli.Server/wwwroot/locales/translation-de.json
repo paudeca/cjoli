@@ -1,5 +1,6 @@
 {
   "title": "CJoli - Eishockeyturnier",
+  "shortTitle": "Eishockey",
   "lang": {
     "en": "Englisch",
     "fr": "Französisch",
@@ -53,7 +54,7 @@
   "home": {
     "tourneyNotConfigured": "Turnier nicht konfiguriert",
     "noImage": "Keine Fotos für dieses Turnier",
-    "selectTeam": "Team zum Filtern auswählen"
+    "selectTeam": "Turniere eines Teams ansehen"
   },
   "gallery": {
     "sendPhoto": "Fotos senden",
@@ -254,8 +255,11 @@
   "select": {
     "live": "Live",
     "coming": "Demnächst",
-    "past": "Beendet",
-    "addTourney": "Turnier hinzufügen"
+    "addTourney": "Turnier hinzufügen",
+    "all": "Alle",
+    "season": "Saison {{season}}",
+    "noSeason": "Andere Turniere",
+    "none": "Kein Turnier"
   },
   "proposal": {
     "toDo": "Einzutragende Ergebnisse",

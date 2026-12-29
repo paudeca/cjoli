@@ -1,0 +1,55 @@
+import dayjs from "dayjs";
+import { Tourney } from "../../models";
+
+// U9 before U11
+export const getCategories = (tourneys: Tourney[]) =>
+  [...new Set(tourneys.map((t) => t.category).filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, undefined, { numeric: true }),
+  );
+
+// the category is shown next to the name
+export const getShortName = ({ name, category }: Tourney) =>
+  name
+    .split(/\s+/)
+    .filter((word) => word.toLowerCase() != category?.toLowerCase())
+    .join(" ") || name;
+
+// "sat. 2 – sun. 3 January", one day only once
+export const formatDates = (
+  { startTime, endTime }: Tourney,
+  lang?: string,
+  isShort?: boolean,
+) =>
+  new Intl.DateTimeFormat(lang, {
+    weekday: isShort ? undefined : "short",
+    day: "numeric",
+    month: "long",
+  }).formatRange(
+    dayjs(startTime).toDate(),
+    // some browsers refuse an end typed before the start
+    dayjs(endTime).isBefore(startTime)
+      ? dayjs(startTime).toDate()
+      : dayjs(endTime).toDate(),
+  );
+
+// live, then the closest one, then the past ones by season
+export const groupTourneys = (tourneys: Tourney[], now = dayjs()) => {
+  const sorted = [...tourneys].sort((a, b) =>
+    dayjs(b.startTime).diff(a.startTime),
+  );
+  const isPast = (t: Tourney) => now.isAfter(t.endTime);
+  const isComing = (t: Tourney) => !isPast(t) && now.isBefore(t.startTime);
+  const past = sorted.filter(isPast);
+  // the last ones without a season
+  const seasons = [...new Set(past.map((t) => t.season || ""))].sort((a, b) =>
+    b.localeCompare(a),
+  );
+  return {
+    live: sorted.filter((t) => !isPast(t) && !isComing(t)),
+    coming: sorted.filter(isComing).reverse(),
+    seasons: seasons.map((season) => ({
+      season,
+      tourneys: past.filter((t) => (t.season || "") == season),
+    })),
+  };
+};

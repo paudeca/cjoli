@@ -1,5 +1,6 @@
 {
   "title": "CJoli - Jääkiekkoturnaus",
+  "shortTitle": "Jääkiekko",
   "lang": {
     "en": "Englanti",
     "fr": "Ranska",
@@ -53,7 +54,7 @@
   "home": {
     "tourneyNotConfigured": "Turnausta ei ole määritetty",
     "noImage": "Turnauksesta ei ole kuvia",
-    "selectTeam": "Valitse joukkue suodattaaksesi"
+    "selectTeam": "Näytä joukkueen turnaukset"
   },
   "gallery": {
     "sendPhoto": "Lähetä kuvia",
@@ -254,8 +255,11 @@
   "select": {
     "live": "Käynnissä",
     "coming": "Tulossa",
-    "past": "Päättyneet",
-    "addTourney": "Lisää turnaus"
+    "addTourney": "Lisää turnaus",
+    "all": "Kaikki",
+    "season": "Kausi {{season}}",
+    "noSeason": "Muut turnaukset",
+    "none": "Ei turnauksia"
   },
   "proposal": {
     "toDo": "Syötettävät tulokset",

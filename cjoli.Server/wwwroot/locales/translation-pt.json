@@ -1,5 +1,6 @@
 {
   "title": "CJoli - Torneio de Hóquei no Gelo",
+  "shortTitle": "Hóquei no gelo",
   "lang": {
     "en": "Inglês",
     "fr": "Francês",
@@ -53,7 +54,7 @@
   "home": {
     "tourneyNotConfigured": "Torneio não configurado",
     "noImage": "Sem fotos para o torneio",
-    "selectTeam": "Selecione a equipe para filtrar"
+    "selectTeam": "Ver os torneios de uma equipa"
   },
   "gallery": {
     "sendPhoto": "Envie suas fotos",
@@ -254,8 +255,11 @@
   "select": {
     "live": "Ao vivo",
     "coming": "Em breve",
-    "past": "Encerrados",
-    "addTourney": "Adicionar torneio"
+    "addTourney": "Adicionar torneio",
+    "all": "Todos",
+    "season": "Época {{season}}",
+    "noSeason": "Outros torneios",
+    "none": "Nenhum torneio"
   },
   "proposal": {
     "toDo": "Resultados por introduzir",

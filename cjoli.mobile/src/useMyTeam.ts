@@ -18,9 +18,12 @@ const getIds = () => (ids ??= parseTeamIds(readFile(FILE) ?? ""));
 // at each start: the teams chosen before the notifications, or a failure
 export const followMyTeams = () => followTeams(getIds());
 
+// the teams followed in all the tourneys
+export const useMyTeamIds = () => useSyncExternalStore(subscribe, getIds);
+
 // the team followed in this tourney, kept on the phone
 export const useMyTeam = ({ teams }: Tourney) => {
-  const myIds = useSyncExternalStore(subscribe, getIds);
+  const myIds = useMyTeamIds();
   const tourneyTeamIds = teams.map((team) => team.id);
   const saveMyTeam = (teamId?: number) => {
     const oldIds = getIds();

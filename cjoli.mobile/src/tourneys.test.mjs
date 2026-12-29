@@ -1,27 +1,43 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import dayjs from "dayjs";
-import { getCategories, groupTourneys } from "./tourneys.ts";
+import "dayjs/locale/fr.js";
+import {
+  formatDates,
+  getCategories,
+  getShortName,
+  groupTourneys,
+} from "./tourneys.ts";
 
-const tourney = (uid, startTime, endTime) => ({ uid, startTime, endTime });
+dayjs.locale("fr");
+
+const tourney = (uid, startTime, endTime, season) => ({
+  uid,
+  startTime,
+  endTime,
+  season,
+});
 
 test("groups the tourneys, the closest first", () => {
   const groups = groupTourneys(
     [
-      tourney("old", "2025-01-01T08:00:00", "2025-01-02T18:00:00"),
+      tourney("none", "2024-01-01T08:00:00", "2024-01-02T18:00:00"),
+      tourney("old", "2025-01-01T08:00:00", "2025-01-02T18:00:00", "2024/2025"),
       tourney("far", "2027-01-01T08:00:00", "2027-01-02T18:00:00"),
       tourney("live", "2026-05-09T08:00:00", "2026-05-10T18:00:00"),
-      tourney("recent", "2026-04-01T08:00:00", "2026-04-02T18:00:00"),
+      tourney("recent", "2026-04-01T08:00:00", "2026-04-02T18:00:00", "2025/2026"),
       tourney("next", "2026-06-01T08:00:00", "2026-06-02T18:00:00"),
     ],
     dayjs("2026-05-10T10:00:00"),
   );
   assert.deepEqual(
-    groups.map((g) => [g.type, g.data.map((t) => t.uid)]),
+    groups.map((g) => [g.title, g.data.map((t) => t.uid)]),
     [
-      ["live", ["live"]],
-      ["coming", ["next", "far"]],
-      ["past", ["recent", "old"]],
+      ["", ["live"]],
+      ["À venir", ["next", "far"]],
+      ["Saison 2025/2026", ["recent"]],
+      ["Saison 2024/2025", ["old"]],
+      ["Autres tournois", ["none"]],
     ],
   );
 });
@@ -32,6 +48,23 @@ test("lists each category once, the youngest first", () => {
     getCategories(categories.map((category) => ({ category }))),
     ["U9", "U11"],
   );
+});
+
+test("does not repeat the category in the name", () => {
+  const name = (name, category) => getShortName({ name, category });
+  assert.equal(name("Cholet U11 2026", "U11"), "Cholet 2026");
+  assert.equal(name("U11", "U11"), "U11");
+  assert.equal(name("NordCup 2026", null), "NordCup 2026");
+});
+
+test("shortens the dates", () => {
+  const weekend = tourney("", "2027-01-02T08:00:00", "2027-01-03T15:30:00");
+  assert.equal(formatDates(weekend), "sam. 2 – dim. 3 janvier");
+  assert.equal(formatDates(weekend, true), "2–3 janvier");
+  const day = tourney("", "2025-04-21T08:00:00", "2025-04-21T18:00:00");
+  assert.equal(formatDates(day, true), "21 avril");
+  const months = tourney("", "2026-05-30T08:00:00", "2026-06-01T18:00:00");
+  assert.equal(formatDates(months, true), "30 mai – 1 juin");
 });
 
 test("hides the empty groups", () => {

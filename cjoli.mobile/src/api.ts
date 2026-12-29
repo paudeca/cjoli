@@ -45,6 +45,8 @@ const createQuery = <T>(path: string) => {
 };
 
 export const tourneysQuery = createQuery<Tourney[]>("tourneys");
+export const teamTourneysQuery = (teamId: number) =>
+  createQuery<Tourney[]>(`tourneys/${teamId}`);
 export const rankingQuery = (uid: string) =>
   createQuery<Ranking>(`${encodeURIComponent(uid)}/ranking`);
 

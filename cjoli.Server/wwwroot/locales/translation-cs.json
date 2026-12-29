@@ -1,5 +1,6 @@
 {
   "title": "CJoli - Hokejový turnaj",
+  "shortTitle": "Lední hokej",
   "lang": {
     "en": "Angličtina",
     "fr": "Francouzština",
@@ -53,7 +54,7 @@
   "home": {
     "tourneyNotConfigured": "Turnaj není nastaven",
     "noImage": "K turnaji nejsou žádné fotografie",
-    "selectTeam": "Vyberte tým pro filtrování"
+    "selectTeam": "Zobrazit turnaje týmu"
   },
   "gallery": {
     "sendPhoto": "Pošlete své fotografie",
@@ -257,8 +258,11 @@
   "select": {
     "live": "Živě",
     "coming": "Připravuje se",
-    "past": "Ukončené",
-    "addTourney": "Přidat turnaj"
+    "addTourney": "Přidat turnaj",
+    "all": "Vše",
+    "season": "Sezóna {{season}}",
+    "noSeason": "Ostatní turnaje",
+    "none": "Žádný turnaj"
   },
   "proposal": {
     "toDo": "Skóre k vyplnění",

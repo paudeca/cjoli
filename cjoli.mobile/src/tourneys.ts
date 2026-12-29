@@ -7,6 +7,27 @@ export const getCategories = (tourneys: Tourney[]) =>
     a.localeCompare(b, "fr", { numeric: true }),
   );
 
+// the category is shown next to the name
+export const getShortName = ({ name, category }: Tourney) =>
+  name
+    .split(/\s+/)
+    .filter((word) => word.toLowerCase() != category?.toLowerCase())
+    .join(" ") || name;
+
+// "sam. 2 – dim. 3 janvier", one day only once
+export const formatDates = (
+  { startTime, endTime }: Tourney,
+  isShort?: boolean,
+) => {
+  const [start, end] = [dayjs(startTime), dayjs(endTime)];
+  const day = isShort ? "D" : "ddd D";
+  const last = end.format(`${day} MMMM`);
+  if (start.isSame(end, "day")) return last;
+  return start.isSame(end, "month")
+    ? `${start.format(day)}${isShort ? "–" : " – "}${last}`
+    : `${start.format(`${day} MMMM`)} – ${last}`;
+};
+
 // same groups and order as SelectPage on the web
 export const groupTourneys = (tourneys: Tourney[], now = dayjs()) => {
   const sorted = [...tourneys].sort(
@@ -14,10 +35,16 @@ export const groupTourneys = (tourneys: Tourney[], now = dayjs()) => {
   );
   const isPast = (t: Tourney) => now.isAfter(t.endTime);
   const isComing = (t: Tourney) => !isPast(t) && now.isBefore(t.startTime);
+  const past = sorted.filter(isPast);
+  // the last ones without a season
+  const seasons = [...new Set(past.map((t) => t.season || ""))].sort((a, b) =>
+    b.localeCompare(a),
+  );
   return [
     {
       type: "live",
-      title: "En direct",
+      // written on each card
+      title: "",
       data: sorted.filter((t) => !isPast(t) && !isComing(t)),
     },
     {
@@ -25,6 +52,10 @@ export const groupTourneys = (tourneys: Tourney[], now = dayjs()) => {
       title: "À venir",
       data: sorted.filter(isComing).reverse(),
     },
-    { type: "past", title: "Passés", data: sorted.filter(isPast) },
+    ...seasons.map((season) => ({
+      type: "past",
+      title: season ? `Saison ${season}` : "Autres tournois",
+      data: past.filter((t) => (t.season || "") == season),
+    })),
   ].filter((group) => group.data.length > 0);
 };

@@ -1,5 +1,6 @@
 {
   "title": "CJoli - Tournoi de Hockey sur Glace",
+  "shortTitle": "Hockey sur glace",
   "lang": {
     "en": "Anglais",
     "fr": "Français",
@@ -53,7 +54,7 @@
   "home": {
     "tourneyNotConfigured": "Tournoi non configuré",
     "noImage": "Aucune photo pour le tournoi",
-    "selectTeam": "Sélectionner votre équipe"
+    "selectTeam": "Voir les tournois d'une équipe"
   },
   "gallery": {
     "sendPhoto": "Envoyez-nous vos photos",
@@ -253,9 +254,12 @@
   },
   "select": {
     "live": "En direct",
-    "coming": "À venir...",
-    "past": "Passé",
-    "addTourney": "Ajouter un Tournoi"
+    "coming": "À venir",
+    "addTourney": "Ajouter un Tournoi",
+    "all": "Tous",
+    "season": "Saison {{season}}",
+    "noSeason": "Autres tournois",
+    "none": "Aucun tournoi"
   },
   "proposal": {
     "toDo": "Scores à saisir",
