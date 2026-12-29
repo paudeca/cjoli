@@ -26,6 +26,7 @@ import Tabs from "../Tabs";
 import TeamName from "../TeamName";
 import { getTheme } from "../theme";
 import { ThemeContext, useTheme } from "../ThemeContext";
+import { useLiveRanking } from "../useLiveRanking";
 import { useMyTeam } from "../useMyTeam";
 import { useRefresh } from "../useRefresh";
 
@@ -199,9 +200,11 @@ const TourneyScreen = () => {
   const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
     useQuery({
       ...rankingQuery(uid),
+      // if the live connection is blocked
       refetchInterval: ({ state }) =>
         !!state.data && isMatchDay(state.data.tourney) && 30000,
     });
+  useLiveRanking(uid, refetch);
 
   return (
     <>
