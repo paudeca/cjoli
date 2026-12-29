@@ -40,33 +40,16 @@ namespace cjoli.Server_Tests.Services
         // black, or drawn by getGrey
         private static string CreatePng(int width, int height, Func<int, int, byte>? getGrey = null)
         {
-            // an uncompressed 24 bits BMP is easy to write by hand
-            int stride = (width * 3 + 3) / 4 * 4;
-            using var bmp = new MemoryStream();
-            using var writer = new BinaryWriter(bmp);
-            writer.Write("BM"u8);
-            writer.Write(54 + stride * height);
-            writer.Write(0);
-            writer.Write(54);
-            writer.Write(40);
-            writer.Write(width);
-            writer.Write(height);
-            writer.Write((short)1);
-            writer.Write((short)24);
-            writer.Write(new byte[24]);
-            for (int y = height - 1; y >= 0; y--)
+            var pixels = new byte[width * height * 4];
+            for (int i = 0; i < width * height; i++)
             {
-                for (int x = 0; x < width; x++)
-                {
-                    byte grey = getGrey?.Invoke(x, y) ?? 0;
-                    writer.Write([grey, grey, grey]);
-                }
-                writer.Write(new byte[stride - width * 3]);
+                pixels.AsSpan(i * 4, 3).Fill(getGrey?.Invoke(i % width, i / width) ?? 0);
+                pixels[i * 4 + 3] = 255;
             }
             using var png = new MemoryStream();
             var settings = new ProcessImageSettings();
             settings.TrySetEncoderFormat(ImageMimeTypes.Png);
-            MagicImageProcessor.ProcessImage(bmp.ToArray(), png, settings);
+            MagicImageProcessor.ProcessImage(new LogoService.BgraSource(pixels, width, height), png, settings);
             return "data:image/png;base64," + Convert.ToBase64String(png.ToArray());
         }
 

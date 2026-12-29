@@ -154,7 +154,7 @@ namespace cjoli.Server.Services
             return output.ToArray();
         }
 
-        private sealed class BgraSource(byte[] pixels, int width, int height) : IPixelSource
+        public sealed class BgraSource(byte[] pixels, int width, int height) : IPixelSource
         {
             public Guid Format => PixelFormats.Bgra32bpp;
             public int Width => width;
