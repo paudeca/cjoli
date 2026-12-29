@@ -11,13 +11,15 @@ namespace cjoli.Server.Services
             _blobServiceClient = new(configuation.GetConnectionString("AzureStorage"));
         }
 
-        public async Task<string> SaveBlob(Stream data, string uid, string name, string contentType)
+        public string GetUrl(string uid) => _blobServiceClient.GetBlobContainerClient(uid).Uri.AbsoluteUri + "/";
+
+        public virtual async Task<string> SaveBlob(Stream data, string uid, string name, string contentType, string? cacheControl = null)
         {
             var container = _blobServiceClient.GetBlobContainerClient(uid);
             // public read: the gallery loads the images straight from their blob url
             await container.CreateIfNotExistsAsync(PublicAccessType.Blob);
             var blob = container.GetBlobClient(name);
-            await blob.UploadAsync(data, new BlobUploadOptions { HttpHeaders = new BlobHttpHeaders { ContentType = contentType } });
+            await blob.UploadAsync(data, new BlobUploadOptions { HttpHeaders = new BlobHttpHeaders { ContentType = contentType, CacheControl = cacheControl } });
             return blob.Uri.AbsoluteUri;
         }
 

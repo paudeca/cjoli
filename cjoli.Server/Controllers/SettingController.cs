@@ -18,14 +18,16 @@ namespace cjoli.Server.Controllers
         private readonly UserService _userService;
         private readonly CJoliContext _context;
         private readonly SynchroService _synchroService;
+        private readonly LogoService _logoService;
 
-        public SettingController(CJoliService service, SettingService settingService, UserService userService, SynchroService synchroService, CJoliContext context)
+        public SettingController(CJoliService service, SettingService settingService, UserService userService, SynchroService synchroService, LogoService logoService, CJoliContext context)
         {
             _service = service;
             _settingService = settingService;
             _userService = userService;
             _context = context;
             _synchroService = synchroService;
+            _logoService = logoService;
         }
 
 
@@ -38,12 +40,13 @@ namespace cjoli.Server.Controllers
 
         [HttpPost]
         [Route("Tourney")]
-        public ActionResult<TourneyDto> Update(TourneyDto tourney)
+        public async Task<ActionResult<TourneyDto>> Update(TourneyDto tourney, CancellationToken ct)
         {
             if (!User.CanEditTourney(tourney.Uid))
             {
                 return Forbid();
             }
+            await _logoService.Store(tourney.Teams ?? [], ct);
             return _settingService.Import(tourney, _context).ToDto();
         }
 
