@@ -1453,8 +1453,9 @@ namespace cjoli.Server.Services
                 NameA = m.PositionA.Team!.TeamDatas.Where(d => d.Tourney == m.Squad.Phase.Tourney).Select(d => d.Name).FirstOrDefault(),
                 NameB = m.PositionB.Team!.TeamDatas.Where(d => d.Tourney == m.Squad.Phase.Tourney).Select(d => d.Name).FirstOrDefault(),
             }).SingleAsync();
-            // a sheet filled another day, to prepare or complete the tourney, is not news
-            if (match.TeamA == null || match.TeamB == null || match.Time.Date != DateExtension.FrenchNow.Date)
+            // a sheet filled another day, to prepare or complete the tourney, is not news. PushAnyDay: to try before a tourney
+            bool isToday = match.Time.Date == DateExtension.FrenchNow.Date || _configuration["PushAnyDay"] == "true";
+            if (match.TeamA == null || match.TeamB == null || !isToday)
             {
                 return;
             }
