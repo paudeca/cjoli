@@ -109,9 +109,29 @@ describe("NextMatch", () => {
     expect(await render([match(1, 60, [2, 3])])).toContain("Not known yet");
   });
 
-  it("is hidden without a match to play", async () => {
-    const done = { ...match(1, 60, [MY_TEAM, 2]), done: true };
-    expect(await render([done])).toBeUndefined();
+  it("shows the last match of my team with its score", async () => {
+    const done = (id: number, minutes: number, teams: [number, number]) => ({
+      ...match(id, minutes, teams),
+      done: true,
+      scoreA: 7,
+      scoreB: id,
+    });
+    // no match to play left
+    expect(
+      await render([
+        done(1, -60, [MY_TEAM, 2]),
+        done(4, -120, [3, MY_TEAM]),
+        done(5, -30, [2, 3]),
+      ]),
+    ).toBeUndefined();
+    const text = screen.getByTestId("lastMatch").textContent;
+    expect(text).toContain("rink1");
+    expect(text).toMatch(/7.*1$/);
+  });
+
+  it("has no last match before the first score", async () => {
+    await render([match(1, 60, [MY_TEAM, 2])]);
+    expect(screen.queryByTestId("lastMatch")).toBeNull();
   });
 
   it("follows the star of a visitor without an account", async () => {
@@ -126,9 +146,12 @@ describe("NextMatch", () => {
     screen.getAllByRole("button", { name: /favorite/i, pressed: true });
   });
 
-  it.each([0, 99])("is hidden when the favorite team is %s", async (favorite) => {
-    expect(
-      await render([match(1, 60, [MY_TEAM, 2])], { favorite }),
-    ).toBeUndefined();
-  });
+  it.each([0, 99])(
+    "is hidden when the favorite team is %s",
+    async (favorite) => {
+      expect(
+        await render([match(1, 60, [MY_TEAM, 2])], { favorite }),
+      ).toBeUndefined();
+    },
+  );
 });

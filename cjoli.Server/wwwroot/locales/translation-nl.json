@@ -261,6 +261,7 @@
   "match": {
     "live": "Live",
     "next": "Volgende wedstrijd",
+    "lastTeam": "Laatste wedstrijd van mijn team",
     "nextTeam": "Volgende wedstrijd van mijn team",
     "nextUnknown": "Nog niet bekend",
     "blockShot": {

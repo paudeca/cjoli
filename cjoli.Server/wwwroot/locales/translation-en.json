@@ -261,6 +261,7 @@
   "match": {
     "live": "Live",
     "next": "Next match",
+    "lastTeam": "Last match of my team",
     "nextTeam": "Next match of my team",
     "nextUnknown": "Not known yet",
     "blockShot": {

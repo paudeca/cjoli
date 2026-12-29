@@ -6,6 +6,7 @@ import {
   getDefaultDay,
   getDisplayScore,
   getEventLabel,
+  getLastMatch,
   getPodium,
   getTeamDays,
   getUpcomingMatches,
@@ -137,4 +138,6 @@ test("finds the next match of my team", () => {
   assert.equal(getNextId("2026-05-10T10:30"), 2, "started, not scored yet");
   assert.equal(getNextId("2026-05-10T11:30"), 4, "score never entered");
   assert.equal(getNextId("2026-05-12T09:00"), undefined);
+  assert.equal(getLastMatch(tourney, getTeam).id, 1);
+  assert.equal(getLastMatch({ phases: [] }, getTeam), undefined);
 });

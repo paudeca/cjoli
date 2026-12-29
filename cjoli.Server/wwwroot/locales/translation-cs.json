@@ -261,6 +261,7 @@
   "match": {
     "live": "Živě",
     "next": "Další zápas",
+    "lastTeam": "Poslední zápas mého týmu",
     "nextTeam": "Další zápas mého týmu",
     "nextUnknown": "Zatím není znám",
     "blockShot": {
