@@ -1,11 +1,10 @@
 import { useEffect, useRef, useState } from "react";
-import { Button } from "@heroui/react";
+import { Button, Spinner } from "@heroui/react";
 import { Person, Robot, Send } from "react-bootstrap-icons";
 import { useForm } from "react-hook-form";
 import useWebSocket, { ReadyState } from "react-use-websocket";
 import dayjs from "dayjs";
 import useUid from "../hooks/useUid";
-import { useNavigate } from "react-router-dom";
 import { Trans, useTranslation } from "react-i18next";
 import { useUser } from "../hooks/useUser";
 import CJoliCard from "../components/CJoliCard";
@@ -70,7 +69,6 @@ const ChatPage = () => {
   }, [lastMessage, setMessages]);
   const { register, handleSubmit, resetField } = useForm<Message>();
   const ref = useRef<HTMLDivElement>(null);
-  const navigate = useNavigate();
 
   useEffect(() => {
     if (ref.current) {
@@ -78,11 +76,23 @@ const ChatPage = () => {
     }
   }, [messages]);
 
-  const submit = (message: Message) => {
-    const msg: Message = { ...message, author: "user", time: new Date() };
-    setMessages([...messages, msg]);
+  const isOpen = readyState == ReadyState.OPEN;
+  // it also writes the first message
+  // shortcut: waits for ever if the server has no answer, send an error from it if it happens
+  const isWaiting = isOpen && messages.at(-1)?.author != "bot";
+  const questions = [
+    t("assistant.question1", "Who is first?"),
+    t("assistant.question2", "What is the next match?"),
+    t("assistant.question3", "What are the last results?"),
+  ];
+
+  const send = (message: string) => {
+    setMessages([...messages, { message, author: "user", time: new Date() }]);
+    sendMessage(message);
+  };
+  const submit = ({ message }: Message) => {
     resetField("message");
-    sendMessage(msg.message);
+    send(message);
   };
   return (
     <CJoliSection className="mb-0">
@@ -90,7 +100,9 @@ const ChatPage = () => {
       <CJoliCard className="flex h-[calc(100dvh-13.5rem)] min-h-72 flex-col md:h-[calc(100dvh-9.5rem)]">
         <div className="flex items-center gap-2 border-b border-separator px-4 py-2 font-bold">
           <Robot size={28} />
-          <span>BotAI</span>
+          <span>
+            <Trans i18nKey="menu.assistant">Assistant</Trans>
+          </span>
         </div>
         <div
           ref={ref}
@@ -100,25 +112,58 @@ const ChatPage = () => {
           {messages.map((m, i) => (
             <ChatMessage key={i} message={m} />
           ))}
+          {isWaiting && (
+            <span className="flex items-center gap-2 text-gray-600">
+              <Spinner size="sm" color="current" />
+              <Trans i18nKey="assistant.waiting">
+                The assistant is writing…
+              </Trans>
+            </span>
+          )}
+          {readyState == ReadyState.CLOSED && (
+            <span className="text-danger">
+              <Trans i18nKey="assistant.closed">
+                The assistant has stopped: reload the page
+              </Trans>
+            </span>
+          )}
+          {isOpen &&
+            !isWaiting &&
+            !messages.some((m) => m.author == "user") && (
+              <div className="flex flex-wrap gap-2">
+                {questions.map((question) => (
+                  <Button
+                    key={question}
+                    variant="outline"
+                    onPress={() => send(question)}
+                  >
+                    {question}
+                  </Button>
+                ))}
+              </div>
+            )}
         </div>
         <form
           onSubmit={handleSubmit(submit)}
           className="flex flex-wrap justify-between gap-2 border-t border-separator p-3"
         >
           <input
-            {...register("message")}
-            aria-label={t("menu.chat", "Chat")}
+            {...register("message", { required: true })}
+            aria-label={t("assistant.ask", "Ask your question")}
+            placeholder={t("assistant.ask", "Ask your question")}
             autoComplete="off"
             className="h-11 min-w-0 basis-full rounded-full border border-gray-400 px-4 text-base md:h-10 md:flex-1 md:basis-0"
           />
-          <Button variant="outline" onPress={() => navigate(-1)}>
-            <Trans i18nKey="button.close">Close</Trans>
-          </Button>
-          <Button type="submit" isDisabled={readyState != ReadyState.OPEN}>
+          <Button type="submit" isDisabled={!isOpen}>
             <Trans i18nKey="button.send">Send</Trans>
             <Send />
           </Button>
         </form>
+        <p className="px-3 pb-2 text-center text-xs text-gray-600">
+          <Trans i18nKey="assistant.notice">
+            The answers are automatic and may contain mistakes
+          </Trans>
+        </p>
       </CJoliCard>
     </CJoliSection>
   );

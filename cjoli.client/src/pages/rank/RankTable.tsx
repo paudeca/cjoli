@@ -1,8 +1,8 @@
 import CJoliCard, { CJoliTitle } from "../../components/CJoliCard";
-import { Trans } from "react-i18next";
 import { ReactNode } from "react";
 
 interface RankTableProps<T> {
+  title: string;
   columns: {
     id: string;
     label: string;
@@ -13,12 +13,10 @@ interface RankTableProps<T> {
   datas: T[];
 }
 
-const RankTable = <T,>({ columns, datas }: RankTableProps<T>) => {
+const RankTable = <T,>({ title, columns, datas }: RankTableProps<T>) => {
   return (
     <CJoliCard className="p-3">
-      <CJoliTitle className="mb-2">
-        <Trans i18nKey="rank.title">Ranking</Trans>
-      </CJoliTitle>
+      <CJoliTitle className="mb-2">{title}</CJoliTitle>
       <div className="overflow-x-auto">
         <table className="cj-table">
           <thead>

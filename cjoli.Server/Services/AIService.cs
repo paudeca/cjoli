@@ -22,7 +22,9 @@ namespace cjoli.Server.Services
             { "pt", "portugais" },
             { "es", "espagnol" },
             { "de", "allemand" },
-            { "nl", "hollandais" }
+            { "nl", "hollandais" },
+            { "fi", "finnois" },
+            { "cs", "tchèque" }
         };
 
         public AIService(OpenAIClient openAIClient, IConfiguration configuration)

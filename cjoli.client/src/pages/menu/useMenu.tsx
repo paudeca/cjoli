@@ -1,16 +1,19 @@
 import { ReactNode } from "react";
 import {
-  ChatLeftDots,
+  Bullseye,
   GearWide,
-  House,
   Images,
-  ListOl,
+  Robot,
+  StarFill,
+  Trophy,
   Tv,
 } from "react-bootstrap-icons";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
+import { useCJoli } from "../../hooks/useCJoli";
 import useUid, { usePath } from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
+import { hasForecasts } from "../rank/places";
 
 export interface MenuItem {
   id: string;
@@ -18,26 +21,35 @@ export interface MenuItem {
   icon: ReactNode;
   to: string;
   active: boolean;
-  // shown in the bottom bar on mobile
+  // in the bar: at the bottom on mobile, else in the header
   main?: boolean;
 }
 
 export const useMenu = (): MenuItem[] => {
   const uid = useUid();
   const path = usePath();
-  const { isAdmin } = useUser();
+  const { tourney, ranking } = useCJoli();
+  const { isAdmin, userConfig } = useUser();
   const { pathname } = useLocation();
   const { t } = useTranslation();
 
   if (!uid) {
     return [];
   }
+  const team = tourney?.teams?.find((t) => t.id == userConfig.favoriteTeamId);
+  const page = pathname.slice(path.length).replace(/\/$/, "");
   const items = [
-    { id: "", label: t("menu.home", "Home"), icon: <House />, main: true },
     {
-      id: "ranking",
-      label: t("menu.ranking", "Ranking"),
-      icon: <ListOl />,
+      id: "",
+      label: t("menu.tourney", "Tourney"),
+      icon: <Trophy />,
+      main: true,
+      active: page == "" || page.startsWith("phase/"),
+    },
+    {
+      id: team ? `team/${team.id}` : "team",
+      label: t("menu.myTeam", "My team"),
+      icon: <StarFill />,
       main: true,
     },
     {
@@ -45,26 +57,37 @@ export const useMenu = (): MenuItem[] => {
       label: t("menu.gallery", "Gallery"),
       icon: <Images />,
       main: true,
+      active: page.split("/")[0] == "gallery",
     },
     {
       id: "chat",
-      label: t("menu.chat", "Chat"),
-      icon: <ChatLeftDots />,
+      label: t("menu.assistant", "Assistant"),
+      icon: <Robot />,
       main: true,
     },
+    ...(hasForecasts(ranking)
+      ? [
+          {
+            id: "forecast",
+            label: t("menu.forecasts", "Forecasts"),
+            icon: <Bullseye />,
+          },
+        ]
+      : []),
     { id: "cast", label: t("menu.cast", "Cast"), icon: <Tv /> },
+    ...(isAdmin
+      ? [
+          {
+            id: "setting",
+            label: t("menu.setting", "Setting"),
+            icon: <GearWide />,
+          },
+        ]
+      : []),
   ];
-  if (isAdmin) {
-    items.push({
-      id: "setting",
-      label: t("menu.setting", "Setting"),
-      icon: <GearWide />,
-    });
-  }
-  const page = pathname.slice(path.length).split("/")[0];
   return items.map((item) => ({
+    active: page == item.id,
     ...item,
     to: `${path}${item.id}`,
-    active: item.id ? page == item.id : ["", "phase"].includes(page),
   }));
 };

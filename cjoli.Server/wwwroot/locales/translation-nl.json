@@ -28,11 +28,8 @@
   },
   "menu": {
     "app": "App",
-    "chat": "Chat",
     "home": "Startpagina",
-    "ranking": "Stand",
     "login": "Inloggen",
-    "register": "Registreren",
     "update": "Bijwerken",
     "logout": "Uitloggen",
     "refresh": "Vernieuwen",
@@ -43,7 +40,15 @@
     "setting": "Instellingen",
     "admin": "Beheer",
     "gallery": "Foto’s",
-    "cast": "Diavoorstelling"
+    "cast": "Diavoorstelling",
+    "tourney": "Toernooi",
+    "myTeam": "Mijn team",
+    "assistant": "Assistent",
+    "forecasts": "Voorspellingen",
+    "groupTourney": "Het toernooi",
+    "allTourneys": "Alle toernooien",
+    "account": "Mijn account",
+    "online": "{{count}} online"
   },
   "home": {
     "tourneyNotConfigured": "Toernooi niet geconfigureerd",
@@ -75,7 +80,6 @@
     "close": "Sluiten",
     "save": "Opslaan",
     "send": "Verzenden",
-    "botAI": "Chat met BotAI",
     "back": "Terug",
     "edit": "Bewerken",
     "yes": "Ja",
@@ -116,7 +120,10 @@
     "success": {
       "register": "Account aangemaakt",
       "update": "Account bijgewerkt"
-    }
+    },
+    "purpose": "Met een account kunt u voorspellingen doen en uw favoriete team op al uw apparaten bewaren.",
+    "create": "Account aanmaken",
+    "hasAccount": "Ik heb al een account"
   },
   "team": {
     "win_one": "{{count}} overwinning",
@@ -179,7 +186,8 @@
     },
     "error": {
       "update": "Team bijwerken mislukt"
-    }
+    },
+    "choose": "Kies uw team"
   },
   "ranking": {
     "allStats": "Alle statistieken tonen",
@@ -219,7 +227,6 @@
   "rank": {
     "final": "Finale",
     "shootout": "Winnaar na shoot-outs",
-    "title": "Stand",
     "ranking": "Stand",
     "team": "Team",
     "total": "Punten",
@@ -237,12 +244,12 @@
     "second": "2e",
     "third": "3e",
     "rankth": "{{rank}}e",
-    "users": "Gebruikers",
     "score": "Score",
     "perfect": "Perfect",
     "winner": "Winnaar",
     "diff": "Verschil",
-    "goal": "Goal"
+    "goal": "Goal",
+    "finalRanking": "Eindstand"
   },
   "select": {
     "live": "Live",
@@ -313,5 +320,24 @@
     "finalScore": "Eindscore",
     "forecastScore": "Voorspelde score",
     "point": "Punten"
+  },
+  "assistant": {
+    "ask": "Stel je vraag",
+    "notice": "De antwoorden zijn automatisch en kunnen fouten bevatten",
+    "waiting": "De assistent is aan het typen…",
+    "closed": "De assistent is gestopt: herlaad de pagina",
+    "question1": "Wie staat er eerste?",
+    "question2": "Wat is de volgende wedstrijd?",
+    "question3": "Wat zijn de laatste uitslagen?"
+  },
+  "forecast": {
+    "player": "Speler",
+    "robot": "De robot",
+    "none": "Niemand heeft in dit toernooi een voorspelling gedaan",
+    "rules": "Punten per wedstrijd",
+    "exact": "De exacte score",
+    "result": "Anders, de juiste uitslag",
+    "diff": "Met het juiste doelsaldo, behalve bij gelijkspel",
+    "goals": "Voor elk team het juiste aantal doelpunten"
   }
 }

@@ -2,6 +2,10 @@ import dayjs from "dayjs";
 import { Match, Rank, Ranking } from "../../models";
 import { getWinner } from "../match/matchSheet";
 
+// the robot alone (0) is not a game
+export const hasForecasts = (ranking?: Ranking) =>
+  !!ranking?.scores.bet?.scores.some((score) => score.userId);
+
 export interface Place {
   // the match which gives the place
   match?: Match;

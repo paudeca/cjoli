@@ -28,11 +28,8 @@
   },
   "menu": {
     "app": "App",
-    "chat": "Chat",
     "home": "Startseite",
-    "ranking": "Tabelle",
     "login": "Anmelden",
-    "register": "Registrieren",
     "update": "Aktualisieren",
     "logout": "Abmelden",
     "refresh": "Aktualisieren",
@@ -43,7 +40,15 @@
     "setting": "Einstellungen",
     "admin": "Administration",
     "gallery": "Fotos",
-    "cast": "Diashow"
+    "cast": "Diashow",
+    "tourney": "Turnier",
+    "myTeam": "Mein Team",
+    "assistant": "Assistent",
+    "forecasts": "Tipps",
+    "groupTourney": "Das Turnier",
+    "allTourneys": "Alle Turniere",
+    "account": "Mein Konto",
+    "online": "{{count}} online"
   },
   "home": {
     "tourneyNotConfigured": "Turnier nicht konfiguriert",
@@ -75,7 +80,6 @@
     "close": "Schließen",
     "save": "Speichern",
     "send": "Senden",
-    "botAI": "Mit BotAI chatten",
     "back": "Zurück",
     "edit": "Bearbeiten",
     "yes": "Ja",
@@ -116,7 +120,10 @@
     "success": {
       "register": "Konto erstellt",
       "update": "Konto aktualisiert"
-    }
+    },
+    "purpose": "Mit einem Konto können Sie Tipps abgeben und Ihr Lieblingsteam auf allen Geräten behalten.",
+    "create": "Konto erstellen",
+    "hasAccount": "Ich habe schon ein Konto"
   },
   "team": {
     "win_one": "{{count}} Sieg",
@@ -179,7 +186,8 @@
     },
     "error": {
       "update": "Team konnte nicht aktualisiert werden"
-    }
+    },
+    "choose": "Wählen Sie Ihr Team"
   },
   "ranking": {
     "allStats": "Alle Statistiken anzeigen",
@@ -219,7 +227,6 @@
   "rank": {
     "final": "Finale",
     "shootout": "Sieger nach Penaltyschießen",
-    "title": "Tabelle",
     "ranking": "Tabelle",
     "team": "Team",
     "total": "Punkte",
@@ -237,12 +244,12 @@
     "second": "2.",
     "third": "3.",
     "rankth": "{{rank}}.",
-    "users": "Benutzer",
     "score": "Ergebnis",
     "perfect": "Perfekt",
     "winner": "Sieger",
     "diff": "Differenz",
-    "goal": "Tor"
+    "goal": "Tor",
+    "finalRanking": "Endstand"
   },
   "select": {
     "live": "Live",
@@ -313,5 +320,24 @@
     "finalScore": "Endergebnis",
     "forecastScore": "Getipptes Ergebnis",
     "point": "Punkte"
+  },
+  "assistant": {
+    "ask": "Stell deine Frage",
+    "notice": "Die Antworten sind automatisch und können Fehler enthalten",
+    "waiting": "Der Assistent schreibt…",
+    "closed": "Der Assistent wurde beendet: Laden Sie die Seite neu",
+    "question1": "Wer ist Erster?",
+    "question2": "Was ist das nächste Spiel?",
+    "question3": "Was sind die letzten Ergebnisse?"
+  },
+  "forecast": {
+    "player": "Spieler",
+    "robot": "Der Roboter",
+    "none": "Niemand hat in diesem Turnier getippt",
+    "rules": "Punkte pro Spiel",
+    "exact": "Das genaue Ergebnis",
+    "result": "Sonst der richtige Ausgang",
+    "diff": "Mit der richtigen Tordifferenz, außer bei Unentschieden",
+    "goals": "Für jedes Team die richtige Anzahl Tore"
   }
 }

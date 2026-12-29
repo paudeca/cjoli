@@ -8,7 +8,7 @@
     "de": "Němčina",
     "nl": "Nizozemština",
     "fi": "Finština",
-    "cz": "Čeština"
+    "cs": "Čeština"
   },
   "user": {
     "favorite": "Oblíbený tým",
@@ -28,11 +28,8 @@
   },
   "menu": {
     "app": "Aplikace",
-    "chat": "Chat",
     "home": "Domů",
-    "ranking": "Tabulka",
     "login": "Přihlásit se",
-    "register": "Registrovat se",
     "update": "Aktualizovat",
     "logout": "Odhlásit se",
     "refresh": "Obnovit",
@@ -43,7 +40,15 @@
     "setting": "Nastavení",
     "admin": "Administrace",
     "gallery": "Fotky",
-    "cast": "Prezentace"
+    "cast": "Prezentace",
+    "tourney": "Turnaj",
+    "myTeam": "Můj tým",
+    "assistant": "Asistent",
+    "forecasts": "Tipy",
+    "groupTourney": "Turnaj",
+    "allTourneys": "Všechny turnaje",
+    "account": "Můj účet",
+    "online": "{{count}} online"
   },
   "home": {
     "tourneyNotConfigured": "Turnaj není nastaven",
@@ -75,7 +80,6 @@
     "close": "Zavřít",
     "save": "Uložit",
     "send": "Odeslat",
-    "botAI": "Chat s BotAI",
     "back": "Zpět",
     "edit": "Upravit",
     "yes": "Ano",
@@ -116,7 +120,10 @@
     "success": {
       "register": "Účet vytvořen",
       "update": "Účet aktualizován"
-    }
+    },
+    "purpose": "Účet slouží k tipování a k uchování oblíbeného týmu na všech vašich zařízeních.",
+    "create": "Vytvořit účet",
+    "hasAccount": "Už mám účet"
   },
   "team": {
     "win_one": "{{count}} výhra",
@@ -182,7 +189,8 @@
     },
     "error": {
       "update": "Aktualizace týmu se nezdařila"
-    }
+    },
+    "choose": "Vyberte svůj tým"
   },
   "ranking": {
     "allStats": "Zobrazit všechny statistiky",
@@ -222,7 +230,6 @@
   "rank": {
     "final": "Finále",
     "shootout": "Vítěz po samostatných nájezdech",
-    "title": "Tabulka",
     "ranking": "Tabulka",
     "team": "Tým",
     "total": "Body",
@@ -240,12 +247,12 @@
     "second": "2.",
     "third": "3.",
     "rankth": "{{rank}}.",
-    "users": "Uživatelé",
     "score": "Skóre",
     "perfect": "Perfektní",
     "winner": "Vítěz",
     "diff": "Rozdíl",
-    "goal": "Gól"
+    "goal": "Gól",
+    "finalRanking": "Konečné pořadí"
   },
   "select": {
     "live": "Živě",
@@ -317,5 +324,24 @@
     "finalScore": "Konečné skóre",
     "forecastScore": "Tipované skóre",
     "point": "Body"
+  },
+  "assistant": {
+    "ask": "Polož svou otázku",
+    "notice": "Odpovědi jsou automatické a mohou obsahovat chyby",
+    "waiting": "Asistent píše…",
+    "closed": "Asistent se zastavil: načtěte stránku znovu",
+    "question1": "Kdo je první?",
+    "question2": "Jaký je příští zápas?",
+    "question3": "Jaké jsou poslední výsledky?"
+  },
+  "forecast": {
+    "player": "Hráč",
+    "robot": "Robot",
+    "none": "V tomto turnaji nikdo netipoval",
+    "rules": "Body za každý zápas",
+    "exact": "Přesný výsledek",
+    "result": "Jinak správný vítěz nebo remíza",
+    "diff": "Se správným rozdílem gólů, kromě remízy",
+    "goals": "Za každý tým správný počet gólů"
   }
 }

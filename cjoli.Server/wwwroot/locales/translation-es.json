@@ -28,11 +28,8 @@
   },
   "menu": {
     "app": "Aplicación",
-    "chat": "Chat",
     "home": "Inicio",
-    "ranking": "Clasificación",
     "login": "Iniciar sesión",
-    "register": "Registrarse",
     "update": "Actualizar",
     "logout": "Cerrar sesión",
     "refresh": "Actualizar",
@@ -43,7 +40,15 @@
     "setting": "Configuración",
     "admin": "Administración",
     "gallery": "Fotos",
-    "cast": "Presentación"
+    "cast": "Presentación",
+    "tourney": "Torneo",
+    "myTeam": "Mi equipo",
+    "assistant": "Asistente",
+    "forecasts": "Pronósticos",
+    "groupTourney": "El torneo",
+    "allTourneys": "Todos los torneos",
+    "account": "Mi cuenta",
+    "online": "{{count}} en línea"
   },
   "home": {
     "tourneyNotConfigured": "Torneo no configurado",
@@ -75,7 +80,6 @@
     "close": "Cerrar",
     "save": "Guardar",
     "send": "Enviar",
-    "botAI": "Chatear con BotAI",
     "back": "Volver",
     "edit": "Editar",
     "yes": "Sí",
@@ -116,7 +120,10 @@
     "success": {
       "register": "Cuenta creada",
       "update": "Cuenta actualizada"
-    }
+    },
+    "purpose": "Una cuenta sirve para hacer pronósticos y conservar su equipo favorito en todos sus dispositivos.",
+    "create": "Crear una cuenta",
+    "hasAccount": "Ya tengo una cuenta"
   },
   "team": {
     "win_one": "{{count}} victoria",
@@ -179,7 +186,8 @@
     },
     "error": {
       "update": "No se pudo actualizar el equipo"
-    }
+    },
+    "choose": "Elija su equipo"
   },
   "ranking": {
     "allStats": "Ver todas las estadísticas",
@@ -219,7 +227,6 @@
   "rank": {
     "final": "Final",
     "shootout": "Ganador en la tanda de penaltis",
-    "title": "Clasificación",
     "ranking": "Clasificación",
     "team": "Equipo",
     "total": "Puntos",
@@ -237,12 +244,12 @@
     "second": "2.º",
     "third": "3.º",
     "rankth": "{{rank}}.º",
-    "users": "Usuarios",
     "score": "Marcador",
     "perfect": "Perfecto",
     "winner": "Ganador",
     "diff": "Diferencia",
-    "goal": "Gol"
+    "goal": "Gol",
+    "finalRanking": "Clasificación final"
   },
   "select": {
     "live": "En vivo",
@@ -313,5 +320,24 @@
     "finalScore": "Resultado final",
     "forecastScore": "Resultado previsto",
     "point": "Puntos"
+  },
+  "assistant": {
+    "ask": "Haz tu pregunta",
+    "notice": "Las respuestas son automáticas y pueden contener errores",
+    "waiting": "El asistente está escribiendo…",
+    "closed": "El asistente se ha detenido: recargue la página",
+    "question1": "¿Quién va primero?",
+    "question2": "¿Cuál es el próximo partido?",
+    "question3": "¿Cuáles son los últimos resultados?"
+  },
+  "forecast": {
+    "player": "Jugador",
+    "robot": "El robot",
+    "none": "Nadie ha hecho pronósticos en este torneo",
+    "rules": "Puntos por partido",
+    "exact": "El resultado exacto",
+    "result": "Si no, el ganador correcto o el empate",
+    "diff": "Con la diferencia de goles correcta, salvo empate",
+    "goals": "Por cada equipo, el número de goles correcto"
   }
 }

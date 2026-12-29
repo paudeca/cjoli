@@ -1,4 +1,4 @@
-import { Button, Drawer } from "@heroui/react";
+import { Button } from "@heroui/react";
 import { useState } from "react";
 import {
   BoxArrowRight,
@@ -7,19 +7,17 @@ import {
   List,
 } from "react-bootstrap-icons";
 import { Trans, useTranslation } from "react-i18next";
-import { useLocation, useNavigate } from "react-router-dom";
-import IconButton from "../../components/IconButton";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import TeamSelect from "../../components/TeamSelect";
 import { useCJoli } from "../../hooks/useCJoli";
 import useUid, { usePath } from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
-import RegisterModal from "../../modals/RegisterModal";
 import UpdateModal from "../../modals/UpdateModal";
 import * as cjoliService from "../../services/cjoliService";
-import BetScoreTotal from "./BetScoreTotal";
 import BottomNav from "./BottomNav";
 import MenuBrand from "./MenuBrand";
-import MenuLinks from "./MenuLinks";
+import MenuDrawer from "./MenuDrawer";
+import { useMenu } from "./useMenu";
 
 const TeamFilter = () => {
   const { loadTourneys, teams } = useCJoli();
@@ -61,12 +59,41 @@ const TeamFilter = () => {
   );
 };
 
+const linkClass =
+  "flex cursor-pointer items-center gap-2 rounded-lg px-2 py-2 whitespace-nowrap hover:bg-black/5 [&_svg]:size-5";
+
+const HeaderNav = ({ openMenu }: { openMenu: () => void }) => {
+  const uid = useUid();
+  const items = useMenu().filter((item) => item.main);
+  return (
+    // on mobile a tourney has the bottom bar
+    <nav
+      className={`ms-auto shrink-0 items-center ${uid ? "hidden md:flex" : "flex"}`}
+    >
+      {items.map((item) => (
+        <Link
+          key={item.id}
+          to={item.to}
+          aria-current={item.active ? "page" : undefined}
+          className={`${linkClass} ${item.active ? "font-bold text-team-title" : ""}`}
+        >
+          {item.icon}
+          {item.label}
+        </Link>
+      ))}
+      <button type="button" className={linkClass} onClick={openMenu}>
+        <List />
+        <Trans i18nKey="menu.menu">Menu</Trans>
+      </button>
+    </nav>
+  );
+};
+
 const MenuNav = () => {
-  const { tourney, isCastPage } = useCJoli();
+  const { isCastPage } = useCJoli();
   const uid = useUid();
   const path = usePath();
   const navigate = useNavigate();
-  const { t } = useTranslation();
   const [show, setShow] = useState(false);
 
   return (
@@ -76,11 +103,6 @@ const MenuNav = () => {
       >
         <MenuBrand />
         {!uid && <TeamFilter />}
-        {uid && tourney?.name && !isCastPage && (
-          <div className="ms-auto flex items-center gap-2 lg:ms-2">
-            <BetScoreTotal />
-          </div>
-        )}
         {isCastPage ? (
           <Button
             variant="outline"
@@ -91,40 +113,11 @@ const MenuNav = () => {
             <BoxArrowRight />
           </Button>
         ) : (
-          <>
-            <nav className="ms-auto hidden items-center lg:flex">
-              <MenuLinks />
-            </nav>
-            {/* on mobile a tourney has the bottom bar */}
-            <IconButton
-              label={t("menu.menu", "Menu")}
-              className={`lg:hidden ${uid ? "max-md:hidden" : "ms-auto"}`}
-              onClick={() => setShow(true)}
-            >
-              <List size={24} />
-            </IconButton>
-          </>
+          <HeaderNav openMenu={() => setShow(true)} />
         )}
       </header>
       {!isCastPage && <BottomNav openMenu={() => setShow(true)} />}
-      <Drawer isOpen={show} onOpenChange={setShow}>
-        <Drawer.Backdrop>
-          <Drawer.Content placement="right">
-            <Drawer.Dialog className="text-black">
-              <Drawer.CloseTrigger />
-              <Drawer.Header>
-                <Drawer.Heading>
-                  <Trans i18nKey="menu.menu">Menu</Trans>
-                </Drawer.Heading>
-              </Drawer.Header>
-              <Drawer.Body className="flex flex-col">
-                <MenuLinks onNavigate={() => setShow(false)} />
-              </Drawer.Body>
-            </Drawer.Dialog>
-          </Drawer.Content>
-        </Drawer.Backdrop>
-      </Drawer>
-      <RegisterModal />
+      <MenuDrawer show={show} setShow={setShow} />
       <UpdateModal />
     </>
   );

@@ -7,8 +7,6 @@ import { Suspense, useEffect } from "react";
 import { useUser } from "../hooks/useUser";
 import { useCJoli } from "../hooks/useCJoli";
 import useUid from "../hooks/useUid";
-import ChatButton from "./home/button/ChatButton";
-import ButtonFixed from "../components/ButtonFixed";
 import { Trans, useTranslation } from "react-i18next";
 import dayjs from "dayjs";
 import { useQuery } from "@tanstack/react-query";
@@ -41,15 +39,13 @@ const MainPage = () => {
     isXl,
   } = useCJoli();
   const uid = useUid();
-  const { pathname } = useLocation();
-  const isOnChat = pathname.endsWith("chat");
   const { i18n } = useTranslation();
   const { userConfig } = useUser();
   const { getUser, getTourneys, getShareRights } = useApi();
   const location = useLocation();
   const { t } = useTranslation();
   useTeamTheme(primary, secondary);
-  const { isMobile, isInFrame } = useScreenSize();
+  const { isInFrame } = useScreenSize();
 
   useQuery(getUser());
   useQuery(getShareRights(uid));
@@ -92,11 +88,6 @@ const MainPage = () => {
           <Outlet />
         </Suspense>
       </main>
-      {!isCastPage && !isInFrame && uid && !isOnChat && !isMobile && (
-        <ButtonFixed>
-          <ChatButton />
-        </ButtonFixed>
-      )}
       <Toast.Provider placement="top end" />
       <InfoModal
         id="blockShot"

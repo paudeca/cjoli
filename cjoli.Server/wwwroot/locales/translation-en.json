@@ -28,11 +28,8 @@
   },
   "menu": {
     "app": "App",
-    "chat": "Chat",
     "home": "Home",
-    "ranking": "Ranking",
-    "login": "Login",
-    "register": "Register",
+    "login": "Log in",
     "update": "Update",
     "logout": "Logout",
     "refresh": "Refresh",
@@ -43,7 +40,15 @@
     "setting": "Setting",
     "admin": "Administration",
     "gallery": "Photos",
-    "cast": "Slideshow"
+    "cast": "Slideshow",
+    "tourney": "Tourney",
+    "myTeam": "My team",
+    "assistant": "Assistant",
+    "forecasts": "Forecasts",
+    "groupTourney": "The tourney",
+    "allTourneys": "All the tourneys",
+    "account": "My account",
+    "online": "{{count}} online"
   },
   "home": {
     "tourneyNotConfigured": "Tourney not configured",
@@ -75,7 +80,6 @@
     "close": "Close",
     "save": "Save",
     "send": "Send",
-    "botAI": "Chat with BotAI",
     "back": "Back",
     "edit": "Edit",
     "yes": "Yes",
@@ -116,7 +120,10 @@
     "success": {
       "register": "Account created",
       "update": "Account updated"
-    }
+    },
+    "purpose": "An account is used to make forecasts and to keep your favorite team on all your devices.",
+    "create": "Create an account",
+    "hasAccount": "I already have an account"
   },
   "team": {
     "win_one": "{{count}} win",
@@ -179,7 +186,8 @@
     },
     "error": {
       "update": "Unable to update Team"
-    }
+    },
+    "choose": "Choose your team"
   },
   "ranking": {
     "allStats": "Show all the statistics",
@@ -219,7 +227,6 @@
   "rank": {
     "final": "Final",
     "shootout": "Winner after the penalty shootout",
-    "title": "Ranking",
     "ranking": "Ranking",
     "team": "Team",
     "total": "Points",
@@ -237,12 +244,12 @@
     "second": "2nd",
     "third": "3rd",
     "rankth": "{{rank}}th",
-    "users": "Users",
     "score": "Score",
     "perfect": "Perfect",
     "winner": "Winner",
     "diff": "Diff",
-    "goal": "Goal"
+    "goal": "Goal",
+    "finalRanking": "Final ranking"
   },
   "select": {
     "live": "Live",
@@ -313,5 +320,24 @@
     "finalScore": "Final score",
     "forecastScore": "Forecast score",
     "point": "Points"
+  },
+  "assistant": {
+    "ask": "Ask your question",
+    "notice": "The answers are automatic and may contain mistakes",
+    "waiting": "The assistant is writing…",
+    "closed": "The assistant has stopped: reload the page",
+    "question1": "Who is first?",
+    "question2": "What is the next match?",
+    "question3": "What are the last results?"
+  },
+  "forecast": {
+    "player": "Player",
+    "robot": "The robot",
+    "none": "Nobody has made a forecast in this tourney",
+    "rules": "Points for each match",
+    "exact": "The exact score",
+    "result": "Otherwise, the right result",
+    "diff": "With the right goal difference, except a draw",
+    "goals": "For each team, the right number of goals"
   }
 }
