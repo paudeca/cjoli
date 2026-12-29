@@ -112,7 +112,7 @@ describe("HomePage", () => {
       "/123",
     );
     const selected = () =>
-      screen.getByRole("button", { current: true }).textContent;
+      screen.getAllByRole("button", { current: true })[0].textContent;
     expect(selected()).toBe("phase2");
     fireEvent.click(screen.getByText("phase1"));
     expect(selected()).toBe("phase1");
@@ -153,9 +153,15 @@ describe("HomePage", () => {
               id: 1,
               name: "squad1",
               positions: [],
-              matches: [createMatch({ done: true })],
+              matches: [
+                {
+                  ...createMatch({ done: true, positionIdA: 1 }),
+                  scoreA: 1,
+                  matchType: "Final",
+                },
+              ],
               order: 0,
-              type: "Ranking",
+              type: "Bracket",
               isBracket: false,
               bracketSize: 0,
             },
@@ -163,6 +169,14 @@ describe("HomePage", () => {
           events: [],
         },
       ],
+      ranks: [1, 2].map((value) => ({
+        id: value,
+        order: value,
+        value,
+        squadId: 1,
+        phaseId,
+        teamId: 0,
+      })),
     });
 
     await renderHomePage({
@@ -173,5 +187,6 @@ describe("HomePage", () => {
       tourney,
     });
     screen.getByTestId("rank");
+    screen.getByText("🏆");
   });
 });

@@ -5,9 +5,10 @@ import type { TeamInfo } from "./ranking";
 interface TeamNameProps {
   team: TeamInfo;
   hideStar?: boolean;
+  isBig?: boolean;
 }
 
-const TeamName = ({ team, hideStar }: TeamNameProps) => (
+const TeamName = ({ team, hideStar, isBig }: TeamNameProps) => (
   <View style={styles.team}>
     {team.logos.map((logo, i) => (
       <Image
@@ -17,7 +18,7 @@ const TeamName = ({ team, hideStar }: TeamNameProps) => (
         resizeMode="contain"
       />
     ))}
-    <Text style={[styles.name, team.isMine && styles.mine]}>
+    <Text style={[styles.name, team.isMine && styles.mine, isBig && styles.big]}>
       {team.isMine && !hideStar && "⭐ "}
       {team.name}
     </Text>
@@ -29,6 +30,7 @@ const styles = StyleSheet.create({
   logo: { width: 28, height: 28 },
   name: { flexShrink: 1 },
   mine: { fontWeight: "bold" },
+  big: { fontSize: 20, fontWeight: "bold" },
 });
 
 export default TeamName;

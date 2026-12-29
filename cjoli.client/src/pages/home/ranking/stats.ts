@@ -8,6 +8,14 @@ interface Stat {
   hideXl?: boolean;
 }
 
+// the ones of a phone
+export const COMPACT_STATS: (keyof Score)[] = [
+  "game",
+  "win",
+  "neutral",
+  "loss",
+];
+
 export const useStats = (tourney?: Tourney) => {
   const { t } = useTranslation();
   const stats: Stat[] = [

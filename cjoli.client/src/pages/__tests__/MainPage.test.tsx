@@ -191,46 +191,6 @@ describe("MainPage", async () => {
     check();
   });
 
-  it("scroll", async () => {
-    const uid = "123";
-    const phaseId = 1;
-    const squadId = 1;
-    global.scrollTo = vi.fn(() => {});
-
-    const tourney = createTourney({
-      id: 1,
-      phases: [
-        {
-          id: phaseId,
-          name: "phase1",
-          squads: [
-            {
-              id: squadId,
-              name: "squad1",
-              positions: [],
-              matches: [createMatch({ phaseId, squadId })],
-              order: 0,
-              type: "Ranking",
-              isBracket: false,
-              bracketSize: 0,
-            },
-          ],
-          events: [],
-        },
-      ],
-    });
-
-    const { check } = await renderMainPage({
-      uid,
-      page: <HomePage />,
-      call: () => mockGetRanking(uid, tourney),
-    });
-    const scroll = screen.getByTestId("scroll");
-    fireEvent.click(scroll);
-    check();
-    expect(global.scrollTo).toBeCalledTimes(1);
-  });
-
   it("chat", async () => {
     const uid = "123";
     setDesktop();

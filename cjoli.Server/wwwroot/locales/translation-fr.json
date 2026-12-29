@@ -172,6 +172,7 @@
     }
   },
   "ranking": {
+    "allStats": "Voir toutes les statistiques",
     "rank": "Classement",
     "calculation": "Calcul",
     "equality": "Égalité",
@@ -206,6 +207,8 @@
   },
   "message": "Message",
   "rank": {
+    "final": "Finale",
+    "shootout": "Vainqueur aux tirs au but",
     "title": "Classement",
     "ranking": "Classement",
     "team": "Équipe",
@@ -274,6 +277,9 @@
     "error": "Non enregistré, vérifiez la connexion et réessayez"
   },
   "match": {
+    "all": "Tous les matchs",
+    "mine": "Mon équipe",
+    "none": "Aucun match",
     "forecast": "Pronostic",
     "shootout": "Victoire aux tirs au but",
     "missingScore": "Saisissez les deux scores",

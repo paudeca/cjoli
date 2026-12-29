@@ -1,3 +1,4 @@
+import dayjs from "dayjs";
 import type {
   IMatch,
   Match,
@@ -89,17 +90,54 @@ export const getRounds = (squad: Squad) => {
     .filter((round) => round.length > 0);
 };
 
-// final ranking, once every match is done
-export const getFinalRanks = ({ tourney, scores }: Ranking) => {
-  const matches: Match[] = tourney.phases
-    .flatMap((phase) => phase.squads)
-    .flatMap((squad) => squad.matches);
-  if (matches.length == 0 || !matches.every((m) => m.done)) return [];
-  return tourney.ranks.map((rank) => ({
-    ...rank,
-    positionId: scores.scoreSquads.find((s) => s.squadId == rank.squadId)
-      ?.scores[rank.value - 1]?.positionId,
-  }));
+export const getAllSquads = ({ phases }: Tourney) =>
+  phases.flatMap((phase) => phase.squads);
+
+// the score alone does not tell who wins
+export const isShootout = (match: IMatch) =>
+  match.scoreA == match.scoreB && (match.winnerA || match.winnerB);
+
+// same places as getPlace on the web: the match which gives each one, and the
+// team once it is won
+export const getFinalRanks = ({ tourney, scores }: Ranking, now = dayjs()) => {
+  const squads = getAllSquads(tourney);
+  // in a past tourney, a match never scored does not hide the places
+  const isOver = now.isAfter(tourney.endTime, "day");
+  return tourney.ranks.map((rank) => {
+    const squad = squads.find((s) => s.id == rank.squadId);
+    const score = scores.scoreSquads.find((s) => s.squadId == rank.squadId)
+      ?.scores[rank.value - 1];
+    const matches = squad?.matches ?? [];
+
+    if (squad?.type == "Bracket") {
+      // each final gives two places: 1 and 2, then 3 and 4...
+      const match = matches
+        .filter((m) => m.matchType == "Final")
+        .sort((a, b) => a.matchOrder - b.matchOrder)
+        .at(Math.floor((rank.value - 1) / 2));
+      const place = { ...rank, match, isFinal: rank.order <= 2 };
+      if (!match?.done) return { ...place, positionId: undefined };
+      const result = getResult(match, true);
+      // a draw without a winner: the choice of the server
+      if (result == "draw") return { ...place, positionId: score?.positionId };
+      const isA = (result == "win") == (rank.value % 2 == 1);
+      return {
+        ...place,
+        positionId: isA ? match.positionIdA : match.positionIdB,
+      };
+    }
+
+    const match = [...matches]
+      .sort((a, b) => String(a.time).localeCompare(String(b.time)))
+      .at(-1);
+    const isKnown = !!score?.game && (isOver || matches.every((m) => m.done));
+    return {
+      ...rank,
+      match,
+      isFinal: rank.order <= 2 && matches.length == 1,
+      positionId: isKnown ? score.positionId : undefined,
+    };
+  });
 };
 
 export const getResult = (match: IMatch, isA: boolean) => {
@@ -126,6 +164,9 @@ export const getStats = (
     : []),
   { key: "goalDiff", label: "+/-", info: "Différence de buts" },
 ];
+
+// one line by team, the others on demand
+export const COMPACT_STATS: (keyof Score)[] = ["game", "win", "neutral", "loss"];
 
 const formatNumber = (value: number) => value.toFixed(1).replace(".", ",");
 

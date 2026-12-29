@@ -171,6 +171,7 @@
     }
   },
   "ranking": {
+    "allStats": "Show all the statistics",
     "rank": "Rank",
     "calculation": "Calculation",
     "equality": "Equality",
@@ -205,6 +206,8 @@
   },
   "message": "Message",
   "rank": {
+    "final": "Final",
+    "shootout": "Winner after the penalty shootout",
     "title": "Ranking",
     "ranking": "Ranking",
     "team": "Team",
@@ -272,6 +275,9 @@
     "error": "Not saved, check the connection and try again"
   },
   "match": {
+    "all": "All matches",
+    "mine": "My team",
+    "none": "No match",
     "forecast": "Forecast",
     "shootout": "Victory after the penalty shootout",
     "missingScore": "Fill in both scores",

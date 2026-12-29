@@ -171,6 +171,7 @@
     }
   },
   "ranking": {
+    "allStats": "Näytä kaikki tilastot",
     "rank": "Sija",
     "calculation": "Laskentaperuste",
     "equality": "Tasapisteet",
@@ -205,6 +206,8 @@
   },
   "message": "Viesti",
   "rank": {
+    "final": "Finaali",
+    "shootout": "Voittaja voittolaukauskilpailussa",
     "title": "Sarjataulukko",
     "ranking": "Sarjataulukko",
     "team": "Joukkue",
@@ -272,6 +275,9 @@
     "error": "Ei tallennettu, tarkista yhteys ja yritä uudelleen"
   },
   "match": {
+    "all": "Kaikki ottelut",
+    "mine": "Oma joukkue",
+    "none": "Ei otteluita",
     "forecast": "Ennuste",
     "shootout": "Voitto voittolaukauskilpailussa",
     "missingScore": "Täytä molemmat tulokset",

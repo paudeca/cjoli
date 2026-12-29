@@ -1,7 +1,6 @@
-import { Element } from "react-scroll";
 import { useCJoli } from "../../../hooks/useCJoli";
 import { useSimulation } from "../../../hooks/useSimulation";
-import { useMatchRights, useMatchRow } from "./useMatchRow";
+import { useMatchLink, useMatchRights, useMatchRow } from "./useMatchRow";
 import CompareButton from "./CompareButton";
 import dayjs from "dayjs";
 import SimulationIcon from "../../../components/SimulationIcon";
@@ -35,8 +34,9 @@ const Header = () => {
       {isLive && <LiveChip />}
       {!match.done && !isLive && <SimulationIcon show={isSimulation} />}
       <BetScore match={match} />
-      <MatchSheetButton />
-      {teamA && teamB && (
+      <MatchSheetButton isLink={!!useMatchLink()} />
+      {/* the others are compared on their own page */}
+      {match.isEvent && teamA && teamB && (
         <CompareButton team={teamA} teamB={teamB} squad={squad} />
       )}
     </div>
@@ -89,28 +89,28 @@ const Action = () => {
 
 const MatchRowMobile = () => {
   const { match, imatch } = useMatchRow();
+  const link = useMatchLink();
   return (
-    <Element name={`match-${match.id}`}>
-      <div
-        data-testid={`match-${match.id}`}
-        className="grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 rounded-xl border border-border bg-white p-2"
-      >
-        <Header />
-        <TeamCell
-          positionId={match.positionIdA}
-          forfeit={imatch.forfeitA}
-          penalty={match.penaltyA}
-        />
-        <Score team="A" />
-        <Action />
-        <TeamCell
-          positionId={match.positionIdB}
-          forfeit={imatch.forfeitB}
-          penalty={match.penaltyB}
-        />
-        <Score team="B" />
-      </div>
-    </Element>
+    <div
+      {...link}
+      data-testid={`match-${match.id}`}
+      className={`grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-2 gap-y-1 rounded-xl border border-border bg-white p-2 ${link?.className ?? ""}`}
+    >
+      <Header />
+      <TeamCell
+        positionId={match.positionIdA}
+        forfeit={imatch.forfeitA}
+        penalty={match.penaltyA}
+      />
+      <Score team="A" />
+      <Action />
+      <TeamCell
+        positionId={match.positionIdB}
+        forfeit={imatch.forfeitB}
+        penalty={match.penaltyB}
+      />
+      <Score team="B" />
+    </div>
   );
 };
 

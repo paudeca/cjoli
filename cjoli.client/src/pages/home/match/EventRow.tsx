@@ -26,16 +26,28 @@ const EventRow = ({
   index,
   rowSpan,
 }: EventRowProps) => {
-  const { teams } = useCJoli();
+  const { teams, findTeam } = useCJoli();
   const { t } = useTranslation();
   const uid = useUid();
   const { updateEvent } = useMatch(uid);
+  const { isAdmin, isTable, userConfig } = useUser();
+
+  const isMine =
+    !modeCast &&
+    event.positionIds.some((positionId) => {
+      const teamId = findTeam({ positionId })?.id;
+      return !!teamId && teamId == userConfig.favoriteTeamId;
+    });
 
   const extra = event.positionIds.map((positionId) => (
-    <TeamName key={positionId} positionId={positionId} hideFavorite />
+    <TeamName
+      key={positionId}
+      positionId={positionId}
+      hideFavorite
+      className={isMine ? "font-semibold text-team-title" : ""}
+    />
   ));
   const { isMobile } = useScreenSize();
-  const { isAdmin, isTable } = useUser();
   const canEdit = (isAdmin || isTable) && !modeCast;
   const time = dayjs(event.time).format("LT");
 
@@ -107,6 +119,16 @@ const EventRow = ({
     </div>
   );
 
+  // a thin line between the matches
+  if (isMobile && !competition) {
+    return (
+      <div
+        className={`flex flex-wrap items-center gap-x-2 rounded-lg px-2 text-sm ${isMine ? "bg-amber-100 py-1.5" : "text-gray-600"}`}
+      >
+        <b>{time}</b> {label} {extra}
+      </div>
+    );
+  }
   if (isMobile) {
     return (
       <div className="rounded-xl border border-border bg-surface-secondary p-3">
@@ -121,14 +143,18 @@ const EventRow = ({
     );
   }
 
+  const thin = competition || modeCast ? "" : "py-0.5! text-sm";
   return (
     <tr>
       {index == 0 && (
-        <td rowSpan={rowSpan} className="bg-white font-semibold">
+        <td rowSpan={rowSpan} className={`bg-white font-semibold ${thin}`}>
           {time}
         </td>
       )}
-      <td colSpan={hasLocation ? 5 : 4}>
+      <td
+        colSpan={hasLocation ? 5 : 4}
+        className={`${thin} ${isMine ? "bg-amber-100" : ""}`}
+      >
         <div>{content}</div>
         {competition}
       </td>

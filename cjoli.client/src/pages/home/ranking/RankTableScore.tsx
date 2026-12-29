@@ -6,18 +6,20 @@ import useScreenSize from "../../../hooks/useScreenSize";
 import { Match, Phase, Score, Squad } from "../../../models";
 import PenaltyIcon from "../../../components/PenaltyIcon";
 import CJoliTooltip from "../../../components/CJoliTooltip";
-import useUid from "../../../hooks/useUid";
-import { memo } from "react";
+import useUid, { usePath } from "../../../hooks/useUid";
+import { memo, ReactNode } from "react";
+import { useNavigate } from "react-router-dom";
 import * as cjoliService from "../../../services/cjoliService";
 import InfoButton from "./InfoButton";
 import ButtonTeam from "../../../components/ButtonTeam";
 import { useUser } from "../../../hooks/useUser";
-import { useStats } from "./stats";
+import { COMPACT_STATS, useStats } from "./stats";
 
 interface RankTableScoreProps {
   score: Score;
   phase: Phase;
   squad?: Squad;
+  showAll?: boolean;
 }
 
 const useSimulation = ({ score, phase, squad }: RankTableScoreProps) => {
@@ -46,7 +48,85 @@ const useSimulation = ({ score, phase, squad }: RankTableScoreProps) => {
   };
 };
 
-const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
+// one line by team, the other statistics on demand
+const CompactScore = ({
+  badges,
+  showAll,
+  ...props
+}: RankTableScoreProps & { badges: ReactNode }) => {
+  const { score } = props;
+  const { tourney, findTeam, getPosition, isCastPage } = useCJoli();
+  const { userConfig } = useUser();
+  const stats = useStats(tourney);
+  const navigate = useNavigate();
+  const path = usePath();
+  const team = findTeam(score);
+  const isMine = !!team && team.id == userConfig.favoriteTeamId;
+  const background = isMine ? "bg-amber-100" : "bg-white";
+  const name = (
+    <TeamName
+      positionId={score.positionId}
+      hideFavorite
+      className={`text-sm leading-tight ${isMine ? "font-semibold text-team-title" : ""}`}
+    />
+  );
+  return (
+    <>
+      <tr className={background}>
+        <td>{score.rank}</td>
+        <td>
+          <div className="flex items-center">
+            {team && !isCastPage ? (
+              <button
+                type="button"
+                className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center"
+                onClick={() => {
+                  navigate(`${path}team/${team.id}`);
+                  window.scrollTo(0, 0);
+                }}
+              >
+                {name}
+              </button>
+            ) : (
+              <span className="min-w-0 flex-1 text-left">{name}</span>
+            )}
+            {badges}
+            {team && !isCastPage && (
+              <span className="flex [&>button]:w-7">
+                <FavoriteButton team={team} />
+              </span>
+            )}
+          </div>
+        </td>
+        {stats
+          .filter((s) => COMPACT_STATS.includes(s.key))
+          .map((s) => (
+            <td key={s.key}>{score[s.key] as number}</td>
+          ))}
+        <td className="cj-focus">{score.total}</td>
+      </tr>
+      {showAll && (
+        <tr className={background}>
+          <td colSpan={7}>
+            <div className="flex flex-wrap items-center justify-around gap-x-1 text-xs [&>button]:h-8">
+              {stats
+                .filter((s) => !COMPACT_STATS.includes(s.key))
+                .map((s) => (
+                  <CJoliTooltip key={s.key} info={s.info}>
+                    {s.label}:{score[s.key] as number}
+                  </CJoliTooltip>
+                ))}
+              {getPosition(score.positionId) && <InfoButton {...props} />}
+            </div>
+          </td>
+        </tr>
+      )}
+    </>
+  );
+};
+
+const RankTableScore = (props: RankTableScoreProps) => {
+  const { score, phase, squad } = props;
   const { tourney, findTeam, getPosition, isCastPage, isXl, classNamesCast } =
     useCJoli();
   const { isMobile } = useScreenSize();
@@ -64,8 +144,7 @@ const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
   );
 
   const buttons = !isCastPage && (
-    // narrower on mobile to leave room for the name
-    <span className="ms-auto flex max-md:[&>button]:w-8">
+    <span className="ms-auto flex">
       {team && (
         <>
           <FavoriteButton team={team} />
@@ -77,34 +156,7 @@ const RankTableScore = ({ score, phase, squad }: RankTableScoreProps) => {
   );
 
   if (isMobile) {
-    return (
-      <>
-        <tr>
-          <td rowSpan={2}>{score.rank}</td>
-          <td>
-            <div className="flex items-center">
-              <TeamName positionId={score.positionId} hideFavorite />
-              {badges}
-              {buttons}
-            </div>
-          </td>
-          <td rowSpan={2} className="cj-focus">
-            {score.total}
-          </td>
-        </tr>
-        <tr>
-          <td>
-            <div className="flex flex-wrap justify-between gap-x-1 text-xs">
-              {stats.map((s) => (
-                <CJoliTooltip key={s.key} info={s.info}>
-                  {s.label}:{score[s.key] as number}
-                </CJoliTooltip>
-              ))}
-            </div>
-          </td>
-        </tr>
-      </>
-    );
+    return <CompactScore {...props} badges={badges} />;
   }
 
   return (

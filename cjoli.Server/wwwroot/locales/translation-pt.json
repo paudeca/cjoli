@@ -171,6 +171,7 @@
     }
   },
   "ranking": {
+    "allStats": "Ver todas as estatísticas",
     "rank": "Posição",
     "calculation": "Cálculo",
     "equality": "Empate",
@@ -205,6 +206,8 @@
   },
   "message": "Mensagem",
   "rank": {
+    "final": "Final",
+    "shootout": "Vencedor nas grandes penalidades",
     "title": "Classificação",
     "ranking": "Classificação",
     "team": "Equipe",
@@ -272,6 +275,9 @@
     "error": "Não salvo, verifique a conexão e tente novamente"
   },
   "match": {
+    "all": "Todos os jogos",
+    "mine": "A minha equipa",
+    "none": "Nenhum jogo",
     "forecast": "Prognóstico",
     "shootout": "Vitória nos penáltis",
     "missingScore": "Preencha os dois resultados",

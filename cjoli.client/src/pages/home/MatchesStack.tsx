@@ -1,6 +1,7 @@
-import { Accordion, Button } from "@heroui/react";
+import { Button } from "@heroui/react";
 import CJoliCard from "../../components/CJoliCard";
 import CJoliSection from "../../components/CJoliSection";
+import CJoliTabs from "../../components/CJoliTabs";
 import Loading from "../../components/Loading";
 import { EventPhase, Match, Phase } from "../../models";
 import dayjs from "dayjs";
@@ -15,6 +16,7 @@ import { memo, useCallback, useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronUp } from "react-bootstrap-icons";
 import { useTranslation } from "react-i18next";
 import EventRow from "./match/EventRow";
+import { useTeamFilter } from "./match/useTeamFilter";
 import useScreenSize from "../../hooks/useScreenSize";
 
 type MatchEvent = (Match | EventPhase) & { type: string; location?: string };
@@ -33,20 +35,23 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
   const { squadId } = useParams();
   const { t } = useTranslation();
   const [showDone, setShowDone] = useState(true);
+  const { hasMyTeam, onlyMine, setOnlyMine, isFiltered } = useTeamFilter();
 
   const filter = useCallback(
     (match: Match) =>
       match.phaseId == phase.id &&
-      (!squadId || parseInt(squadId) == match.squadId),
-    [phase, squadId],
+      (!squadId || parseInt(squadId) == match.squadId) &&
+      isFiltered([match.positionIdA, match.positionIdB], true),
+    [phase, squadId, isFiltered],
   );
 
   const filterEvent = useCallback(
     (event: EventPhase) =>
-      !squadId ||
-      event.positionIds.length == 0 ||
-      event.squadIds.includes(parseInt(squadId)),
-    [squadId],
+      (!squadId ||
+        event.positionIds.length == 0 ||
+        event.squadIds.includes(parseInt(squadId))) &&
+      isFiltered(event.positionIds, event.eventType == "Friendly"),
+    [squadId, isFiltered],
   );
 
   const datas = useMemo(() => {
@@ -152,7 +157,9 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
         key={`${me.type}-${me.id}`}
         index={index}
         match={
-          isFriendly ? friendlyToMatch(me as EventPhase, phase.id) : (me as Match)
+          isFriendly
+            ? friendlyToMatch(me as EventPhase, phase.id)
+            : (me as Match)
         }
         rowSpan={rowSpan}
         saveMatch={saveMatch}
@@ -230,38 +237,47 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
     );
   };
 
+  const day = keys.includes(daySelected) ? daySelected : undefined;
   return (
     <CJoliSection data-testid="matches">
+      {!modeCast && hasMyTeam && (
+        <CJoliTabs
+          tabs={[
+            { id: "all", label: t("match.all", "All matches") },
+            { id: "mine", label: `⭐ ${t("match.mine", "My team")}` },
+          ]}
+          active={onlyMine ? "mine" : "all"}
+          onSelect={(id) => setOnlyMine(id == "mine")}
+        />
+      )}
+      {!modeCast && keys.length > 0 && (
+        <CJoliTabs
+          tabs={keys.map((key) => ({
+            id: key,
+            label: upperFirstLetter(dayjs(key).format("ddd D MMM")),
+          }))}
+          active={daySelected}
+          onSelect={selectDay}
+        />
+      )}
       <CJoliCard>
         <Loading ready={!!matches}>
-          <Accordion
-            expandedKeys={modeCast ? keys : [daySelected]}
-            allowsMultipleExpanded={modeCast}
-            onExpandedChange={(expanded) =>
-              selectDay(([...expanded][0] as string) ?? "")
-            }
-          >
-            {keys.map((key) => (
-              <Accordion.Item key={key} id={key} data-testid={key}>
-                <Accordion.Heading>
-                  <Accordion.Trigger
-                    className={`font-semibold aria-expanded:bg-team-secondary aria-expanded:text-team-secondary-foreground ${classNamesCast.table ?? "text-base"}`}
-                  >
-                    {upperFirstLetter(dayjs(key).format("dddd LL"))}
-                    <Accordion.Indicator className="text-inherit" />
-                  </Accordion.Trigger>
-                </Accordion.Heading>
-                <Accordion.Panel>
-                  {/* a closed day renders no match */}
-                  {(modeCast || key == daySelected) && (
-                    <Accordion.Body className="p-2 text-base text-black">
-                      {renderDay(key)}
-                    </Accordion.Body>
-                  )}
-                </Accordion.Panel>
-              </Accordion.Item>
+          {!modeCast && (
+            <div className="p-2 text-base text-black">
+              {day ? renderDay(day) : t("match.none", "No match")}
+            </div>
+          )}
+          {modeCast &&
+            keys.map((key) => (
+              <div key={key}>
+                <div
+                  className={`bg-team-secondary p-4 font-semibold text-team-secondary-foreground ${classNamesCast.table ?? "text-base"}`}
+                >
+                  {upperFirstLetter(dayjs(key).format("dddd LL"))}
+                </div>
+                <div className="p-2 text-base text-black">{renderDay(key)}</div>
+              </div>
             ))}
-          </Accordion>
         </Loading>
       </CJoliCard>
     </CJoliSection>

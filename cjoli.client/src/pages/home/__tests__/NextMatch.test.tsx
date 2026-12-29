@@ -11,6 +11,7 @@ import {
   mockGetRanking,
   renderPageWithRoute,
 } from "../../../__tests__/testUtils";
+import { FavoriteButton } from "../../../components/TeamName";
 import { EventPhase, Match } from "../../../models";
 import HomePage from "../../HomePage";
 
@@ -61,7 +62,13 @@ const render = async (
       ],
     }),
   );
-  await renderPageWithRoute(UID, <HomePage />);
+  await renderPageWithRoute(
+    UID,
+    <>
+      <HomePage />
+      <FavoriteButton team={createTeam({ id: MY_TEAM })} />
+    </>,
+  );
   return screen.queryByTestId("nextMatch")?.textContent;
 };
 

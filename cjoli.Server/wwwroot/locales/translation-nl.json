@@ -171,6 +171,7 @@
     }
   },
   "ranking": {
+    "allStats": "Alle statistieken tonen",
     "rank": "Rang",
     "calculation": "Berekening",
     "equality": "Gelijkstand",
@@ -205,6 +206,8 @@
   },
   "message": "Bericht",
   "rank": {
+    "final": "Finale",
+    "shootout": "Winnaar na shoot-outs",
     "title": "Stand",
     "ranking": "Stand",
     "team": "Team",
@@ -272,6 +275,9 @@
     "error": "Niet opgeslagen, controleer de verbinding en probeer opnieuw"
   },
   "match": {
+    "all": "Alle wedstrijden",
+    "mine": "Mijn team",
+    "none": "Geen wedstrijd",
     "forecast": "Voorspelling",
     "shootout": "Winst na shoot-out",
     "missingScore": "Vul beide scores in",

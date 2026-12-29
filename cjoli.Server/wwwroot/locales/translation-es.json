@@ -171,6 +171,7 @@
     }
   },
   "ranking": {
+    "allStats": "Ver todas las estadísticas",
     "rank": "Puesto",
     "calculation": "Cálculo",
     "equality": "Empate",
@@ -205,6 +206,8 @@
   },
   "message": "Mensaje",
   "rank": {
+    "final": "Final",
+    "shootout": "Ganador en la tanda de penaltis",
     "title": "Clasificación",
     "ranking": "Clasificación",
     "team": "Equipo",
@@ -272,6 +275,9 @@
     "error": "No guardado, compruebe la conexión e inténtelo de nuevo"
   },
   "match": {
+    "all": "Todos los partidos",
+    "mine": "Mi equipo",
+    "none": "Ningún partido",
     "forecast": "Pronóstico",
     "shootout": "Victoria en los penaltis",
     "missingScore": "Introduce los dos resultados",
