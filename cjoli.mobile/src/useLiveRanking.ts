@@ -5,8 +5,13 @@ import { listenRanking } from "./live";
 
 // no connection in the background, to save the battery;
 // the query updates itself when the app comes back
-export const useLiveRanking = (uid: string, refetch: () => unknown) => {
+export const useLiveRanking = (
+  uid: string,
+  refetch: () => unknown,
+  isFocused: boolean,
+) => {
   useEffect(() => {
+    if (!isFocused) return;
     let stop: (() => void) | undefined;
     const onChange = (state?: string | null) => {
       stop?.();
@@ -19,5 +24,5 @@ export const useLiveRanking = (uid: string, refetch: () => unknown) => {
       subscription.remove();
       stop?.();
     };
-  }, [uid, refetch]);
+  }, [uid, refetch, isFocused]);
 };

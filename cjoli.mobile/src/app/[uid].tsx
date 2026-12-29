@@ -1,14 +1,10 @@
-import { useQuery } from "@tanstack/react-query";
 import { Stack, useLocalSearchParams } from "expo-router";
-import { StatusBar } from "expo-status-bar";
 import { useMemo, useState } from "react";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Phase, Ranking } from "../../../cjoli.client/src/models";
-import { rankingQuery } from "../api";
 import Bracket from "../Bracket";
 import FavoriteButton from "../FavoriteButton";
-import { isMatchDay } from "../matches";
 import MatchList from "../MatchList";
 import NextMatch from "../NextMatch";
 import QueryStatus from "../QueryStatus";
@@ -24,10 +20,10 @@ import RankTable from "../RankTable";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
 import TeamName from "../TeamName";
-import { getTheme } from "../theme";
-import { ThemeContext, useTheme } from "../ThemeContext";
-import { useLiveRanking } from "../useLiveRanking";
+import { useTheme } from "../ThemeContext";
+import TourneyTheme from "../TourneyTheme";
 import { useMyTeam } from "../useMyTeam";
+import { useRanking } from "../useRanking";
 import { useRefresh } from "../useRefresh";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
@@ -113,6 +109,15 @@ const PhaseRanking = ({
   );
 };
 
+const MatchesTitle = () => (
+  <Text
+    accessibilityRole="header"
+    style={[styles.title, { color: useTheme().onPrimary }]}
+  >
+    Matchs
+  </Text>
+);
+
 const TourneyView = ({
   ranking,
   refetch,
@@ -132,11 +137,7 @@ const TourneyView = ({
     () => createGetTeamById(ranking, myTeamId),
     [ranking, myTeamId],
   );
-  const { phases, teams } = ranking.tourney;
-  const theme = useMemo(
-    () => getTheme(teams.find((team) => team.id == myTeamId)),
-    [teams, myTeamId],
-  );
+  const { phases } = ranking.tourney;
   const phase = phases.find((p) => p.id == phaseId) ?? phases[0];
 
   if (!phase) {
@@ -144,15 +145,7 @@ const TourneyView = ({
   }
 
   return (
-    <ThemeContext.Provider value={theme}>
-      <Stack.Screen
-        options={{
-          headerStyle: { backgroundColor: theme.primary },
-          headerTintColor: theme.onPrimary,
-          contentStyle: { backgroundColor: theme.primary },
-        }}
-      />
-      <StatusBar style={theme.onPrimary == "white" ? "light" : "dark"} />
+    <TourneyTheme tourney={ranking.tourney} myTeamId={myTeamId}>
       <ScrollView
         refreshControl={refreshControl}
         contentContainerStyle={{
@@ -178,12 +171,7 @@ const TourneyView = ({
           getTeam={getTeam}
           saveMyTeam={saveMyTeam}
         />
-        <Text
-          accessibilityRole="header"
-          style={[styles.title, { color: theme.onPrimary }]}
-        >
-          Matchs
-        </Text>
+        <MatchesTitle />
         <MatchList
           phase={phase}
           hasMyTeam={!!myTeamId}
@@ -191,20 +179,14 @@ const TourneyView = ({
           getTeamById={getTeamById}
         />
       </ScrollView>
-    </ThemeContext.Provider>
+    </TourneyTheme>
   );
 };
 
 const TourneyScreen = () => {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
-    useQuery({
-      ...rankingQuery(uid),
-      // if the live connection is blocked
-      refetchInterval: ({ state }) =>
-        !!state.data && isMatchDay(state.data.tourney) && 30000,
-    });
-  useLiveRanking(uid, refetch);
+    useRanking(uid);
 
   return (
     <>
