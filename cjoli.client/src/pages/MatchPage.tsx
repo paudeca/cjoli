@@ -1,6 +1,5 @@
 import { Button } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
-import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "react-bootstrap-icons";
 import { Trans, useTranslation } from "react-i18next";
@@ -9,7 +8,6 @@ import ButtonLoading from "../components/ButtonLoading";
 import CJoliCard from "../components/CJoliCard";
 import CJoliSection from "../components/CJoliSection";
 import Loading from "../components/Loading";
-import TeamName from "../components/TeamName";
 import { useApi } from "../hooks/useApi";
 import { useCJoli } from "../hooks/useCJoli";
 import { useMatch } from "../hooks/useMatch";
@@ -21,20 +19,21 @@ import { useUser } from "../hooks/useUser";
 import ConfirmationModal from "../modals/ConfirmationModal";
 import { Match, MatchEvent, MatchEventType } from "../models";
 import * as cjoliService from "../services/cjoliService";
-import LiveChip from "./home/match/LiveChip";
 import BeforeMatch from "./match/BeforeMatch";
 import CompareTeams from "./match/CompareTeams";
 import MatchEventList from "./match/MatchEventList";
 import MatchEventModal from "./match/MatchEventModal";
-import { getSheetScore, getWinner, isLiveMatch } from "./match/matchSheet";
+import { isLiveMatch } from "./match/matchSheet";
+import ScoreBoard from "./match/ScoreBoard";
 import ScoreProposal from "./match/ScoreProposal";
+import ShareMatchButton from "./match/ShareMatchButton";
 import WinnerNote from "./match/WinnerNote";
 import { EVENT_ICONS, useEventLabel } from "./match/useEventLabel";
 
 const TEAM_EVENTS: MatchEventType[] = ["Goal", "Penalty"];
 
 const MatchSheet = ({ match }: { match: Match }) => {
-  const { loadRanking, getSquad, tourney } = useCJoli();
+  const { loadRanking, tourney } = useCJoli();
   const { isAdmin, canScore } = useUser();
   const uid = useUid();
   const navigate = useNavigate();
@@ -53,11 +52,6 @@ const MatchSheet = ({ match }: { match: Match }) => {
 
   // Tournify gives the final score, maybe before the sheet is complete
   const canEdit = canScore && (!match.done || !!tourney?.tournify);
-  const { scoreA, scoreB } = match.done ? match : getSheetScore(match);
-
-  // the person who fills in the sheet keeps the score before the match
-  const isBefore = !match.done && !isLiveMatch(match) && !canEdit;
-
   const edit = (event: Partial<MatchEvent>) => {
     setEdited(({ key }) => ({ key: key + 1, event }));
     setShow(true);
@@ -85,26 +79,28 @@ const MatchSheet = ({ match }: { match: Match }) => {
     }
   };
 
-  const sides = [
-    { team: "A", positionId: match.positionIdA, score: scoreA },
-    { team: "B", positionId: match.positionIdB, score: scoreB },
-  ] as const;
-
   return (
     <CJoliSection>
       <CJoliCard className="flex flex-col gap-4 p-3 md:p-4">
-        <div className="flex items-center text-sm text-gray-600">
-          <span className="min-w-0 flex-1">
-            {dayjs(match.time).format("dddd LL LT")} · {getSquad(match.squadId)?.name}
-            {match.location && ` · ${match.location}`}
-          </span>
-          {isLiveMatch(match) && <LiveChip />}
-          {match.done && (
-            <b>
-              <Trans i18nKey="betScore.finalScore">Final score</Trans>
-            </b>
-          )}
-        </div>
+        <ScoreBoard match={match} canEdit={canEdit}>
+          {(team) =>
+            TEAM_EVENTS.map((type) => (
+              <Button
+                key={type}
+                size="lg"
+                variant={type == "Goal" ? "primary" : "outline"}
+                className="w-full"
+                aria-label={eventLabel({ type, team })}
+                data-testid={`add-${type}-${team}`}
+                onPress={() => add(type, team)}
+              >
+                <span aria-hidden>{EVENT_ICONS[type]}</span>
+                {type == "Goal" && t("matchSheet.goal", "Goal")}
+                {type == "Penalty" && t("matchSheet.penalty", "Penalty")}
+              </Button>
+            ))
+          }
+        </ScoreBoard>
         {canEdit && !match.done && !isLiveMatch(match) && (
           <div className="flex justify-center">
             <ButtonLoading
@@ -124,42 +120,8 @@ const MatchSheet = ({ match }: { match: Match }) => {
             </ButtonLoading>
           </div>
         )}
-        <div className="grid grid-cols-2 gap-3">
-          {sides.map(({ team, positionId, score }) => (
-            <div key={team} className="flex flex-col items-center gap-2">
-              {/* a long name takes two lines: the scores stay aligned */}
-              <div className="flex flex-1 items-center">
-                <TeamName positionId={positionId} hideFavorite />
-              </div>
-              {!isBefore && (
-                <span
-                  className={`text-5xl font-bold ${match.done && getWinner(match) == team ? "text-green-700" : ""}`}
-                  data-testid={`sheet-score${team}`}
-                >
-                  {score}
-                </span>
-              )}
-              {canEdit &&
-                TEAM_EVENTS.map((type) => (
-                  <Button
-                    key={type}
-                    size="lg"
-                    variant={type == "Goal" ? "primary" : "outline"}
-                    className="w-full"
-                    aria-label={eventLabel({ type, team })}
-                    data-testid={`add-${type}-${team}`}
-                    onPress={() => add(type, team)}
-                  >
-                    <span aria-hidden>{EVENT_ICONS[type]}</span>
-                    {type == "Goal" && t("matchSheet.goal", "Goal")}
-                    {type == "Penalty" && t("matchSheet.penalty", "Penalty")}
-                  </Button>
-                ))}
-            </div>
-          ))}
-        </div>
-        {isBefore && <BeforeMatch match={match} />}
         <WinnerNote match={match} />
+        {!match.done && !isLiveMatch(match) && <BeforeMatch match={match} />}
         <CompareTeams match={match} />
         <ScoreProposal match={match} />
         {canEdit && (
@@ -185,10 +147,11 @@ const MatchSheet = ({ match }: { match: Match }) => {
           onEdit={edit}
           onRemove={(event) => confirmRemove(true, event)}
         />
-        <div className="flex justify-between">
+        <div className="flex flex-wrap justify-between gap-2">
           <Button variant="outline" onPress={() => navigate(-1)}>
             <ArrowLeft /> <Trans i18nKey="button.back">Back</Trans>
           </Button>
+          <ShareMatchButton match={match} />
           {canScore && (
             <ButtonLoading
               onClick={() =>

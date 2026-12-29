@@ -66,6 +66,7 @@
     "notAuthorize": "User not authorized"
   },
   "button": {
+    "share": "Share",
     "previous": "Previous",
     "next": "Next",
     "delete": "Delete",
@@ -267,7 +268,6 @@
     "playerHint": "Name or number",
     "duration": "Duration",
     "reason": "Reason",
-    "empty": "Nothing noted yet",
     "finish": "Finish the match",
     "reopen": "Reopen the match",
     "simulation": "Turn off the simulation to fill in the sheet",
@@ -275,6 +275,7 @@
     "error": "Not saved, check the connection and try again"
   },
   "match": {
+    "before": "Before the match",
     "all": "All matches",
     "mine": "My team",
     "none": "No match",

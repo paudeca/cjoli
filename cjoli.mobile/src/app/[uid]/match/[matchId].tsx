@@ -1,12 +1,17 @@
-import dayjs from "dayjs";
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Ranking } from "../../../../../cjoli.client/src/models";
 import { getShareText, getWinnerNote, isLiveMatch } from "../../../matches";
-import { MatchCard } from "../../../MatchList";
-import { EVENT_ICONS, getEventDetails, getEventTitle } from "../../../matchSheet";
-import type { GetTeam } from "../../../ranking";
+import {
+  EVENT_ICONS,
+  getEventDetails,
+  getEventTeam,
+  getEventTitle,
+  getTimeline,
+} from "../../../matchSheet";
+import { getAllSquads, getComparison, type GetTeam } from "../../../ranking";
 import RankingPage from "../../../RankingPage";
+import ScoreBoard from "../../../ScoreBoard";
 import ShareButton from "../../../ShareButton";
 import { useTheme } from "../../../ThemeContext";
 
@@ -16,27 +21,88 @@ interface MatchSheetProps {
   getTeam: GetTeam;
 }
 
-const BeforeMatch = ({ match }: { match: Match }) => {
+const BeforeMatch = ({ rows }: { rows: [string, string, string][] }) => {
   const { card } = useTheme();
-  const time = dayjs(match.time);
-  // simulated from the history, only once both teams are known
-  const estimate = match.teamIdA && match.teamIdB ? match.estimate : undefined;
+  if (rows.length == 0) return null;
   return (
-    <View accessible style={[styles.card, card, styles.before]}>
-      <Text style={styles.time}>{time.format("LT")}</Text>
-      <Text style={styles.details}>{time.fromNow()}</Text>
-      {estimate && (
-        <Text style={styles.forecast}>
-          Pronostic : {estimate.scoreA} – {estimate.scoreB}
-        </Text>
-      )}
+    <View style={[styles.card, card]}>
+      <Text accessibilityRole="header" style={styles.title}>
+        Avant le match
+      </Text>
+      {rows.map(([a, label, b]) => (
+        <View
+          key={label}
+          accessible
+          accessibilityLabel={`${label} : ${a}, ${b}`}
+          style={styles.line}
+        >
+          <Text style={styles.value}>{a}</Text>
+          <Text style={styles.label}>{label}</Text>
+          <Text style={styles.value}>{b}</Text>
+        </View>
+      ))}
     </View>
   );
 };
 
-const MatchSheet = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) => {
-  const { card, onPrimary } = useTheme();
-  const events = match.matchEvents ?? [];
+// each team on its side, the minute in the middle
+const Timeline = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) => {
+  const { card } = useTheme();
+  const lines = getTimeline(match);
+  if (lines.length == 0) return null;
+  return (
+    <View style={[styles.card, card]}>
+      <Text accessibilityRole="header" style={styles.title}>
+        Déroulé
+      </Text>
+      {lines.map(({ event, score }) => {
+        const { id, team, minute, type } = event;
+        const details = getEventDetails(tourney, match, event, getTeam);
+        const title = getEventTitle(event);
+        const textAlign = team == "A" ? "right" : team == "B" ? "left" : "center";
+        const content = (
+          <>
+            <Text style={[styles.eventTitle, { textAlign }]}>
+              {`${EVENT_ICONS[type]} ${title}`}
+              {!!score && `  ${score}`}
+            </Text>
+            {!!details && (
+              <Text style={[styles.details, { textAlign }]}>{details}</Text>
+            )}
+          </>
+        );
+        return (
+          <View
+            key={id}
+            accessible
+            accessibilityLabel={[
+              `${minute} minutes`,
+              title,
+              getEventTeam(match, event, getTeam),
+              score,
+              details,
+            ]
+              .filter(Boolean)
+              .join(", ")}
+            style={styles.event}
+          >
+            <View style={styles.line}>
+              <View style={styles.side}>{team == "A" && content}</View>
+              <Text style={styles.minute}>{minute}&apos;</Text>
+              <View style={styles.side}>{team == "B" && content}</View>
+            </View>
+            {!team && content}
+          </View>
+        );
+      })}
+    </View>
+  );
+};
+
+const MatchSheet = (props: MatchSheetProps) => {
+  const { ranking, match, getTeam } = props;
+  const { tourney } = ranking;
+  const { onPrimary } = useTheme();
   const winnerNote = getWinnerNote(match, getTeam);
   return (
     <>
@@ -44,52 +110,21 @@ const MatchSheet = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) =
         text={`${getShareText(match, getTeam)}\n${tourney.name}`}
         path={`${tourney.uid}/match/${match.id}`}
       />
-      <Text
-        accessibilityRole="header"
-        style={[styles.title, { color: onPrimary }]}
-      >
-        {dayjs(match.time).format("dddd D MMMM")}
-        {match.done && " · Score final"}
-      </Text>
-      <MatchCard
+      <ScoreBoard
         match={match}
         squadName={
-          tourney.phases
-            .flatMap((phase) => phase.squads)
-            .find((squad) => squad.id == match.squadId)?.name
+          getAllSquads(tourney).find((squad) => squad.id == match.squadId)?.name
         }
-        getTeam={getTeam}
-        isOpen
+        teamA={getTeam(match.positionIdA)}
+        teamB={getTeam(match.positionIdB)}
       />
-      {!match.done && !isLiveMatch(match) && <BeforeMatch match={match} />}
       {!!winnerNote && (
         <Text style={[styles.winner, { color: onPrimary }]}>{winnerNote}</Text>
       )}
-      <View style={[styles.card, card]}>
-        <Text accessibilityRole="header" style={styles.title}>
-          Déroulé
-        </Text>
-        {events.length == 0 && (
-          <Text style={styles.empty}>Rien de noté pour ce match.</Text>
-        )}
-        {events.map((event) => {
-          const details = getEventDetails(tourney, match, event, getTeam);
-          return (
-            <View key={event.id} accessible style={styles.event}>
-              <Text style={styles.minute}>{event.minute}'</Text>
-              <Text importantForAccessibility="no">
-                {EVENT_ICONS[event.type]}
-              </Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.eventTitle}>
-                  {getEventTitle(match, event, getTeam)}
-                </Text>
-                {!!details && <Text style={styles.details}>{details}</Text>}
-              </View>
-            </View>
-          );
-        })}
-      </View>
+      {!match.done && !isLiveMatch(match) && (
+        <BeforeMatch rows={getComparison(ranking, match, getTeam)} />
+      )}
+      <Timeline {...props} />
     </>
   );
 };
@@ -121,19 +156,22 @@ const MatchScreen = () => {
 const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: "bold" },
   card: { backgroundColor: "white", borderRadius: 12, padding: 12 },
-  before: { alignItems: "center", gap: 4 },
-  time: { fontSize: 32, fontWeight: "bold" },
-  forecast: { color: "#4b5563", marginTop: 4 },
   winner: { fontWeight: "600", textAlign: "center" },
-  empty: { color: "#4b5563", paddingVertical: 12, textAlign: "center" },
-  event: {
-    flexDirection: "row",
+  line: {
     alignItems: "center",
+    flexDirection: "row",
     gap: 8,
-    minHeight: 44,
     paddingVertical: 6,
   },
-  minute: { fontWeight: "bold", minWidth: 32, textAlign: "right" },
+  value: { flex: 1, fontWeight: "600", textAlign: "center" },
+  label: { color: "#4b5563", flex: 1, textAlign: "center" },
+  event: {
+    borderColor: "#d1d5db",
+    borderTopWidth: StyleSheet.hairlineWidth,
+    paddingVertical: 4,
+  },
+  side: { flex: 1 },
+  minute: { fontWeight: "bold", minWidth: 32, textAlign: "center" },
   eventTitle: { fontWeight: "600" },
   details: { color: "#4b5563" },
 });

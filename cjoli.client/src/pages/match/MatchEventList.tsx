@@ -1,8 +1,9 @@
 import { PencilSquare, Trash } from "react-bootstrap-icons";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
 import IconButton from "../../components/IconButton";
 import { useCJoli } from "../../hooks/useCJoli";
 import { Match, MatchEvent } from "../../models";
+import { getTimeline } from "./matchSheet";
 import { EVENT_ICONS, useEventLabel } from "./useEventLabel";
 import { useRoster } from "./useRoster";
 
@@ -19,11 +20,13 @@ const MatchEventList = ({
   onEdit,
   onRemove,
 }: MatchEventListProps) => {
-  const { findTeam } = useCJoli();
+  const { findTeam, getTeamInfo } = useCJoli();
   const { t } = useTranslation();
   const eventLabel = useEventLabel(match);
   const getTeamRoster = useRoster();
-  const events = match.matchEvents ?? [];
+
+  const teamName = (team: "A" | "B") =>
+    getTeamInfo(team == "A" ? match.positionIdA : match.positionIdB).name;
 
   const playerName = (event: MatchEvent, number?: number) => {
     if (number === undefined || number === null) return undefined;
@@ -48,48 +51,66 @@ const MatchEventList = ({
       .join(" · ");
   };
 
-  if (events.length == 0) {
-    return (
-      <p className="py-4 text-center text-gray-600">
-        <Trans i18nKey="matchSheet.empty">Nothing noted yet</Trans>
-      </p>
+  const buttons = (event: MatchEvent) =>
+    canEdit && (
+      <>
+        {event.type != "Start" && (
+          <IconButton
+            label={t("button.edit", "Edit")}
+            onClick={() => onEdit(event)}
+          >
+            <PencilSquare size={18} />
+          </IconButton>
+        )}
+        <IconButton
+          label={t("button.delete", "Delete")}
+          className="text-red-600"
+          onClick={() => onRemove(event)}
+        >
+          <Trash size={18} />
+        </IconButton>
+      </>
     );
-  }
+
+  if (!match.matchEvents?.length) return null;
   return (
     <ol className="divide-y divide-separator">
-      {events.map((event) => (
-        <li
-          key={event.id}
-          data-testid={`event-${event.id}`}
-          className="flex items-center gap-2 py-2"
-        >
-          <b className="w-10 shrink-0 text-right">{event.minute}&apos;</b>
-          <span aria-hidden>{EVENT_ICONS[event.type]}</span>
-          <div className="min-w-0 flex-1 break-words">
-            <div className="font-semibold">{eventLabel(event)}</div>
+      {getTimeline(match).map(({ event, score }) => {
+        const { id, type, team, minute } = event;
+        const content = (
+          <>
+            <div className="font-semibold">
+              <span aria-hidden>{EVENT_ICONS[type]} </span>
+              {eventLabel({ type })}
+              {team && <span className="sr-only"> - {teamName(team)}</span>}
+              {score && <span className="ml-2 whitespace-nowrap">{score}</span>}
+            </div>
             <div className="text-sm text-gray-600">{details(event)}</div>
-          </div>
-          {canEdit && (
-            <>
-              {event.type != "Start" && (
-                <IconButton
-                  label={t("button.edit", "Edit")}
-                  onClick={() => onEdit(event)}
-                >
-                  <PencilSquare size={18} />
-                </IconButton>
-              )}
-              <IconButton
-                label={t("button.delete", "Delete")}
-                className="text-red-600"
-                onClick={() => onRemove(event)}
-              >
-                <Trash size={18} />
-              </IconButton>
-            </>
-          )}
-        </li>
-      ))}
+            {buttons(event)}
+          </>
+        );
+        return (
+          <li
+            key={id}
+            data-testid={`event-${id}`}
+            className="grid grid-cols-[minmax(0,1fr)_3rem_minmax(0,1fr)] items-center gap-x-2 py-2 break-words"
+          >
+            {/* each team on its side, the minute in the middle */}
+            <b className="col-start-2 row-start-1 text-center">
+              {minute}&apos;
+            </b>
+            {team == "A" && (
+              <div className="col-start-1 row-start-1 text-right">
+                {content}
+              </div>
+            )}
+            {team == "B" && (
+              <div className="col-start-3 row-start-1">{content}</div>
+            )}
+            {!team && <div className="col-span-3 text-center">{content}</div>}
+          </li>
+        );
+      })}
     </ol>
   );
 };

@@ -66,6 +66,7 @@
     "notAuthorize": "Usuario no autorizado"
   },
   "button": {
+    "share": "Compartir",
     "previous": "Anterior",
     "next": "Siguiente",
     "delete": "Eliminar",
@@ -267,7 +268,6 @@
     "playerHint": "Nombre o número",
     "duration": "Duración",
     "reason": "Motivo",
-    "empty": "Nada anotado por ahora",
     "finish": "Terminar el partido",
     "reopen": "Reabrir el partido",
     "simulation": "Desactive la simulación para rellenar el acta",
@@ -275,6 +275,7 @@
     "error": "No guardado, compruebe la conexión e inténtelo de nuevo"
   },
   "match": {
+    "before": "Antes del partido",
     "all": "Todos los partidos",
     "mine": "Mi equipo",
     "none": "Ningún partido",

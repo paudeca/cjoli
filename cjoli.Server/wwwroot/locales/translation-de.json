@@ -66,6 +66,7 @@
     "notAuthorize": "Benutzer nicht autorisiert"
   },
   "button": {
+    "share": "Teilen",
     "previous": "Zurück",
     "next": "Weiter",
     "delete": "Löschen",
@@ -267,7 +268,6 @@
     "playerHint": "Name oder Nummer",
     "duration": "Dauer",
     "reason": "Grund",
-    "empty": "Noch nichts notiert",
     "finish": "Spiel beenden",
     "reopen": "Spiel wieder öffnen",
     "simulation": "Simulation ausschalten, um den Bericht auszufüllen",
@@ -275,6 +275,7 @@
     "error": "Nicht gespeichert, Verbindung prüfen und erneut versuchen"
   },
   "match": {
+    "before": "Vor dem Spiel",
     "all": "Alle Spiele",
     "mine": "Mein Team",
     "none": "Kein Spiel",

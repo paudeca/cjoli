@@ -140,6 +140,59 @@ export const getFinalRanks = ({ tourney, scores }: Ranking, now = dayjs()) => {
   });
 };
 
+// the rank of a team in the group of the match, else in the last one it played
+export const getGroupRank = (
+  { tourney, scores }: Ranking,
+  teamId: number,
+  squadId: number,
+) => {
+  const ranks = getAllSquads(tourney)
+    .filter((squad) => squad.type == "Ranking")
+    .flatMap((squad) => {
+      const score = scores.scoreSquads
+        .find((s) => s.squadId == squad.id)
+        ?.scores.find((s) => s.teamId == teamId);
+      return score?.game ? [{ squad, rank: score.rank }] : [];
+    });
+  return ranks.find(({ squad }) => squad.id == squadId) ?? ranks.at(-1);
+};
+
+// what both teams did before a match, and the forecast: [team A, label, team B]
+export const getComparison = (
+  ranking: Ranking,
+  match: Match,
+  getTeam: GetTeam,
+): [string, string, string][] => {
+  const ids = [match.positionIdA, match.positionIdB].map((id) => getTeam(id).id);
+  if (!ids[0] || !ids[1]) return [];
+  const [a, b] = ids.map((teamId) => {
+    const group = getGroupRank(ranking, teamId!, match.squadId);
+    const score = ranking.scores.scoreTeams[teamId!];
+    const place = group && (group.rank == 1 ? "1er" : `${group.rank}e`);
+    return {
+      hasPlayed: !!score?.game,
+      rank: group ? `${place} · ${group.squad.name}` : "-",
+      win: String(score?.win ?? 0),
+      neutral: String(score?.neutral ?? 0),
+      loss: String(score?.loss ?? 0),
+    };
+  });
+  const rows: [string, string, string][] =
+    a.hasPlayed || b.hasPlayed
+      ? [
+          [a.rank, "Classement", b.rank],
+          [a.win, "Victoires", b.win],
+          [a.neutral, "Matchs nuls", b.neutral],
+          [a.loss, "Défaites", b.loss],
+        ]
+      : [];
+  if (match.estimate) {
+    const { scoreA, scoreB } = match.estimate;
+    rows.push([String(scoreA), "Pronostic", String(scoreB)]);
+  }
+  return rows;
+};
+
 export const getResult = (match: IMatch, isA: boolean) => {
   if (match.forfeitA || match.forfeitB) {
     return match.forfeitA == isA ? "loss" : "win";
