@@ -1,13 +1,15 @@
 import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { router } from "expo-router";
+import { useState } from "react";
 import { Pressable, SectionList, StyleSheet, Text } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tourney } from "../../../cjoli.client/src/models";
 import { tourneysQuery } from "../api";
 import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
-import { groupTourneys } from "../tourneys";
+import Tabs from "../Tabs";
+import { getCategories, groupTourneys } from "../tourneys";
 import { useRefresh } from "../useRefresh";
 
 const TourneyCard = ({
@@ -41,6 +43,7 @@ const TourneyCard = ({
 );
 
 const TourneyList = () => {
+  const [selected, setSelected] = useState("");
   const insets = useSafeAreaInsets();
   const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
     useQuery(tourneysQuery);
@@ -50,12 +53,18 @@ const TourneyList = () => {
     return <QueryStatus isPending={isPending} onRetry={refetch} />;
   }
 
+  const categories = getCategories(data);
+  // all, also when the category is no longer in the list
+  const category = categories.includes(selected) ? selected : "";
+
   return (
     <>
       <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />
       <SectionList
         refreshControl={refreshControl}
-        sections={groupTourneys(data)}
+        sections={groupTourneys(
+          data.filter((t) => !category || t.category == category),
+        )}
         keyExtractor={(tourney) => tourney.uid}
         stickySectionHeadersEnabled={false}
         contentContainerStyle={{
@@ -64,6 +73,18 @@ const TourneyList = () => {
           paddingTop: 8,
           paddingBottom: insets.bottom + 16,
         }}
+        ListHeaderComponent={
+          categories.length > 1 ? (
+            <Tabs
+              tabs={[
+                { id: "", label: "Tous" },
+                ...categories.map((c) => ({ id: c, label: c })),
+              ]}
+              selected={category}
+              onSelect={setSelected}
+            />
+          ) : undefined
+        }
         renderSectionHeader={({ section }) => (
           <Text accessibilityRole="header" style={styles.title}>
             {section.title}
