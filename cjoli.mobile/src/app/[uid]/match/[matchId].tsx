@@ -1,19 +1,12 @@
 import dayjs from "dayjs";
-import { Stack, useLocalSearchParams } from "expo-router";
-import { useMemo } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useLocalSearchParams } from "expo-router";
+import { StyleSheet, Text, View } from "react-native";
 import type { Match, Ranking } from "../../../../../cjoli.client/src/models";
 import { MatchCard } from "../../../MatchList";
 import { EVENT_ICONS, getEventDetails, getEventTitle } from "../../../matchSheet";
-import QueryStatus from "../../../QueryStatus";
-import { createGetTeam, type GetTeam } from "../../../ranking";
-import StaleNotice from "../../../StaleNotice";
+import type { GetTeam } from "../../../ranking";
+import RankingPage from "../../../RankingPage";
 import { useTheme } from "../../../ThemeContext";
-import TourneyTheme from "../../../TourneyTheme";
-import { useMyTeam } from "../../../useMyTeam";
-import { useRanking } from "../../../useRanking";
-import { useRefresh } from "../../../useRefresh";
 
 interface MatchSheetProps {
   ranking: Ranking;
@@ -72,65 +65,27 @@ const MatchSheet = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) =
   );
 };
 
-const MatchView = ({
-  ranking,
-  matchId,
-  refetch,
-}: {
-  ranking: Ranking;
-  matchId: number;
-  refetch: () => Promise<unknown>;
-}) => {
-  const insets = useSafeAreaInsets();
-  const refreshControl = useRefresh(refetch);
-  const { myTeamId } = useMyTeam(ranking.tourney);
-  const getTeam = useMemo(
-    () => createGetTeam(ranking, myTeamId),
-    [ranking, myTeamId],
-  );
-  const match = ranking.tourney.phases
-    .flatMap((phase) => phase.squads)
-    .flatMap((squad) => squad.matches)
-    .find((m) => m.id == matchId);
-  return (
-    <TourneyTheme tourney={ranking.tourney} myTeamId={myTeamId}>
-      <ScrollView
-        refreshControl={refreshControl}
-        contentContainerStyle={{
-          gap: 16,
-          padding: 16,
-          paddingBottom: insets.bottom + 16,
-        }}
-      >
-        {match ? (
-          <MatchSheet ranking={ranking} match={match} getTeam={getTeam} />
-        ) : (
-          <View style={styles.card}>
-            <Text>Match introuvable.</Text>
-          </View>
-        )}
-      </ScrollView>
-    </TourneyTheme>
-  );
-};
-
 const MatchScreen = () => {
   const { uid, matchId } = useLocalSearchParams<{
     uid: string;
     matchId: string;
   }>();
-  const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
-    useRanking(uid);
   return (
-    <>
-      <Stack.Screen options={{ title: "Feuille de match" }} />
-      {data && <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />}
-      {data ? (
-        <MatchView ranking={data} matchId={Number(matchId)} refetch={refetch} />
-      ) : (
-        <QueryStatus isPending={isPending} onRetry={refetch} />
-      )}
-    </>
+    <RankingPage uid={uid} title="Feuille de match">
+      {({ ranking, getTeam }) => {
+        const match = ranking.tourney.phases
+          .flatMap((phase) => phase.squads)
+          .flatMap((squad) => squad.matches)
+          .find((m) => m.id == Number(matchId));
+        return match ? (
+          <MatchSheet ranking={ranking} match={match} getTeam={getTeam} />
+        ) : (
+          <View style={styles.card}>
+            <Text>Match introuvable.</Text>
+          </View>
+        );
+      }}
+    </RankingPage>
   );
 };
 

@@ -5,6 +5,7 @@ import {
   getFinalRanks,
   getResult,
   getRounds,
+  getTeamStats,
 } from "./ranking.ts";
 
 const match = (id, matchType, matchOrder, done = true) => ({
@@ -94,4 +95,31 @@ test("finds the winner of a match", () => {
   const forfeit = { ...score, forfeitA: true, forfeitB: false };
   assert.equal(getResult(forfeit, true), "loss");
   assert.equal(getResult(forfeit, false), "win");
+});
+
+test("gives the statistics of a team by match and its rank", () => {
+  const score = {
+    game: 4,
+    win: 1,
+    goalFor: 9,
+    goalDiff: -5,
+    // the first one is 0
+    ranks: { win: { rank: 0 }, goalFor: { rank: 5 } },
+  };
+  const getStat = (others, key) =>
+    getTeamStats({}, { ...score, ...others }).find((s) => s.key == key);
+  assert.deepEqual(getStat({}, "win"), {
+    key: "win",
+    info: "Victoires",
+    value: 1,
+    ratio: "25 %",
+    rank: "🥇 1er",
+  });
+  const goals = getStat({}, "goalFor");
+  assert.deepEqual([goals.ratio, goals.rank], ["2,3 / match", "6e"]);
+  assert.equal(getStat({}, "goalDiff").ratio, "-1,3 / match");
+  assert.equal(getStat({}, "game").ratio, "");
+  // no match played yet
+  const none = getStat({ game: 0, win: 0 }, "win");
+  assert.deepEqual([none.ratio, none.rank], ["", ""]);
 });
