@@ -310,7 +310,7 @@ namespace cjoli.Server_Tests.Services
 
 
         [Fact]
-        public async Task CalculateHistory_Ok()
+        public async Task CalculateScoreTeams_Ok()
         {
             //Arrange
             var tourney = CreateTourney();
@@ -320,8 +320,6 @@ namespace cjoli.Server_Tests.Services
             //Act
             var dto = await _service.CreateRanking(tourney.Uid, null, false, _context, new CancellationToken());
             //Assert
-            Assert.True(dto.History.ContainsKey(team1.Id));
-            Assert.True(dto.History.ContainsKey(team2.Id));
             Assert.True(dto.Scores!.ScoreTeams.ContainsKey(team1.Id));
             Assert.True(dto.Scores.ScoreTeams.ContainsKey(team2.Id));
         }

@@ -10,7 +10,7 @@ import {
   reset,
   setDesktop,
 } from "../../../__tests__/testUtils";
-import TeamStack from "../TeamStack";
+import TeamView from "../TeamView";
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { Route, Routes } from "react-router-dom";
 import { useCJoli } from "../../../hooks/useCJoli";
@@ -33,9 +33,9 @@ const render = async (team?: Team, uid = "1", name = "team1") => {
     id: 1,
     teams: [team ?? createTeam({ id: 1 }), createTeam({ id: 2 })],
   });
-  const ranking = createRanking({ tourney, history: { 1: [] } });
+  const ranking = createRanking({ tourney });
 
-  const Page = initPage(TeamStack, () => {
+  const Page = initPage(TeamView, () => {
     const { loadRanking } = useCJoli();
     const { loadUser } = useUser();
     useEffect(() => {
@@ -45,14 +45,14 @@ const render = async (team?: Team, uid = "1", name = "team1") => {
   });
   await renderPage(
     <Routes>
-      <Route path="/:uid/:teamId" element={<Page />} />
+      <Route path="/:uid/:teamId" element={<Page team={tourney.teams[0]} />} />
     </Routes>,
-    `/${uid}/1`
+    `/${uid}/1`,
   );
   screen.getAllByText(name);
 };
 
-describe("TeamStack", () => {
+describe("TeamView", () => {
   beforeEach(reset);
   it("render", async () => {
     await render();
@@ -72,35 +72,11 @@ describe("TeamStack", () => {
     setDesktop();
     await render();
   });
-  it("noTeam", async () => {
-    await renderPage(<TeamStack />);
-    //screen.getByText("No team found");
-  });
-  it("timeline", async () => {
-    await render();
-    fireEvent.click(screen.getByText("Timeline"));
-  });
   it("players", async () => {
     await render();
     fireEvent.click(screen.getByText("Players"));
     screen.getByText("No player in the match sheets yet");
   });
-  it("general", async () => {
-    await render();
-    fireEvent.click(screen.getByText("General"));
-  });
-  /*it("selectTeamB", async () => {
-    await render();
-
-    const TEAM2 = "team2";
-    const input = screen.getByRole("combobox");
-    fireEvent.change(input, { target: { value: TEAM2 } });
-
-    const items = screen.getAllByText(TEAM2);
-    fireEvent.click(items[0]);
-
-    screen.getAllByText(TEAM2);
-  });*/
 
   it("back", async () => {
     mockNavigate.mockImplementation((path: number) => {

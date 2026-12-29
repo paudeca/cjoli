@@ -211,7 +211,7 @@ export const getStats = (
   { key: "loss", label: "D", info: "Défaites" },
   { key: "goalFor", label: "BP", info: "Buts marqués" },
   { key: "goalAgainst", label: "BC", info: "Buts encaissés" },
-  { key: "shutOut", label: "BL", info: "Blanchissages" },
+  { key: "shutOut", label: "BL", info: "Matchs sans encaisser" },
   ...(tourney.config?.hasPenalty
     ? [{ key: "penalty" as const, label: "P", info: "Pénalités" }]
     : []),
@@ -223,6 +223,16 @@ export const COMPACT_STATS: (keyof Score)[] = ["game", "win", "neutral", "loss"]
 
 const formatNumber = (value: number) => value.toFixed(1).replace(".", ",");
 
+const count = (value: number, one: string, many: string) =>
+  `${value} ${value > 1 ? many : one}`;
+
+export const getRecord = ({ win, neutral, loss }: Score) =>
+  [
+    count(win, "victoire", "victoires"),
+    count(neutral, "nul", "nuls"),
+    count(loss, "défaite", "défaites"),
+  ].join(", ");
+
 // the statistics of a team: its values by match and its rank among the teams
 export const getTeamStats = (tourney: Tourney, score: Score) =>
   getStats(tourney).map(({ key, info }) => {
@@ -230,6 +240,9 @@ export const getTeamStats = (tourney: Tourney, score: Score) =>
     // the first one is 0
     const rank = score.ranks?.[key]?.rank;
     const isCount = ["win", "neutral", "loss", "shutOut"].includes(key);
+    // zero is only a result when fewer is better
+    const hasRank =
+      value != 0 || ["loss", "goalAgainst", "goalDiff"].includes(key);
     return {
       key,
       info,
@@ -241,7 +254,7 @@ export const getTeamStats = (tourney: Tourney, score: Score) =>
             ? `${Math.round((value / score.game) * 100)} %`
             : `${formatNumber(value / score.game)} / match`,
       rank:
-        rank === undefined || score.game == 0
+        rank === undefined || score.game == 0 || !hasRank
           ? ""
           : (["🥇 1er", "🥈 2e", "🥉 3e"][rank] ?? `${rank + 1}e`),
     };

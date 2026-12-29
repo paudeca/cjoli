@@ -162,6 +162,10 @@ test("gives the statistics of a team by match and its rank", () => {
   assert.deepEqual([goals.ratio, goals.rank], ["2,3 / match", "6e"]);
   assert.equal(getStat({}, "goalDiff").ratio, "-1,3 / match");
   assert.equal(getStat({}, "game").ratio, "");
+  // zero is only a result when fewer is better
+  const zero = { shutOut: 0, loss: 0, ranks: { shutOut: { rank: 0 }, loss: { rank: 0 } } };
+  assert.equal(getStat(zero, "shutOut").rank, "");
+  assert.equal(getStat(zero, "loss").rank, "🥇 1er");
   // no match played yet
   const none = getStat({ game: 0, win: 0 }, "win");
   assert.deepEqual([none.ratio, none.rank], ["", ""]);

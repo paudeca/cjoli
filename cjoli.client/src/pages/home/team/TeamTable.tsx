@@ -246,6 +246,7 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
     getScoreAllTeams,
     getScoreFromSquad,
     modeScore,
+    isCastPage,
     classNamesCast,
   } = useCJoli();
   const uid = useUid();
@@ -320,7 +321,11 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
           {columns.map((c, i) => (
             <tr key={i}>
               <td className={classNamesCast.padding}>
-                <CJoliTooltip info={c.description}>{c.label}</CJoliTooltip>
+                {isCastPage ? (
+                  <CJoliTooltip info={c.description}>{c.label}</CJoliTooltip>
+                ) : (
+                  c.description
+                )}
               </td>
               {datas.map(({ team, rank, score }, j) => (
                 <React.Fragment key={j}>

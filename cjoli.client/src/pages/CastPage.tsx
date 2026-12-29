@@ -94,7 +94,7 @@ const CastPage = ({ xl }: { xl?: boolean }) => {
       },
       {
         type: "team",
-        content: <TeamStack teamId={teamId} teamIdB={teamIdB} modeCast />,
+        content: <TeamStack teamId={teamId} teamIdB={teamIdB} />,
         phase,
       },
     ];

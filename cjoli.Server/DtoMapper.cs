@@ -20,7 +20,6 @@ namespace cjoli.Server
 
         // filled after the mapping
         [MapperIgnoreTarget(nameof(RankingDto.Team))]
-        [MapperIgnoreTarget(nameof(RankingDto.History))]
         [MapperIgnoreTarget(nameof(RankingDto.Categories))]
         [MapperIgnoreTarget(nameof(RankingDto.Seasons))]
         public static partial RankingDto ToDto(this Ranking ranking);

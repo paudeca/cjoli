@@ -5,6 +5,7 @@ import {
   getEventTeam,
   getEventTitle,
   getPlayerName,
+  getPlayerStats,
   getTimeline,
 } from "./matchSheet.ts";
 
@@ -75,4 +76,24 @@ test("gives the score after each goal, the last event first when live", () => {
   // a goal is missing in the sheet
   assert.equal(timeline({ done: true, scoreA: 2, scoreB: 1 })[1][1], undefined);
   assert.deepEqual(getTimeline({}), []);
+});
+
+test("adds the goals of the players of a team", () => {
+  const goal = (team, player, assist1) => ({ type: "Goal", team, player, assist1 });
+  const matches = [
+    { ...match, matchEvents: [goal("A", 9, 7), goal("B", 9), goal("A", null)] },
+    {
+      positionIdA: 20,
+      positionIdB: 10,
+      matchEvents: [goal("B", 22, 9), { type: "Penalty", team: "B", player: 7 }],
+    },
+  ];
+  const phases = [{ squads: [{ matches }] }];
+  assert.deepEqual(
+    getPlayerStats({ ...tourney, phases }, 1, getTeam).map((p) =>
+      [p.number, p.name, p.goals, p.assists, p.points, p.penalties].join("|"),
+    ),
+    ["9|Dupont|1|1|2|0", "22||1|0|1|0", "7|Tourney|0|1|1|1", "0|Gardien|0|0|0|0"],
+  );
+  assert.deepEqual(getPlayerStats({ ...tourney, phases: [] }, 2, getTeam), []);
 });

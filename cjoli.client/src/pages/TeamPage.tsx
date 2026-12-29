@@ -4,17 +4,15 @@ import Loading from "../components/Loading";
 import { useParams } from "react-router-dom";
 import { useCJoli } from "../hooks/useCJoli";
 import useUid from "../hooks/useUid";
-import TeamStack from "./home/TeamStack";
 import { useQuery } from "@tanstack/react-query";
 import { useServer } from "../hooks/useServer";
 import { useEffect, useState } from "react";
 import { useApi } from "../hooks/useApi";
-import RankingMatchesStack from "./team/RankingMatchesStack";
+import TeamView from "./team/TeamView";
 import * as cjoliService from "../services/cjoliService";
 
 const TeamPage = () => {
-  const { phases, isTeamInPhase, getTeam, modeScore, loadTeams } =
-    useCJoli("team");
+  const { getTeam, modeScore, loadTeams } = useCJoli("team");
   const { sendMessage, register } = useServer();
   const { getRanking, getRankingTeam } = useApi();
   const uid = useUid();
@@ -59,12 +57,7 @@ const TeamPage = () => {
   }
   return (
     <Loading ready={!loading}>
-      <TeamStack />
-      {phases
-        ?.filter((phase) => isTeamInPhase(team.id, phase))
-        .map((phase) => (
-          <RankingMatchesStack key={phase.id} phase={phase} team={team} />
-        ))}
+      <TeamView key={team.id} team={team} />
     </Loading>
   );
 };

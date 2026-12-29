@@ -119,6 +119,16 @@
     }
   },
   "team": {
+    "win_one": "{{count}} win",
+    "win_other": "{{count}} wins",
+    "draw_one": "{{count}} draw",
+    "draw_other": "{{count}} draws",
+    "loss_one": "{{count}} loss",
+    "loss_other": "{{count}} losses",
+    "place": "{{rank}} of {{total}}",
+    "average": "Average",
+    "perMatch": "per match",
+    "seeRanking": "See the ranking",
     "title": "Edit {{team}}",
     "position": "Position",
     "youngest": "Youngest",
@@ -128,9 +138,9 @@
     "allTeams": "All teams",
     "season": "Season",
     "category": "Category",
-    "chart": {
-      "general": "General",
-      "timeline": "Timeline",
+    "tab": {
+      "matches": "Matches",
+      "stats": "Statistics",
       "players": "Players"
     },
     "player": {
@@ -219,7 +229,7 @@
     "loss": "Defeats",
     "goalFor": "Goals for",
     "goalAgainst": "Goals against",
-    "shutOut": "ShutOut",
+    "shutOut": "Matches without conceding",
     "goalDiff": "Goal average",
     "penalty": "Penalties",
     "simulation": "Simulation",
@@ -275,6 +285,7 @@
     "error": "Not saved, check the connection and try again"
   },
   "match": {
+    "afterShootout": "in the shootout",
     "before": "Before the match",
     "all": "All matches",
     "mine": "My team",

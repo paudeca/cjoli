@@ -1,4 +1,3 @@
-import CJoliCard from "../components/CJoliCard";
 import CJoliSection from "../components/CJoliSection";
 import { useTranslation } from "react-i18next";
 import { useEffect } from "react";
@@ -12,8 +11,6 @@ import CJoliTabs from "../components/CJoliTabs";
 import { useNavigate, useParams } from "react-router-dom";
 import RankTableTourney from "./rank/RankTableTourney";
 import RankTableUser from "./rank/RankTableUser";
-import TimeLineTourney from "./rank/TimeLineTourney";
-import TimeLineUser from "./rank/TimeLineUser";
 
 const RankPage = () => {
   useCJoli("ranking");
@@ -44,9 +41,6 @@ const RankPage = () => {
           active={mode == "users" ? "users" : "tourney"}
         />
         {mode == "users" ? <RankTableUser /> : <RankTableTourney />}
-        <CJoliCard className="mt-4 p-3">
-          {mode == "users" ? <TimeLineUser /> : <TimeLineTourney />}
-        </CJoliCard>
       </CJoliSection>
     </Loading>
   );
