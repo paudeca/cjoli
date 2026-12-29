@@ -10,6 +10,7 @@ import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
 import { getCategories, groupTourneys } from "../tourneys";
+import UpdateNotice from "../UpdateNotice";
 import { useRefresh } from "../useRefresh";
 
 const TourneyCard = ({
@@ -59,6 +60,7 @@ const TourneyList = () => {
 
   return (
     <>
+      <UpdateNotice />
       <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />
       <SectionList
         refreshControl={refreshControl}

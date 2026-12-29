@@ -6,14 +6,25 @@ import { readFile, writeFile } from "./storage";
 
 export const URL = "https://cjoliserver.azurewebsites.net";
 
-const request = async (path: string) => {
-  const response = await fetch(`${URL}/cjoli/${path}`, {
+export const SITE = "https://cjoli-hockey.com";
+// next to the APK, changed with it
+const VERSION_URL = "https://cjolistorage.blob.core.windows.net/app/version.json";
+
+const get = async (url: string) => {
+  const response = await fetch(url, {
     // React Native waits forever by default
     signal: AbortSignal.timeout(20000),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
   return response.text();
 };
+const request = (path: string) => get(`${URL}/cjoli/${path}`);
+
+export const latestVersionQuery = queryOptions({
+  queryKey: ["version"],
+  queryFn: async (): Promise<string> =>
+    JSON.parse(await get(VERSION_URL)).version,
+});
 
 // starts with the last answer kept on the phone, then updates it
 const createQuery = <T>(path: string) => {
