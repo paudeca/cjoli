@@ -30,6 +30,7 @@ namespace cjoli.Server.Controllers
         private readonly ShareService _shareService;
         private readonly AIService _aiService;
         private readonly MessageService _messageService;
+        private readonly LogoService _logoService;
         private readonly CJoliContext _context;
         private readonly ILogger<CJoliController> _logger;
 
@@ -40,6 +41,7 @@ namespace cjoli.Server.Controllers
             ShareService shareService,
             AIService aiService,
             MessageService messageService,
+            LogoService logoService,
             CJoliContext context,
             ILogger<CJoliController> logger)
         {
@@ -48,6 +50,7 @@ namespace cjoli.Server.Controllers
             _shareService = shareService;
             _aiService = aiService;
             _messageService = messageService;
+            _logoService = logoService;
             _context = context;
             _logger = logger;
         }
@@ -214,6 +217,7 @@ namespace cjoli.Server.Controllers
         public async Task<RankingDto> UpdateTeam([FromRoute] string uuid, [FromBody] TeamDto teamDto, CancellationToken ct)
         {
             var login = GetLogin();
+            teamDto.Logo = await _logoService.Store(teamDto.Logo, ct);
             await _service.UpdateTeam(uuid, teamDto, _context, ct);
             return await GetRanking(uuid, ct);
         }
