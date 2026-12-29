@@ -1470,6 +1470,7 @@ namespace cjoli.Server.Services
                 $"match-{matchId}",
                 match.Done ? $"{nameA} {match.ScoreA} - {match.ScoreB} {nameB}" : $"{nameA} - {nameB}",
                 match.Done ? "Match terminé" : start,
+                $"{match.Uid}/match/{matchId}",
                 CancellationToken.None);
         }
 

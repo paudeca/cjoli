@@ -2,6 +2,7 @@
 using cjoli.Server.Models;
 using cjoli.Server.Services;
 using Microsoft.EntityFrameworkCore.Storage;
+using Moq;
 
 namespace cjoli.Server_Tests.Services
 {
@@ -9,11 +10,14 @@ namespace cjoli.Server_Tests.Services
     public class SettingServiceTest : IDisposable
     {
         private readonly SettingService _service;
+        private readonly Mock<PushService> _push;
         private readonly CJoliContext _context;
         private readonly IDbContextTransaction _transaction;
 
-        public SettingServiceTest(SettingService service, CJoliContext context)
+        public SettingServiceTest(SettingService service, Mock<PushService> push, CJoliContext context)
         {
+            _push = push;
+            _push.Invocations.Clear();
             _service = service;
             _context = context;
             _transaction = _context.Database.BeginTransaction();
@@ -116,6 +120,26 @@ namespace cjoli.Server_Tests.Services
             Assert.False(message.IsPublished);
             _service.UpdateMessage(dto, tourney.Uid, _context);
             Assert.True(message.IsPublished);
+            Assert.Empty(_push.Invocations);
+        }
+
+        [Fact]
+        public void UpdateMessage_NotifiesNewPhoto()
+        {
+            //Arrange
+            var tourney = _service.Import(CreateTourney(), _context);
+            var message = new Message() { MessageId = "id", From = "from", To = "to", MessageType = "image", Destination = "inbound", Tourney = tourney };
+            _context.Messages.Add(message);
+            _context.SaveChanges();
+            var publish = (bool isPublished) => _service.UpdateMessage(new MessageDto() { Id = message.Id, MessageId = "id", MessageType = "image", IsPublished = isPublished }, tourney.Uid, _context);
+            //Act & Assert
+            publish(false);
+            Assert.Empty(_push.Invocations);
+            publish(true);
+            publish(true);
+            var sent = Assert.Single(_push.Invocations);
+            Assert.Equal(tourney.Teams.Select(t => t.Id), sent.Arguments[0]);
+            Assert.Equal($"{tourney.Uid}/gallery", sent.Arguments[4]);
         }
     }
 }
