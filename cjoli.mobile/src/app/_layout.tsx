@@ -10,6 +10,7 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { AppState } from "react-native";
+import { followMyTeams } from "../useMyTeam";
 
 dayjs.extend(localizedFormat);
 dayjs.extend(relativeTime);
@@ -24,6 +25,8 @@ const queryClient = new QueryClient({
 AppState.addEventListener("change", (state) =>
   focusManager.setFocused(state == "active"),
 );
+
+followMyTeams();
 
 // a tourney opened from a link still goes back to the list
 export const unstable_settings = { anchor: "index" };

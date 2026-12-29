@@ -18,6 +18,7 @@ namespace cjoli.Server.Services
         private readonly EstimateService _estimateService;
         private readonly ServerService _serverService;
         private readonly UserService _userService;
+        private readonly PushService _pushService;
         private readonly IServiceProvider _service;
         private readonly ILogger<CJoliService> _logger;
         private readonly IMemoryCache _memoryCache;
@@ -32,6 +33,7 @@ namespace cjoli.Server.Services
             EstimateService estimateService,
             ServerService serverService,
             UserService userService,
+            PushService pushService,
             IServiceProvider service,
             ILogger<CJoliService> logger,
             IMemoryCache memoryCache,
@@ -41,6 +43,7 @@ namespace cjoli.Server.Services
             _estimateService = estimateService;
             _serverService = serverService;
             _userService = userService;
+            _pushService = pushService;
             _service = service;
             _logger = logger;
             _memoryCache = memoryCache;
@@ -1378,6 +1381,7 @@ namespace cjoli.Server.Services
                 throw new NotFoundException("Match", dto.Id);
             }
             bool isOfficial = IsOfficial(user, uuid, source);
+            bool isEnd = isOfficial && !match.Done;
             IRule rule = GetRule(match.Squad!.Phase.Tourney);
             if (isOfficial)
             {
@@ -1426,7 +1430,46 @@ namespace cjoli.Server.Services
             }
             await context.SaveChangesAsync(ct);
             ClearCache(uuid, user, isOfficial);
+            if (isEnd)
+            {
+                RunThread((CJoliContext context) => NotifyTeams(match.Id, context), context);
+            }
             RunThread(async (CJoliContext context) => await UpdateEstimate(uuid, login, isOfficial, context, new CancellationToken()), context);
+        }
+
+        // the phones which follow one of the teams: the match starts, or is done
+        private async Task NotifyTeams(int matchId, CJoliContext context)
+        {
+            var match = await context.Match.Where(m => m.Id == matchId).Select(m => new
+            {
+                m.Time,
+                m.Location,
+                m.Done,
+                m.ScoreA,
+                m.ScoreB,
+                m.Squad!.Phase.Tourney.Uid,
+                TeamA = m.PositionA.Team,
+                TeamB = m.PositionB.Team,
+                NameA = m.PositionA.Team!.TeamDatas.Where(d => d.Tourney == m.Squad.Phase.Tourney).Select(d => d.Name).FirstOrDefault(),
+                NameB = m.PositionB.Team!.TeamDatas.Where(d => d.Tourney == m.Squad.Phase.Tourney).Select(d => d.Name).FirstOrDefault(),
+            }).SingleAsync();
+            // a sheet filled another day, to prepare or complete the tourney, is not news
+            if (match.TeamA == null || match.TeamB == null || match.Time.Date != DateExtension.FrenchNow.Date)
+            {
+                return;
+            }
+            // same names as the site: Cholet tourneys rename the team, the others add a suffix
+            string GetName(Team team, string? name) =>
+                string.IsNullOrEmpty(name) ? team.Name : match.Uid.StartsWith("cholet") ? name : $"{team.Name} {name}";
+            string nameA = GetName(match.TeamA, match.NameA);
+            string nameB = GetName(match.TeamB, match.NameB);
+            string start = string.IsNullOrEmpty(match.Location) ? "Le match commence" : $"Le match commence · {match.Location}";
+            await _pushService.Send(
+                [match.TeamA.Id, match.TeamB.Id],
+                $"match-{matchId}",
+                match.Done ? $"{nameA} {match.ScoreA} - {match.ScoreB} {nameB}" : $"{nameA} - {nameB}",
+                match.Done ? "Match terminé" : start,
+                CancellationToken.None);
         }
 
         public async Task UpdateMatch(MatchDto dto, string? login, string uuid, CJoliContext context, CancellationToken ct, ScoreEntrySource? source = null)
@@ -1471,6 +1514,8 @@ namespace cjoli.Server.Services
                 throw new IllegalArgumentException("Team");
             }
             Match match = await GetMatchInProgress(uuid, matchId, context, ct);
+            // a note can be written before the match
+            bool isStart = dto.Type != MatchEventType.Note && match.MatchEvents.All(e => e.Type == MatchEventType.Note);
             MatchEvent? matchEvent;
             if (dto.Id == 0)
             {
@@ -1496,6 +1541,10 @@ namespace cjoli.Server.Services
             matchEvent.Text = dto.Text;
             CountPenalty(match, matchEvent, 1);
             await SaveMatchSheet(uuid, context, ct);
+            if (isStart)
+            {
+                RunThread((CJoliContext context) => NotifyTeams(matchId, context), context);
+            }
         }
 
         public async Task RemoveMatchEvent(string uuid, int matchId, int eventId, CJoliContext context, CancellationToken ct)

@@ -8,6 +8,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
 
 namespace cjoli.Server_Tests
@@ -27,6 +28,9 @@ namespace cjoli.Server_Tests
             services.AddSingleton<AIService>();
             services.AddSingleton<ServerService>();
             services.AddSingleton<StorageService>();
+            var push = new Mock<PushService>(new ConfigurationBuilder().Build(), NullLogger<PushService>.Instance);
+            services.AddSingleton(push);
+            services.AddSingleton(push.Object);
             services.AddSingleton<SynchroService>();
 
             services.AddApplicationInsightsTelemetryWorkerService();

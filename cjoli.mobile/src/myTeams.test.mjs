@@ -12,10 +12,10 @@ test("keeps the team of the other tourneys", () => {
   assert.equal(getMyTeamId(ids, [60]), undefined);
 });
 
-test("follows the last chosen team when both are there", () => {
+test("replaces the followed teams of the tourney", () => {
   const teams = [WASQUEHAL, CROSSES];
-  const ids = chooseTeam([CROSSES, WASQUEHAL], teams, WASQUEHAL);
-  assert.deepEqual(ids, [WASQUEHAL, CROSSES]);
+  const ids = chooseTeam([CROSSES, WASQUEHAL, 60], teams, WASQUEHAL);
+  assert.deepEqual(ids, [WASQUEHAL, 60]);
   assert.equal(getMyTeamId(ids, teams), WASQUEHAL);
 });
 
