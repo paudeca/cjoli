@@ -21,17 +21,37 @@ const LABELS: Record<MatchEventType, string> = {
   Note: "Note",
 };
 
+// the last event first during the match, then in the order of the match.
+// Each goal gives the score, unless the sheet of a finished match is not complete
+export const getTimeline = (match: Match) => {
+  const events = match.matchEvents ?? [];
+  const countGoals = (team: "A" | "B") =>
+    events.filter((e) => e.type == "Goal" && e.team == team).length;
+  const hasScore =
+    !match.done ||
+    (countGoals("A") == match.scoreA && countGoals("B") == match.scoreB);
+  let scoreA = 0;
+  let scoreB = 0;
+  const lines = events.map((event) => {
+    if (event.type != "Goal") return { event };
+    if (event.team == "A") scoreA++;
+    else scoreB++;
+    return { event, score: hasScore ? `${scoreA} – ${scoreB}` : undefined };
+  });
+  return match.done ? lines : lines.reverse();
+};
+
 const getPositionId = (match: Match, { team }: MatchEvent) =>
   team == "A" ? match.positionIdA : match.positionIdB;
 
-export const getEventTitle = (
+export const getEventTitle = ({ type }: MatchEvent) => LABELS[type];
+
+// for the screen readers, which do not see the side of the team
+export const getEventTeam = (
   match: Match,
   event: MatchEvent,
   getTeam: GetTeam,
-) =>
-  event.team
-    ? `${LABELS[event.type]} · ${getTeam(getPositionId(match, event)).name}`
-    : LABELS[event.type];
+) => (event.team ? getTeam(getPositionId(match, event)).name : "");
 
 // who wears a number in a tourney, same rules as getRoster on the web
 export const getPlayerName = (

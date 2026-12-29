@@ -4,6 +4,7 @@ import {
   Match,
   MatchEvent,
   PlayerHistory,
+  Ranking,
   TeamPlayer,
 } from "../../models";
 
@@ -35,6 +36,42 @@ export const getSheetScore = (match: Match) => {
     scoreA: goals.filter((e) => e.team == "A").length,
     scoreB: goals.filter((e) => e.team == "B").length,
   };
+};
+
+// the last event first during the match, then in the order of the match.
+// Each goal gives the score, unless the sheet of a finished match is not complete
+export const getTimeline = (match: Match) => {
+  const total = getSheetScore(match);
+  const hasScore =
+    !match.done ||
+    (total.scoreA == match.scoreA && total.scoreB == match.scoreB);
+  let scoreA = 0;
+  let scoreB = 0;
+  const events = (match.matchEvents ?? []).map((event) => {
+    if (event.type != "Goal") return { event };
+    if (event.team == "A") scoreA++;
+    else scoreB++;
+    return { event, score: hasScore ? `${scoreA} – ${scoreB}` : undefined };
+  });
+  return match.done ? events : events.reverse();
+};
+
+// the rank of a team in the group of the match, else in the last one it played
+export const getGroupRank = (
+  { tourney, scores }: Ranking,
+  teamId: number,
+  squadId: number,
+) => {
+  const ranks = tourney.phases
+    .flatMap((phase) => phase.squads)
+    .filter((squad) => squad.type == "Ranking")
+    .flatMap((squad) => {
+      const score = scores.scoreSquads
+        .find((s) => s.squadId == squad.id)
+        ?.scores.find((s) => s.teamId == teamId);
+      return score?.game ? [{ squad, rank: score.rank }] : [];
+    });
+  return ranks.find(({ squad }) => squad.id == squadId) ?? ranks.at(-1);
 };
 
 // done: shown like a real score, not dimmed like a simulated one

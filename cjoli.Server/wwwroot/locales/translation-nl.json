@@ -66,6 +66,7 @@
     "notAuthorize": "Gebruiker niet geautoriseerd"
   },
   "button": {
+    "share": "Delen",
     "previous": "Vorige",
     "next": "Volgende",
     "delete": "Verwijderen",
@@ -267,7 +268,6 @@
     "playerHint": "Naam of nummer",
     "duration": "Duur",
     "reason": "Reden",
-    "empty": "Nog niets genoteerd",
     "finish": "Wedstrijd beëindigen",
     "reopen": "Wedstrijd heropenen",
     "simulation": "Zet de simulatie uit om het formulier in te vullen",
@@ -275,6 +275,7 @@
     "error": "Niet opgeslagen, controleer de verbinding en probeer opnieuw"
   },
   "match": {
+    "before": "Voor de wedstrijd",
     "all": "Alle wedstrijden",
     "mine": "Mijn team",
     "none": "Geen wedstrijd",

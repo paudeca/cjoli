@@ -66,6 +66,7 @@
     "notAuthorize": "Usuário não autorizado"
   },
   "button": {
+    "share": "Partilhar",
     "previous": "Anterior",
     "next": "Próximo",
     "delete": "Eliminar",
@@ -267,7 +268,6 @@
     "playerHint": "Nome ou número",
     "duration": "Duração",
     "reason": "Motivo",
-    "empty": "Nada anotado ainda",
     "finish": "Encerrar o jogo",
     "reopen": "Reabrir o jogo",
     "simulation": "Desative a simulação para preencher a súmula",
@@ -275,6 +275,7 @@
     "error": "Não salvo, verifique a conexão e tente novamente"
   },
   "match": {
+    "before": "Antes do jogo",
     "all": "Todos os jogos",
     "mine": "A minha equipa",
     "none": "Nenhum jogo",

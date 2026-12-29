@@ -27,18 +27,15 @@ export const MatchCard = ({
   match,
   squadName,
   getTeam,
-  isOpen,
 }: {
   match: Match;
   squadName?: string;
   getTeam: GetTeam;
-  // on its own page
-  isOpen?: boolean;
 }) => {
   const router = useRouter();
   const { uid } = useLocalSearchParams<{ uid: string }>();
   // a friendly match has no sheet
-  const canOpen = !isOpen && !match.isEvent;
+  const canOpen = !match.isEvent;
   const isLive = isLiveMatch(match);
   const score = getDisplayScore(match);
   const details = [

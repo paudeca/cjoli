@@ -223,10 +223,13 @@ describe("MatchPage", () => {
     };
     await render(createUser({}), before);
     expect(screen.queryByTestId("sheet-scoreA")).toBeNull();
-    const text = screen.getByTestId("beforeMatch").textContent;
-    expect(text).toContain(dayjs(before.time).format("LT"));
-    expect(text).toContain("in 3 days");
-    expect(text).toContain("Forecast : 4 – 5");
+    const time = screen.getByTestId("matchTime").textContent;
+    expect(time).toContain(dayjs(before.time).format("LT"));
+    expect(time).toContain("in 3 days");
+    // no match played: only the forecast
+    expect(screen.getByTestId("beforeMatch").textContent).toBe(
+      "Before the match4Forecast5",
+    );
   });
 
   it("tells who wins after the penalty shootout or a forfeit", async () => {

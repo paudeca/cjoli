@@ -66,6 +66,7 @@
     "notAuthorize": "Käyttöoikeus puuttuu"
   },
   "button": {
+    "share": "Jaa",
     "previous": "Edellinen",
     "next": "Seuraava",
     "delete": "Poista",
@@ -267,7 +268,6 @@
     "playerHint": "Nimi tai numero",
     "duration": "Kesto",
     "reason": "Syy",
-    "empty": "Ei vielä merkintöjä",
     "finish": "Päätä ottelu",
     "reopen": "Avaa ottelu uudelleen",
     "simulation": "Poista simulaatio käytöstä täyttääksesi pöytäkirjan",
@@ -275,6 +275,7 @@
     "error": "Ei tallennettu, tarkista yhteys ja yritä uudelleen"
   },
   "match": {
+    "before": "Ennen ottelua",
     "all": "Kaikki ottelut",
     "mine": "Oma joukkue",
     "none": "Ei otteluita",

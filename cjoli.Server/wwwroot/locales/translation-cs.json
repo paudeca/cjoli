@@ -66,6 +66,7 @@
     "notAuthorize": "Uživatel nemá oprávnění"
   },
   "button": {
+    "share": "Sdílet",
     "previous": "Předchozí",
     "next": "Další",
     "delete": "Smazat",
@@ -267,7 +268,6 @@
     "playerHint": "Jméno nebo číslo",
     "duration": "Délka",
     "reason": "Důvod",
-    "empty": "Zatím nic zapsáno",
     "finish": "Ukončit zápas",
     "reopen": "Znovu otevřít zápas",
     "simulation": "Pro vyplnění zápisu vypněte simulaci",
@@ -275,6 +275,7 @@
     "error": "Neuloženo, zkontrolujte připojení a zkuste to znovu"
   },
   "match": {
+    "before": "Před zápasem",
     "all": "Všechny zápasy",
     "mine": "Můj tým",
     "none": "Žádný zápas",

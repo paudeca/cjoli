@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { getEventDetails, getEventTitle, getPlayerName } from "./matchSheet.ts";
+import {
+  getEventDetails,
+  getEventTeam,
+  getEventTitle,
+  getPlayerName,
+  getTimeline,
+} from "./matchSheet.ts";
 
 const player = (number, name, others) => ({ number, name, isAbsent: false, ...others });
 const tourney = {
@@ -39,15 +45,34 @@ test("finds who wears a number", () => {
 
 test("describes a goal, a penalty and the start", () => {
   const goal = { type: "Goal", team: "A", player: 9, assist1: 0, assist2: 44 };
-  assert.equal(getEventTitle(match, goal, getTeam), "But · Lions");
+  assert.equal(getEventTitle(goal), "But");
   assert.equal(
     getEventDetails(tourney, match, goal, getTeam),
     "#9 Dupont · Passes #0 Gardien, #44",
   );
   // the server gives null for the empty fields
   const penalty = { type: "Penalty", team: "B", player: null, text: "Obstruction" };
-  assert.equal(getEventTitle(match, penalty, getTeam), "Pénalité · Ours");
+  assert.equal(getEventTeam(match, penalty, getTeam), "Ours");
   assert.equal(getEventDetails(tourney, match, penalty, getTeam), "Obstruction");
-  assert.equal(getEventTitle(match, { type: "Start" }, getTeam), "Début du match");
+  assert.equal(getEventTitle({ type: "Start" }), "Début du match");
   assert.equal(getEventDetails(tourney, match, { type: "Start" }, getTeam), "");
+});
+
+test("gives the score after each goal, the last event first when live", () => {
+  const matchEvents = [
+    { id: 1, type: "Start" },
+    { id: 2, type: "Goal", team: "B" },
+    { id: 3, type: "Goal", team: "A" },
+  ];
+  const timeline = (values) =>
+    getTimeline({ matchEvents, ...values }).map((l) => [l.event.id, l.score]);
+  assert.deepEqual(timeline({}), [[3, "1 – 1"], [2, "0 – 1"], [1, undefined]]);
+  assert.deepEqual(timeline({ done: true, scoreA: 1, scoreB: 1 }), [
+    [1, undefined],
+    [2, "0 – 1"],
+    [3, "1 – 1"],
+  ]);
+  // a goal is missing in the sheet
+  assert.equal(timeline({ done: true, scoreA: 2, scoreB: 1 })[1][1], undefined);
+  assert.deepEqual(getTimeline({}), []);
 });

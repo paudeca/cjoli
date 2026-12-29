@@ -66,6 +66,7 @@
     "notAuthorize": "Utilisateur non autorisé"
   },
   "button": {
+    "share": "Partager",
     "previous": "Précédent",
     "next": "Suivant",
     "delete": "Supprimer",
@@ -269,7 +270,6 @@
     "playerHint": "Nom ou numéro",
     "duration": "Durée",
     "reason": "Motif",
-    "empty": "Rien de noté pour le moment",
     "finish": "Terminer le match",
     "reopen": "Rouvrir le match",
     "simulation": "Désactivez la simulation pour remplir la feuille",
@@ -277,6 +277,7 @@
     "error": "Non enregistré, vérifiez la connexion et réessayez"
   },
   "match": {
+    "before": "Avant le match",
     "all": "Tous les matchs",
     "mine": "Mon équipe",
     "none": "Aucun match",

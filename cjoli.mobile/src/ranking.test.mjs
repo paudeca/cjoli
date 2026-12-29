@@ -3,6 +3,7 @@ import { test } from "node:test";
 import dayjs from "dayjs";
 import {
   createGetTeam,
+  getComparison,
   getFinalRanks,
   getResult,
   getRounds,
@@ -164,4 +165,43 @@ test("gives the statistics of a team by match and its rank", () => {
   // no match played yet
   const none = getStat({ game: 0, win: 0 }, "win");
   assert.deepEqual([none.ratio, none.rank], ["", ""]);
+});
+
+test("compares both teams before a match", () => {
+  const score = (teamId, rank, game) => ({ teamId, rank, game });
+  const ranking = (game) => ({
+    tourney: {
+      phases: [
+        {
+          squads: [
+            { id: 1, name: "Poule A", type: "Ranking" },
+            { id: 2, name: "Finale", type: "Bracket" },
+          ],
+        },
+      ],
+    },
+    scores: {
+      scoreSquads: [
+        { squadId: 1, scores: [score(7, 1, game), score(8, 2, game)] },
+        { squadId: 2, scores: [score(7, 2, game), score(8, 1, game)] },
+      ],
+      scoreTeams: {
+        7: { game, win: 2, neutral: 0, loss: 1 },
+        8: { game, win: 1, neutral: 1, loss: 1 },
+      },
+    },
+  });
+  const final = { squadId: 2, positionIdA: 7, positionIdB: 8 };
+  const getTeam = (id) => ({ id, name: "", logos: [] });
+  const estimate = { scoreA: 3, scoreB: 2 };
+  assert.deepEqual(getComparison(ranking(3), { ...final, estimate }, getTeam), [
+    ["1er · Poule A", "Classement", "2e · Poule A"],
+    ["2", "Victoires", "1"],
+    ["0", "Matchs nuls", "1"],
+    ["1", "Défaites", "1"],
+    ["3", "Pronostic", "2"],
+  ]);
+  // nothing played yet, then a team not known yet
+  assert.deepEqual(getComparison(ranking(0), final, getTeam), []);
+  assert.deepEqual(getComparison(ranking(3), final, () => ({ name: "-" })), []);
 });
