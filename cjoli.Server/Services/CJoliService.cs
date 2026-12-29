@@ -1432,10 +1432,13 @@ namespace cjoli.Server.Services
             ClearCache(uuid, user, isOfficial);
             if (isEnd)
             {
-                RunThread((CJoliContext context) => NotifyTeams(match.Id, context), context);
+                NotifyMatch(match.Id, context);
             }
             RunThread(async (CJoliContext context) => await UpdateEstimate(uuid, login, isOfficial, context, new CancellationToken()), context);
         }
+
+        public void NotifyMatch(int matchId, CJoliContext context) =>
+            RunThread((CJoliContext context) => NotifyTeams(matchId, context), context);
 
         // the phones which follow one of the teams: the match starts, or is done
         private async Task NotifyTeams(int matchId, CJoliContext context)
@@ -1448,25 +1451,39 @@ namespace cjoli.Server.Services
                 m.ScoreA,
                 m.ScoreB,
                 m.Squad!.Phase.Tourney.Uid,
-                TeamA = m.PositionA.Team,
-                TeamB = m.PositionB.Team,
-                NameA = m.PositionA.Team!.TeamDatas.Where(d => d.Tourney == m.Squad.Phase.Tourney).Select(d => d.Name).FirstOrDefault(),
-                NameB = m.PositionB.Team!.TeamDatas.Where(d => d.Tourney == m.Squad.Phase.Tourney).Select(d => d.Name).FirstOrDefault(),
             }).SingleAsync();
             // a sheet filled another day, to prepare or complete the tourney, is not news. PushAnyDay: to try before a tourney
             bool isToday = match.Time.Date == DateExtension.FrenchNow.Date || _configuration["PushAnyDay"] == "true";
-            if (match.TeamA == null || match.TeamB == null || !isToday)
+            if (!isToday)
+            {
+                return;
+            }
+            // after the first phase, only the ranking knows the teams of a match
+            var ranking = await CreateRanking(match.Uid, null, false, context, CancellationToken.None);
+            var dto = ranking.Tourney!.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).SingleOrDefault(m => m.Id == matchId);
+            if (dto == null)
+            {
+                return;
+            }
+            var teams = await context.Team.Where(t => t.Id == dto.TeamIdA || t.Id == dto.TeamIdB).Select(t => new
+            {
+                Team = t,
+                Name = t.TeamDatas.Where(d => d.Tourney.Uid == match.Uid).Select(d => d.Name).FirstOrDefault(),
+            }).ToListAsync();
+            var teamA = teams.SingleOrDefault(t => t.Team.Id == dto.TeamIdA);
+            var teamB = teams.SingleOrDefault(t => t.Team.Id == dto.TeamIdB);
+            if (teamA == null || teamB == null)
             {
                 return;
             }
             // same names as the site: Cholet tourneys rename the team, the others add a suffix
             string GetName(Team team, string? name) =>
                 string.IsNullOrEmpty(name) ? team.Name : match.Uid.StartsWith("cholet") ? name : $"{team.Name} {name}";
-            string nameA = GetName(match.TeamA, match.NameA);
-            string nameB = GetName(match.TeamB, match.NameB);
+            string nameA = GetName(teamA.Team, teamA.Name);
+            string nameB = GetName(teamB.Team, teamB.Name);
             string start = string.IsNullOrEmpty(match.Location) ? "Le match commence" : $"Le match commence · {match.Location}";
             await _pushService.Send(
-                [match.TeamA.Id, match.TeamB.Id],
+                [teamA.Team.Id, teamB.Team.Id],
                 $"match-{matchId}",
                 match.Done ? $"{nameA} {match.ScoreA} - {match.ScoreB} {nameB}" : $"{nameA} - {nameB}",
                 match.Done ? "Match terminé" : start,
@@ -1496,13 +1513,15 @@ namespace cjoli.Server.Services
         {
             Match? match = await context.Match
                 .Include(m => m.MatchEvents)
+                .Include(m => m.Squad).ThenInclude(s => s!.Phase).ThenInclude(p => p.Tourney)
                 .SingleOrDefaultAsync(m => m.Id == matchId && m.Squad!.Phase.Tourney.Uid == uuid, ct);
             if (match == null)
             {
                 throw new NotFoundException("Match", matchId);
             }
-            // the final score is saved: the sheet has to stay equal to it
-            if (match.Done)
+            // the final score is saved: the sheet has to stay equal to it.
+            // Tournify can give it before the sheet is complete, then the sheet follows
+            if (match.Done && string.IsNullOrEmpty(match.Squad!.Phase.Tourney.Tournify))
             {
                 throw new AlreadyException($"Match {matchId} is done");
             }
@@ -1517,7 +1536,7 @@ namespace cjoli.Server.Services
             }
             Match match = await GetMatchInProgress(uuid, matchId, context, ct);
             // a note can be written before the match
-            bool isStart = dto.Type != MatchEventType.Note && match.MatchEvents.All(e => e.Type == MatchEventType.Note);
+            bool isStart = !match.Done && dto.Type != MatchEventType.Note && match.MatchEvents.All(e => e.Type == MatchEventType.Note);
             MatchEvent? matchEvent;
             if (dto.Id == 0)
             {
@@ -1545,7 +1564,7 @@ namespace cjoli.Server.Services
             await SaveMatchSheet(uuid, context, ct);
             if (isStart)
             {
-                RunThread((CJoliContext context) => NotifyTeams(matchId, context), context);
+                NotifyMatch(matchId, context);
             }
         }
 

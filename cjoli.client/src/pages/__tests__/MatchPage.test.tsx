@@ -17,11 +17,11 @@ import {
   renderPage,
 } from "../../__tests__/testUtils";
 import { useUser } from "../../hooks/useUser";
-import { Match, MatchEvent, Ranking, User } from "../../models";
+import { Match, MatchEvent, Ranking, Tourney, User } from "../../models";
 import { parsePlayers } from "../match/matchSheet";
 import MatchPage from "../MatchPage";
 
-const ranking = (values: Partial<Match>) =>
+const ranking = (values: Partial<Match>, tourney: Partial<Tourney> = {}) =>
   createRanking({
     tourney: {
       ...createTourney({
@@ -62,6 +62,7 @@ const ranking = (values: Partial<Match>) =>
         ],
       }),
       matchDuration: 20,
+      ...tourney,
     },
   }) as Ranking;
 
@@ -73,8 +74,12 @@ const goalA: MatchEvent = {
   player: 9,
 };
 
-const render = async (user: User, values: Partial<Match>) => {
-  mockGet("uid/ranking", ranking(values), "ranking");
+const render = async (
+  user: User,
+  values: Partial<Match>,
+  tourney?: Partial<Tourney>,
+) => {
+  mockGet("uid/ranking", ranking(values, tourney), "ranking");
   const Page = initPage(MatchPage, () => {
     const { loadUser } = useUser();
     useEffect(() => {
@@ -156,6 +161,17 @@ describe("MatchPage", () => {
     // the sheet of a finished match is not edited
     expect(screen.queryByTestId("add-Goal-A")).toBeNull();
     screen.getByText("Reopen the match");
+  });
+
+  it("completes the sheet after the score of Tournify", async () => {
+    await render(
+      createUser({ role: "ADMIN" }),
+      { done: true, scoreA: 3, scoreB: 1, matchEvents: [goalA] },
+      { tournify: "link" },
+    );
+    expect(score()).toEqual(["3", "1"]);
+    screen.getByTestId("add-Goal-A");
+    expect(screen.queryByText("Start the match")).toBeNull();
   });
 
   it("starts the match", async () => {
