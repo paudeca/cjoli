@@ -1,7 +1,10 @@
-import { screen } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
+import dayjs from "dayjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createMatch,
+  createPhase,
+  createSquad,
   createTourney,
   mockGetRanking,
   renderPage,
@@ -74,6 +77,45 @@ describe("HomePage", () => {
       path: "/:uid/:phaseId",
       initialPath: `/${uid}/${phaseId}`,
     });
+  });
+
+  it("opens the phase being played", async () => {
+    const phase = (id: number, done: boolean) => ({
+      ...createPhase({
+        id,
+        squads: [
+          createSquad({
+            id,
+            matches: [
+              createMatch({
+                id,
+                phaseId: id,
+                squadId: id,
+                done,
+                time: dayjs().add(id, "hour").toDate(),
+              }),
+            ],
+          }),
+        ],
+      }),
+      name: `phase${id}`,
+    });
+    mockGetRanking(
+      "123",
+      createTourney({ id: 1, phases: [phase(1, true), phase(2, false)] }),
+    );
+    await renderPage(
+      <Routes>
+        <Route path="/:uid" element={<HomePage />} />
+        <Route path="/:uid/phase/:phaseId" element={<HomePage />} />
+      </Routes>,
+      "/123",
+    );
+    const selected = () =>
+      screen.getByRole("button", { current: true }).textContent;
+    expect(selected()).toBe("phase2");
+    fireEvent.click(screen.getByText("phase1"));
+    expect(selected()).toBe("phase1");
   });
 
   it("refresh", async () => {

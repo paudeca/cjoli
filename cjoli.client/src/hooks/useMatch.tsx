@@ -1,13 +1,17 @@
 import { useForm } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import { EventPhase, Match } from "../models";
 import * as cjoliService from "../services/cjoliService";
 import { useCJoli } from "./useCJoli";
 import { useModal } from "./useModal";
+import { useToast } from "./useToast";
 import { useUser } from "./useUser";
-import { getSheetScore } from "../pages/match/matchSheet";
+import { getSheetScore, isLiveMatch } from "../pages/match/matchSheet";
 
 export const useMatch = (uid: string) => {
   const { loadRanking } = useCJoli();
+  const { showToast } = useToast();
+  const { t } = useTranslation();
 
   const { register, getValues } =
     useForm<Record<string, { scoreA: number | ""; scoreB: number | "" }>>();
@@ -18,12 +22,18 @@ export const useMatch = (uid: string) => {
     const sheet = getSheetScore(match);
     // no field on the match sheet page
     let { scoreA, scoreB } = getValues(`m${match.id}`) ?? sheet;
-    if (scoreA === "") scoreA = sheet.scoreA;
-    if (scoreB === "") scoreB = sheet.scoreB;
+    if (isLiveMatch(match)) {
+      if (scoreA === "") scoreA = sheet.scoreA;
+      if (scoreB === "") scoreB = sheet.scoreB;
+    }
 
     if (match.forfeitA || match.forfeitB) {
       scoreA = 0;
       scoreB = 0;
+    }
+    if (scoreA === "" || scoreB === "") {
+      showToast("danger", t("match.missingScore", "Fill in both scores"));
+      return;
     }
     if (match.shot && scoreA == scoreB) {
       setShow(true);

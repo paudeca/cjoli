@@ -222,7 +222,8 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
         description: t("rank.penalty", "Penalties"),
         val: (s: Score) => s.penalty,
         ration: (s: Score) => (s.game > 0 ? average(s.penalty, s.game) : ""),
-        callScore: (col: Column) => (uid ? col.val! : col.ration!),
+        getLabelScore: (col: Column) => (uid ? col.val! : col.ration!),
+        callScore: () => (s: Score) => (teamB ? s.penalty : s.penalty / s.game),
         getInfo: (col: Column) => (s: Score) =>
           (uid ? col.ration!(s) : col.val!(s)) +
           formatRank(s.ranks?.penalty?.rank),
@@ -285,6 +286,8 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
   }
 
   const columns = useColumns(tourney, teamB);
+  // nothing to compare before the first match
+  const hasPlayed = !!score?.game && !!scoreB?.game;
 
   return (
     <div className="w-full overflow-x-auto">
@@ -327,7 +330,7 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
                       valueB={rankB}
                       call={c.callRank}
                       getLabel={c.getLabelRank}
-                      active={c.active && j == 0}
+                      active={c.active && j == 0 && hasPlayed}
                       up={c.up}
                       display={!c.needTeam || !!team}
                     />
@@ -336,14 +339,15 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
                       value={score}
                       valueB={scoreB}
                       call={c.callScore!(c)}
-                      getLabel={
-                        c.getLabelScore ? c.getLabelScore(c) : undefined
-                      }
-                      getInfo={c.getInfo ? c.getInfo(c) : undefined}
-                      active={c.active && j == 0}
+                      // all the teams: only the average by match has a meaning
+                      getLabel={team ? c.getLabelScore?.(c) : c.ration}
+                      getInfo={team && c.getInfo?.(c)}
+                      active={c.active && j == 0 && hasPlayed}
                       up={c.up}
                       display={
-                        !c.needTeam || (!!team && modeScore == "tourney")
+                        team
+                          ? !c.needTeam || modeScore == "tourney"
+                          : !!c.ration
                       }
                     />
                   )}

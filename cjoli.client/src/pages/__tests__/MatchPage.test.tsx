@@ -1,4 +1,5 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import dayjs from "dayjs";
 import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -92,7 +93,7 @@ const render = async (
     </Routes>,
     "/uid/match/1",
   );
-  await screen.findByTestId("sheet-scoreA");
+  await screen.findByText("Back");
 };
 
 const score = () =>
@@ -211,6 +212,41 @@ describe("MatchPage", () => {
     expect(screen.queryByTestId("add-Goal-A")).toBeNull();
     expect(screen.queryByText("Finish the match")).toBeNull();
     expect(screen.queryByLabelText("Delete")).toBeNull();
+  });
+
+  it("shows the time and the forecast before the match, not a score", async () => {
+    const before = {
+      time: dayjs().add(3, "day").format("YYYY-MM-DDTHH:mm:ss"),
+      teamIdA: 1,
+      teamIdB: 2,
+      estimate: { scoreA: 4, scoreB: 5 },
+    };
+    await render(createUser({}), before);
+    expect(screen.queryByTestId("sheet-scoreA")).toBeNull();
+    const text = screen.getByTestId("beforeMatch").textContent;
+    expect(text).toContain(dayjs(before.time).format("LT"));
+    expect(text).toContain("in 3 days");
+    expect(text).toContain("Forecast : 4 – 5");
+  });
+
+  it("tells who wins after the penalty shootout or a forfeit", async () => {
+    await render(createUser({}), {
+      done: true,
+      scoreA: 2,
+      scoreB: 2,
+      winnerB: true,
+    });
+    expect(screen.getByTestId("winnerNote").textContent).toMatch(
+      /^Victory after the penalty shootout : team2/,
+    );
+    cleanup();
+    await render(createUser({}), { done: true, forfeitB: true });
+    expect(screen.getByTestId("winnerNote").textContent).toMatch(
+      /^Forfeit : team2/,
+    );
+    cleanup();
+    await render(createUser({}), { done: true, scoreA: 3 });
+    expect(screen.queryByTestId("winnerNote")).toBeNull();
   });
 
   it("parses the players", () => {

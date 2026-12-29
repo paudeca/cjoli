@@ -88,6 +88,8 @@
     "tooltip_other": "{{count}} penalidades"
   },
   "simulation": {
+    "banner": "Simulação: estes resultados são inventados",
+    "stop": "Parar",
     "tooltip": "Simulação",
     "removeAll": "Remover todas as simulações"
   },
@@ -270,6 +272,12 @@
     "error": "Não salvo, verifique a conexão e tente novamente"
   },
   "match": {
+    "forecast": "Prognóstico",
+    "shootout": "Vitória nos penáltis",
+    "missingScore": "Preencha os dois resultados",
+    "removeScore": "Eliminar este resultado?",
+    "doneMatches_one": "{{count}} jogo terminado",
+    "doneMatches_other": "{{count}} jogos terminados",
     "live": "Ao vivo",
     "next": "Próximo jogo",
     "lastTeam": "Último jogo da minha equipa",

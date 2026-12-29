@@ -20,7 +20,6 @@ import BetScoreTotal from "./BetScoreTotal";
 import BottomNav from "./BottomNav";
 import MenuBrand from "./MenuBrand";
 import MenuLinks from "./MenuLinks";
-import SimulationToggle from "./SimulationToggle";
 
 const TeamFilter = () => {
   const { loadTourneys, teams } = useCJoli();
@@ -79,7 +78,6 @@ const MenuNav = () => {
         {!uid && <TeamFilter />}
         {uid && tourney?.name && !isCastPage && (
           <div className="ms-auto flex items-center gap-2 lg:ms-2">
-            <SimulationToggle />
             <BetScoreTotal />
           </div>
         )}

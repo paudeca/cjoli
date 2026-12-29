@@ -138,7 +138,7 @@ namespace cjoli.Server.Services.Rules
                 var scoreA = acc[m.PositionA.Id];
                 var scoreB = acc[m.PositionB.Id];
 
-                _service.UpdateScore(scoreA, scoreB, null, match, m, this);
+                _service.UpdateScore(scoreA, scoreB, match, m, this);
                 return acc;
             });
 

@@ -88,6 +88,8 @@
     "tooltip_other": "{{count}} tresty"
   },
   "simulation": {
+    "banner": "Simulace: tyto výsledky jsou vymyšlené",
+    "stop": "Ukončit",
     "tooltip": "Simulace",
     "removeAll": "Odstranit všechny simulace"
   },
@@ -270,6 +272,13 @@
     "error": "Neuloženo, zkontrolujte připojení a zkuste to znovu"
   },
   "match": {
+    "forecast": "Předpověď",
+    "shootout": "Vítězství po nájezdech",
+    "missingScore": "Vyplňte oba výsledky",
+    "removeScore": "Smazat tento výsledek?",
+    "doneMatches_one": "{{count}} odehraný zápas",
+    "doneMatches_few": "{{count}} odehrané zápasy",
+    "doneMatches_other": "{{count}} odehraných zápasů",
     "live": "Živě",
     "next": "Další zápas",
     "lastTeam": "Poslední zápas mého týmu",

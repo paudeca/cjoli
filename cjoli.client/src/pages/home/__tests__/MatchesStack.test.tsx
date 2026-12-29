@@ -139,6 +139,34 @@ describe("MatchesStack", () => {
     expect(screen.queryByTestId("match-1")).toBeNull();
   });
 
+  it("can hide the finished matches during the day", async () => {
+    const phase = { id: 1, name: "name", squads: [], events: [] };
+    const [first, ...phases] = tourney.phases;
+    const [squad, ...squads] = first.squads;
+    const matches = squad.matches.map((m) => ({ ...m, done: m.id == 1 }));
+    const Page = initPage(MatchesStack, () => {
+      const { loadRanking } = useCJoli();
+      useEffect(() => {
+        loadRanking(
+          createRanking({
+            tourney: {
+              ...tourney,
+              phases: [
+                { ...first, squads: [{ ...squad, matches }, ...squads] },
+                ...phases,
+              ],
+            },
+          }),
+        );
+      }, [loadRanking]);
+    });
+    await renderPage(<Page phase={phase} />);
+    screen.getByTestId("match-1");
+    fireEvent.click(screen.getByTestId("doneMatches"));
+    expect(screen.queryByTestId("match-1")).toBeNull();
+    screen.getByTestId("match-2");
+  });
+
   it("filterSquad", async () => {
     const phase = { id: 1, name: "name", squads: [], events: [] };
     const Page = initPage(MatchesStack, () => {

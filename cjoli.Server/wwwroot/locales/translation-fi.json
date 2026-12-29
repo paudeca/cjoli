@@ -88,6 +88,8 @@
     "tooltip_other": "{{count}} jäähyä"
   },
   "simulation": {
+    "banner": "Simulaatio: nämä tulokset ovat keksittyjä",
+    "stop": "Lopeta",
     "tooltip": "Simulointi",
     "removeAll": "Poista kaikki simuloinnit"
   },
@@ -270,6 +272,12 @@
     "error": "Ei tallennettu, tarkista yhteys ja yritä uudelleen"
   },
   "match": {
+    "forecast": "Ennuste",
+    "shootout": "Voitto voittolaukauskilpailussa",
+    "missingScore": "Täytä molemmat tulokset",
+    "removeScore": "Poistetaanko tämä tulos?",
+    "doneMatches_one": "{{count}} päättynyt ottelu",
+    "doneMatches_other": "{{count}} päättynyttä ottelua",
     "live": "Live",
     "next": "Seuraava ottelu",
     "lastTeam": "Joukkueeni viimeisin ottelu",

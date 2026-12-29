@@ -20,8 +20,8 @@ const ScoreCellInput = ({ match, team }: ScoreCellInputProps) => {
   const { register, saveMatch, updateMatch } = useMatchRow();
   const { t } = useTranslation();
   const isA = team == "A";
-  // an empty field saves the score of the sheet
-  const hint = isLiveMatch(match) ? getSheetScore(match) : match.estimate;
+  // an empty field saves the score of the sheet, only during the match
+  const hint = isLiveMatch(match) ? getSheetScore(match) : undefined;
   const id = `m${match.id}.score${team}`;
   const { name } = getTeamInfo(isA ? match.positionIdA : match.positionIdB);
   const hasOption =

@@ -23,7 +23,7 @@ export const setHeader = () => {
   const token = localStorage.getItem("CJOLI_AUTH_TOKEN");
   axios.defaults.headers.common = {
     Authorization: `Bearer ${token}`,
-    "CJoli-UseEstimate": localStorage.getItem("useEstimate"),
+    "CJoli-UseEstimate": sessionStorage.getItem("useEstimate"),
     "CJoli-Links": getLinks(),
   };
 };

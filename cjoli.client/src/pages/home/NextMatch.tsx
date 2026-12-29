@@ -8,7 +8,7 @@ import TeamName from "../../components/TeamName";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useUser } from "../../hooks/useUser";
 import { Match } from "../../models";
-import { isLiveMatch, toLiveScore } from "../match/matchSheet";
+import { isLiveMatch, isUpcoming, toLiveScore } from "../match/matchSheet";
 import { friendlyToMatch } from "./match/friendlyToMatch";
 import LiveChip from "./match/LiveChip";
 
@@ -77,15 +77,10 @@ const NextMatch = () => {
       .filter((e) => e.eventType == "Friendly")
       .map((e) => friendlyToMatch(e, phase.id)),
   );
-  // a match stays one hour after its start: it may be late or not scored yet,
-  // but a score never entered must not block the next one
-  const limit = dayjs().subtract(1, "hour");
   const allMatches = [...matches, ...friendlies].sort((a, b) =>
     dayjs(a.time).diff(b.time),
   );
-  const upcoming = allMatches.filter(
-    (m) => !m.done && dayjs(m.time).isAfter(limit),
-  );
+  const upcoming = allMatches.filter(isUpcoming);
   const match = upcoming.find((m) => isTeamInMatch(teamId, m));
   const lastMatch = allMatches
     .reverse()

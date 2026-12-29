@@ -15,6 +15,7 @@ import {
   getPodium,
   getTeamDays,
   isLiveMatch,
+  splitDone,
 } from "./matches";
 import type { GetTeam, TeamInfo } from "./ranking";
 import ScoreBadge from "./ScoreBadge";
@@ -40,11 +41,6 @@ export const MatchCard = ({
   const canOpen = !isOpen && !match.isEvent;
   const isLive = isLiveMatch(match);
   const score = getDisplayScore(match);
-  // simulated from the history, only once both teams are known
-  const estimate =
-    !match.done && !isLive && match.teamIdA && match.teamIdB
-      ? match.estimate
-      : undefined;
   const details = [
     match.isEvent ? "🤝 Match amical" : squadName,
     match.location,
@@ -69,7 +65,6 @@ export const MatchCard = ({
           {details.map((detail) => ` · ${detail}`)}
         </Text>
         {isLive && <Text style={styles.live}>En direct</Text>}
-        {estimate && <Text style={styles.estimate}>Résultat simulé</Text>}
         {canOpen && (
           <Text importantForAccessibility="no" style={styles.arrow}>
             ›
@@ -88,11 +83,6 @@ export const MatchCard = ({
             )}
             {!!penalty && <Text style={styles.penalty}>{penalty}P</Text>}
             {(match.done || isLive) && <ScoreBadge match={score} isA={isA} />}
-            {estimate && (
-              <Text style={[styles.estimate, styles.estimateScore]}>
-                {isA ? estimate.scoreA : estimate.scoreB}
-              </Text>
-            )}
           </View>
         );
       })}
@@ -155,12 +145,15 @@ const MatchList = ({
   const { onPrimary } = useTheme();
   const [onlyMine, setOnlyMine] = useState(false);
   const [selected, setSelected] = useState<string>();
+  const [showDone, setShowDone] = useState(true);
   const isFiltered = hasMyTeam && onlyMine;
   const days = useMemo(() => {
     const allDays = getDays(phase);
     return isFiltered ? getTeamDays(allDays, getTeam) : allDays;
   }, [phase, isFiltered, getTeam]);
   const day = selected && days.has(selected) ? selected : getDefaultDay(days);
+  const items = days.get(day ?? "") ?? [];
+  const { count, visible } = splitDone(day, items);
 
   return (
     <View style={{ gap: 12 }}>
@@ -185,7 +178,20 @@ const MatchList = ({
         selected={day ?? ""}
         onSelect={setSelected}
       />
-      {(days.get(day ?? "") ?? []).map((item) =>
+      {count > 0 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showDone }}
+          style={[styles.done, { borderColor: onPrimary }]}
+          onPress={() => setShowDone(!showDone)}
+        >
+          <Text style={{ color: onPrimary, fontWeight: "600" }}>
+            {count == 1 ? "1 match terminé" : `${count} matchs terminés`}
+            {showDone ? "  ▴" : "  ▾"}
+          </Text>
+        </Pressable>
+      )}
+      {(showDone ? items : visible).map((item) =>
         item.type == "match" ? (
           <MatchCard
             key={item.key}
@@ -227,8 +233,13 @@ const styles = StyleSheet.create({
   arrow: { color: "#4b5563", fontSize: 22, lineHeight: 24 },
   forfeit: { color: "#b91c1c", fontWeight: "bold" },
   penalty: { color: "#92400e", fontWeight: "bold" },
-  estimate: { color: "#4b5563", fontStyle: "italic" },
-  estimateScore: { fontSize: 18, minWidth: 36, textAlign: "center" },
+  done: {
+    alignItems: "center",
+    borderRadius: 12,
+    borderWidth: 1,
+    justifyContent: "center",
+    minHeight: 48,
+  },
   message: { fontSize: 16, textAlign: "center" },
 });
 

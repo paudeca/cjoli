@@ -88,6 +88,8 @@
     "tooltip_other": "{{count}} Strafen"
   },
   "simulation": {
+    "banner": "Simulation: Diese Ergebnisse sind erfunden",
+    "stop": "Beenden",
     "tooltip": "Simulation",
     "removeAll": "Alle Simulationen entfernen"
   },
@@ -270,6 +272,12 @@
     "error": "Nicht gespeichert, Verbindung prüfen und erneut versuchen"
   },
   "match": {
+    "forecast": "Prognose",
+    "shootout": "Sieg nach Penaltyschießen",
+    "missingScore": "Bitte beide Ergebnisse eingeben",
+    "removeScore": "Dieses Ergebnis löschen?",
+    "doneMatches_one": "{{count}} beendetes Spiel",
+    "doneMatches_other": "{{count}} beendete Spiele",
     "live": "Live",
     "next": "Nächstes Spiel",
     "lastTeam": "Letztes Spiel meines Teams",

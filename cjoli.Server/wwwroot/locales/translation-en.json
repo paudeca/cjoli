@@ -88,6 +88,8 @@
     "tooltip_other": "{{count}} penalties"
   },
   "simulation": {
+    "banner": "Simulation: these results are invented",
+    "stop": "Stop",
     "tooltip": "Simulation",
     "removeAll": "Remove all simulations"
   },
@@ -270,6 +272,12 @@
     "error": "Not saved, check the connection and try again"
   },
   "match": {
+    "forecast": "Forecast",
+    "shootout": "Victory after the penalty shootout",
+    "missingScore": "Fill in both scores",
+    "removeScore": "Delete this score?",
+    "doneMatches_one": "{{count}} finished match",
+    "doneMatches_other": "{{count}} finished matches",
     "live": "Live",
     "next": "Next match",
     "lastTeam": "Last match of my team",

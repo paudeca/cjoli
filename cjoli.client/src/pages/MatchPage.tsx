@@ -22,10 +22,12 @@ import ConfirmationModal from "../modals/ConfirmationModal";
 import { Match, MatchEvent, MatchEventType } from "../models";
 import * as cjoliService from "../services/cjoliService";
 import LiveChip from "./home/match/LiveChip";
+import BeforeMatch from "./match/BeforeMatch";
 import MatchEventList from "./match/MatchEventList";
 import MatchEventModal from "./match/MatchEventModal";
-import { getSheetScore, isLiveMatch } from "./match/matchSheet";
+import { getSheetScore, getWinner, isLiveMatch } from "./match/matchSheet";
 import ScoreProposal from "./match/ScoreProposal";
+import WinnerNote from "./match/WinnerNote";
 import { EVENT_ICONS, useEventLabel } from "./match/useEventLabel";
 
 const TEAM_EVENTS: MatchEventType[] = ["Goal", "Penalty"];
@@ -51,6 +53,9 @@ const MatchSheet = ({ match }: { match: Match }) => {
   // Tournify gives the final score, maybe before the sheet is complete
   const canEdit = canScore && (!match.done || !!tourney?.tournify);
   const { scoreA, scoreB } = match.done ? match : getSheetScore(match);
+
+  // the person who fills in the sheet keeps the score before the match
+  const isBefore = !match.done && !isLiveMatch(match) && !canEdit;
 
   const edit = (event: Partial<MatchEvent>) => {
     setEdited(({ key }) => ({ key: key + 1, event }));
@@ -89,7 +94,7 @@ const MatchSheet = ({ match }: { match: Match }) => {
       <CJoliCard className="flex flex-col gap-4 p-3 md:p-4">
         <div className="flex items-center text-sm text-gray-600">
           <span className="min-w-0 flex-1">
-            {dayjs(match.time).format("LT")} · {getSquad(match.squadId)?.name}
+            {dayjs(match.time).format("dddd LL LT")} · {getSquad(match.squadId)?.name}
             {match.location && ` · ${match.location}`}
           </span>
           {isLiveMatch(match) && <LiveChip />}
@@ -125,12 +130,14 @@ const MatchSheet = ({ match }: { match: Match }) => {
               <div className="flex flex-1 items-center">
                 <TeamName positionId={positionId} hideFavorite />
               </div>
-              <span
-                className="text-5xl font-bold"
-                data-testid={`sheet-score${team}`}
-              >
-                {score}
-              </span>
+              {!isBefore && (
+                <span
+                  className={`text-5xl font-bold ${match.done && getWinner(match) == team ? "text-green-700" : ""}`}
+                  data-testid={`sheet-score${team}`}
+                >
+                  {score}
+                </span>
+              )}
               {canEdit &&
                 TEAM_EVENTS.map((type) => (
                   <Button
@@ -150,6 +157,8 @@ const MatchSheet = ({ match }: { match: Match }) => {
             </div>
           ))}
         </div>
+        {isBefore && <BeforeMatch match={match} />}
+        <WinnerNote match={match} />
         <ScoreProposal match={match} />
         {canEdit && (
           <Button

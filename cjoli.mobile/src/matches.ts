@@ -102,10 +102,49 @@ export const getLastMatch = (tourney: Tourney, getTeam: GetTeam) =>
 
 // matches still to play, sorted by time. A match stays one hour after its start:
 // it may be late or not scored yet, but a score never entered must not block the next one
+const isUpcoming = (match: Match, now: dayjs.Dayjs) =>
+  !match.done && dayjs(match.time).isAfter(now.subtract(1, "hour"));
+
 export const getUpcomingMatches = (tourney: Tourney, now = dayjs()) =>
-  getMatches(tourney).filter(
-    (m) => !m.done && dayjs(m.time).isAfter(now.subtract(1, "hour")),
-  );
+  getMatches(tourney).filter((m) => isUpcoming(m, now));
+
+// the phase of the match being played, else of the next one, else of the last one
+export const getCurrentPhase = ({ phases }: Tourney, now = dayjs()) => {
+  const matches = phases
+    .flatMap((phase) =>
+      phase.squads.flatMap((s) => s.matches.map((match) => ({ phase, match }))),
+    )
+    .sort((a, b) => String(a.match.time).localeCompare(String(b.match.time)));
+  const current =
+    matches.find(({ match }) => isLiveMatch(match)) ??
+    matches.find(({ match }) => isUpcoming(match, now)) ??
+    matches.at(-1);
+  return current?.phase ?? phases[0];
+};
+
+// during the day, the finished matches and the events before the last of them
+// can be hidden, to see first the match being played
+export const splitDone = (
+  day: string | undefined,
+  items: DayItem[],
+  today = dayjs().format("YYYY-MM-DD"),
+) => {
+  const isDone = (item: DayItem) => item.type == "match" && item.match.done;
+  const lastDone = items.filter(isDone).at(-1);
+  if (
+    day != today ||
+    !lastDone ||
+    !items.some((item) => item.type == "match" && !item.match.done)
+  ) {
+    return { count: 0, visible: items };
+  }
+  return {
+    count: items.filter(isDone).length,
+    visible: items.filter((item) =>
+      item.type == "match" ? !item.match.done : item.time >= lastDone.time,
+    ),
+  };
+};
 
 // the times of the tourney are not reliable: some start after their first match
 export const isMatchDay = (
@@ -147,6 +186,20 @@ export const getShareText = (match: Match, getTeam: GetTeam) => {
   const { scoreA, scoreB } = getDisplayScore(match);
   const score = `${teamA} ${scoreA} - ${scoreB} ${teamB}`;
   return match.done ? score : `En cours : ${score}`;
+};
+
+// when the score alone does not tell why a team wins
+export const getWinnerNote = (match: Match, getTeam: GetTeam) => {
+  if (!match.done) return undefined;
+  const nameA = getTeam(match.positionIdA).name;
+  const nameB = getTeam(match.positionIdB).name;
+  if (match.forfeitA || match.forfeitB) {
+    return `Forfait : ${match.forfeitA ? nameA : nameB}`;
+  }
+  if (match.scoreA != match.scoreB || (!match.winnerA && !match.winnerB)) {
+    return undefined;
+  }
+  return `Victoire aux tirs au but : ${match.winnerA ? nameA : nameB}`;
 };
 
 export const getEventLabel = ({ eventType, name }: EventPhase) => {

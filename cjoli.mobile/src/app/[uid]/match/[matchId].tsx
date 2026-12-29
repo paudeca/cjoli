@@ -2,7 +2,7 @@ import dayjs from "dayjs";
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Ranking } from "../../../../../cjoli.client/src/models";
-import { getShareText } from "../../../matches";
+import { getShareText, getWinnerNote, isLiveMatch } from "../../../matches";
 import { MatchCard } from "../../../MatchList";
 import { EVENT_ICONS, getEventDetails, getEventTitle } from "../../../matchSheet";
 import type { GetTeam } from "../../../ranking";
@@ -16,9 +16,28 @@ interface MatchSheetProps {
   getTeam: GetTeam;
 }
 
+const BeforeMatch = ({ match }: { match: Match }) => {
+  const { card } = useTheme();
+  const time = dayjs(match.time);
+  // simulated from the history, only once both teams are known
+  const estimate = match.teamIdA && match.teamIdB ? match.estimate : undefined;
+  return (
+    <View accessible style={[styles.card, card, styles.before]}>
+      <Text style={styles.time}>{time.format("LT")}</Text>
+      <Text style={styles.details}>{time.fromNow()}</Text>
+      {estimate && (
+        <Text style={styles.forecast}>
+          Pronostic : {estimate.scoreA} – {estimate.scoreB}
+        </Text>
+      )}
+    </View>
+  );
+};
+
 const MatchSheet = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) => {
   const { card, onPrimary } = useTheme();
   const events = match.matchEvents ?? [];
+  const winnerNote = getWinnerNote(match, getTeam);
   return (
     <>
       <ShareButton
@@ -42,6 +61,10 @@ const MatchSheet = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) =
         getTeam={getTeam}
         isOpen
       />
+      {!match.done && !isLiveMatch(match) && <BeforeMatch match={match} />}
+      {!!winnerNote && (
+        <Text style={[styles.winner, { color: onPrimary }]}>{winnerNote}</Text>
+      )}
       <View style={[styles.card, card]}>
         <Text accessibilityRole="header" style={styles.title}>
           Déroulé
@@ -98,6 +121,10 @@ const MatchScreen = () => {
 const styles = StyleSheet.create({
   title: { fontSize: 18, fontWeight: "bold" },
   card: { backgroundColor: "white", borderRadius: 12, padding: 12 },
+  before: { alignItems: "center", gap: 4 },
+  time: { fontSize: 32, fontWeight: "bold" },
+  forecast: { color: "#4b5563", marginTop: 4 },
+  winner: { fontWeight: "600", textAlign: "center" },
   empty: { color: "#4b5563", paddingVertical: 12, textAlign: "center" },
   event: {
     flexDirection: "row",

@@ -2,7 +2,10 @@ import { useState } from "react";
 import { Spinner } from "@heroui/react";
 import { CheckCircle, XCircle } from "react-bootstrap-icons";
 import { useTranslation } from "react-i18next";
+import ButtonLoading from "../../../components/ButtonLoading";
+import CJoliPopover from "../../../components/CJoliPopover";
 import IconButton from "../../../components/IconButton";
+import { useToast } from "../../../hooks/useToast";
 
 interface ScoreButtonProps {
   id: string;
@@ -13,26 +16,46 @@ interface ScoreButtonProps {
 const ScoreButton = ({ id, action, onClick }: ScoreButtonProps) => {
   const [loading, setLoading] = useState(false);
   const { t } = useTranslation();
-  const isSave = action == "save";
+  const { showToast } = useToast();
   const handleClick = async () => {
     setLoading(true);
-    await onClick();
-    setLoading(false);
+    try {
+      await onClick();
+    } catch {
+      showToast(
+        "danger",
+        t("matchSheet.error", "Not saved, check the connection and try again"),
+      );
+    } finally {
+      setLoading(false);
+    }
   };
+  if (action == "remove") {
+    return (
+      <CJoliPopover
+        label={t("match.removeScore", "Delete this score?")}
+        title={t("match.removeScore", "Delete this score?")}
+        trigger={<XCircle size={28} />}
+        className="size-11 text-red-600"
+      >
+        <ButtonLoading variant="danger" onClick={handleClick}>
+          {t("button.delete", "Delete")}
+        </ButtonLoading>
+      </CJoliPopover>
+    );
+  }
   return (
     <IconButton
-      label={isSave ? t("button.save", "Save") : t("button.delete", "Delete")}
+      label={t("button.save", "Save")}
       onClick={handleClick}
       disabled={loading}
       data-testid={id}
-      className={isSave ? "text-green-700" : "text-red-600"}
+      className="text-green-700"
     >
       {loading ? (
-        <Spinner size="sm" color={isSave ? "success" : "danger"} />
-      ) : isSave ? (
-        <CheckCircle size={28} />
+        <Spinner size="sm" color="success" />
       ) : (
-        <XCircle size={28} />
+        <CheckCircle size={28} />
       )}
     </IconButton>
   );
