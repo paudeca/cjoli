@@ -15,6 +15,7 @@ import { useApi } from "../hooks/useApi";
 import RankStack from "./home/RankStack";
 import ScoresToDo from "./home/ScoresToDo";
 import NextMatch from "./home/NextMatch";
+import { getCurrentMatch } from "./match/matchSheet";
 import { useModal } from "../hooks/useModal";
 import useScreenSize from "../hooks/useScreenSize";
 
@@ -44,7 +45,8 @@ const HomePage = () => {
   let phase =
     phases && phases.find((p) => phaseId && p.id == parseInt(phaseId));
   if (!phase && phases && phases?.length > 0) {
-    phase = phases[0];
+    const phaseId = getCurrentMatch(matches)?.phaseId;
+    phase = phases.find((p) => p.id == phaseId) ?? phases[0];
   }
   const allMatchesDone = matches.length > 0 && matches.every((m) => m.done);
   return (

@@ -16,6 +16,7 @@ import { useModals } from "../../hooks/useModal";
 import { isAndroid } from "../../hooks/useScreenSize";
 import useUid from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
+import SimulationToggle from "./SimulationToggle";
 import { useMenu } from "./useMenu";
 
 const langs = [
@@ -108,6 +109,7 @@ const MenuLinks = ({ onNavigate }: { onNavigate?: () => void }) => {
           {item.label}
         </Link>
       ))}
+      {uid && <SimulationToggle />}
       {isAndroid() && (
         // the header of the large screens has no room left
         <Link

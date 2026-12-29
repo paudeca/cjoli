@@ -238,6 +238,36 @@ namespace cjoli.Server_Tests.Services
 
 
         [Fact]
+        public async Task CreateRanking_ComparesWithAllTheTeams()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var team1 = Team("team1", tourney);
+            var team2 = Team("team2", tourney);
+            var team3 = CreateTeam("team3", tourney);
+            // the winner is the second team
+            CreateMatch(tourney, team1, team2, match => { match.ScoreA = 1; match.ScoreB = 4; match.Done = true; });
+            CreateMatch(tourney, team1, team2, match => { match.ScoreA = 2; match.ScoreB = 2; match.Done = true; });
+
+            //Act
+            await _service.CreateRanking(tourney.Uid, null, false, _context, new CancellationToken());
+            _service.ClearCache(tourney.Uid, CreateUser(), _context);
+            // the results of the matches are saved by the first one
+            var scores = (await _service.CreateRanking(tourney.Uid, null, false, _context, new CancellationToken())).Scores!;
+
+            //Assert
+            Assert.All([scores.ScoreTourney!, scores.ScoreSeason!, scores.ScoreAllTime!], total =>
+            {
+                Assert.Equal((4, 1, 2, 1), (total.Game, total.Win, total.Neutral, total.Loss));
+                Assert.Equal((9, 9, 0), (total.GoalFor, total.GoalAgainst, total.GoalDiff));
+            });
+            Assert.Equal(0, scores.ScoreTeams[team2.Id].Ranks["win"].Rank);
+            Assert.Equal(1, scores.ScoreTeams[team1.Id].Ranks["win"].Rank);
+            // no match played
+            Assert.Empty(scores.ScoreTeams[team3.Id].Ranks);
+        }
+
+        [Fact]
         public async Task AfftectationTeams_Ok()
         {
             //Arrange
@@ -318,7 +348,7 @@ namespace cjoli.Server_Tests.Services
             var scoreA = new Score();
             var scoreB = new Score();
             //Act
-            _service.UpdateScore(scoreA, scoreB, null, match, match, new ScoobyRule(_service));
+            _service.UpdateScore(scoreA, scoreB, match, match, new ScoobyRule(_service));
             //Assert
             Assert.Equal(1, scoreA.Game);
             Assert.Equal(1, scoreA.Win);

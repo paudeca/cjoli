@@ -529,7 +529,7 @@ namespace cjoli.Server.Services
 
                 var scoreA = scores[m.PositionA.Id];
                 var scoreB = scores[m.PositionB.Id];
-                UpdateScore(scoreA, scoreB, null, match, m, rule);
+                UpdateScore(scoreA, scoreB, match, m, rule);
                 return acc;
             });
             var scoreA = scores[positionA.Id];
@@ -648,7 +648,13 @@ namespace cjoli.Server.Services
                 IMatch match = m.Done ? m : userMatch!;
                 var scoreA = acc[m.PositionA.Id];
                 var scoreB = acc[m.PositionB.Id];
-                UpdateScore(scoreA, scoreB, scoreTourney, match, m, rule);
+                UpdateScore(scoreA, scoreB, match, m, rule);
+                // each match counts for its two teams, to compare a team with the average of all of them
+                var matchA = new Score();
+                var matchB = new Score();
+                UpdateScore(matchA, matchB, match, m, rule);
+                scoreTourney.Merge(matchA);
+                scoreTourney.Merge(matchB);
                 if (squad.Type == SquadType.Bracket)
                 {
                     scoreA.Total = scoreA.Win > 0 ? coefBracket[m.MatchType] : 0;
@@ -841,7 +847,7 @@ namespace cjoli.Server.Services
                 IMatch match = m.Done ? m : m.UserMatch != null ? m.UserMatch : m;
 
                 IRule rule = GetRule(tourney);
-                UpdateScore(scoreA, scoreB, null, match, m, rule);
+                UpdateScore(scoreA, scoreB, match, m, rule);
 
                 if (listA.Count > 0)
                 {
@@ -873,16 +879,7 @@ namespace cjoli.Server.Services
                 query = query.Where(r => categories.Contains(r.Match.Squad!.Phase.Tourney.Category));
             }
 
-            var queryMatchAllWithNoLoss = query.Where(r => r.Win == 1 || r.Neutral == 1)
-                .Select(r => new MatchResultBase() { Win = r.Win, Loss = r.Loss, Neutral = r.Neutral, GoalFor = r.GoalFor, GoalAgainst = r.GoalAgainst, GoalDiff = r.GoalDiff, Match = r.Match, ShutOut = r.ShutOut }).Distinct();
-
-            var selectAll = (IQueryable<IMatchResult> query) =>
-            {
-                Score score = query.GroupBy(r => 1).Select(ISelectScore).SingleOrDefault() ?? new Score();
-                return score;
-            };
-
-            Score scoreTotal = selectAll(queryMatchAllWithNoLoss);
+            Score scoreTotal = GetTotal(query);
 
             var selectMapTourney = async (IQueryable<IMatchResult> query) =>
             {
@@ -966,25 +963,10 @@ namespace cjoli.Server.Services
 
         private void CalculateHistoryByTimes(RankingDto ranking, Tourney tourney, CJoliContext context)
         {
-            var query = context.MatchResult.Where(r => r.Match.Squad!.Phase.Tourney.Category == tourney.Category && (r.Win == 1 || r.Neutral == 1));
-            var queryMatchAll = query
-                .Select(r => new MatchResultBase() { Win = r.Win, Loss = r.Loss, Neutral = r.Neutral, GoalFor = r.GoalFor, GoalAgainst = r.GoalAgainst, GoalDiff = r.GoalDiff, Match = r.Match, ShutOut = r.ShutOut }).Distinct();
-            var queryMatchAllSeason = query.Where(r => r.Match.Squad!.Phase.Tourney.Season == tourney.Season)
-                .Select(r => new MatchResultBase() { Win = r.Win, Loss = r.Loss, Neutral = r.Neutral, GoalFor = r.GoalFor, GoalAgainst = r.GoalAgainst, GoalDiff = r.GoalDiff, Match = r.Match, ShutOut = r.ShutOut }).Distinct();
+            var query = context.MatchResult.Where(r => r.Match.Squad!.Phase.Tourney.Category == tourney.Category);
 
-            var func = (IQueryable<IMatchResult> query) =>
-            {
-                Score score = query.GroupBy(r => 1).Select(ISelectScore).SingleOrDefault() ?? new Score();
-                return score;
-            };
-
-            Score scoreTotal = func(queryMatchAll);
-            Score scoreTotalSeason = func(queryMatchAllSeason);
-
-            ranking.Scores!.ScoreAllTime = scoreTotal;
-            ranking.Scores.ScoreSeason = scoreTotalSeason;
-
-
+            ranking.Scores!.ScoreAllTime = GetTotal(query);
+            ranking.Scores.ScoreSeason = GetTotal(query.Where(r => r.Match.Squad!.Phase.Tourney.Season == tourney.Season));
 
             var teamIds = tourney.Teams.Select(t => t.Id);
             var queryMatch = context.MatchResult.Where(r => r.Match.Squad!.Phase.Tourney.Category == tourney.Category && teamIds.Contains(r.Team.Id));
@@ -1020,6 +1002,22 @@ namespace cjoli.Server.Services
             ranking.Scores.ScoreTeamsAllTime = mapAllTeam;
             ranking.Scores.ScoreTeamsSeason = mapAllTeamSeason;
 
+        }
+
+        // each match has one result for each of its two teams
+        private static Score GetTotal(IQueryable<MatchResult> query)
+        {
+            return query.GroupBy(r => 1).Select(o => new Score
+            {
+                Game = o.Count(),
+                Win = o.Sum(m => m.Win),
+                Neutral = o.Sum(m => m.Neutral),
+                Loss = o.Sum(m => m.Loss),
+                GoalFor = o.Sum(m => m.GoalFor),
+                GoalAgainst = o.Sum(m => m.GoalAgainst),
+                GoalDiff = o.Sum(m => m.GoalDiff),
+                ShutOut = o.Sum(m => m.ShutOut)
+            }).SingleOrDefault() ?? new Score();
         }
 
         private Score ISelectScoreSeasonCategoryTeam(IGrouping<SeasonCategoryTeam, IMatchResult> o)
@@ -1156,7 +1154,8 @@ namespace cjoli.Server.Services
 
         private void SortTeams(Dictionary<int, Score> scoreTeams)
         {
-            var listScores = scoreTeams.Values.ToList();
+            // no rank before the first match of a team
+            var listScores = scoreTeams.Values.Where(s => s.Game > 0).ToList();
             var columns = new List<ColumnDef>{
             new ColumnDef{
                 Type="win",
@@ -1207,18 +1206,6 @@ namespace cjoli.Server.Services
                     var tmp = new List<Score>(listScores);
                     tmp.Sort((a, b) =>
                     {
-                        if (a.Game == 0 && b.Game == 0)
-                        {
-                            return a.TeamId < b.TeamId ? -1 : 1;
-                        }
-                        if (a.Game == 0)
-                        {
-                            return -1;
-                        }
-                        if (b.Game == 0)
-                        {
-                            return 1;
-                        }
                         var valueA = (double)c.Val(a) / a.Game;
                         var valueB = (double)c.Val(b) / b.Game;
                         if (valueA > valueB) return c.Reverse ? 1 : -1;
@@ -1281,7 +1268,7 @@ namespace cjoli.Server.Services
             return total;
         }
 
-        public void UpdateScore(Score scoreA, Score scoreB, Score? scoreTourney, IMatch match, IPenalty penalty, IRule rule)
+        public void UpdateScore(Score scoreA, Score scoreB, IMatch match, IPenalty penalty, IRule rule)
         {
             scoreA.Time = match.Time;
             scoreB.Time = match.Time;
@@ -1290,10 +1277,6 @@ namespace cjoli.Server.Services
             scoreB.Game++;
             scoreA.Penalty += penalty.PenaltyA;
             scoreB.Penalty += penalty.PenaltyB;
-            if (scoreTourney != null)
-            {
-                scoreTourney.Game++;
-            }
 
             bool isForfeit = match.ForfeitA || match.ForfeitB;
             if (match.ScoreA > match.ScoreB || match.ForfeitB || match.WinnerA)
@@ -1303,15 +1286,6 @@ namespace cjoli.Server.Services
 
                 scoreA.Total = rule.Total(ScoreType.Win, scoreA.Total, match.ScoreA);
                 scoreB.Total = rule.Total(match.ForfeitB ? ScoreType.Forfeit : ScoreType.Loss, scoreB.Total, match.ScoreB);
-
-                if (scoreTourney != null)
-                {
-                    scoreTourney.Win++;
-                    scoreTourney.GoalFor += match.ScoreA;
-                    scoreTourney.GoalAgainst += match.ScoreB;
-                    scoreTourney.GoalDiff += match.ScoreA - match.ScoreB;
-                    scoreTourney.ShutOut += !isForfeit && match.ScoreB == 0 ? 1 : 0;
-                }
             }
             else if (match.ScoreA < match.ScoreB || match.ForfeitA || match.WinnerB)
             {
@@ -1320,14 +1294,6 @@ namespace cjoli.Server.Services
 
                 scoreA.Total = rule.Total(match.ForfeitA ? ScoreType.Forfeit : ScoreType.Loss, scoreA.Total, match.ScoreA);
                 scoreB.Total = rule.Total(ScoreType.Win, scoreB.Total, match.ScoreB);
-
-                if (scoreTourney != null)
-                {
-                    scoreTourney.Win++;
-                    scoreTourney.GoalFor += match.ScoreB;
-                    scoreTourney.GoalAgainst += match.ScoreA;
-                    scoreTourney.ShutOut += !isForfeit && match.ScoreA == 0 ? 1 : 0;
-                }
             }
             else
             {
@@ -1336,14 +1302,6 @@ namespace cjoli.Server.Services
 
                 scoreA.Total = rule.Total(ScoreType.Neutral, scoreA.Total, match.ScoreA);
                 scoreB.Total = rule.Total(ScoreType.Neutral, scoreB.Total, match.ScoreB);
-
-                if (scoreTourney != null)
-                {
-                    scoreTourney.Neutral++;
-                    scoreTourney.GoalFor += match.ScoreA;
-                    scoreTourney.GoalAgainst += match.ScoreB;
-                    scoreTourney.ShutOut += !isForfeit && match.ScoreA == 0 ? 1 : 0;
-                }
             }
             scoreA.GoalFor += match.ScoreA;
             scoreA.GoalAgainst += match.ScoreB;

@@ -18,21 +18,6 @@ namespace cjoli.Server.Models
     }
 
 
-    public class MatchResultBase : IMatchResult
-    {
-        public int Win { get; set; }
-        public int Loss { get; set; }
-        public int Neutral { get; set; }
-        public int GoalFor { get; set; }
-        public int GoalAgainst { get; set; }
-        public int GoalDiff { get; set; }
-        public int ShutOut { get; set; }
-        public required Match Match { get; set; }
-
-        public Tourney Tourney => Match.Squad!.Phase.Tourney;
-    }
-
-
     public class MatchResult : IMatchResult
     {
         [Key]

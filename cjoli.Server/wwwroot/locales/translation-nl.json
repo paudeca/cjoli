@@ -88,6 +88,8 @@
     "tooltip_other": "{{count}} straffen"
   },
   "simulation": {
+    "banner": "Simulatie: deze uitslagen zijn verzonnen",
+    "stop": "Stoppen",
     "tooltip": "Simulatie",
     "removeAll": "Alle simulaties verwijderen"
   },
@@ -270,6 +272,12 @@
     "error": "Niet opgeslagen, controleer de verbinding en probeer opnieuw"
   },
   "match": {
+    "forecast": "Voorspelling",
+    "shootout": "Winst na shoot-out",
+    "missingScore": "Vul beide scores in",
+    "removeScore": "Deze score verwijderen?",
+    "doneMatches_one": "{{count}} gespeelde wedstrijd",
+    "doneMatches_other": "{{count}} gespeelde wedstrijden",
     "live": "Live",
     "next": "Volgende wedstrijd",
     "lastTeam": "Laatste wedstrijd van mijn team",

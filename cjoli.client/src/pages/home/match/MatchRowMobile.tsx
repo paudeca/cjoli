@@ -1,5 +1,6 @@
 import { Element } from "react-scroll";
 import { useCJoli } from "../../../hooks/useCJoli";
+import { useSimulation } from "../../../hooks/useSimulation";
 import { useMatchRights, useMatchRow } from "./useMatchRow";
 import CompareButton from "./CompareButton";
 import dayjs from "dayjs";
@@ -43,8 +44,9 @@ const Header = () => {
 };
 
 const Score = ({ team }: { team: "A" | "B" }) => {
-  const { match, imatch, modeCast, teamA, teamB } = useMatchRow();
+  const { match, imatch, teamA, teamB } = useMatchRow();
   const { canEdit, showScore } = useMatchRights();
+  const { isOn } = useSimulation();
   const { t } = useTranslation();
   if (showScore) {
     return <ScoreBadge match={imatch} mode={team} />;
@@ -52,8 +54,8 @@ const Score = ({ team }: { team: "A" | "B" }) => {
   if (canEdit) {
     return <ScoreCellInput match={match} team={team} />;
   }
-  if (modeCast || !teamA || !teamB) {
-    return <span className="text-gray-500">0</span>;
+  if (!isOn || !teamA || !teamB) {
+    return <span className="text-gray-500">-</span>;
   }
   return (
     <CJoliTooltip info={t("match.simulated", "Simulated result")}>

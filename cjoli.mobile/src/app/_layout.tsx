@@ -33,6 +33,13 @@ followMyTeams();
 // a tourney opened from a link still goes back to the list
 export const unstable_settings = { anchor: "index" };
 
+// opened from a link or a notification, they go back to their tourney
+const TOURNEY_PAGES = [
+  "[uid]/match/[matchId]",
+  "[uid]/team/[teamId]",
+  "[uid]/gallery",
+];
+
 const RootLayout = () => {
   // once the navigation is ready. navigate: a page already open is not opened twice
   useEffect(() => {
@@ -52,6 +59,14 @@ const RootLayout = () => {
       >
         <Stack.Screen name="index" options={{ title: "CJoli" }} />
         <Stack.Screen name="[uid]" options={{ title: "" }} />
+        {TOURNEY_PAGES.map((name) => (
+          <Stack.Screen
+            key={name}
+            name={name}
+            options={{ title: "" }}
+            unstable_requiredScreensBelow={["[uid]"]}
+          />
+        ))}
       </Stack>
     </QueryClientProvider>
   );

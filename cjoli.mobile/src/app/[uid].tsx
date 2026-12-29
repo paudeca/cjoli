@@ -6,6 +6,7 @@ import Bracket from "../Bracket";
 import FavoriteButton from "../FavoriteButton";
 import GalleryLink from "../GalleryLink";
 import MatchList from "../MatchList";
+import { getCurrentPhase } from "../matches";
 import NextMatch from "../NextMatch";
 import {
   createGetTeamById,
@@ -114,7 +115,7 @@ const TourneyView = ({
     [ranking, myTeamId],
   );
   const { phases, name, uid } = ranking.tourney;
-  const phase = phases.find((p) => p.id == phaseId) ?? phases[0];
+  const phase = phases.find((p) => p.id == phaseId) ?? getCurrentPhase(ranking.tourney);
 
   if (!phase) {
     return (

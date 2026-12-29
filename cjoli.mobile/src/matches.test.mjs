@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import dayjs from "dayjs";
 import {
+  getCurrentPhase,
   getDays,
   getDefaultDay,
   getDisplayScore,
@@ -12,9 +13,11 @@ import {
   getTeamDays,
   getTeamMatches,
   getUpcomingMatches,
+  getWinnerNote,
   isLiveMatch,
   isMatchDay,
   isTeamMatch,
+  splitDone,
 } from "./matches.ts";
 
 const phase = {
@@ -99,6 +102,65 @@ test("shares the score, or the time before the match", () => {
     "En cours : Reims 0 - 1 Lions",
   );
   assert.equal(share({ done: true, scoreA: 2 }), "Reims 2 - 0 Lions");
+});
+
+test("opens the phase being played", () => {
+  const match = (time, values) => ({ time: `2026-05-${time}:00`, ...values });
+  const tourney = (first, last) => ({
+    phases: [
+      { id: 1, squads: [{ matches: [first] }] },
+      { id: 2, squads: [{ matches: [last] }] },
+    ],
+  });
+  const getId = (first, last) =>
+    getCurrentPhase(tourney(first, last), dayjs("2026-05-10T12:00")).id;
+  const done = { done: true };
+  assert.equal(getId(match("10T14:00"), match("11T09:00")), 1);
+  assert.equal(getId(match("10T09:00", done), match("10T13:00")), 2);
+  assert.equal(getId(match("10T09:00"), match("10T13:00")), 2, "never scored");
+  const live = { matchEvents: [{ type: "Start" }] };
+  assert.equal(getId(match("10T10:00", live), match("10T13:00")), 1);
+  assert.equal(getId(match("09T09:00", done), match("09T10:00", done)), 2);
+  assert.equal(getCurrentPhase({ phases: [] }), undefined);
+});
+
+test("hides the finished matches during the day only", () => {
+  const match = (hour, done) => ({
+    type: "match",
+    time: `2026-05-10T${hour}:00:00`,
+    match: { done },
+  });
+  const event = (hour) => ({ type: "event", time: `2026-05-10T${hour}:00:00` });
+  const items = [
+    event("08"),
+    match("09", true),
+    match("10", false),
+    match("11", true),
+    event("12"),
+    match("13", false),
+  ];
+  const day = "2026-05-10";
+  const split = splitDone(day, items, day);
+  assert.equal(split.count, 2);
+  assert.deepEqual(split.visible, [items[2], items[4], items[5]]);
+  assert.deepEqual(splitDone(day, items, "2026-05-11").visible, items);
+  const finished = [match("09", true)];
+  assert.deepEqual(splitDone(day, finished, day), {
+    count: 0,
+    visible: finished,
+  });
+});
+
+test("tells who wins when the score does not", () => {
+  const note = (values) =>
+    getWinnerNote(
+      { positionIdA: 1, positionIdB: 2, scoreA: 2, scoreB: 2, done: true, ...values },
+      (id) => ({ name: id == 1 ? "Reims" : "Lions", logos: [] }),
+    );
+  assert.equal(note({ winnerB: true }), "Victoire aux tirs au but : Lions");
+  assert.equal(note({ forfeitA: true }), "Forfait : Reims");
+  assert.equal(note({}), undefined);
+  assert.equal(note({ scoreA: 3 }), undefined);
 });
 
 test("labels the events and reads the podium", () => {

@@ -1,4 +1,4 @@
-import { Accordion } from "@heroui/react";
+import { Accordion, Button } from "@heroui/react";
 import CJoliCard from "../../components/CJoliCard";
 import CJoliSection from "../../components/CJoliSection";
 import Loading from "../../components/Loading";
@@ -11,7 +11,9 @@ import MatchRow from "./match/MatchRow";
 import { friendlyToMatch } from "./match/friendlyToMatch";
 import { useParams } from "react-router-dom";
 import { useMatch } from "../../hooks/useMatch";
-import { memo, useCallback, useEffect, useMemo } from "react";
+import { memo, useCallback, useEffect, useMemo, useState } from "react";
+import { ChevronDown, ChevronUp } from "react-bootstrap-icons";
+import { useTranslation } from "react-i18next";
 import EventRow from "./match/EventRow";
 import useScreenSize from "../../hooks/useScreenSize";
 
@@ -29,6 +31,8 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
   const { events } = phase;
   const uid = useUid();
   const { squadId } = useParams();
+  const { t } = useTranslation();
+  const [showDone, setShowDone] = useState(true);
 
   const filter = useCallback(
     (match: Match) =>
@@ -161,22 +165,68 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
     );
   };
 
+  const isDone = (me: MatchEvent) =>
+    me.type == "match"
+      ? (me as Match).done
+      : (me as EventPhase).eventType == "Friendly" &&
+        friendlyToMatch(me as EventPhase, phase.id).done;
+
+  // during the day, the finished matches and the events before the last of them
+  // can be hidden, to see first the match being played
+  const getFolded = (key: string, items: MatchEvent[]) => {
+    const lastDone = items.filter(isDone).at(-1);
+    const isMatch = (me: MatchEvent) =>
+      me.type == "match" || (me as EventPhase).eventType == "Friendly";
+    const isInProgress =
+      !modeCast &&
+      key == dayjs().format("YYYY-MM-DD") &&
+      items.some((me) => isMatch(me) && !isDone(me));
+    return (me: MatchEvent) =>
+      isInProgress &&
+      !!lastDone &&
+      (isMatch(me) ? isDone(me) : me.time < lastDone.time);
+  };
+
   const renderDay = (key: string) => {
-    const byTime = datas[key].reduce<Record<string, MatchEvent[]>>((acc, m) => {
+    const items = datas[key];
+    const isFolded = getFolded(key, items);
+    const countDone = items.filter((me) => isFolded(me) && isDone(me)).length;
+    const visible = showDone ? items : items.filter((me) => !isFolded(me));
+    const byTime = visible.reduce<Record<string, MatchEvent[]>>((acc, m) => {
       const time = dayjs(m.time).format("LT");
       return { ...acc, [time]: [...(acc[time] || []), m] };
     }, {});
     const rows = Object.values(byTime).flatMap((list) =>
       list.map((me, i) => renderRow(me, i, list.length)),
     );
-    return isMobile ? (
-      <div className="flex flex-col gap-2">{rows}</div>
-    ) : (
-      <div className="overflow-x-auto">
-        <table className={`cj-table ${classNamesCast.table ?? ""}`}>
-          <tbody>{rows}</tbody>
-        </table>
-      </div>
+    return (
+      <>
+        {countDone > 0 && (
+          <Button
+            variant="outline"
+            className="mb-2 w-full"
+            aria-expanded={showDone}
+            data-testid="doneMatches"
+            onPress={() => setShowDone(!showDone)}
+          >
+            {t("match.doneMatches", {
+              count: countDone,
+              defaultValue_one: "{{count}} finished match",
+              defaultValue_other: "{{count}} finished matches",
+            })}
+            {showDone ? <ChevronUp /> : <ChevronDown />}
+          </Button>
+        )}
+        {isMobile ? (
+          <div className="flex flex-col gap-2">{rows}</div>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className={`cj-table ${classNamesCast.table ?? ""}`}>
+              <tbody>{rows}</tbody>
+            </table>
+          </div>
+        )}
+      </>
     );
   };
 

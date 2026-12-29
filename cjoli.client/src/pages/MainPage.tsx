@@ -2,6 +2,7 @@ import { Button, Toast } from "@heroui/react";
 import { Outlet, useLocation } from "react-router-dom";
 import Loading from "../components/Loading";
 import MenuNav from "./menu/MenuNav";
+import SimulationBanner from "./menu/SimulationBanner";
 import { Suspense, useEffect, useMemo } from "react";
 import { useUser } from "../hooks/useUser";
 import { useCJoli } from "../hooks/useCJoli";
@@ -103,6 +104,7 @@ const MainPage = () => {
   return (
     <Loading ready={!isLoading}>
       {!isXl && !isInFrame && <MenuNav />}
+      {uid && <SimulationBanner />}
       <main className={isXl ? "cj-xl" : isCastPage ? "" : "pb-32 md:pb-16"}>
         <Suspense fallback={<Loading ready={false}>{null}</Loading>}>
           <Outlet />

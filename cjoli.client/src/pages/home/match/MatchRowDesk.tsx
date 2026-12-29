@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Element } from "react-scroll";
 import { useCJoli } from "../../../hooks/useCJoli";
+import { useSimulation } from "../../../hooks/useSimulation";
 import { useMatchRights, useMatchRow } from "./useMatchRow";
 import CJoliTooltip from "../../../components/CJoliTooltip";
 import CompareButton from "./CompareButton";
@@ -17,8 +18,9 @@ import ScoreMatchView from "./ScoreMatchView";
 
 const Score = () => {
   const { t } = useTranslation();
-  const { match, imatch, teamA, teamB, modeCast } = useMatchRow();
+  const { match, imatch, teamA, teamB } = useMatchRow();
   const { canEdit, showScore } = useMatchRights();
+  const { isOn } = useSimulation();
 
   if (showScore) {
     return <ScoreMatchView match={imatch} />;
@@ -32,11 +34,8 @@ const Score = () => {
       </>
     );
   }
-  if (modeCast) {
-    return <span className="text-gray-500">0 - 0</span>;
-  }
-  if (!teamA || !teamB) {
-    return null;
+  if (!isOn || !teamA || !teamB) {
+    return <span className="text-gray-500">-</span>;
   }
   return (
     <CJoliTooltip info={t("match.simulated", "Simulated result")}>

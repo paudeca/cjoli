@@ -11,6 +11,24 @@ import {
 export const isLiveMatch = (match: Match) =>
   !match.done && !!match.matchEvents?.length;
 
+// a match stays one hour after its start: it may be late or not scored yet,
+// but a score never entered must not block the next one
+export const isUpcoming = (match: Match) =>
+  !match.done && dayjs(match.time).isAfter(dayjs().subtract(1, "hour"));
+
+// the match being played, else the next one, else the last one.
+// The matches are sorted by time
+export const getCurrentMatch = (matches: Match[]): Match | undefined =>
+  matches.find(isLiveMatch) ?? matches.find(isUpcoming) ?? matches.at(-1);
+
+export const getWinner = (match: IMatch): "A" | "B" | undefined => {
+  if (match.forfeitA || match.forfeitB) return match.forfeitA ? "B" : "A";
+  if (match.scoreA != match.scoreB) {
+    return match.scoreA > match.scoreB ? "A" : "B";
+  }
+  return match.winnerA ? "A" : match.winnerB ? "B" : undefined;
+};
+
 export const getSheetScore = (match: Match) => {
   const goals = (match.matchEvents ?? []).filter((e) => e.type == "Goal");
   return {
