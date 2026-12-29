@@ -9,6 +9,7 @@ import {
   getLastMatch,
   getPodium,
   getTeamDays,
+  getTeamMatches,
   getUpcomingMatches,
   isLiveMatch,
   isMatchDay,
@@ -140,4 +141,9 @@ test("finds the next match of my team", () => {
   assert.equal(getNextId("2026-05-12T09:00"), undefined);
   assert.equal(getLastMatch(tourney, getTeam).id, 1);
   assert.equal(getLastMatch({ phases: [] }, getTeam), undefined);
+  // the id of a team is the one of its position here
+  const getIds = (teamId) =>
+    getTeamMatches(tourney, teamId, (id) => ({ id })).map((m) => m.id);
+  assert.deepEqual(getIds(10), [1, 2, 4]);
+  assert.deepEqual(getIds(99), []);
 });

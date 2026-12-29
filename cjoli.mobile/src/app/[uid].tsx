@@ -1,38 +1,27 @@
-import { Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { ScrollView, StyleSheet, Text, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { Phase, Ranking } from "../../../cjoli.client/src/models";
+import { StyleSheet, Text, View } from "react-native";
+import type { Phase } from "../../../cjoli.client/src/models";
 import Bracket from "../Bracket";
 import FavoriteButton from "../FavoriteButton";
 import MatchList from "../MatchList";
 import NextMatch from "../NextMatch";
-import QueryStatus from "../QueryStatus";
 import {
-  createGetTeam,
   createGetTeamById,
   getFinalRanks,
   getScores,
   getSquads,
-  type GetTeam,
 } from "../ranking";
+import RankingPage, { type RankingViewProps } from "../RankingPage";
 import RankTable from "../RankTable";
-import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
+import TeamLink from "../TeamLink";
 import TeamName from "../TeamName";
 import { useTheme } from "../ThemeContext";
-import TourneyTheme from "../TourneyTheme";
-import { useMyTeam } from "../useMyTeam";
-import { useRanking } from "../useRanking";
-import { useRefresh } from "../useRefresh";
 
 const MEDALS = ["🥇", "🥈", "🥉"];
 
-interface RankingProps {
-  ranking: Ranking;
-  getTeam: GetTeam;
-  saveMyTeam: (teamId?: number) => void;
-}
+type RankingProps = Omit<RankingViewProps, "myTeamId">;
 
 const FinalRanking = ({ ranking, getTeam, saveMyTeam }: RankingProps) => {
   const { card } = useTheme();
@@ -50,6 +39,7 @@ const FinalRanking = ({ ranking, getTeam, saveMyTeam }: RankingProps) => {
             <Text style={styles.order}>{MEDALS[order - 1] ?? order}</Text>
             <TeamName team={team} hideStar />
             <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
+            <TeamLink team={team} />
           </View>
         );
       })}
@@ -109,30 +99,14 @@ const PhaseRanking = ({
   );
 };
 
-const MatchesTitle = () => (
-  <Text
-    accessibilityRole="header"
-    style={[styles.title, { color: useTheme().onPrimary }]}
-  >
-    Matchs
-  </Text>
-);
-
 const TourneyView = ({
   ranking,
-  refetch,
-}: {
-  ranking: Ranking;
-  refetch: () => Promise<unknown>;
-}) => {
-  const insets = useSafeAreaInsets();
-  const refreshControl = useRefresh(refetch);
+  getTeam,
+  myTeamId,
+  saveMyTeam,
+}: RankingViewProps) => {
   const [phaseId, setPhaseId] = useState<number>();
-  const { myTeamId, saveMyTeam } = useMyTeam(ranking.tourney);
-  const getTeam = useMemo(
-    () => createGetTeam(ranking, myTeamId),
-    [ranking, myTeamId],
-  );
+  const { onPrimary } = useTheme();
   const getTeamById = useMemo(
     () => createGetTeamById(ranking, myTeamId),
     [ranking, myTeamId],
@@ -141,63 +115,54 @@ const TourneyView = ({
   const phase = phases.find((p) => p.id == phaseId) ?? phases[0];
 
   if (!phase) {
-    return <Text style={styles.message}>Tournoi non configuré.</Text>;
+    return (
+      <Text style={[styles.message, { color: onPrimary }]}>
+        Tournoi non configuré.
+      </Text>
+    );
   }
 
   return (
-    <TourneyTheme tourney={ranking.tourney} myTeamId={myTeamId}>
-      <ScrollView
-        refreshControl={refreshControl}
-        contentContainerStyle={{
-          gap: 16,
-          padding: 16,
-          paddingBottom: insets.bottom + 16,
-        }}
+    <>
+      {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
+      <FinalRanking
+        ranking={ranking}
+        getTeam={getTeam}
+        saveMyTeam={saveMyTeam}
+      />
+      <Tabs
+        tabs={phases.map((p) => ({ id: p.id, label: p.name }))}
+        selected={phase.id}
+        onSelect={setPhaseId}
+      />
+      <PhaseRanking
+        ranking={ranking}
+        phase={phase}
+        getTeam={getTeam}
+        saveMyTeam={saveMyTeam}
+      />
+      <Text
+        accessibilityRole="header"
+        style={[styles.title, { color: onPrimary }]}
       >
-        {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
-        <FinalRanking
-          ranking={ranking}
-          getTeam={getTeam}
-          saveMyTeam={saveMyTeam}
-        />
-        <Tabs
-          tabs={phases.map((p) => ({ id: p.id, label: p.name }))}
-          selected={phase.id}
-          onSelect={setPhaseId}
-        />
-        <PhaseRanking
-          ranking={ranking}
-          phase={phase}
-          getTeam={getTeam}
-          saveMyTeam={saveMyTeam}
-        />
-        <MatchesTitle />
-        <MatchList
-          phase={phase}
-          hasMyTeam={!!myTeamId}
-          getTeam={getTeam}
-          getTeamById={getTeamById}
-        />
-      </ScrollView>
-    </TourneyTheme>
+        Matchs
+      </Text>
+      <MatchList
+        phase={phase}
+        hasMyTeam={!!myTeamId}
+        getTeam={getTeam}
+        getTeamById={getTeamById}
+      />
+    </>
   );
 };
 
 const TourneyScreen = () => {
   const { uid } = useLocalSearchParams<{ uid: string }>();
-  const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
-    useRanking(uid);
-
   return (
-    <>
-      <Stack.Screen options={{ title: data?.tourney.name ?? "" }} />
-      {data && <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />}
-      {data ? (
-        <TourneyView ranking={data} refetch={refetch} />
-      ) : (
-        <QueryStatus isPending={isPending} onRetry={refetch} />
-      )}
-    </>
+    <RankingPage uid={uid}>
+      {(props) => <TourneyView {...props} />}
+    </RankingPage>
   );
 };
 
@@ -207,7 +172,7 @@ const styles = StyleSheet.create({
   rank: { flexDirection: "row", alignItems: "center", minHeight: 40, gap: 8 },
   order: { width: 28, fontSize: 16, textAlign: "center" },
   title: { fontSize: 18, fontWeight: "bold" },
-  message: { color: "white", fontSize: 16, padding: 16, textAlign: "center" },
+  message: { fontSize: 16, padding: 16, textAlign: "center" },
 });
 
 export default TourneyScreen;

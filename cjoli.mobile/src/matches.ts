@@ -85,6 +85,15 @@ const getMatches = ({ phases }: Tourney) =>
     .flatMap((item) => (item.type == "match" ? [item.match] : []))
     .sort((a, b) => String(a.time).localeCompare(String(b.time)));
 
+export const getTeamMatches = (
+  tourney: Tourney,
+  teamId: number,
+  getTeam: GetTeam,
+) =>
+  getMatches(tourney).filter((m) =>
+    [m.positionIdA, m.positionIdB].some((id) => getTeam(id).id == teamId),
+  );
+
 // the last match with a result
 export const getLastMatch = (tourney: Tourney, getTeam: GetTeam) =>
   getMatches(tourney)

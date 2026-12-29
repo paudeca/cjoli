@@ -126,3 +126,29 @@ export const getStats = (
     : []),
   { key: "goalDiff", label: "+/-", info: "Différence de buts" },
 ];
+
+const formatNumber = (value: number) => value.toFixed(1).replace(".", ",");
+
+// the statistics of a team: its values by match and its rank among the teams
+export const getTeamStats = (tourney: Tourney, score: Score) =>
+  getStats(tourney).map(({ key, info }) => {
+    const value = Number(score[key]);
+    // the first one is 0
+    const rank = score.ranks?.[key]?.rank;
+    const isCount = ["win", "neutral", "loss", "shutOut"].includes(key);
+    return {
+      key,
+      info,
+      value,
+      ratio:
+        key == "game" || score.game == 0
+          ? ""
+          : isCount
+            ? `${Math.round((value / score.game) * 100)} %`
+            : `${formatNumber(value / score.game)} / match`,
+      rank:
+        rank === undefined || score.game == 0
+          ? ""
+          : (["🥇 1er", "🥈 2e", "🥉 3e"][rank] ?? `${rank + 1}e`),
+    };
+  });

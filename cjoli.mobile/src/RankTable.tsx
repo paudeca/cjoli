@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Score, Tourney } from "../../cjoli.client/src/models";
 import FavoriteButton from "./FavoriteButton";
 import { getStats, type GetTeam } from "./ranking";
+import TeamLink from "./TeamLink";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
 
@@ -57,6 +58,7 @@ const RankTable = ({
                 <TeamName team={team} hideStar />
                 {!!penalty && <Text style={styles.penalty}>{-penalty}P</Text>}
                 <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
+                <TeamLink team={team} />
               </View>
               <View style={styles.stats}>
                 {stats.map(({ key, label, info }) => (

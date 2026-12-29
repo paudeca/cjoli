@@ -1,18 +1,27 @@
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import type { Tourney } from "../../cjoli.client/src/models";
 import { chooseTeam, getMyTeamId, parseTeamIds } from "./myTeams";
 import { readFile, writeFile } from "./storage";
 
 const FILE = "my-teams.json";
 
+// shared by the open screens: the star of one changes the others
+let ids: number[] | undefined;
+const listeners = new Set<() => void>();
+const subscribe = (listener: () => void) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+};
+const getIds = () => (ids ??= parseTeamIds(readFile(FILE) ?? ""));
+
 // the team followed in this tourney, kept on the phone
 export const useMyTeam = ({ teams }: Tourney) => {
-  const [ids, setIds] = useState(() => parseTeamIds(readFile(FILE) ?? ""));
+  const myIds = useSyncExternalStore(subscribe, getIds);
   const tourneyTeamIds = teams.map((team) => team.id);
   const saveMyTeam = (teamId?: number) => {
-    const newIds = chooseTeam(ids, tourneyTeamIds, teamId);
-    setIds(newIds);
-    writeFile(FILE, JSON.stringify(newIds));
+    ids = chooseTeam(getIds(), tourneyTeamIds, teamId);
+    writeFile(FILE, JSON.stringify(ids));
+    listeners.forEach((listener) => listener());
   };
-  return { myTeamId: getMyTeamId(ids, tourneyTeamIds), saveMyTeam };
+  return { myTeamId: getMyTeamId(myIds, tourneyTeamIds), saveMyTeam };
 };
