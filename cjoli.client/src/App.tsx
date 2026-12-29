@@ -23,6 +23,7 @@ const RankPage = lazy(() => import("./pages/RankPage"));
 const ChatPage = lazy(() => import("./pages/ChatPage"));
 const TeamPage = lazy(() => import("./pages/TeamPage"));
 const AdminPage = lazy(() => import("./pages/AdminPage"));
+const AppPage = lazy(() => import("./pages/AppPage"));
 const GalleryPage = lazy(() => import("./pages/GalleryPage"));
 const CastPage = lazy(() => import("./pages/CastPage"));
 const SettingPage = lazy(() => import("./pages/SettingPage"));
@@ -39,6 +40,10 @@ const router = createBrowserRouter([
       {
         path: "admin",
         element: <AdminPage />,
+      },
+      {
+        path: "app",
+        element: <AppPage />,
       },
       {
         path: ":uid",

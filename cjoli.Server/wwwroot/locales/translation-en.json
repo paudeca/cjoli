@@ -16,7 +16,18 @@
     "favoriteSaved": "Favorite team saved",
     "favoriteRemoved": "Favorite team removed"
   },
+  "app": {
+    "title": "CJoli on Android",
+    "description": "Follow your team: scores, rankings, photos, and a notification when a match starts and ends.",
+    "download": "Download the app",
+    "step1": "Open the downloaded file.",
+    "step2": "Android asks for your permission, because the app does not come from the Play Store: allow your browser to install it.",
+    "step3": "Open CJoli and touch the star of your team.",
+    "note": "To update the app, download it again here.",
+    "androidOnly": "The app is for Android phones: open this page on your phone. On iPhone, use this website."
+  },
   "menu": {
+    "app": "App",
     "chat": "Chat",
     "home": "Home",
     "ranking": "Ranking",
