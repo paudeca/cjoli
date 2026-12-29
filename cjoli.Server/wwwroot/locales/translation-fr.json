@@ -263,6 +263,7 @@
   "match": {
     "live": "En direct",
     "next": "Prochain match",
+    "lastTeam": "Dernier match de mon équipe",
     "nextTeam": "Prochain match de mon équipe",
     "nextUnknown": "Pas encore connu",
     "blockShot": {

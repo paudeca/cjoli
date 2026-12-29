@@ -79,14 +79,24 @@ export const getTeamDays = (days: Map<string, DayItem[]>, getTeam: GetTeam) =>
       .filter(([, items]) => items.length > 0),
   );
 
-// matches still to play, sorted by time. A match stays one hour after its start:
-// it may be late or not scored yet, but a score never entered must not block the next one
-export const getUpcomingMatches = ({ phases }: Tourney, now = dayjs()) =>
+const getMatches = ({ phases }: Tourney) =>
   phases
     .flatMap((phase) => [...getDays(phase).values()].flat())
     .flatMap((item) => (item.type == "match" ? [item.match] : []))
-    .filter((m) => !m.done && dayjs(m.time).isAfter(now.subtract(1, "hour")))
     .sort((a, b) => String(a.time).localeCompare(String(b.time)));
+
+// the last match with a result
+export const getLastMatch = (tourney: Tourney, getTeam: GetTeam) =>
+  getMatches(tourney)
+    .filter((m) => m.done && isTeamMatch(m, getTeam))
+    .at(-1);
+
+// matches still to play, sorted by time. A match stays one hour after its start:
+// it may be late or not scored yet, but a score never entered must not block the next one
+export const getUpcomingMatches = (tourney: Tourney, now = dayjs()) =>
+  getMatches(tourney).filter(
+    (m) => !m.done && dayjs(m.time).isAfter(now.subtract(1, "hour")),
+  );
 
 // the times of the tourney are not reliable: some start after their first match
 export const isMatchDay = (

@@ -261,6 +261,7 @@
   "match": {
     "live": "Ao vivo",
     "next": "Próximo jogo",
+    "lastTeam": "Último jogo da minha equipa",
     "nextTeam": "Próximo jogo da minha equipa",
     "nextUnknown": "Ainda não conhecido",
     "blockShot": {

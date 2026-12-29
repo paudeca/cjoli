@@ -261,6 +261,7 @@
   "match": {
     "live": "Live",
     "next": "Seuraava ottelu",
+    "lastTeam": "Joukkueeni viimeisin ottelu",
     "nextTeam": "Joukkueeni seuraava ottelu",
     "nextUnknown": "Ei vielä tiedossa",
     "blockShot": {
