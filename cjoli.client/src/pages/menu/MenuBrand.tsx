@@ -22,7 +22,7 @@ const MenuBrand = () => {
   }, [register]);
 
   const team = teams?.find((t) => t.id == userConfig.favoriteTeamId);
-  const logo = getTeamLogo(team) ?? "/logo.png";
+  const logo = getTeamLogo(team) ?? "/logo.svg";
   const tourneyLabel = uid && tourney?.name;
 
   return (
