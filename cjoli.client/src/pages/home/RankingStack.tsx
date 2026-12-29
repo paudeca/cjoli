@@ -8,7 +8,6 @@ import { Phase } from "../../models";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useDay } from "../../hooks/useDay";
 import { useNavigate, useParams } from "react-router-dom";
-import { Element } from "react-scroll";
 import { usePath } from "../../hooks/useUid";
 import { ChevronBarContract, ChevronBarExpand } from "react-bootstrap-icons";
 import { memo, useState } from "react";
@@ -50,36 +49,34 @@ const RankingStack = ({ phase, modeCast }: RankingStackProps) => {
         />
       )}
       <CJoliCard>
-        <Element name="ranking">
-          <Loading ready={!!phases && !!phase}>
-            {!modeCast && !hasBracket && hasMultipleSquad && (
-              <div className="flex justify-end px-3 pt-3">
-                <ToggleButton
-                  size="sm"
-                  isSelected={displayPhase}
-                  onChange={setDisplayPhase}
-                >
-                  {displayPhase ? (
-                    <>
-                      <ChevronBarExpand />
-                      <Trans i18nKey="ranking.displaySquad">
-                        Display group ranking
-                      </Trans>
-                    </>
-                  ) : (
-                    <>
-                      <ChevronBarContract />
-                      <Trans i18nKey="ranking.displayPhase">
-                        Display phase ranking
-                      </Trans>
-                    </>
-                  )}
-                </ToggleButton>
-              </div>
-            )}
-            <RankTable phase={phase} displayPhase={displayPhase} />
-          </Loading>
-        </Element>
+        <Loading ready={!!phases && !!phase}>
+          {!modeCast && !hasBracket && hasMultipleSquad && (
+            <div className="flex justify-end px-3 pt-3">
+              <ToggleButton
+                size="sm"
+                isSelected={displayPhase}
+                onChange={setDisplayPhase}
+              >
+                {displayPhase ? (
+                  <>
+                    <ChevronBarExpand />
+                    <Trans i18nKey="ranking.displaySquad">
+                      Display group ranking
+                    </Trans>
+                  </>
+                ) : (
+                  <>
+                    <ChevronBarContract />
+                    <Trans i18nKey="ranking.displayPhase">
+                      Display phase ranking
+                    </Trans>
+                  </>
+                )}
+              </ToggleButton>
+            </div>
+          )}
+          <RankTable phase={phase} displayPhase={displayPhase} />
+        </Loading>
       </CJoliCard>
     </CJoliSection>
   );

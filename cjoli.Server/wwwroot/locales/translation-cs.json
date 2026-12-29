@@ -171,6 +171,7 @@
     }
   },
   "ranking": {
+    "allStats": "Zobrazit všechny statistiky",
     "rank": "Pořadí",
     "calculation": "Výpočet",
     "equality": "Rovnost",
@@ -205,6 +206,8 @@
   },
   "message": "Zpráva",
   "rank": {
+    "final": "Finále",
+    "shootout": "Vítěz po samostatných nájezdech",
     "title": "Tabulka",
     "ranking": "Tabulka",
     "team": "Tým",
@@ -272,6 +275,9 @@
     "error": "Neuloženo, zkontrolujte připojení a zkuste to znovu"
   },
   "match": {
+    "all": "Všechny zápasy",
+    "mine": "Můj tým",
+    "none": "Žádný zápas",
     "forecast": "Předpověď",
     "shootout": "Vítězství po nájezdech",
     "missingScore": "Vyplňte oba výsledky",

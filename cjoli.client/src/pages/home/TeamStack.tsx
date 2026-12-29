@@ -45,7 +45,7 @@ const TeamHeader = ({ team }: { team: Team }) => {
         {uid && (
           <div className="text-gray-600">
             <Trans i18nKey="team.position">Position</Trans>:{" "}
-            {getTeamRank(team)?.order}
+            {getTeamRank(team)?.order ?? "-"}
           </div>
         )}
         {tourney?.config.hasYoungest && (

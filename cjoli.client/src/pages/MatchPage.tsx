@@ -23,6 +23,7 @@ import { Match, MatchEvent, MatchEventType } from "../models";
 import * as cjoliService from "../services/cjoliService";
 import LiveChip from "./home/match/LiveChip";
 import BeforeMatch from "./match/BeforeMatch";
+import CompareTeams from "./match/CompareTeams";
 import MatchEventList from "./match/MatchEventList";
 import MatchEventModal from "./match/MatchEventModal";
 import { getSheetScore, getWinner, isLiveMatch } from "./match/matchSheet";
@@ -159,6 +160,7 @@ const MatchSheet = ({ match }: { match: Match }) => {
         </div>
         {isBefore && <BeforeMatch match={match} />}
         <WinnerNote match={match} />
+        <CompareTeams match={match} />
         <ScoreProposal match={match} />
         {canEdit && (
           <Button

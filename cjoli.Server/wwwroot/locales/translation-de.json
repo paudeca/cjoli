@@ -171,6 +171,7 @@
     }
   },
   "ranking": {
+    "allStats": "Alle Statistiken anzeigen",
     "rank": "Rang",
     "calculation": "Berechnung",
     "equality": "Punktgleichheit",
@@ -205,6 +206,8 @@
   },
   "message": "Nachricht",
   "rank": {
+    "final": "Finale",
+    "shootout": "Sieger nach Penaltyschießen",
     "title": "Tabelle",
     "ranking": "Tabelle",
     "team": "Team",
@@ -272,6 +275,9 @@
     "error": "Nicht gespeichert, Verbindung prüfen und erneut versuchen"
   },
   "match": {
+    "all": "Alle Spiele",
+    "mine": "Mein Team",
+    "none": "Kein Spiel",
     "forecast": "Prognose",
     "shootout": "Sieg nach Penaltyschießen",
     "missingScore": "Bitte beide Ergebnisse eingeben",

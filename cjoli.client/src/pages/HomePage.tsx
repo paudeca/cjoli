@@ -16,11 +16,12 @@ import RankStack from "./home/RankStack";
 import ScoresToDo from "./home/ScoresToDo";
 import NextMatch from "./home/NextMatch";
 import { getCurrentMatch } from "./match/matchSheet";
+import { getPlace } from "./rank/places";
 import { useModal } from "../hooks/useModal";
 import useScreenSize from "../hooks/useScreenSize";
 
 const HomePage = () => {
-  const { phases, matches } = useCJoli("home");
+  const { phases, matches, ranking } = useCJoli("home");
   const { sendMessage, register } = useServer();
   const { getRanking } = useApi();
   const uid = useUid();
@@ -48,12 +49,14 @@ const HomePage = () => {
     const phaseId = getCurrentMatch(matches)?.phaseId;
     phase = phases.find((p) => p.id == phaseId) ?? phases[0];
   }
-  const allMatchesDone = matches.length > 0 && matches.every((m) => m.done);
+  const hasPlace = ranking?.tourney.ranks?.some(
+    (rank) => getPlace(rank, ranking).positionId,
+  );
   return (
     <Loading ready={!loading}>
       <ScoresToDo />
       <NextMatch />
-      {allMatchesDone && <RankStack />}
+      {hasPlace && <RankStack />}
       {phase && <RankingStackMemo phase={phase} />}
       {phase && <MatchesStackMemo phase={phase} />}
       {!phase && (

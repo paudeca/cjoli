@@ -1,8 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { Element } from "react-scroll";
 import { useCJoli } from "../../../hooks/useCJoli";
 import { useSimulation } from "../../../hooks/useSimulation";
-import { useMatchRights, useMatchRow } from "./useMatchRow";
+import { useMatchLink, useMatchRights, useMatchRow } from "./useMatchRow";
 import CJoliTooltip from "../../../components/CJoliTooltip";
 import CompareButton from "./CompareButton";
 import { BracesAsterisk } from "react-bootstrap-icons";
@@ -54,14 +53,14 @@ const ScoreCell = () => {
   const id = `btn-m${match.id}`;
   return (
     <div className="flex items-center justify-center gap-1">
-      {!isCastPage && teamA && teamB && (
+      {/* the others are compared on their own page */}
+      {!isCastPage && match.isEvent && teamA && teamB && (
         <CompareButton
           team={teamA}
           teamB={teamB}
           squad={getSquad(match.squadId)}
         />
       )}
-      <MatchSheetButton />
       <Score />
       {done && canDelete && (
         <ScoreButton
@@ -89,22 +88,26 @@ const MatchRowDesk = ({ index, rowSpan }: MatchRowDeskProps) => {
   const squad = getSquad(match.squadId);
   const { t } = useTranslation();
   const { padding } = classNamesCast;
+  const link = useMatchLink();
   return (
-    <tr data-testid={`match-${match.id}`}>
+    <tr data-testid={`match-${match.id}`} {...link}>
       {index == 0 && (
         <td rowSpan={rowSpan} className={`bg-white font-semibold ${padding}`}>
           {dayjs(match.time).format("LT")}
         </td>
       )}
       <td className={padding}>
-        <Element name={`match-${match.id}`} className="flex items-center">
+        <div className="flex items-center">
           {!match.isEvent
             ? squad?.name
             : t("event.friendly", "🤝 Friendly match")}
           {isLive && <LiveChip />}
           {!match.done && !isLive && <SimulationIcon show={isSimulation} />}
           <BetScore match={match} />
-        </Element>
+          <span className="ms-auto">
+            <MatchSheetButton isLink={!!link} />
+          </span>
+        </div>
         {match.location && (
           <div className="text-left text-sm text-gray-600 lg:hidden">
             {match.location}

@@ -1,9 +1,9 @@
-import { StyleSheet, Text, View } from "react-native";
+import { useState } from "react";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Score, Tourney } from "../../cjoli.client/src/models";
 import FavoriteButton from "./FavoriteButton";
-import { getStats, type GetTeam } from "./ranking";
+import { COMPACT_STATS, getStats, type GetTeam } from "./ranking";
 import TeamLink from "./TeamLink";
-import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
 
 interface RankTableProps {
@@ -21,7 +21,10 @@ const RankTable = ({
   getTeam,
   saveMyTeam,
 }: RankTableProps) => {
-  const stats = getStats(tourney);
+  const [showAll, setShowAll] = useState(false);
+  const allStats = getStats(tourney);
+  const stats = allStats.filter((s) => COMPACT_STATS.includes(s.key));
+  const otherStats = allStats.filter((s) => !COMPACT_STATS.includes(s.key));
   const { card, secondary, onSecondary } = useTheme();
   const points = [
     styles.points,
@@ -42,6 +45,15 @@ const RankTable = ({
       <View style={styles.row}>
         <Text style={[styles.rank, styles.head]}>#</Text>
         <Text style={[styles.head, { flex: 1 }]}>Équipe</Text>
+        {stats.map(({ key, label, info }) => (
+          <Text
+            key={key}
+            accessibilityLabel={info}
+            style={[styles.stat, styles.head]}
+          >
+            {label}
+          </Text>
+        ))}
         <Text style={points}>PTS</Text>
       </View>
       {scores.map((score) => {
@@ -50,32 +62,50 @@ const RankTable = ({
         return (
           <View
             key={score.positionId}
-            style={[styles.row, team.isMine && styles.mine]}
+            style={[styles.team, team.isMine && styles.mine]}
           >
-            <Text style={styles.rank}>{score.rank}</Text>
-            <View style={styles.team}>
-              <View style={styles.name}>
-                <TeamName team={team} hideStar />
-                {!!penalty && <Text style={styles.penalty}>{-penalty}P</Text>}
-                <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
-                <TeamLink team={team} />
-              </View>
-              <View style={styles.stats}>
-                {stats.map(({ key, label, info }) => (
+            <View style={styles.line}>
+              <Text style={styles.rank}>{score.rank}</Text>
+              <TeamLink team={team} />
+              {!!penalty && <Text style={styles.penalty}>{-penalty}P</Text>}
+              <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
+              {stats.map(({ key, info }) => (
+                <Text
+                  key={key}
+                  accessibilityLabel={`${info} : ${score[key]}`}
+                  style={styles.stat}
+                >
+                  {String(score[key])}
+                </Text>
+              ))}
+              <Text style={points}>{score.total}</Text>
+            </View>
+            {showAll && (
+              <View style={styles.others}>
+                {otherStats.map(({ key, label, info }) => (
                   <Text
                     key={key}
                     accessibilityLabel={`${info} : ${score[key]}`}
-                    style={styles.stat}
+                    style={styles.other}
                   >
-                    {label}:{String(score[key])}
+                    {label} : {String(score[key])}
                   </Text>
                 ))}
               </View>
-            </View>
-            <Text style={points}>{score.total}</Text>
+            )}
           </View>
         );
       })}
+      <Pressable
+        accessibilityRole="button"
+        accessibilityState={{ expanded: showAll }}
+        style={styles.all}
+        onPress={() => setShowAll(!showAll)}
+      >
+        <Text style={styles.head}>
+          Voir toutes les statistiques{showAll ? "  ▴" : "  ▾"}
+        </Text>
+      </Pressable>
     </View>
   );
 };
@@ -83,28 +113,28 @@ const RankTable = ({
 const styles = StyleSheet.create({
   card: { backgroundColor: "white", borderRadius: 12, padding: 12 },
   title: { fontSize: 18, fontWeight: "bold", marginBottom: 8 },
-  row: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 4,
-    minHeight: 48,
-    borderBottomWidth: StyleSheet.hairlineWidth,
+  row: { flexDirection: "row", alignItems: "center", minHeight: 40 },
+  team: {
+    borderTopWidth: StyleSheet.hairlineWidth,
     borderColor: "#9ca3af",
   },
+  line: { flexDirection: "row", alignItems: "center", minHeight: 44 },
   mine: { backgroundColor: "#fef3c7" },
   head: { fontWeight: "bold" },
-  rank: { width: 28, textAlign: "center" },
-  team: { flex: 1, paddingVertical: 6 },
-  name: { flexDirection: "row", alignItems: "center", gap: 4 },
-  stats: {
+  rank: { width: 24, textAlign: "center" },
+  stat: { width: 24, textAlign: "center" },
+  others: {
     flexDirection: "row",
     flexWrap: "wrap",
-    justifyContent: "space-between",
-    columnGap: 4,
+    justifyContent: "space-around",
+    columnGap: 8,
+    paddingBottom: 8,
   },
-  stat: { color: "#4b5563", fontSize: 12 },
+  other: { color: "#4b5563" },
+  all: { alignItems: "center", justifyContent: "center", minHeight: 48 },
   points: {
-    width: 44,
+    width: 38,
+    marginLeft: 4,
     textAlign: "center",
     borderRadius: 6,
     fontWeight: "bold",

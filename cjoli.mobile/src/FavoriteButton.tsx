@@ -29,9 +29,9 @@ const FavoriteButton = ({ team, saveMyTeam }: FavoriteButtonProps) => {
 const styles = StyleSheet.create({
   button: {
     alignItems: "center",
-    height: 40,
+    height: 44,
     justifyContent: "center",
-    width: 48,
+    width: 40,
   },
   star: { fontSize: 24, lineHeight: 30 },
 });

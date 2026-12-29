@@ -105,8 +105,27 @@ const EventCard = ({
     { icon: "🥈", team: getTeamById(second) },
     { icon: "🥉", team: getTeamById(third) },
   ];
+  const { card, onPrimary } = useTheme();
+  const teams = event.positionIds.map((positionId) => getTeam(positionId));
+  if (event.eventType != "Competition") {
+    // a thin line between the matches
+    const isMine = teams.some((team) => team.isMine);
+    const color = isMine ? "black" : onPrimary;
+    return (
+      <View accessible style={[styles.thin, isMine && styles.mine]}>
+        <Text style={{ color }}>
+          <Text style={{ fontWeight: "bold" }}>
+            {dayjs(event.time).format("LT")}
+          </Text>
+          {` ${getEventLabel(event)}`}
+          {teams.length > 0 &&
+            ` · ${isMine ? "⭐ " : ""}${teams.map((team) => team.name).join(", ")}`}
+        </Text>
+      </View>
+    );
+  }
   return (
-    <View style={[styles.card, styles.event, useTheme().card]}>
+    <View style={[styles.card, styles.event, card]}>
       <Text>
         <Text style={styles.time}>{dayjs(event.time).format("LT")}</Text>
         {` · ${getEventLabel(event)}`}
@@ -217,6 +236,8 @@ const MatchList = ({
 const styles = StyleSheet.create({
   card: { backgroundColor: "white", borderRadius: 12, padding: 12 },
   event: { backgroundColor: "#e5e7eb" },
+  thin: { borderRadius: 8, paddingHorizontal: 12, paddingVertical: 2 },
+  mine: { backgroundColor: "#fef3c7", paddingVertical: 8 },
   row: { flexDirection: "row", alignItems: "center", gap: 8 },
   team: { minHeight: 40 },
   header: { flex: 1, color: "#4b5563" },

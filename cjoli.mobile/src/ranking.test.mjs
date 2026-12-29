@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import dayjs from "dayjs";
 import {
   createGetTeam,
   getFinalRanks,
@@ -78,12 +79,53 @@ test("orders the rounds up to the final", () => {
   );
 });
 
-test("gives the final ranking once every match is done", () => {
+test("gives each final place once it is won", () => {
+  const getPlaces = (type, matches, game = 1, now = "2027-01-03") =>
+    getFinalRanks(
+      {
+        tourney: {
+          endTime: "2027-01-03T18:00:00",
+          phases: [{ squads: [{ id: 1, type, matches }] }],
+          ranks: [1, 2, 3, 4].map((v) => ({ order: v, value: v, squadId: 1 })),
+        },
+        scores: {
+          scoreSquads: [
+            {
+              squadId: 1,
+              scores: [1, 2, 3, 4].map((positionId) => ({ positionId, game })),
+            },
+          ],
+        },
+      },
+      dayjs(now),
+    ).map((r) => r.positionId);
+  const final = (order, others) => ({
+    ...match(order, "Final", order, !!others),
+    time: `2027-01-03T1${order}:00:00`,
+    positionIdA: order * 10,
+    positionIdB: order * 10 + 1,
+    scoreA: 0,
+    scoreB: 0,
+    ...others,
+  });
+  const none = undefined;
+
   assert.deepEqual(
-    getFinalRanks(createRanking()).map((r) => r.positionId),
-    [101, 100, undefined],
+    getPlaces("Bracket", [final(2, { scoreB: 3 }), final(1)]),
+    [none, none, 21, 20],
   );
-  assert.deepEqual(getFinalRanks(createRanking("test", false)), []);
+  assert.deepEqual(
+    getPlaces("Bracket", [final(1, { winnerB: true })]).slice(0, 2),
+    [11, 10],
+  );
+  // no winner: the order of the server
+  assert.equal(getPlaces("Bracket", [final(1, {})])[0], 1);
+  // a group: all its matches, unless the tourney is over
+  const matches = [final(1, {}), final(2)];
+  assert.equal(getPlaces("Ranking", matches)[0], none);
+  assert.equal(getPlaces("Ranking", matches.slice(0, 1))[0], 1);
+  assert.equal(getPlaces("Ranking", matches, 1, "2027-01-05")[0], 1);
+  assert.equal(getPlaces("Ranking", matches, 0, "2027-01-05")[0], none);
 });
 
 test("finds the winner of a match", () => {

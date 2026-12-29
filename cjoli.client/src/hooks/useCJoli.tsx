@@ -14,6 +14,7 @@ import {
   TypePage,
 } from "../models";
 import { CJoliActions } from "../contexts/actions";
+import { getPlace } from "../pages/rank/places";
 import useUid from "./useUid";
 
 // eslint-disable-next-line max-lines-per-function
@@ -153,8 +154,8 @@ export const useCJoli = (page?: TypePage) => {
   );
   const getTeamRank = useCallback(
     (team: Team) => {
-      for (const rank of state.tourney?.ranks || []) {
-        const positionId = getRankPosition(rank);
+      for (const rank of state.ranking?.tourney.ranks || []) {
+        const { positionId } = getPlace(rank, state.ranking!);
         if (!positionId) {
           continue;
         }
@@ -165,7 +166,7 @@ export const useCJoli = (page?: TypePage) => {
       }
       return undefined;
     },
-    [getPosition, getRankPosition, state.tourney?.ranks]
+    [getPosition, state.ranking]
   );
 
   const isTeamInPhase = useCallback((teamId: number, phase: Phase) => {
@@ -280,7 +281,6 @@ export const useCJoli = (page?: TypePage) => {
     setColor,
     selectPage,
     selectModeScore,
-    isHomePage: state.page == "home",
     isCastPage: state.page == "cast" || state.page == "fullcast",
     isXl: state.page == "fullcast",
     classNamesCast:

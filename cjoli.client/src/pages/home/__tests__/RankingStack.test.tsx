@@ -120,6 +120,8 @@ describe("RankingStack", () => {
     reset();
     await renderPage(<Page phase={phase} />);
     screen.getByRole("button", { name: /favorite/i });
+    expect(screen.queryByText("BL:7")).toBeNull();
+    fireEvent.click(screen.getByTestId("allStats"));
     screen.getByText("BL:7");
   });
 });

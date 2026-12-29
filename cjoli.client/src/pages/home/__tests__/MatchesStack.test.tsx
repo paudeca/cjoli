@@ -133,8 +133,8 @@ describe("MatchesStack", () => {
     screen.getByTestId("match-1");
     // only the opened day is rendered
     expect(screen.queryByTestId("match-4")).toBeNull();
-    const tomorrow = today.add(1, "day").format("YYYY-MM-DD");
-    fireEvent.click(screen.getByTestId(tomorrow).querySelector("button")!);
+    const [, tomorrow] = screen.getAllByRole("button", { name: /\d/ });
+    fireEvent.click(tomorrow);
     await screen.findByTestId("match-4");
     expect(screen.queryByTestId("match-1")).toBeNull();
   });
@@ -247,8 +247,9 @@ describe("MatchesStack", () => {
     });
 
     await renderPage(<Page phase={phase} />);
-    const key = today.add(1, "day").format("YYYY-MM-DD");
-    const item = screen.getByTestId(key);
-    fireEvent.click(item.querySelector("button")!);
+    const [first, second] = screen.getAllByRole("button", { name: /\d/ });
+    expect(first.getAttribute("aria-current")).toBe("true");
+    fireEvent.click(second);
+    expect(second.getAttribute("aria-current")).toBe("true");
   });
 });
