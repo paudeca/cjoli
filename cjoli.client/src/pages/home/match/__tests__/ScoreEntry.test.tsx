@@ -71,6 +71,8 @@ describe("Score entry", () => {
   });
 
   it("is ready again after a failure", async () => {
+    // the build takes an "error" printed in the console for a real one
+    vi.spyOn(console, "error").mockImplementation(() => {});
     const { post, save, fill } = await render(match, () => {
       throw new Error("no network");
     });
@@ -79,6 +81,7 @@ describe("Score entry", () => {
     await save();
     expect(post).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("btn-m1")).toHaveProperty("disabled", false);
+    vi.mocked(console.error).mockRestore();
   });
 
   it("saves the score of the sheet during the match", async () => {
