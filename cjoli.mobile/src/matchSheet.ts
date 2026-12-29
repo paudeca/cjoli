@@ -53,34 +53,87 @@ export const getEventTeam = (
   getTeam: GetTeam,
 ) => (event.team ? getTeam(getPositionId(match, event)).name : "");
 
-// who wears a number in a tourney, same rules as getRoster on the web
-export const getPlayerName = (
+// who wears each number in a tourney, same rules as getRoster on the web
+const getRoster = (
   { teams, startTime }: Tourney,
   teamId: number | undefined,
-  number: number,
 ) => {
   const team = teams.find((t) => t.id == teamId);
   // declared for the tourney only, one player by line: "9 Dupont"
   const declared = (team?.datas?.players ?? "")
     .split("\n")
     .map((line) => line.trim().match(/^#?(\d+)[\s.:;,-]*(.*)$/))
-    .find((line) => line && Number(line[1]) == number);
-  if (declared) return declared[2];
+    .flatMap((line) => (line ? [{ number: Number(line[1]), name: line[2] }] : []));
   const day = dayjs(startTime).format("YYYY-MM-DD");
-  return (
-    (team?.roster ?? [])
-      .filter(
-        (p) =>
-          !p.isAbsent &&
-          (!p.endDate || p.endDate >= day) &&
-          (p.tourneyNumber ?? p.number) == number,
-      )
-      // same number: the one of the tourney first, then the first player to leave
-      .sort(
-        (a, b) =>
-          Number(b.tourneyNumber != null) - Number(a.tourneyNumber != null) ||
-          (a.endDate ?? "9999").localeCompare(b.endDate ?? "9999"),
-      )[0]?.name
+  const permanent = (team?.roster ?? [])
+    .filter((p) => !p.isAbsent && (!p.endDate || p.endDate >= day))
+    // same number: the one of the tourney first, then the first player to leave
+    .sort(
+      (a, b) =>
+        Number(b.tourneyNumber != null) - Number(a.tourneyNumber != null) ||
+        (a.endDate ?? "9999").localeCompare(b.endDate ?? "9999"),
+    )
+    .map((p) => ({ number: p.tourneyNumber ?? p.number, name: p.name }));
+  const names = new Map<number, string>();
+  [...declared, ...permanent].forEach(({ number, name }) => {
+    if (!names.has(number)) names.set(number, name);
+  });
+  return names;
+};
+
+export const getPlayerName = (
+  tourney: Tourney,
+  teamId: number | undefined,
+  number: number,
+) => getRoster(tourney, teamId).get(number);
+
+// the known players, and the numbers found only in the match sheets
+export const getPlayerStats = (
+  tourney: Tourney,
+  teamId: number,
+  getTeam: GetTeam,
+) => {
+  const newPlayer = (number: number, name = "") => ({
+    number,
+    name,
+    goals: 0,
+    assists: 0,
+    points: 0,
+    penalties: 0,
+  });
+  const stats = new Map(
+    [...getRoster(tourney, teamId)].map(([number, name]) => [
+      number,
+      newPlayer(number, name),
+    ]),
+  );
+  const add = (
+    key: "goals" | "assists" | "penalties",
+    number?: number | null,
+  ) => {
+    if (number == null) return;
+    const player = stats.get(number) ?? newPlayer(number);
+    player[key]++;
+    player.points = player.goals + player.assists;
+    stats.set(number, player);
+  };
+  tourney.phases
+    .flatMap((phase) => phase.squads)
+    .flatMap((squad) => squad.matches)
+    .forEach((match) =>
+      (match.matchEvents ?? [])
+        .filter((e) => e.team && getTeam(getPositionId(match, e)).id == teamId)
+        .forEach((event) => {
+          if (event.type == "Goal") {
+            add("goals", event.player);
+            add("assists", event.assist1);
+            add("assists", event.assist2);
+          }
+          if (event.type == "Penalty") add("penalties", event.player);
+        }),
+    );
+  return [...stats.values()].sort(
+    (a, b) => b.points - a.points || b.goals - a.goals || a.number - b.number,
   );
 };
 

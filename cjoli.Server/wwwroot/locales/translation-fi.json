@@ -119,6 +119,16 @@
     }
   },
   "team": {
+    "win_one": "{{count}} voitto",
+    "win_other": "{{count}} voittoa",
+    "draw_one": "{{count}} tasapeli",
+    "draw_other": "{{count}} tasapeliä",
+    "loss_one": "{{count}} tappio",
+    "loss_other": "{{count}} tappiota",
+    "place": "{{rank}} / {{total}}",
+    "average": "Keskiarvo",
+    "perMatch": "per ottelu",
+    "seeRanking": "Näytä sarjataulukko",
     "title": "Muokkaa joukkuetta {{team}}",
     "position": "Sijoitus",
     "youngest": "Nuorin pelaaja",
@@ -128,9 +138,9 @@
     "allTeams": "Kaikki joukkueet",
     "season": "Kausi",
     "category": "Sarja",
-    "chart": {
-      "general": "Yhteenveto",
-      "timeline": "Otteluhistoria",
+    "tab": {
+      "matches": "Ottelut",
+      "stats": "Tilastot",
       "players": "Pelaajat"
     },
     "player": {
@@ -219,7 +229,7 @@
     "loss": "Tappiot",
     "goalFor": "Tehdyt maalit",
     "goalAgainst": "Päästetyt maalit",
-    "shutOut": "Nollapelit",
+    "shutOut": "Ottelut ilman päästettyjä maaleja",
     "goalDiff": "Maaliero",
     "penalty": "Jäähyt",
     "simulation": "Simulointi",
@@ -275,6 +285,7 @@
     "error": "Ei tallennettu, tarkista yhteys ja yritä uudelleen"
   },
   "match": {
+    "afterShootout": "voittomaalikilpailussa",
     "before": "Ennen ottelua",
     "all": "Kaikki ottelut",
     "mine": "Oma joukkue",

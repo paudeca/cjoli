@@ -1,5 +1,6 @@
 import { Trans, useTranslation } from "react-i18next";
 import { useCJoli } from "../../hooks/useCJoli";
+import { usePlace } from "../../hooks/usePlace";
 import { Match } from "../../models";
 import { getGroupRank } from "./matchSheet";
 
@@ -7,24 +8,20 @@ import { getGroupRank } from "./matchSheet";
 const BeforeMatch = ({ match }: { match: Match }) => {
   const { ranking, findTeam } = useCJoli();
   const { t } = useTranslation();
+  const getPlaceName = usePlace();
   const teams = [match.positionIdA, match.positionIdB].map((positionId) =>
     findTeam({ positionId }),
   );
   if (!ranking || !teams[0] || !teams[1]) return null;
 
   const { estimate } = match;
-  const places = [
-    t("rank.first", "1st"),
-    t("rank.second", "2nd"),
-    t("rank.third", "3rd"),
-  ];
   const sides = teams.map((team) => {
     const group = getGroupRank(ranking, team!.id, match.squadId);
     return {
       score: ranking.scores.scoreTeams[team!.id],
       rank:
         group &&
-        `${places[group.rank - 1] ?? t("rank.rankth", { rank: group.rank })} · ${group.squad.name}`,
+        `${getPlaceName(group.rank)} · ${group.squad.name}`,
     };
   });
   const rows = [

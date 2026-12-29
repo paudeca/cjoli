@@ -119,6 +119,19 @@
     }
   },
   "team": {
+    "win_one": "{{count}} výhra",
+    "win_few": "{{count}} výhry",
+    "win_other": "{{count}} výher",
+    "draw_one": "{{count}} remíza",
+    "draw_few": "{{count}} remízy",
+    "draw_other": "{{count}} remíz",
+    "loss_one": "{{count}} prohra",
+    "loss_few": "{{count}} prohry",
+    "loss_other": "{{count}} proher",
+    "place": "{{rank}} z {{total}}",
+    "average": "Průměr",
+    "perMatch": "na zápas",
+    "seeRanking": "Zobrazit pořadí",
     "title": "Upravit tým {{team}}",
     "position": "Pozice",
     "youngest": "Nejmladší hráč",
@@ -128,9 +141,9 @@
     "allTeams": "Všechny týmy",
     "season": "Sezóna",
     "category": "Soutěž",
-    "chart": {
-      "general": "Přehled",
-      "timeline": "Průběh sezóny",
+    "tab": {
+      "matches": "Zápasy",
+      "stats": "Statistiky",
       "players": "Hráči"
     },
     "player": {
@@ -219,7 +232,7 @@
     "loss": "Prohry",
     "goalFor": "Vstřelené góly",
     "goalAgainst": "Inkasované góly",
-    "shutOut": "Nuly",
+    "shutOut": "Zápasy bez inkasovaného gólu",
     "goalDiff": "Rozdíl skóre",
     "penalty": "Tresty",
     "simulation": "Simulace",
@@ -275,6 +288,7 @@
     "error": "Neuloženo, zkontrolujte připojení a zkuste to znovu"
   },
   "match": {
+    "afterShootout": "po nájezdech",
     "before": "Před zápasem",
     "all": "Všechny zápasy",
     "mine": "Můj tým",

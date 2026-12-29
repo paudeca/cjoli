@@ -119,6 +119,16 @@
     }
   },
   "team": {
+    "win_one": "{{count}} victoria",
+    "win_other": "{{count}} victorias",
+    "draw_one": "{{count}} empate",
+    "draw_other": "{{count}} empates",
+    "loss_one": "{{count}} derrota",
+    "loss_other": "{{count}} derrotas",
+    "place": "{{rank}} de {{total}}",
+    "average": "Media",
+    "perMatch": "por partido",
+    "seeRanking": "Ver la clasificación",
     "title": "Editar equipo {{team}}",
     "position": "Posición",
     "youngest": "Jugador más joven",
@@ -128,9 +138,9 @@
     "allTeams": "Todos los equipos",
     "season": "Temporada",
     "category": "Liga",
-    "chart": {
-      "general": "Resumen",
-      "timeline": "Cronología",
+    "tab": {
+      "matches": "Partidos",
+      "stats": "Estadísticas",
       "players": "Jugadores"
     },
     "player": {
@@ -219,7 +229,7 @@
     "loss": "Derrotas",
     "goalFor": "Goles a favor",
     "goalAgainst": "Goles en contra",
-    "shutOut": "Portería a cero",
+    "shutOut": "Partidos sin encajar",
     "goalDiff": "Diferencia de goles",
     "penalty": "Penalizaciones",
     "simulation": "Simulación",
@@ -275,6 +285,7 @@
     "error": "No guardado, compruebe la conexión e inténtelo de nuevo"
   },
   "match": {
+    "afterShootout": "en los penaltis",
     "before": "Antes del partido",
     "all": "Todos los partidos",
     "mine": "Mi equipo",

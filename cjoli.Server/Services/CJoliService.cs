@@ -278,9 +278,9 @@ namespace cjoli.Server.Services
                 AffectationTeams(dto);
                 await LoadRosters(dto, ranking.Tourney, context, ct);
                 UpdateMatchResult(dto, ranking.Tourney, context);
-                CalculateHistory(dto, ranking.Tourney);
+                CalculateScoreTeams(dto, ranking.Tourney);
                 CalculateHistoryByTimes(dto, ranking.Tourney, context);
-                CalculateAllBetScores(dto, user, context);
+                CalculateAllBetScores(dto, context);
                 return dto;
             }, ct);
         }
@@ -816,7 +816,7 @@ namespace cjoli.Server.Services
             }
         }
 
-        private void CalculateHistory(RankingDto ranking, Tourney tourney)
+        private void CalculateScoreTeams(RankingDto ranking, Tourney tourney)
         {
 
             var mapTeams = ranking.Tourney!.Teams.ToDictionary(t => t.Id, t => new List<Score>());
@@ -863,7 +863,6 @@ namespace cjoli.Server.Services
             });
             var scoreTeams = mapTeams.ToDictionary(kv => kv.Key, kv => kv.Value.LastOrDefault() ?? new Score() { TeamId = kv.Key });
             SortTeams(scoreTeams);
-            ranking.History = mapTeams;
             ranking.Scores!.ScoreTeams = scoreTeams;
         }
 
@@ -1077,7 +1076,7 @@ namespace cjoli.Server.Services
 
 
 
-        private void CalculateAllBetScores(RankingDto ranking, User? user, CJoliContext context)
+        private void CalculateAllBetScores(RankingDto ranking, CJoliContext context)
         {
             var source = _configuration["Source"];
             int tourneyId = ranking.Tourney!.Id;
@@ -1098,51 +1097,6 @@ namespace cjoli.Server.Services
             ranking.Scores!.Bet!.Scores = scores;
             var allUsers = scores.Select(s => s.UserId);
             ranking.Scores.Bet.Users = context.Users.Include(c => c.Configs.Where(c => c.Tourney.Id == tourneyId)).Where(u => allUsers.Contains(u.Id)).ToList().ToDto();
-
-            int index = scores.FindIndex(s => s.UserId == user?.Id);
-            List<int> users = scores.Where((s, i) => i < 3 || s.UserId == 0 || Math.Abs(index - i) < 3).Select(s => s.UserId).ToList();
-
-            var userMatches = query.Where(u => u.User == null || users.Contains(u.User.Id)).ToList();
-
-
-            var mapUsers = users.ToDictionary(t => t, t => new List<BetScoreDto>());
-
-            var matches = ranking.Tourney.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).Where(m => m.Done).OrderBy(m => m.Time);
-            matches.Aggregate(mapUsers, (acc, m) =>
-            {
-                var currentUserMatches = userMatches.Where(u => u.Match.Id == m.Id).ToList();
-                foreach (var current in currentUserMatches)
-                {
-                    var list = acc[current.User?.Id ?? 0];
-                    var bet = new BetScoreDto
-                    {
-                        UserId = current.User != null ? current.User.Id : 0,
-                        Score = current.BetScore,
-                        Perfect = current.BetPerfect ? 1 : 0,
-                        Winner = current.BetWinner ? 1 : 0,
-                        Diff = current.BetDiff ? 1 : 0,
-                        Goal = current.BetGoal ? 1 : 0,
-                        Time = m.Time
-                    };
-                    if (list.Count > 0)
-                    {
-                        var last = list.Last();
-                        bet.Score += last.Score;
-                        bet.Perfect += last.Perfect;
-                        bet.Winner += last.Winner;
-                        bet.Diff += last.Diff;
-                        bet.Goal += last.Goal;
-                    }
-                    list.Add(bet);
-
-                }
-                return acc;
-            });
-
-            ranking.Scores.Bet.History = mapUsers;
-
-
-
         }
 
         public class ColumnDef

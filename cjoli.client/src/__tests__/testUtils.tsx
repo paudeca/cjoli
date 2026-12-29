@@ -176,11 +176,9 @@ export const createRanking = (ranking: Partial<Ranking>) => {
       scoreAllTime: createScore(),
       bet: {
         scores: [],
-        history: [],
         users: [],
       },
     },
-    history: ranking.history ?? {},
   };
 };
 

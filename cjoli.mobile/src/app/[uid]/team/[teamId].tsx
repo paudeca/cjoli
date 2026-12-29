@@ -1,18 +1,23 @@
 import dayjs from "dayjs";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
+import { Image, StyleSheet, Text, View } from "react-native";
+import { URL } from "../../../api";
 import FavoriteButton from "../../../FavoriteButton";
 import { getTeamMatches } from "../../../matches";
-import { MatchCard } from "../../../MatchList";
+import { getPlayerStats } from "../../../matchSheet";
 import {
+  COMPACT_STATS,
   createGetTeamById,
+  getAllSquads,
   getFinalRanks,
+  getRecord,
   getTeamStats,
+  type TeamInfo,
 } from "../../../ranking";
 import RankingPage, { type RankingViewProps } from "../../../RankingPage";
 import Tabs from "../../../Tabs";
-import TeamName from "../../../TeamName";
+import TeamMatchRow from "../../../TeamMatchRow";
 import { useTheme } from "../../../ThemeContext";
 
 interface TeamViewProps extends RankingViewProps {
@@ -30,6 +35,15 @@ const TeamStats = ({ ranking, teamId }: TeamViewProps) => {
     season: scores.scoreTeamsSeason,
     allTime: scores.scoreTeamsAllTime,
   }[period]?.[teamId];
+  const stats = score ? getTeamStats(tourney, score) : [];
+  // played, wins, draws and losses first
+  const tiles = stats.filter((s) => COMPACT_STATS.includes(s.key));
+  const rows = stats.filter(
+    (s) =>
+      !COMPACT_STATS.includes(s.key) &&
+      // only known in the tourney
+      (s.key != "penalty" || period == "tourney"),
+  );
   return (
     <>
       <Tabs
@@ -46,24 +60,31 @@ const TeamStats = ({ ranking, teamId }: TeamViewProps) => {
           <Text style={styles.empty}>Aucun match joué.</Text>
         ) : (
           <>
+            <View style={styles.tiles}>
+              {tiles.map(({ key, info, value, ratio }) => (
+                <View key={key} accessible style={styles.tile}>
+                  <Text style={styles.tileValue}>{value}</Text>
+                  <Text style={styles.tileInfo}>{info}</Text>
+                  {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
+                </View>
+              ))}
+            </View>
             {period == "tourney" && (
               <View accessible style={styles.stat}>
-                <Text style={styles.info}>Points</Text>
+                <Text style={{ flex: 1 }}>Points</Text>
                 <Text style={styles.value}>{score.total}</Text>
               </View>
             )}
-            {getTeamStats(tourney, score).map(
-              ({ key, info, value, ratio, rank }) => (
-                <View key={key} accessible style={styles.stat}>
-                  <View style={{ flex: 1 }}>
-                    <Text>{info}</Text>
-                    {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
-                  </View>
-                  <Text style={styles.rank}>{rank}</Text>
-                  <Text style={styles.value}>{value}</Text>
+            {rows.map(({ key, info, value, ratio, rank }) => (
+              <View key={key} accessible style={styles.stat}>
+                <View style={{ flex: 1 }}>
+                  <Text>{info}</Text>
+                  {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
                 </View>
-              ),
-            )}
+                <Text style={styles.rank}>{rank}</Text>
+                <Text style={styles.value}>{value}</Text>
+              </View>
+            ))}
           </>
         )}
       </View>
@@ -71,10 +92,117 @@ const TeamStats = ({ ranking, teamId }: TeamViewProps) => {
   );
 };
 
-const TeamView = (props: TeamViewProps) => {
-  const { ranking, getTeam, myTeamId, saveMyTeam, teamId } = props;
-  const { card, onPrimary } = useTheme();
+const TeamMatches = ({ ranking, getTeam, teamId }: TeamViewProps) => {
+  const { card } = useTheme();
   const { tourney } = ranking;
+  const squads = getAllSquads(tourney);
+  const matches = getTeamMatches(tourney, teamId, getTeam);
+  const days = matches.map((m) => dayjs(m.time).format("dddd D MMMM"));
+  return (
+    <View style={[styles.card, card]}>
+      {matches.length == 0 && <Text style={styles.empty}>Aucun match.</Text>}
+      {matches.map((match, i) => (
+        <View key={`${match.isEvent}-${match.id}`}>
+          {days[i] != days[i - 1] && (
+            <Text accessibilityRole="header" style={styles.day}>
+              {days[i]}
+            </Text>
+          )}
+          <TeamMatchRow
+            match={match}
+            teamId={teamId}
+            squadName={squads.find((s) => s.id == match.squadId)?.name}
+            getTeam={getTeam}
+          />
+        </View>
+      ))}
+    </View>
+  );
+};
+
+type PlayerStats = ReturnType<typeof getPlayerStats>;
+
+const PLAYER_COLUMNS = [
+  { key: "goals", label: "Buts", info: "Buts" },
+  { key: "assists", label: "Passes", info: "Passes" },
+  { key: "points", label: "Points", info: "Points" },
+  { key: "penalties", label: "Pén.", info: "Pénalités" },
+] as const;
+
+const TeamPlayers = ({ players }: { players: PlayerStats }) => (
+  <View style={[styles.card, useTheme().card]}>
+    <View style={styles.player}>
+      <Text style={styles.number}>#</Text>
+      <Text style={styles.playerName}>Joueur</Text>
+      {PLAYER_COLUMNS.map(({ key, label, info }) => (
+        <Text key={key} accessibilityLabel={info} style={styles.head}>
+          {label}
+        </Text>
+      ))}
+    </View>
+    {players.map((player) => (
+      <View key={player.number} style={styles.player}>
+        <Text style={styles.number}>{player.number}</Text>
+        <Text style={{ flex: 1 }}>{player.name || "-"}</Text>
+        {PLAYER_COLUMNS.map(({ key, info }) => (
+          <Text
+            key={key}
+            accessibilityLabel={`${info} : ${player[key]}`}
+            style={styles.count}
+          >
+            {player[key]}
+          </Text>
+        ))}
+      </View>
+    ))}
+  </View>
+);
+
+const TeamHeader = ({
+  ranking,
+  getTeam,
+  saveMyTeam,
+  teamId,
+  team,
+}: TeamViewProps & { team: TeamInfo }) => {
+  const { tourney, scores } = ranking;
+  const place = getFinalRanks(ranking).find(
+    ({ positionId }) => positionId && getTeam(positionId).id == teamId,
+  )?.order;
+  const score = scores.scoreTeams[teamId];
+  const [logo] = team.logos;
+  return (
+    <View style={[styles.card, styles.header, useTheme().card]}>
+      {!!logo && (
+        <Image
+          source={{ uri: logo.startsWith("/") ? URL + logo : logo }}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+      )}
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text accessibilityRole="header" style={styles.name}>
+          {team.name}
+        </Text>
+        {!!place && (
+          <Text style={{ fontWeight: "600" }}>
+            {place == 1 ? "1er" : `${place}e`} sur {tourney.ranks.length}
+          </Text>
+        )}
+        {!!score?.game && (
+          <Text style={styles.details}>{getRecord(score)}</Text>
+        )}
+      </View>
+      <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
+    </View>
+  );
+};
+
+const TeamView = (props: TeamViewProps) => {
+  const { ranking, getTeam, myTeamId, teamId } = props;
+  const [selected, setSelected] = useState<"matches" | "stats" | "players">(
+    "matches",
+  );
   const team = createGetTeamById(ranking, myTeamId)(teamId);
   if (!team) {
     return (
@@ -83,50 +211,26 @@ const TeamView = (props: TeamViewProps) => {
       </View>
     );
   }
-  const rank = getFinalRanks(ranking).find(
-    ({ positionId }) => getTeam(positionId).id == teamId,
-  )?.order;
-  const squads = tourney.phases.flatMap((phase) => phase.squads);
-  const matches = getTeamMatches(tourney, teamId, getTeam);
-  const days = matches.map((m) => dayjs(m.time).format("dddd D MMMM"));
-  const title = [styles.title, { color: onPrimary }];
+  const players = getPlayerStats(ranking.tourney, teamId, getTeam);
+  const tab =
+    selected == "players" && players.length == 0 ? "matches" : selected;
   return (
     <>
-      <View style={[styles.card, styles.header, card]}>
-        <View style={{ flex: 1 }}>
-          <TeamName team={team} hideStar />
-          {!!rank && (
-            <Text style={styles.position}>
-              Classement final : {rank == 1 ? "1er" : `${rank}e`}
-            </Text>
-          )}
-        </View>
-        <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
-      </View>
-      <Text accessibilityRole="header" style={title}>
-        Statistiques
-      </Text>
-      <TeamStats {...props} />
-      <Text accessibilityRole="header" style={title}>
-        Matchs
-      </Text>
-      {matches.length == 0 && (
-        <Text style={{ color: onPrimary }}>Aucun match.</Text>
-      )}
-      {matches.map((match, i) => (
-        <View key={`${match.isEvent}-${match.id}`} style={{ gap: 8 }}>
-          {days[i] != days[i - 1] && (
-            <Text style={{ color: onPrimary, fontWeight: "600" }}>
-              {days[i]}
-            </Text>
-          )}
-          <MatchCard
-            match={match}
-            squadName={squads.find((s) => s.id == match.squadId)?.name}
-            getTeam={getTeam}
-          />
-        </View>
-      ))}
+      <TeamHeader {...props} team={team} />
+      <Tabs
+        tabs={[
+          { id: "matches", label: "Matchs" },
+          { id: "stats", label: "Statistiques" },
+          ...(players.length > 0
+            ? [{ id: "players" as const, label: "Joueurs" }]
+            : []),
+        ]}
+        selected={tab}
+        onSelect={setSelected}
+      />
+      {tab == "matches" && <TeamMatches {...props} />}
+      {tab == "stats" && <TeamStats {...props} />}
+      {tab == "players" && <TeamPlayers players={players} />}
     </>
   );
 };
@@ -144,10 +248,35 @@ const TeamScreen = () => {
 };
 
 const styles = StyleSheet.create({
-  title: { fontSize: 18, fontWeight: "bold" },
   card: { backgroundColor: "white", borderRadius: 12, padding: 12 },
-  header: { flexDirection: "row", alignItems: "center" },
-  position: { color: "#4b5563", marginTop: 6 },
+  header: { flexDirection: "row", alignItems: "center", gap: 12 },
+  logo: { height: 72, width: 72 },
+  name: { fontSize: 20, fontWeight: "bold" },
+  details: { color: "#4b5563" },
+  day: { fontWeight: "bold", paddingVertical: 8 },
+  tiles: { flexDirection: "row", gap: 6, marginBottom: 8 },
+  tile: {
+    alignItems: "center",
+    backgroundColor: "#f3f4f6",
+    borderRadius: 8,
+    flex: 1,
+    paddingHorizontal: 2,
+    paddingVertical: 8,
+  },
+  tileValue: { fontSize: 24, fontWeight: "bold" },
+  tileInfo: { color: "#4b5563", fontSize: 12, textAlign: "center" },
+  player: {
+    alignItems: "center",
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderColor: "#9ca3af",
+    flexDirection: "row",
+    gap: 4,
+    minHeight: 40,
+  },
+  number: { fontWeight: "bold", textAlign: "center", width: 32 },
+  playerName: { flex: 1, fontWeight: "bold" },
+  head: { fontSize: 12, fontWeight: "bold", textAlign: "center", width: 44 },
+  count: { textAlign: "center", width: 44 },
   empty: { color: "#4b5563", paddingVertical: 12, textAlign: "center" },
   stat: {
     flexDirection: "row",
@@ -158,7 +287,6 @@ const styles = StyleSheet.create({
     minHeight: 44,
     paddingVertical: 4,
   },
-  info: { flex: 1 },
   ratio: { color: "#4b5563", fontSize: 12 },
   rank: { color: "#4b5563" },
   value: { fontSize: 18, fontWeight: "bold", minWidth: 44, textAlign: "right" },

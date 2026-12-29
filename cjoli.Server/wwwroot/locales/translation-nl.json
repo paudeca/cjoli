@@ -119,6 +119,16 @@
     }
   },
   "team": {
+    "win_one": "{{count}} overwinning",
+    "win_other": "{{count}} overwinningen",
+    "draw_one": "{{count}} gelijkspel",
+    "draw_other": "{{count}} gelijke spelen",
+    "loss_one": "{{count}} nederlaag",
+    "loss_other": "{{count}} nederlagen",
+    "place": "{{rank}} van {{total}}",
+    "average": "Gemiddelde",
+    "perMatch": "per wedstrijd",
+    "seeRanking": "Bekijk de stand",
     "title": "Team {{team}} bewerken",
     "position": "Positie",
     "youngest": "Jongste speler",
@@ -128,9 +138,9 @@
     "allTeams": "Alle teams",
     "season": "Seizoen",
     "category": "Competitie",
-    "chart": {
-      "general": "Overzicht",
-      "timeline": "Seizoensverloop",
+    "tab": {
+      "matches": "Wedstrijden",
+      "stats": "Statistieken",
       "players": "Spelers"
     },
     "player": {
@@ -219,7 +229,7 @@
     "loss": "Nederlagen",
     "goalFor": "Goals voor",
     "goalAgainst": "Goals tegen",
-    "shutOut": "Shut-outs",
+    "shutOut": "Wedstrijden zonder tegendoelpunt",
     "goalDiff": "Doelsaldo",
     "penalty": "Strafminuten",
     "simulation": "Simulatie",
@@ -275,6 +285,7 @@
     "error": "Niet opgeslagen, controleer de verbinding en probeer opnieuw"
   },
   "match": {
+    "afterShootout": "na shoot-outs",
     "before": "Voor de wedstrijd",
     "all": "Alle wedstrijden",
     "mine": "Mijn team",

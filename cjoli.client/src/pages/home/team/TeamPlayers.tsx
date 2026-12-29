@@ -8,12 +8,14 @@ import { Team } from "../../../models";
 import * as cjoliService from "../../../services/cjoliService";
 import { getHistoryStats, getPlayerStats } from "../../match/matchSheet";
 import { useRoster } from "../../match/useRoster";
+import { useTeamEvents } from "../../team/useTeamEvents";
 import ModeScoreSelect from "./ModeScoreSelect";
 import TeamRoster from "./TeamRoster";
 
 const usePlayerStats = (team: Team) => {
-  const { matches, findTeam, tourney, modeScore } = useCJoli();
+  const { tourney, modeScore } = useCJoli();
   const getTeamRoster = useRoster();
+  const events = useTeamEvents(team);
   const uid = useUid();
   const isHistory = modeScore == "season" || modeScore == "allTime";
   const { data: history = [] } = useQuery({
@@ -30,15 +32,6 @@ const usePlayerStats = (team: Team) => {
       ),
     );
   }
-  const events = matches.flatMap((match) =>
-    (match.matchEvents ?? []).filter(
-      ({ team: side }) =>
-        side &&
-        findTeam({
-          positionId: side == "A" ? match.positionIdA : match.positionIdB,
-        })?.id == team.id,
-    ),
-  );
   return getPlayerStats(getTeamRoster(team), events);
 };
 
