@@ -15,7 +15,7 @@
       "versionCode": 2,
       "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
-        "backgroundColor": "#202644",
+        "backgroundColor": "#952721",
         "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "predictiveBackGestureEnabled": false
@@ -27,7 +27,7 @@
       "expo-router",
       [
         "expo-notifications",
-        { "icon": "./assets/notification-icon.png", "color": "#202644" }
+        { "icon": "./assets/notification-icon.png", "color": "#952721" }
       ],
       [
         "expo-image-picker",
