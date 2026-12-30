@@ -3,10 +3,13 @@
   <clipPath id="stick"><path d="M131 32H145V126Q145 154 118 154H78Q66 154 66 144.5Q66 135 78 135H112Q131 135 131 118Z"/></clipPath>
   <g transform="translate(17 0) skewX(-11)">
     <path transform="translate(20 23.6) scale(.8)" d="M104 47Q92 37 72 37A37 37 0 0 0 72 111H108" fill="none" stroke="#fff" stroke-width="18.1" stroke-linecap="round"/>
-    <path d="M131 32H145V126Q145 154 118 154H78Q66 154 66 144.5Q66 135 78 135H112Q131 135 131 118ZM132 27H144Q148 27 148 31.5T144 36H132Q128 36 128 31.5T132 27Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/>
-    <path clip-path="url(#stick)" d="M126 58H150V160H112V124H126Z" fill="#202644"/>
-    <path clip-path="url(#stick)" d="M129 52L147 44M76 160L82 126M87 160L93 126M98 160L104 126" stroke="#202644" stroke-width="2.6"/>
+    <g clip-path="url(#stick)">
+      <path d="M126 57.5H150V160H111.5V124H126Z" fill="#fff"/>
+      <path d="M126 26H150V58H126ZM60 124H112V162H60Z" fill="#202644"/>
+      <path d="M129 52L147 44M76 160L82 126M87 160L93 126M98 160L104 126" stroke="#fff" stroke-width="2.6"/>
+    </g>
+    <rect x="128" y="27" width="20" height="9" rx="4" fill="#202644"/>
   </g>
-  <path d="M17 140V149A15 5.5 0 0 0 47 149V140Z" fill="#202644" stroke="#fff" stroke-width="2.5"/>
+  <path d="M17 140V149A15 5.5 0 0 0 47 149V140Z" fill="#202644"/>
   <ellipse cx="32" cy="140" rx="15" ry="5.5" fill="#fff"/>
 </svg>
