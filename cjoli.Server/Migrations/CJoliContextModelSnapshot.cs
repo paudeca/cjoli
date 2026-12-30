@@ -17,7 +17,7 @@ namespace cjoli.Server.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "8.0.4")
+                .HasAnnotation("ProductVersion", "10.0.16")
                 .HasAnnotation("Relational:MaxIdentifierLength", 128);
 
             SqlServerModelBuilderExtensions.UseIdentityColumns(modelBuilder);
@@ -305,6 +305,9 @@ namespace cjoli.Server.Migrations
                     b.Property<bool>("IsPublished")
                         .HasColumnType("bit");
 
+                    b.Property<bool>("IsReported")
+                        .HasColumnType("bit");
+
                     b.Property<string>("MediaContentType")
                         .HasColumnType("nvarchar(max)");
 
@@ -320,6 +323,9 @@ namespace cjoli.Server.Migrations
 
                     b.Property<string>("MessageType")
                         .IsRequired()
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("ThumbUrl")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<DateTime>("Time")

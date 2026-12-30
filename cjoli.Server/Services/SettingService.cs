@@ -319,8 +319,19 @@ namespace cjoli.Server.Services
         public void UpdateMessage(MessageDto dto, string uid, CJoliContext context)
         {
             Message message = context.Messages.Single(m => m.Id == dto.Id && m.Tourney.Uid == uid);
-            bool isNewPhoto = dto.IsPublished && !message.IsPublished && message.MessageType == "image";
-            message.IsPublished = dto.IsPublished;
+            SetPublished([message], dto.IsPublished, uid, context);
+        }
+
+        public void PublishMessages(int[] ids, string uid, CJoliContext context)
+        {
+            SetPublished(context.Messages.Where(m => ids.Contains(m.Id) && m.Tourney.Uid == uid).ToList(), true, uid, context);
+        }
+
+        // one notification for all the new photos
+        private void SetPublished(List<Message> messages, bool isPublished, string uid, CJoliContext context)
+        {
+            bool isNewPhoto = isPublished && messages.Any(m => !m.IsPublished && !m.IsReported && m.MessageType == "image");
+            messages.ForEach(m => m.IsPublished = isPublished);
             context.SaveChanges();
             if (isNewPhoto)
             {
@@ -359,6 +370,7 @@ namespace cjoli.Server.Services
             if (message.MediaName != null)
             {
                 _storageService.DeleteBlob(uid, message.MediaName);
+                _storageService.DeleteBlob(uid, MessageService.GetThumbName(message.MediaName));
             }
             context.Messages.Remove(message);
             context.SaveChanges();

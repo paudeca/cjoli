@@ -14,9 +14,13 @@ namespace cjoli.Server.Models
         public string? MediaUrl { get; set; }
         public string? MediaContentType { get; set; }
         public string? MediaName { get; set; }
+        // null for the photos received before the small versions
+        public string? ThumbUrl { get; set; }
         public DateTime Time { get; set; }
         public required Tourney Tourney { get; set; }
         public bool IsPublished { get; set; }
+        // kept once an admin has decided: publishing it again is not a new photo
+        public bool IsReported { get; set; }
         public required string Destination { get; set; }
     }
 }

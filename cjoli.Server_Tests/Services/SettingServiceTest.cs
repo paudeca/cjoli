@@ -1,8 +1,12 @@
 ﻿using cjoli.Server.Dtos;
+using cjoli.Server.Exceptions;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
 using Microsoft.EntityFrameworkCore.Storage;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using PhotoSauce.MagicScaler;
 
 namespace cjoli.Server_Tests.Services
 {
@@ -10,12 +14,17 @@ namespace cjoli.Server_Tests.Services
     public class SettingServiceTest : IDisposable
     {
         private readonly SettingService _service;
+        private readonly MessageService _messages;
+        private readonly Mock<StorageService> _storage;
         private readonly Mock<PushService> _push;
         private readonly CJoliContext _context;
         private readonly IDbContextTransaction _transaction;
 
-        public SettingServiceTest(SettingService service, Mock<PushService> push, CJoliContext context)
+        public SettingServiceTest(SettingService service, Mock<PushService> push, CJoliContext context, IConfiguration configuration)
         {
+            _storage = new Mock<StorageService>(configuration);
+            // only the photos sent from the site and the app
+            _messages = new MessageService(null!, _storage.Object, null!, null!, NullLogger<MessageService>.Instance, configuration);
             _push = push;
             _push.Invocations.Clear();
             _service = service;
@@ -140,6 +149,53 @@ namespace cjoli.Server_Tests.Services
             var sent = Assert.Single(_push.Invocations);
             Assert.Equal(tourney.Teams.Select(t => t.Id), sent.Arguments[0]);
             Assert.Equal($"{tourney.Uid}/gallery", sent.Arguments[4]);
+        }
+
+        [Fact]
+        public async Task UploadImage_KeepsALargeAndASmallVersion()
+        {
+            //Arrange
+            var tourney = _service.Import(CreateTourney(), _context);
+            var saved = new Dictionary<string, int>();
+            _storage.Setup(s => s.SaveBlob(It.IsAny<Stream>(), tourney.Uid, It.IsAny<string>(), It.IsAny<string>(), It.IsAny<string>()))
+                .Callback((Stream data, string _, string name, string _, string _) => saved[name] = ImageFileInfo.Load(new MemoryStream(((MemoryStream)data).ToArray())).Frames[0].Width)
+                .ReturnsAsync((Stream _, string _, string name, string _, string _) => name);
+            var image = LogoServiceTest.CreatePng(2000, 1000);
+            //Act
+            await _messages.UploadImage(new MemoryStream(Convert.FromBase64String(image.Split(',')[1])), tourney.Uid, _context);
+            //Assert
+            var photo = _context.Messages.Single(m => m.Tourney == tourney);
+            Assert.False(photo.IsPublished);
+            Assert.Equal(1600, saved[photo.MediaUrl!]);
+            Assert.Equal(600, saved[photo.ThumbUrl!]);
+            Assert.Equal(photo.ThumbUrl, MessageService.GetThumbName(photo.MediaName!));
+        }
+
+        [Fact]
+        public void PublishMessages_NotifiesOnceAndNotAfterAReport()
+        {
+            //Arrange
+            var tourney = _service.Import(CreateTourney(), _context);
+            var other = new Tourney() { Uid = "other", Name = "other" };
+            var create = (Tourney t) => new Message() { MessageId = "id", From = "from", To = "to", MessageType = "image", Destination = "inbound", Tourney = t };
+            Message[] messages = [create(tourney), create(tourney), create(other)];
+            _context.Messages.AddRange(messages);
+            _context.SaveChanges();
+            var ids = messages.Select(m => m.Id).ToArray();
+            //Act & Assert
+            _service.PublishMessages(ids, tourney.Uid, _context);
+            Assert.Equal([true, true, false], messages.Select(m => m.IsPublished));
+            Assert.Single(_push.Invocations);
+
+            _messages.ReportPhoto(tourney.Uid, ids[0], _context);
+            Assert.False(messages[0].IsPublished);
+            // already hidden, or in another tourney
+            Assert.Throws<NotFoundException>(() => _messages.ReportPhoto(tourney.Uid, ids[0], _context));
+            Assert.Throws<NotFoundException>(() => _messages.ReportPhoto(other.Uid, ids[1], _context));
+
+            _service.PublishMessages(ids, tourney.Uid, _context);
+            Assert.True(messages[0].IsPublished);
+            Assert.Single(_push.Invocations);
         }
     }
 }

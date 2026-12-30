@@ -1,4 +1,5 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
+import { File, UploadType } from "expo-file-system";
 import type { Gallery, Ranking, Tourney } from "../../cjoli.client/src/models";
 import { getNextPage } from "./gallery";
 import { parseSaved, toSaved } from "./saved";
@@ -61,3 +62,20 @@ export const galleryQuery = (uid: string) =>
     initialPageParam: 0,
     getNextPageParam: getNextPage,
   });
+
+// visible once an admin has validated it
+export const sendPhoto = async (uid: string, uri: string) => {
+  const { status } = await new File(uri).upload(
+    `${URL}/cjoli/${encodeURIComponent(uid)}/upload`,
+    { uploadType: UploadType.MULTIPART, fieldName: "files" },
+  );
+  if (status != 200) throw new Error(`HTTP ${status}`);
+};
+
+export const reportPhoto = async (uid: string, id: number) => {
+  const { ok, status } = await fetch(
+    `${URL}/cjoli/${encodeURIComponent(uid)}/gallery/${id}/report`,
+    { method: "POST", signal: AbortSignal.timeout(20000) },
+  );
+  if (!ok) throw new Error(`HTTP ${status}`);
+};

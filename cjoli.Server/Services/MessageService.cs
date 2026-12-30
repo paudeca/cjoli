@@ -43,11 +43,10 @@ namespace cjoli.Server.Services
             string? answer = null;
             if (m.MessageType == "image" && m.MediaUrl != null && m.MediaContentType != null)
             {
-                var stream = await _twilioService.LoadMedia(m.MediaUrl);
-                string name = $"{DateTime.Now.ToString("yyyy-MM-dd")}/{m.MessageId}";
-                string url = await _storageService.SaveBlob(stream, uuid, name, m.MediaContentType);
-                m.MediaUrl = url;
-                m.MediaName = name;
+                using var media = await _twilioService.LoadMedia(m.MediaUrl);
+                using var stream = new MemoryStream();
+                await media.CopyToAsync(stream, ct);
+                await SavePhoto(stream, uuid, m);
                 answer = await GenerateAnswer(uuid, tourney, message.From, "L'utilisateur a envoyé une image", false, context, ct);
 
                 await SendNotification(tourney, message.From);
@@ -128,41 +127,63 @@ namespace cjoli.Server.Services
             {
                 throw new NotFoundException("Tourney", uuid);
             }
-            var settings = new ProcessImageSettings()
-            {
-                Width = 600,
-            };
-            using var streamSized = new MemoryStream();
-            // throws if the content is not a decodable image; the output is always re-encoded
-            MagicImageProcessor.ProcessImage(stream, streamSized, settings);
-            streamSized.Position = 0;
-            string contentType = ImageFileInfo.Load(streamSized).MimeType!;
-
-            string messageId = Guid.NewGuid().ToString();
-            string name = $"{DateTime.Now.ToString("yyyy-MM-dd")}/{messageId}";
-
-            streamSized.Position = 0;
-
-            string url = await _storageService.SaveBlob(streamSized, uuid, name, contentType);
-
             Message m = new Message()
             {
-                MessageId = messageId,
+                MessageId = Guid.NewGuid().ToString(),
                 From = uuid,
                 To = "cjoli",
-                MediaName = name,
                 MessageType = "image",
-                MediaUrl = url,
-                MediaContentType = contentType,
                 Time = DateTime.Now,
                 Tourney = tourney,
                 IsPublished = false,
                 Destination = "inbound"
             };
+            await SavePhoto(stream, uuid, m);
+
+            // several photos are sent one by one: a single notification for them
+            var recent = DateTime.Now.AddMinutes(-10);
+            bool isNotified = context.Messages.Any(x => x.Tourney == tourney && x.From == uuid && x.MessageType == "image" && x.Time > recent);
             tourney.Messages.Add(m);
+            context.SaveChanges();
 
-            await SendNotification(tourney, m.From);
+            if (!isNotified)
+            {
+                await SendNotification(tourney, m.From);
+            }
+        }
 
+        // the photo and its small version for the grid
+        private async Task SavePhoto(Stream stream, string uuid, Message m)
+        {
+            string name = $"{DateTime.Now.ToString("yyyy-MM-dd")}/{m.MessageId}";
+            (m.MediaUrl, m.MediaContentType) = await SaveImage(stream, uuid, name, 1600);
+            (m.ThumbUrl, _) = await SaveImage(stream, uuid, GetThumbName(name), 600);
+            m.MediaName = name;
+        }
+
+        public static string GetThumbName(string name) => $"{name}-small";
+
+        private async Task<(string Url, string ContentType)> SaveImage(Stream stream, string uuid, string name, int width)
+        {
+            stream.Position = 0;
+            using var sized = new MemoryStream();
+            // never enlarged
+            var settings = new ProcessImageSettings() { Width = width, ResizeMode = CropScaleMode.Max };
+            // throws if the content is not a decodable image; the output is always re-encoded
+            MagicImageProcessor.ProcessImage(stream, sized, settings);
+            sized.Position = 0;
+            string contentType = ImageFileInfo.Load(sized).MimeType!;
+            sized.Position = 0;
+            return (await _storageService.SaveBlob(sized, uuid, name, contentType), contentType);
+        }
+
+        // hides the photo until an admin decides
+        public void ReportPhoto(string uuid, int id, CJoliContext context)
+        {
+            Message photo = context.Messages.SingleOrDefault(m => m.Id == id && m.Tourney.Uid == uuid && m.MessageType == "image" && m.IsPublished)
+                ?? throw new NotFoundException("Photo", $"{id}");
+            photo.IsPublished = false;
+            photo.IsReported = true;
             context.SaveChanges();
         }
 

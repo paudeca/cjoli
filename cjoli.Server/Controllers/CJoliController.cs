@@ -332,6 +332,15 @@ namespace cjoli.Server.Controllers
             return await GetRanking(uuid, ct);
         }
 
+        // open to everyone: a parent can ask to remove the photo of a child
+        [HttpPost]
+        [Route("{uuid}/Gallery/{id}/Report")]
+        [EnableRateLimiting("report")]
+        public void ReportPhoto(string uuid, int id)
+        {
+            _messageService.ReportPhoto(uuid, id, _context);
+        }
+
         [HttpGet]
         [Route("{uuid}/Prompt")]
         [EnableRateLimiting("public")]

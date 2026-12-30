@@ -76,6 +76,14 @@ namespace cjoli.Server.Controllers
             _settingService.UpdateMessage(message, uid, _context);
         }
 
+        [HttpPost]
+        [Route("{uid}/Messages/Publish")]
+        [Authorize("EditTourney")]
+        public void PublishMessages(string uid, int[] ids)
+        {
+            _settingService.PublishMessages(ids, uid, _context);
+        }
+
         [HttpDelete]
         [Route("{uid}/Message/{msgId}")]
         [Authorize("EditTourney")]

@@ -119,6 +119,10 @@ builder.Services.AddRateLimiter(opt =>
     opt.AddPolicy("public", ctx => RateLimitPartition.GetFixedWindowLimiter(
         ctx.Connection.RemoteIpAddress?.ToString() ?? "",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+    // nobody can hide the whole gallery alone
+    opt.AddPolicy("report", ctx => RateLimitPartition.GetFixedWindowLimiter(
+        ctx.Connection.RemoteIpAddress?.ToString() ?? "",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 5, Window = TimeSpan.FromHours(1) }));
 });
 builder.Services.AddDataProtection();
 builder.Services.AddMemoryCache(opt =>
