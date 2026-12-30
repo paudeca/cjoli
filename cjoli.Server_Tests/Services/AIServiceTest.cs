@@ -1,4 +1,5 @@
 ﻿using cjoli.Server;
+using cjoli.Server.Chat;
 using cjoli.Server.Dtos;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
@@ -19,7 +20,7 @@ namespace cjoli.Server_Tests.Services
         private readonly UserService _userService;
         private readonly IDbContextTransaction _transaction;
         private readonly Mock<ChatClient> _client;
-        private List<ChatMessage> _sent = [];
+        private List<OpenAI.Chat.ChatMessage> _sent = [];
 
         public AIServiceTest(AIService service, CJoliService cjoliService, UserService userService, CJoliContext context, Mock<ChatClient> client) : base(context)
         {
@@ -41,8 +42,8 @@ namespace cjoli.Server_Tests.Services
 #pragma warning disable OPENAI001 // the factory is experimental in the library
             var completion = OpenAIChatModelFactory.ChatCompletion(finishReason: reason, content: new ChatMessageContent(message));
 #pragma warning restore OPENAI001
-            _client.Setup(x => x.CompleteChatAsync(It.IsAny<IEnumerable<ChatMessage>>(), It.IsAny<ChatCompletionOptions>(), It.IsAny<CancellationToken>()))
-                .Callback((IEnumerable<ChatMessage> messages, ChatCompletionOptions _, CancellationToken _) => _sent = messages.ToList())
+            _client.Setup(x => x.CompleteChatAsync(It.IsAny<IEnumerable<OpenAI.Chat.ChatMessage>>(), It.IsAny<ChatCompletionOptions>(), It.IsAny<CancellationToken>()))
+                .Callback((IEnumerable<OpenAI.Chat.ChatMessage> messages, ChatCompletionOptions _, CancellationToken _) => _sent = messages.ToList())
                 .ReturnsAsync(ClientResult.FromValue(completion, Mock.Of<PipelineResponse>()));
         }
 
@@ -62,7 +63,7 @@ namespace cjoli.Server_Tests.Services
             var session = _service.CreateSessionForChat("fr", null, await CreateRanking());
 
             Assert.Equal("myMessage", await _service.PromptMessage(session));
-            Assert.Equal("myMessage", session.ChatMessages.Single().Message);
+            Assert.IsType<AssistantChatMessage>(session.Messages.Single());
         }
 
         [Fact]
@@ -70,14 +71,28 @@ namespace cjoli.Server_Tests.Services
         {
             SetResponse("""{"message":"team1","suggestions":["a","","b","b","c","d"]}""");
             var session = _service.CreateSessionForChat("fr", null, await CreateRanking());
-            session.AddUserMessage("Qui est premier ?");
+            _service.AddQuestion(session, new ChatQuestion("Qui est premier ?", [
+                new() { Type = "user", Message = "Bonjour" },
+                new() { Type = "assistant", Message = "Salut" }
+            ]));
 
             var reply = await _service.PromptReply(session, CancellationToken.None);
 
             Assert.Equal("team1", reply.Message);
             Assert.Equal(["a", "b", "c"], reply.Suggestions);
-            Assert.Equal("Qui est premier ?", _sent.Last().Content[0].Text);
-            Assert.Equal(["user", "assistant"], session.ChatMessages.Select(m => m.Type));
+            Assert.Equal(["Bonjour", "Salut", "Qui est premier ?"], _sent.TakeLast(3).Select(m => m.Content[0].Text));
+            Assert.IsType<AssistantChatMessage>(_sent[^2]);
+        }
+
+        [Fact]
+        public async Task PromptReply_Welcome()
+        {
+            SetResponse("""{"message":"Bienvenue","suggestions":[]}""");
+            var session = _service.CreateSessionForChat("fr", null, await CreateRanking());
+            _service.AddQuestion(session, new ChatQuestion("", null));
+
+            Assert.Equal("Bienvenue", (await _service.PromptReply(session, CancellationToken.None)).Message);
+            Assert.IsType<SystemChatMessage>(_sent.Last());
         }
 
         [Fact]
@@ -100,7 +115,9 @@ namespace cjoli.Server_Tests.Services
                 match.ScoreB = 2;
             });
 
-            var phases = JsonDocument.Parse(AIService.CreateData(dto)).RootElement.GetProperty("phases");
+            var data = JsonDocument.Parse(AIService.CreateData(dto)).RootElement;
+            Assert.Equal(3, data.GetProperty("pointsWin").GetInt32());
+            var phases = data.GetProperty("phases");
 
             var squad = phases[0].GetProperty("squads")[0];
             var done = squad.GetProperty("matches")[0];
@@ -115,6 +132,32 @@ namespace cjoli.Server_Tests.Services
             Assert.False(next.GetProperty("done").GetBoolean());
             Assert.Equal("team2", next.GetProperty("teamA").GetString());
             Assert.False(next.TryGetProperty("scoreA", out _));
+        }
+
+        [Fact]
+        public async Task CreateData_SameTime()
+        {
+            var now = Tomorrow.AddDays(-1);
+            var dto = await CreateRanking(tourney =>
+            {
+                Match(tourney).Time = now.AddHours(1);
+                Match(tourney, "squad2").Time = now.AddHours(2);
+                void Add(int hours, bool done) => CreateMatch(tourney, Team("team1", tourney), Team("team2", tourney), m =>
+                {
+                    m.Time = now.AddHours(hours);
+                    m.Done = done;
+                });
+                Add(1, false);
+                Add(-1, false); // in progress
+                Add(-2, true);
+                Add(-2, true);
+                Add(-3, true);
+            });
+
+            var data = JsonDocument.Parse(AIService.CreateData(dto)).RootElement;
+
+            Assert.Equal([now.AddHours(1), now.AddHours(1)], data.GetProperty("nextMatches").EnumerateArray().Select(m => m.GetProperty("time").GetDateTime()));
+            Assert.Equal([now.AddHours(-2), now.AddHours(-2)], data.GetProperty("lastMatches").EnumerateArray().Select(m => m.GetProperty("time").GetDateTime()));
         }
 
         [Fact]
@@ -149,7 +192,7 @@ namespace cjoli.Server_Tests.Services
         [Fact]
         public void Register_WithoutAnswer()
         {
-            _client.Setup(x => x.CompleteChatAsync(It.IsAny<IEnumerable<ChatMessage>>(), It.IsAny<ChatCompletionOptions>(), It.IsAny<CancellationToken>()))
+            _client.Setup(x => x.CompleteChatAsync(It.IsAny<IEnumerable<OpenAI.Chat.ChatMessage>>(), It.IsAny<ChatCompletionOptions>(), It.IsAny<CancellationToken>()))
                 .ThrowsAsync(new HttpRequestException());
 
             Assert.Equal("new", _userService.Register(new UserDto { Login = "new", Password = "password" }, _context).Login);

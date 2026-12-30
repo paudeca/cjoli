@@ -74,8 +74,12 @@ namespace cjoli.Server.Services
             var tourney = dto.Tourney!;
             string langPrompt = lang != null && LANGS.TryGetValue(lang, out var name) ? $"en {name}" : "dans la langue de l'utilisateur";
             string prompt = $"""
-                Tu es l'assistant du tournoi de hockey sur glace '{tourney.Name}'. Tu réponds {langPrompt}, en 3 phrases au maximum, parfois avec des émoticônes.
+                Tu es l'assistant du tournoi de hockey sur glace '{tourney.Name}'. Tu réponds {langPrompt}, en 3 phrases au maximum. Ajoute une émoticône quand tu accueilles, encourages, ou parles d'un classement ou d'un enjeu, en variant (🔥 🏆 💪 🥅 🎉 👏 ou l'animal de l'équipe) ; aucune pour donner un horaire ou des scores, ni dans les suggestions.
                 Utilise uniquement les données du tournoi qui te sont données : n'invente jamais un score, un horaire ou une équipe. Si elles ne contiennent pas la réponse, dis-le simplement.
+                Ton ton est chaleureux et vivant, comme le speaker passionné d'une patinoire. Ne récite pas les données : raconte ce qu'elles signifient (dynamique, enjeu, point fort d'une équipe) et réponds à la vraie question. En français, dis « les Lions », pas « Lions », quand le nom s'y prête.
+                Pour un pronostic, donne ton avis en l'appuyant sur les résultats, et rappelle que ce n'est qu'un avis.
+                Plusieurs matchs peuvent commencer à la même heure sur des pistes différentes : pour le prochain ou le dernier match du tournoi, cite tous ceux de 'nextMatches' ou de 'lastMatches'.
+                Ne traduis jamais les noms des équipes.
                 Si la question n'a pas de rapport avec le tournoi ou le hockey, ramène poliment l'utilisateur vers le tournoi.
                 Si l'utilisateur envoie une image, remercie-le et indique-lui que tu as bien reçu l'image.
                 """;
@@ -85,6 +89,23 @@ namespace cjoli.Server.Services
                 prompt += $"\nL'équipe préférée de l'utilisateur est {GetName(favorite, tourney)} : tu la soutiens aussi.";
             }
             return new ChatSession { Prompt = prompt, Data = CreateData(dto) };
+        }
+
+        public void AddQuestion(ChatSession session, ChatQuestion question)
+        {
+            foreach (var m in question.History ?? [])
+            {
+                if (m.Type == "user") session.AddUserMessage(m.Message);
+                else session.AddAssistantMessage(m.Message);
+            }
+            if (string.IsNullOrWhiteSpace(question.Message))
+            {
+                session.AddSystemMessage("L'utilisateur ouvre la discussion : accueille-le en 2 phrases au maximum, avec l'actualité du tournoi ou de son équipe préférée, et invite-le à poser ses questions.");
+            }
+            else
+            {
+                session.AddUserMessage(question.Message);
+            }
         }
 
         // the names of the website, which tell apart the teams of a same club
@@ -111,6 +132,9 @@ namespace cjoli.Server.Services
                 Category = tourney.Category,
                 StartTime = tourney.StartTime,
                 EndTime = tourney.EndTime,
+                PointsWin = tourney.Config?.Win,
+                PointsDraw = tourney.Config?.Neutral,
+                PointsLoss = tourney.Config?.Loss,
                 Teams = tourney.Teams.Select(t => new TeamAI { Name = teams[t.Id], Alias = t.Alias }).ToList(),
                 Ranks = tourney.Ranks.Select(r => new RankAI { Order = r.Order, Name = r.Name, Team = teams.GetValueOrDefault(r.TeamId) }).ToList(),
                 Phases = tourney.Phases.Select(p => new PhaseAI
@@ -126,6 +150,10 @@ namespace cjoli.Server.Services
                 }).ToList(),
                 Scores = dto.Scores?.ScoreTeams.Select(kv => ToAI(kv.Value, teams.GetValueOrDefault(kv.Key), null)).ToList() ?? []
             };
+            // several rinks play at the same time: the model alone forgets some of them
+            var matches = ai.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).ToList();
+            ai.NextMatches = matches.Where(m => !m.Done && m.Time > DateExtension.FrenchNow).GroupBy(m => m.Time).MinBy(g => g.Key)?.ToList() ?? [];
+            ai.LastMatches = matches.Where(m => m.Done).GroupBy(m => m.Time).MaxBy(g => g.Key)?.ToList() ?? [];
             return JsonSerializer.Serialize(ai, JSON);
         }
 
@@ -204,7 +232,7 @@ namespace cjoli.Server.Services
             if (session.Data != null)
             {
                 messages.Add(new SystemChatMessage($"""
-                    Données du tournoi en json. 'done' indique un match joué, sinon il est à venir ou en cours. 'ranking' est le classement d'un groupe, 'scores' le total de chaque équipe sur le tournoi, 'ranks' le classement final, provisoire tant qu'il reste des matchs.
+                    Données du tournoi en json. 'pointsWin', 'pointsDraw' et 'pointsLoss' sont les points d'un match gagné, nul ou perdu. 'done' indique un match joué, sinon il est à venir ou en cours. 'nextMatches' et 'lastMatches' sont les prochains et les derniers matchs du tournoi. 'ranking' est le classement d'un groupe, 'scores' le total de chaque équipe sur le tournoi, 'ranks' le classement final, provisoire tant qu'il reste des matchs.
                     {session.Data}
                     """));
                 messages.Add(new SystemChatMessage($"Nous sommes le {DateExtension.FrenchNow:yyyy-MM-dd HH:mm}, même fuseau horaire que les matchs."));
@@ -214,10 +242,10 @@ namespace cjoli.Server.Services
 #pragma warning disable OPENAI001 // the effort is still experimental in the library
             var options = new ChatCompletionOptions
             {
-                MaxOutputTokenCount = 1000,
+                MaxOutputTokenCount = 2000, // with the thinking
                 ResponseFormat = format,
-                // short answers from given data: no need to think, and the page waits
-                ReasoningEffortLevel = new ChatReasoningEffortLevel("none")
+                // a little: without it the model corrects itself in the middle of a sentence. More is slower, and the page waits
+                ReasoningEffortLevel = new ChatReasoningEffortLevel("low")
             };
 #pragma warning restore OPENAI001
             ChatCompletion completion = await _chatClient.CompleteChatAsync(messages, options, ct);
