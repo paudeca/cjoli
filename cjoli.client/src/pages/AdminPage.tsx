@@ -13,9 +13,39 @@ import { useModal } from "../hooks/useModal";
 import { useToast } from "../hooks/useToast";
 import ConfirmationModal from "../modals/ConfirmationModal";
 import { User } from "../models";
+import * as settingService from "../services/settingService";
 
 const getAdmins = (user: User) =>
   user.configs?.filter((c) => c.isAdmin).map((c) => c.tourneyId) ?? [];
+
+// a player who lost the code: the forecasts and the points are kept
+const NewCode = ({ user }: { user: User }) => {
+  const { t } = useTranslation();
+  const { showToast } = useToast();
+  const { mutate, data, isPending } = useMutation({
+    mutationFn: () => settingService.renewCode(user.id),
+    onError: () =>
+      showToast(
+        "danger",
+        t("matchSheet.error", "Not saved, check the connection and try again"),
+      ),
+  });
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <Button variant="outline" isPending={isPending} onPress={() => mutate()}>
+        {t("admin.newCode", "New code")}
+      </Button>
+      {data && (
+        <span role="status">
+          <b className="text-lg tracking-widest">{data}</b>
+          <span className="block text-sm text-gray-600">
+            {t("admin.newCodeHelp", "The old code does not work any more")}
+          </span>
+        </span>
+      )}
+    </div>
+  );
+};
 
 const AdminPage = () => {
   const { listUsers, saveUserAdminConfig, removeUser } = useApi();
@@ -107,6 +137,7 @@ const AdminPage = () => {
                     menuPosition="fixed"
                   />
                 </div>
+                {u.role == "PLAYER" && <NewCode user={u} />}
                 <div className="flex justify-between">
                   <Button onPress={() => saveAdmins({ user: u, admins })}>
                     {t("button.save", "Save")}

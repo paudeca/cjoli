@@ -66,13 +66,24 @@ namespace cjoli.Server.Services
             var user = new User()
             {
                 Login = login,
-                Password = RandomNumberGenerator.GetString(CodeChars, 6),
+                Password = CreateCode(),
                 Role = Player,
                 Source = _configuration["Source"] ?? "prod"
             };
             context.Users.Add(user);
             await context.SaveChangesAsync(ct);
             return user;
+        }
+
+        private static string CreateCode() => RandomNumberGenerator.GetString(CodeChars, 6);
+
+        // for a player who lost the code. The phones already connected stay connected
+        public string RenewCode(int userId, CJoliContext context)
+        {
+            User user = context.Users.SingleOrDefault(u => u.Id == userId && u.Role == Player) ?? throw new NotFoundException("User", userId);
+            user.Password = CreateCode();
+            context.SaveChanges();
+            return user.Password;
         }
 
         // without an answer everybody can still play: an admin can remove a player
@@ -224,6 +235,7 @@ namespace cjoli.Server.Services
         public void RemoveUser(int userId, CJoliContext context)
         {
             User user = context.Users.Single(u => u.Id == userId);
+            context.RemoveRange(context.MatchEstimate.Where(e => e.User == user)); // of the simulation
             context.Remove(user);
             context.SaveChanges();
         }

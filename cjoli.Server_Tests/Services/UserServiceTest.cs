@@ -7,16 +7,14 @@ using Microsoft.EntityFrameworkCore.Storage;
 namespace cjoli.Server_Tests.Services
 {
     [Collection("CJoli")]
-    public class UserServiceTest : IDisposable
+    public class UserServiceTest : AbstractTest, IDisposable
     {
         private readonly UserService _service;
-        private readonly CJoliContext _context;
         private readonly IDbContextTransaction _transaction;
 
-        public UserServiceTest(UserService service, CJoliContext context)
+        public UserServiceTest(UserService service, CJoliContext context) : base(context)
         {
             _service = service;
-            _context = context;
             _transaction = _context.Database.BeginTransaction();
         }
 
@@ -79,6 +77,30 @@ namespace cjoli.Server_Tests.Services
             await Assert.ThrowsAsync<AlreadyException>(() => _service.CreatePlayer("Marie", _context, ct));
             await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.CreatePlayer(" a ", _context, ct));
             await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.CreatePlayer(null, _context, ct));
+        }
+
+        [Fact]
+        public async Task RenewCode()
+        {
+            var player = await _service.CreatePlayer("Marie", _context, CancellationToken.None);
+            var old = player.Password;
+            var code = _service.RenewCode(player.Id, _context);
+            Assert.NotEqual(old, code);
+            Assert.NotEmpty(_service.Login("Marie", code, _context));
+            Assert.Throws<InvalidLoginException>(() => _service.Login("Marie", old, _context));
+            // never the password that somebody chose
+            Assert.Throws<NotFoundException>(() => _service.RenewCode(CreateUser().Id, _context));
+        }
+
+        [Fact]
+        public void RemoveUser_WithEstimates()
+        {
+            var user = CreateUser("USER");
+            var match = Match(CreateTourney());
+            match.Estimates.Add(new MatchEstimate() { Match = match, User = user });
+            _context.SaveChanges();
+            _service.RemoveUser(user.Id, _context);
+            Assert.Empty(_context.Users.Where(u => u.Id == user.Id));
         }
 
         [Fact]

@@ -176,6 +176,14 @@ namespace cjoli.Server.Controllers
             return _settingService.RemoveRank(uid, rankId, _context).ToDto();
         }
 
+        [HttpPost]
+        [Route("users/{userId}/code")]
+        [Authorize("IsRootAdmin")]
+        public string RenewCode(int userId)
+        {
+            return _userService.RenewCode(userId, _context);
+        }
+
         [HttpDelete]
         [Route("users/{userId}")]
         [Authorize("IsRootAdmin")]

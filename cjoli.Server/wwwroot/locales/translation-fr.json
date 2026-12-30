@@ -420,6 +420,8 @@
     "noSynchro": "rien reçu"
   },
   "admin": {
+    "newCode": "Nouveau code",
+    "newCodeHelp": "L'ancien code ne marche plus",
     "users": "Utilisateurs",
     "search": "Rechercher un utilisateur",
     "none": "Aucun utilisateur",
