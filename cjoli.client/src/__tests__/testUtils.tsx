@@ -207,6 +207,7 @@ export const createTeam: (team: Partial<Team> & { id: number }) => Team = (
   ({
     id: team.id,
     name: team.name ?? `team${team.id}`,
+    logo: team.logo,
     youngest: team.youngest,
     datas: team.datas,
   }) as Team;
