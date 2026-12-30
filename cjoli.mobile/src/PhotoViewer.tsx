@@ -22,10 +22,15 @@ interface PhotoViewerProps {
   start: number;
   onClose: () => void;
   onLoadMore: () => void;
-  onReport: (photo: Message) => void;
+  actions: { label: string; onPress: (photo: Message) => void }[];
+  isRunning?: boolean;
 }
 
-const sharePhoto = async ({ id, mediaUrl, mediaContentType }: Message) => {
+export const sharePhoto = async ({
+  id,
+  mediaUrl,
+  mediaContentType,
+}: Message) => {
   const type = mediaContentType.split("/")[1];
   try {
     const file = await File.downloadFileAsync(
@@ -41,12 +46,19 @@ const sharePhoto = async ({ id, mediaUrl, mediaContentType }: Message) => {
 
 const HeaderButton = ({
   label,
+  isDisabled,
   onPress,
 }: {
   label: string;
+  isDisabled?: boolean;
   onPress: () => void;
 }) => (
-  <Pressable accessibilityRole="button" style={styles.button} onPress={onPress}>
+  <Pressable
+    accessibilityRole="button"
+    disabled={isDisabled}
+    style={[styles.button, isDisabled && { opacity: 0.5 }]}
+    onPress={onPress}
+  >
     <Text style={styles.text}>{label}</Text>
   </Pressable>
 );
@@ -57,25 +69,16 @@ const PhotoViewer = ({
   start,
   onClose,
   onLoadMore,
-  onReport,
+  actions,
+  isRunning,
 }: PhotoViewerProps) => {
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
   const [index, setIndex] = useState(start);
   const [isZoomed, setIsZoomed] = useState(false);
   // the list is shorter once a photo is removed
-  const photo = photos[Math.min(index, photos.length - 1)];
+  const current = Math.min(index, photos.length - 1);
   const slideHeight = height - insets.top - insets.bottom - HEADER;
-
-  const confirmReport = () =>
-    Alert.alert(
-      "Signaler cette photo ?",
-      "Elle sera masquée, puis un administrateur décidera de la retirer ou non.",
-      [
-        { text: "Annuler", style: "cancel" },
-        { text: "Signaler", onPress: () => onReport(photo) },
-      ],
-    );
 
   return (
     // onRequestClose: the back button of Android
@@ -89,10 +92,16 @@ const PhotoViewer = ({
       <View style={[styles.screen, { paddingTop: insets.top }]}>
         <View style={styles.header}>
           <Text style={[styles.text, styles.position]}>
-            {index + 1} sur {total}
+            {current + 1} sur {total}
           </Text>
-          <HeaderButton label="Signaler" onPress={confirmReport} />
-          <HeaderButton label="Partager" onPress={() => sharePhoto(photo)} />
+          {actions.map(({ label, onPress }) => (
+            <HeaderButton
+              key={label}
+              label={label}
+              isDisabled={isRunning}
+              onPress={() => onPress(photos[current])}
+            />
+          ))}
           <HeaderButton label="Fermer" onPress={onClose} />
         </View>
         <FlatList
@@ -103,7 +112,11 @@ const PhotoViewer = ({
           data={photos}
           keyExtractor={({ id }) => String(id)}
           initialScrollIndex={start}
-          getItemLayout={(_, i) => ({ length: width, offset: width * i, index: i })}
+          getItemLayout={(_, i) => ({
+            length: width,
+            offset: width * i,
+            index: i,
+          })}
           // the photos are large: only the closest ones are loaded
           initialNumToRender={1}
           maxToRenderPerBatch={2}
@@ -117,7 +130,7 @@ const PhotoViewer = ({
               url={item.mediaUrl}
               width={width}
               height={slideHeight}
-              isActive={i == index}
+              isActive={i == current}
               onZoom={setIsZoomed}
             />
           )}

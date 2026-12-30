@@ -67,9 +67,10 @@ export const call = async (
   path: string,
   body?: unknown,
   token = getPlayer()?.token,
+  method = body ? "POST" : "GET",
 ) => {
   const response = await fetch(`${URL}/${path}`, {
-    method: body ? "POST" : "GET",
+    method,
     headers: {
       ...(body ? { "Content-Type": "application/json" } : {}),
       ...(token ? { Authorization: `Bearer ${token}` } : {}),
