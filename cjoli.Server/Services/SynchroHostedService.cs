@@ -1,6 +1,5 @@
 ﻿
 using cjoli.Server.Models;
-using cjoli.Server.Models.Tournify;
 using Microsoft.Extensions.Caching.Memory;
 
 namespace cjoli.Server.Services
@@ -55,13 +54,23 @@ namespace cjoli.Server.Services
         {
             var thread = new Thread(new ThreadStart(async () =>
             {
-                using var scope = _service.CreateScope();
-                var session = new SessionTournify();
-
-                var context = scope.ServiceProvider.GetService<CJoliContext>()!;
-
-                await _synchroService.Synchro(uid, context, stoppingToken);
-
+                while (!stoppingToken.IsCancellationRequested)
+                {
+                    try
+                    {
+                        using var scope = _service.CreateScope();
+                        var context = scope.ServiceProvider.GetService<CJoliContext>()!;
+                        await _synchroService.Synchro(uid, context, stoppingToken);
+                        return;
+                    }
+                    // nothing catches it above this thread: it would stop the whole server
+                    catch (Exception)
+                    {
+                        // already logged with its details
+                        _logger.LogWarning("No synchro for {Uid}, next try in one minute", uid);
+                    }
+                    await Task.Delay(60 * 1000);
+                }
             }));
             return thread;
         }
