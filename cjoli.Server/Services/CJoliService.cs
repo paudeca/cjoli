@@ -1141,10 +1141,27 @@ namespace cjoli.Server.Services
                         Winner = kv.Count(u => u.BetWinner),
                         Diff = kv.Count(u => u.BetDiff),
                         Goal = kv.Count(u => u.BetGoal)
-                    }).OrderByDescending(s => s.Score).ToList();
+                    }).OrderByDescending(s => s.Score).ThenByDescending(s => s.Perfect).ToList();
             ranking.Scores!.Bet!.Scores = scores;
             var allUsers = scores.Select(s => s.UserId);
             ranking.Scores.Bet.Users = context.Users.Include(c => c.Configs.Where(c => c.Tourney.Id == tourneyId)).Where(u => allUsers.Contains(u.Id)).ToList().ToDto();
+            ranking.Scores.Bet.Teams = CalculateBetTeams(ranking.Scores.Bet);
+        }
+
+        // only the 3 best players count: a team with many players has no advantage
+        private static List<BetTeamDto> CalculateBetTeams(BetDto bet)
+        {
+            var scores = bet.Scores.ToDictionary(s => s.UserId, s => s.Score);
+            return bet.Users
+                .GroupBy(u => u.Configs?.FirstOrDefault()?.FavoriteTeamId ?? 0, u => scores[u.Id])
+                .Where(g => g.Key > 0)
+                .Select(g => new BetTeamDto()
+                {
+                    TeamId = g.Key,
+                    Score = Math.Round(g.OrderDescending().Take(3).Average(), 1),
+                    Players = g.Count()
+                })
+                .OrderByDescending(t => t.Score).ToList();
         }
 
         public class ColumnDef

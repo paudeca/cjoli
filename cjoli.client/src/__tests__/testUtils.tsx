@@ -48,6 +48,8 @@ dayjs.extend(duration);
 
 i18n.use(initReactI18next).init({
   debug: false,
+  // ready before the first test, else its page can stay empty
+  initImmediate: false,
   fallbackLng: "en",
   interpolation: {
     escapeValue: false,
@@ -193,6 +195,7 @@ export const createRanking = (ranking: Partial<Ranking>) => {
       bet: {
         scores: [],
         users: [],
+        teams: [],
       },
     },
   };

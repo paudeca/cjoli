@@ -23,11 +23,19 @@ const url = import.meta.env.VITE_API_WS;
 
 const createForecasts = (...userIds: number[]) => {
   const ranking = createRanking({
-    tourney: createTourney({ id: 1 }),
+    tourney: createTourney({
+      id: 1,
+      teams: [createTeam({ id: 1, name: "Rouen" })],
+    }),
   }) as Ranking;
   ranking.scores.bet = {
-    scores: userIds.map((userId) => ({ userId, score: 12 })),
-    users: [{ id: 7, login: "marie", configs: [] }],
+    scores: userIds.map((userId) => ({ userId, score: 12, perfect: 1 })),
+    users: [7, 8].map((id) => ({
+      id,
+      login: `player${id}`,
+      configs: [{ tourneyId: 1, favoriteTeamId: 1 }],
+    })),
+    teams: [{ teamId: 1, score: 9.7, players: 2 }],
   } as unknown as Ranking["scores"]["bet"];
   return ranking;
 };
@@ -198,11 +206,15 @@ describe("ForecastPage", () => {
     WS.clean();
   });
 
-  it("ranks the players and the robot", async () => {
-    mockGet("123/ranking", createForecasts(7, 0), "forecasts");
+  it("ranks the players and the teams, with the robot between them", async () => {
+    mockGet("123/ranking", createForecasts(7, 0, 8), "forecasts");
     await renderPageWithRoute("123", <ForecastPage />);
-    screen.getByText("marie");
-    screen.getByText("The robot");
+    const row = (await screen.findByText("player7")).closest("tr")!;
+    // the same result: the same place, and none for the robot
+    expect(row.textContent).toBe("🥇player7Rouen112");
+    expect(screen.getAllByText("🥇")).toHaveLength(3);
+    expect(row.nextSibling?.textContent).toBe("The robot112");
+    screen.getByText("9.7");
     screen.getByText("+10");
   });
 
@@ -219,7 +231,7 @@ describe("ForecastPage", () => {
 
     await renderPageWithRoute(uid, <ForecastPage />);
     await server.connected;
-    screen.getByText(/Nobody has made a forecast/);
+    screen.getByText(/The ranking starts/);
 
     server.send({ type: "updateRanking" });
     expect(get).toHaveBeenCalledTimes(2);

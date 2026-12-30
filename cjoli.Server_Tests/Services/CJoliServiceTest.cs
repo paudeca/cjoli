@@ -476,6 +476,40 @@ namespace cjoli.Server_Tests.Services
             Assert.Empty(match.UserMatches);
         }
 
+        [Fact]
+        public async Task ForecastRankings()
+        {
+            //Arrange
+            var ct = CancellationToken.None;
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var match2 = CreateMatch(tourney, Team("team1", tourney), Team("team2", tourney));
+            (match.Done, match2.Done) = (true, true);
+            var play = async (string name, string team, params (int Score, bool Perfect)[] bets) =>
+            {
+                var user = CreateUser(name);
+                await _service.SaveUserConfig(tourney.Uid, user.Login, new UserConfigDto() { FavoriteTeamId = Team(team, tourney).Id }, _context, ct);
+                foreach (var (bet, m) in bets.Zip([match, match2]))
+                {
+                    _context.UserMatch.Add(new UserMatch() { Match = m, User = user, BetScore = bet.Score, BetPerfect = bet.Perfect });
+                }
+                return user;
+            };
+            await play("A", "team1", (9, false));
+            var second = await play("B", "team1", (5, false), (5, false));
+            var first = await play("C", "team1", (10, true));
+            await play("D", "team1", (0, false));
+            await play("E", "team2", (6, false));
+            _context.SaveChanges();
+            //Act
+            var bet = (await _service.CreateRanking(tourney.Uid, null, null, _context, ct)).Scores!.Bet!;
+            //Assert
+            // same points: the exact scores decide
+            Assert.Equal([first.Id, second.Id], bet.Scores.Where(s => s.UserId > 0).Take(2).Select(s => s.UserId));
+            // the fourth player of the team does not count
+            Assert.Equal([(9.7, 4), (6, 1)], bet.Teams.Select(t => (t.Score, t.Players)));
+        }
+
         [Theory]
         [InlineData("ADMIN")]
         [InlineData("PLAYER")]
