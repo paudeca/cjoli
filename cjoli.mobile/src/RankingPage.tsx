@@ -3,6 +3,7 @@ import { useMemo, type ReactNode } from "react";
 import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Ranking } from "../../cjoli.client/src/models";
+import PageTitle from "./PageTitle";
 import QueryStatus from "./QueryStatus";
 import { createGetTeam, type GetTeam } from "./ranking";
 import StaleNotice from "./StaleNotice";
@@ -11,6 +12,7 @@ import { useKeyboardScroll } from "./useKeyboardScroll";
 import { useMyTeam } from "./useMyTeam";
 import { useRanking } from "./useRanking";
 import { useRefresh } from "./useRefresh";
+import { useTourneyLogo } from "./useTourneyLogo";
 
 export interface RankingViewProps {
   ranking: Ranking;
@@ -21,7 +23,7 @@ export interface RankingViewProps {
 
 interface RankingPageProps {
   uid: string;
-  // the name of the tourney by default
+  // the name of the tourney by default, with its logo
   title?: string;
   children: (props: RankingViewProps) => ReactNode;
 }
@@ -65,9 +67,17 @@ const RankingScroll = ({
 const RankingPage = ({ uid, title, children }: RankingPageProps) => {
   const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
     useRanking(uid);
+  const logo = useTourneyLogo(data?.tourney);
   return (
     <>
-      <Stack.Screen options={{ title: title ?? data?.tourney.name ?? "" }} />
+      <Stack.Screen
+        options={{
+          title: title ?? data?.tourney.name ?? "",
+          headerTitle: (props) => (
+            <PageTitle {...props} logo={title ? undefined : logo} />
+          ),
+        }}
+      />
       {data && <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />}
       {data ? (
         <RankingScroll ranking={data} refetch={refetch}>

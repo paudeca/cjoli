@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { Pressable, Share, StyleSheet, Text } from "react-native";
 import { SITE } from "./api";
+import { useTheme } from "./ThemeContext";
 
 interface ShareButtonProps {
   text: string;
@@ -9,25 +10,28 @@ interface ShareButtonProps {
 }
 
 // in the header of the screen: opens the share menu of the phone
-const ShareButton = ({ text, path }: ShareButtonProps) => (
-  <Stack.Screen
-    options={{
-      headerRight: () => (
-        <Pressable
-          accessibilityRole="button"
-          style={styles.button}
-          onPress={() => Share.share({ message: `${text}\n${SITE}/${path}` })}
-        >
-          <Text style={styles.text}>Partager</Text>
-        </Pressable>
-      ),
-    }}
-  />
-);
+const ShareButton = ({ text, path }: ShareButtonProps) => {
+  const { onPrimary } = useTheme();
+  return (
+    <Stack.Screen
+      options={{
+        headerRight: () => (
+          <Pressable
+            accessibilityRole="button"
+            style={styles.button}
+            onPress={() => Share.share({ message: `${text}\n${SITE}/${path}` })}
+          >
+            <Text style={[styles.text, { color: onPrimary }]}>Partager</Text>
+          </Pressable>
+        ),
+      }}
+    />
+  );
+};
 
 const styles = StyleSheet.create({
   button: { justifyContent: "center", minHeight: 48, paddingHorizontal: 8 },
-  text: { color: "white", fontSize: 16, fontWeight: "600" },
+  text: { fontSize: 16, fontWeight: "600" },
 });
 
 export default ShareButton;

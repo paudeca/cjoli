@@ -6,6 +6,7 @@ import SimulationBanner from "./menu/SimulationBanner";
 import { Suspense, useEffect } from "react";
 import { useUser } from "../hooks/useUser";
 import { useCJoli } from "../hooks/useCJoli";
+import { useMainTeams } from "../hooks/useMainTeams";
 import useUid from "../hooks/useUid";
 import { Trans, useTranslation } from "react-i18next";
 import dayjs from "dayjs";
@@ -20,6 +21,7 @@ import InfoModal from "../components/InfoModal";
 import UploadImageModal from "../modals/UploadImageModal";
 import useScreenSize from "../hooks/useScreenSize";
 import LoginModalMemo from "../modals/LoginModal";
+import { findHost } from "./select/tourneys";
 
 dayjs.extend(relativeTime);
 dayjs.extend(localizedFormat);
@@ -33,6 +35,7 @@ const MainPage = () => {
     selectTourney,
     theme: { primary, secondary },
     teams,
+    tourney,
     setColor,
     isCastPage,
     isXl,
@@ -55,16 +58,24 @@ const MainPage = () => {
     uid && tourneys && selectTourney(tourneys.find((t) => t.uid === uid)!);
   }, [uid, tourneys, selectTourney]);
 
+  // the colors of a team stay in its tourney
+  const favorite = uid
+    ? teams?.find((t) => t.id == userConfig.favoriteTeamId)
+    : undefined;
+  const clubs = useMainTeams(!!uid && !!tourney);
+  // not while the favorite team is loading: the colors would change twice
+  const isLoadingFavorite = !!userConfig.favoriteTeamId && !teams;
+  const host =
+    uid && tourney && !isLoadingFavorite ? findHost(tourney, clubs) : undefined;
+  const team = favorite ?? host;
+  const teamPrimary =
+    team?.datas?.primaryColor || team?.primaryColor || "#2b2937f2"; //"#202644",
+  const teamSecondary =
+    team?.datas?.secondaryColor || team?.secondaryColor || "#952721"; //"#932829",
+
   useEffect(() => {
-    // the colors of a team stay in its tourney
-    const team = uid
-      ? teams?.find((t) => t.id == userConfig.favoriteTeamId)
-      : undefined;
-    setColor(
-      team?.datas?.primaryColor ?? team?.primaryColor ?? "#2b2937f2", //"#202644",
-      team?.datas?.secondaryColor ?? team?.secondaryColor ?? "#952721", //"#932829",
-    );
-  }, [uid, teams, userConfig.favoriteTeamId, setColor]);
+    setColor(teamPrimary, teamSecondary);
+  }, [teamPrimary, teamSecondary, setColor]);
 
   useEffect(() => {
     if (!init) {

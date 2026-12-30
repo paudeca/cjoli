@@ -3,6 +3,7 @@ import { test } from "node:test";
 import dayjs from "dayjs";
 import "dayjs/locale/fr.js";
 import {
+  findHost,
   findHostLogo,
   formatDates,
   getCategories,
@@ -75,6 +76,9 @@ test("finds the logo of the host club", () => {
   assert.equal(logo("orleans26", "Orléans 2026", 1), "orleans");
   assert.equal(logo("choletais26", "Choletais 2026"), undefined);
   assert.equal(findHostLogo({ uid: "cholet2027", name: "Cholet" }), undefined);
+  // the colors come from the club of the logo
+  const nordcup = { uid: "nordcup26", name: "NordCup 2026", hostTeamId: 2 };
+  assert.equal(findHost(nordcup, teams), teams[1]);
 });
 
 test("shortens the dates", () => {

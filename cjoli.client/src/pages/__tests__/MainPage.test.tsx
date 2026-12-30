@@ -61,7 +61,11 @@ const renderMainPage = async ({
   calls.push(() =>
     mockGetTeams([
       createTeam({ id: 1, name: "Rouen", logo: "/rouen.png" }),
-      createTeam({ id: 2, name: "Cholet", logo: "/cholet.png" }),
+      {
+        ...createTeam({ id: 2, name: "Cholet", logo: "/cholet.png" }),
+        primaryColor: "#252021",
+        secondaryColor: "#eb2a2f",
+      },
     ]),
   );
   const gets = calls.map((c) => c());
@@ -159,6 +163,35 @@ describe("MainPage", async () => {
       ).toEqual(["/logo.svg", "/cholet.png"]),
     );
   });
+
+  it.each([
+    ["Cholet 2027", undefined, "#eb2a2f"],
+    ["Cholet 2027", { secondaryColor: "#0000ff" }, "#0000ff"],
+    ["NordCup 2027", undefined, "#952721"],
+  ])(
+    "uses the colors of the favorite team, else of the host: %s %o",
+    async (name, favorite, color) => {
+      const uid = "123";
+      // the favorite team of the user is 1
+      const team = favorite
+        ? { ...createTeam({ id: 1 }), ...favorite }
+        : createTeam({ id: 3 });
+      await renderMainPage({
+        uid,
+        page: <HomePage />,
+        call: () =>
+          mockGetRanking(uid, {
+            ...createTourney({ id: 1, teams: [team] }),
+            name,
+          }),
+      });
+      await waitFor(() =>
+        expect(
+          document.documentElement.style.getPropertyValue("--cj-secondary"),
+        ).toBe(color),
+      );
+    },
+  );
 
   it("favoriteWhite", async () => {
     const uid = "123";
