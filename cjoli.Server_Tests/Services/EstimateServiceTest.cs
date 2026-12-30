@@ -85,7 +85,7 @@ namespace cjoli.Server_Tests.Services
             var squad2 = Squad("squad2", tourney);
             var position1 = Position("position2-1", tourney);
             var position2 = Position("position2-2", tourney);
-            var match3 = new Match() { PositionA = position1, PositionB = position2 };
+            var match3 = new Match() { PositionA = position1, PositionB = position2, Time = Tomorrow };
             squad2.Matches.Add(match3);
             _context.SaveChanges();
             await _cjoliService.SaveMatch(match3.ToDto(), user.Login, tourney.Uid, _context, ct);

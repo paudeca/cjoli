@@ -369,6 +369,7 @@
     "player": "Spieler",
     "robot": "Der Roboter",
     "none": "Niemand hat in diesem Turnier getippt",
+    "closed": "Zu spät: Das Spiel hat schon begonnen",
     "rules": "Punkte pro Spiel",
     "exact": "Das genaue Ergebnis",
     "result": "Sonst der richtige Ausgang",

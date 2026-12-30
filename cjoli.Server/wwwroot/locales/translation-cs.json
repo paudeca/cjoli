@@ -373,6 +373,7 @@
     "player": "Hráč",
     "robot": "Robot",
     "none": "V tomto turnaji nikdo netipoval",
+    "closed": "Příliš pozdě: zápas už začal",
     "rules": "Body za každý zápas",
     "exact": "Přesný výsledek",
     "result": "Jinak správný vítěz nebo remíza",

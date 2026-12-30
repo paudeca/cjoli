@@ -1,4 +1,5 @@
 ﻿using cjoli.Server.Dtos;
+using cjoli.Server.Exceptions;
 using cjoli.Server.Extensions;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
@@ -140,12 +141,19 @@ namespace cjoli.Server.Controllers
         [HttpPost]
         [Authorize("SaveMatch")]
         [Route("{uuid}/SaveMatch")]
-        public async Task<RankingDto> SaveMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct)
+        public async Task<ActionResult<RankingDto>> SaveMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct)
         {
             using (LogContext.PushProperty("uid", uuid))
             {
                 var login = GetLogin();
-                await _service.SaveMatch(match, login, uuid, _context, ct, GetSource(uuid));
+                try
+                {
+                    await _service.SaveMatch(match, login, uuid, _context, ct, GetSource(uuid));
+                }
+                catch (AlreadyException)
+                {
+                    return Conflict(); // too late for a forecast
+                }
                 _logger.LogInformationWithData("SaveMatch", match);
                 return await GetRanking(uuid, ct);
             }

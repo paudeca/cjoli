@@ -369,6 +369,7 @@
     "player": "Jugador",
     "robot": "El robot",
     "none": "Nadie ha hecho pronósticos en este torneo",
+    "closed": "Demasiado tarde: el partido ya ha empezado",
     "rules": "Puntos por partido",
     "exact": "El resultado exacto",
     "result": "Si no, el ganador correcto o el empate",

@@ -1,3 +1,4 @@
+import axios from "axios";
 import dayjs from "dayjs";
 import { useTranslation } from "react-i18next";
 import { useCJoli } from "../../hooks/useCJoli";
@@ -45,10 +46,15 @@ export const useSaveScore = (match: Match) => {
       }
       await saveMatch(saved, result);
       return true;
-    } catch {
+    } catch (error) {
       showToast(
         "danger",
-        t("matchSheet.error", "Not saved, check the connection and try again"),
+        axios.isAxiosError(error) && error.response?.status == 409
+          ? t("forecast.closed", "Too late: the match has already started")
+          : t(
+              "matchSheet.error",
+              "Not saved, check the connection and try again",
+            ),
       );
       return false;
     }

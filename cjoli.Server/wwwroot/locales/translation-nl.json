@@ -369,6 +369,7 @@
     "player": "Speler",
     "robot": "De robot",
     "none": "Niemand heeft in dit toernooi een voorspelling gedaan",
+    "closed": "Te laat: de wedstrijd is al begonnen",
     "rules": "Punten per wedstrijd",
     "exact": "De exacte score",
     "result": "Anders, de juiste uitslag",
