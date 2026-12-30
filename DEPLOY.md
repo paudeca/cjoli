@@ -79,7 +79,10 @@ dotnet tool restore
 dotnet ef database update --connection $cnx
 python ..\tools\mysql_dump_to_sqlserver.py ..\backup\export-cjoli-20260518.sql (Get-Item Migrations\*_InitSqlServer.cs).FullName $env:TEMP\cjoli-import.sql
 sqlcmd -S "$sql.database.windows.net" -d cjoli -U $sqlUser -P $sqlPwd -I -b -f 65001 -i $env:TEMP\cjoli-import.sql
+sqlcmd -S "$sql.database.windows.net" -d cjoli -U $sqlUser -P $sqlPwd -I -b -f 65001 -i ..\tools\fix_team_flags.sql
 ```
+
+Le backup a été exporté en `utf8` (3 octets), qui remplace les emojis par des `?` : `fix_team_flags.sql` remet les drapeaux des équipes. Pour un nouvel export MySQL, passer `--default-character-set=utf8mb4` à `mysqldump`.
 
 Le script ignore les tables/colonnes absentes de `main` (`player`, `playerteam`, `tourneyteamplayer`, `matchevent`, `tourneys.Logo`).
 
