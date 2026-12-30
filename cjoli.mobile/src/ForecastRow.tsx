@@ -14,7 +14,9 @@ interface ForecastRowProps {
   teamA: TeamInfo;
   teamB: TeamInfo;
   saved?: Forecast;
-  onSave: (forecast: Forecast) => Promise<void>;
+  // true when it is done
+  onSave: (forecast: Forecast) => Promise<boolean>;
+  onRemove: (matchId: number) => Promise<boolean>;
 }
 
 const ForecastRow = ({
@@ -24,6 +26,7 @@ const ForecastRow = ({
   teamB,
   saved,
   onSave,
+  onRemove,
 }: ForecastRowProps) => {
   const [scoreA, setScoreA] = useState(saved?.scoreA ?? 0);
   const [scoreB, setScoreB] = useState(saved?.scoreB ?? 0);
@@ -34,6 +37,15 @@ const ForecastRow = ({
   const save = async () => {
     setIsRunning(true);
     await onSave({ matchId: match.id, scoreA, scoreB });
+    setIsRunning(false);
+  };
+
+  const remove = async () => {
+    setIsRunning(true);
+    if (await onRemove(match.id)) {
+      setScoreA(0);
+      setScoreB(0);
+    }
     setIsRunning(false);
   };
 
@@ -59,17 +71,30 @@ const ForecastRow = ({
           Pas de match nul ici : le vainqueur des tirs au but a un but de plus
         </Text>
       )}
-      {isSaved ? (
-        <Text accessibilityLiveRegion="polite" style={styles.saved}>
-          ✓ Pronostic enregistré
-        </Text>
-      ) : (
-        <MainButton
-          label={saved ? "Modifier mon pronostic" : "Valider"}
-          isDisabled={isRunning || needsWinner}
-          onPress={save}
-        />
-      )}
+      <View style={styles.line}>
+        <View style={styles.main}>
+          {isSaved ? (
+            <Text accessibilityLiveRegion="polite" style={styles.saved}>
+              ✓ Pronostic enregistré
+            </Text>
+          ) : (
+            <MainButton
+              label={saved ? "Modifier mon pronostic" : "Valider"}
+              isDisabled={isRunning || needsWinner}
+              onPress={save}
+            />
+          )}
+        </View>
+        {saved && (
+          <MainButton
+            label="Effacer"
+            accessibilityLabel={`Effacer mon pronostic ${teamA.name} - ${teamB.name}`}
+            isOutline
+            isDisabled={isRunning}
+            onPress={remove}
+          />
+        )}
+      </View>
     </View>
   );
 };
@@ -84,6 +109,7 @@ const styles = StyleSheet.create({
   info: { color: "#4b5563" },
   time: { color: "black", fontSize: 16, fontWeight: "bold" },
   line: { alignItems: "center", flexDirection: "row", gap: 8 },
+  main: { flex: 1 },
   saved: {
     color: "#15803d",
     fontWeight: "bold",

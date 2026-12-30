@@ -201,6 +201,22 @@ namespace cjoli.Server.Controllers
             }
         }
 
+        [HttpDelete]
+        [Authorize]
+        [Route("{uuid}/Forecast/{matchId}")]
+        public async Task<IActionResult> RemoveForecast([FromRoute] string uuid, [FromRoute] int matchId, CancellationToken ct)
+        {
+            try
+            {
+                await _service.RemoveForecast(uuid, GetLogin()!, matchId, _context, ct);
+                return NoContent();
+            }
+            catch (AlreadyException)
+            {
+                return Conflict(); // the match has started
+            }
+        }
+
         [HttpPost]
         [Authorize("SaveMatch")]
         [Route("{uuid}/UpdateMatch")]

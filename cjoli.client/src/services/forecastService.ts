@@ -20,6 +20,10 @@ export const saveForecast = async (uid: string, forecast: Forecast) => {
   await axios.post(`${url}/cjoli/${uid}/forecast`, forecast);
 };
 
+export const removeForecast = async (uid: string, matchId: number) => {
+  await axios.delete(`${url}/cjoli/${uid}/forecast/${matchId}`);
+};
+
 // the answer has the code, as password
 export const createPlayer = async (login: string) => {
   const { data } = await axios.post<User>(`${url}/user/player`, { login });

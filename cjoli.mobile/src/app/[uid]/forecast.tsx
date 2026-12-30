@@ -13,6 +13,7 @@ import MainButton from "../../MainButton";
 import {
   configQuery,
   HttpError,
+  removeForecast,
   saveForecast,
   usePlayer,
   type Player,
@@ -73,27 +74,38 @@ const MyForecasts = ({
   const saved = new Map(forecasts.map((f) => [f.matchId, f]));
   const squads = getAllSquads(ranking.tourney);
 
-  const save = async (forecast: Forecast) => {
+  // without forecast: removed
+  const update = async (
+    matchId: number,
+    request: Promise<void>,
+    forecast?: Forecast,
+  ) => {
     try {
-      await saveForecast(uid, forecast);
+      await request;
       setFailure(undefined);
       client.setQueryData<Forecast[]>(
         getForecastsKey(uid, player.id),
         (list = []) => [
-          ...list.filter((f) => f.matchId != forecast.matchId),
-          forecast,
+          ...list.filter((f) => f.matchId != matchId),
+          ...(forecast ? [forecast] : []),
         ],
       );
+      return true;
     } catch (e) {
       setFailure({
-        matchId: forecast.matchId,
+        matchId,
         text:
           e instanceof HttpError && e.status == 409
             ? "Trop tard : le match a déjà commencé"
             : "Non enregistré, vérifiez la connexion et réessayez",
       });
+      return false;
     }
   };
+  const save = (forecast: Forecast) =>
+    update(forecast.matchId, saveForecast(uid, forecast), forecast);
+  const remove = (matchId: number) =>
+    update(matchId, removeForecast(uid, matchId));
 
   const title =
     days.length == 0
@@ -138,6 +150,7 @@ const MyForecasts = ({
                 teamB={getTeam(match.positionIdB)}
                 saved={saved.get(match.id)}
                 onSave={save}
+                onRemove={remove}
               />
               {failure?.matchId == match.id && (
                 <Text accessibilityLiveRegion="polite" style={styles.error}>
