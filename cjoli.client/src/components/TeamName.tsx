@@ -1,5 +1,4 @@
 /* eslint-disable complexity */
-import { Star, StarFill } from "react-bootstrap-icons";
 import { useCJoli } from "../hooks/useCJoli";
 import { useUser } from "../hooks/useUser";
 import { useParams } from "react-router-dom";
@@ -7,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import useUid from "../hooks/useUid";
 import { Team } from "../models";
 import IconButton from "./IconButton";
+import StarIcon from "./StarIcon";
 
 export const FavoriteButton = ({ team }: { team: Team }) => {
   const { userConfig, saveFavoriteTeam } = useUser();
@@ -16,10 +16,10 @@ export const FavoriteButton = ({ team }: { team: Team }) => {
     <IconButton
       label={t("user.favorite", "Favorite team")}
       aria-pressed={isFavorite}
-      className={isFavorite ? "text-team-title" : "text-gray-500"}
+      className={isFavorite ? "text-amber-600" : "text-gray-500"}
       onClick={() => saveFavoriteTeam(isFavorite ? 0 : team.id)}
     >
-      {isFavorite ? <StarFill /> : <Star />}
+      <StarIcon isEmpty={!isFavorite} />
     </IconButton>
   );
 };

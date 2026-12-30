@@ -19,6 +19,7 @@ import {
 } from "./matches";
 import type { GetTeam, TeamInfo } from "./ranking";
 import ScoreBadge from "./ScoreBadge";
+import Star from "./Star";
 import Tabs from "./Tabs";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
@@ -116,7 +117,9 @@ const EventCard = ({
           </Text>
           {` ${getEventLabel(event)}`}
           {teams.length > 0 &&
-            ` · ${isMine ? "⭐ " : ""}${teams.map((team) => team.name).join(", ")}`}
+            " · "}
+          {isMine && <Star size={14} />}
+          {teams.map((team) => team.name).join(", ")}
         </Text>
       </View>
     );
@@ -177,7 +180,7 @@ const MatchList = ({
         <Tabs
           tabs={[
             { id: "all", label: "Tous les matchs" },
-            { id: "mine", label: "⭐ Mon équipe" },
+            { id: "mine", label: "Mon équipe", hasStar: true },
           ]}
           selected={onlyMine ? "mine" : "all"}
           onSelect={(id) => setOnlyMine(id == "mine")}

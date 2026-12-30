@@ -195,17 +195,17 @@ describe("MainPage", async () => {
   it("menu", async () => {
     const { check } = await renderMainPage({ uid: "123" });
     // in the header and in the bottom bar
-    const links = screen.getAllByText("Assistant");
-    expect(links.map((l) => l.closest("a")!.getAttribute("href"))).toEqual([
-      "/123/chat",
-      "/123/chat",
-    ]);
     // no favorite team in this tourney: the choice of the team
-    expect(
-      screen.getAllByText("My team")[0].closest("a")!.getAttribute("href"),
-    ).toBe("/123/team");
+    const links = screen.getAllByText("My team");
+    expect(links.map((l) => l.closest("a")!.getAttribute("href"))).toEqual([
+      "/123/team",
+      "/123/team",
+    ]);
+    // only in the complete menu
+    expect(screen.queryByText("Assistant")).toBeNull();
     fireEvent.click(screen.getAllByText("Menu")[0]);
     await screen.findByText("The tourney");
+    screen.getByText("Assistant");
     screen.getByText("Cast");
     screen.getByText("All the tourneys");
     // nobody made a forecast

@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, Text } from "react-native";
+import { Pressable, StyleSheet } from "react-native";
 import type { TeamInfo } from "./ranking";
-import { useTheme } from "./ThemeContext";
+import Star from "./Star";
 
 interface FavoriteButtonProps {
   team: TeamInfo;
@@ -8,7 +8,6 @@ interface FavoriteButtonProps {
 }
 
 const FavoriteButton = ({ team, saveMyTeam }: FavoriteButtonProps) => {
-  const { star } = useTheme();
   // a position without a known team cannot be followed
   if (!team.id) return null;
   return (
@@ -19,9 +18,11 @@ const FavoriteButton = ({ team, saveMyTeam }: FavoriteButtonProps) => {
       style={styles.button}
       onPress={() => saveMyTeam(team.isMine ? undefined : team.id)}
     >
-      <Text style={[styles.star, { color: team.isMine ? star : "#6b7280" }]}>
-        {team.isMine ? "★" : "☆"}
-      </Text>
+      <Star
+        isEmpty={!team.isMine}
+        color={team.isMine ? undefined : "#6b7280"}
+        size={24}
+      />
     </Pressable>
   );
 };
@@ -33,7 +34,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     width: 40,
   },
-  star: { fontSize: 24, lineHeight: 30 },
 });
 
 export default FavoriteButton;

@@ -1,5 +1,6 @@
+import { queryOptions } from "@tanstack/react-query";
 import { useSyncExternalStore } from "react";
-import type { User, UserConfig } from "../../cjoli.client/src/models";
+import type { Tourney, User, UserConfig } from "../../cjoli.client/src/models";
 import type {
   Forecast,
   MatchForecast,
@@ -93,11 +94,18 @@ export const connect = async (login: string, password: string) => {
   savePlayer({ id: user.id, login: user.login, token, code });
 };
 
-export const getConfig = async (tourneyId: number) => {
+const getConfig = async (tourneyId: number) => {
   const user: User = JSON.parse(await call("user"));
   // null: a query has no undefined data
   return user.configs?.find((c) => c.tourneyId == tourneyId) ?? null;
 };
+
+// the team chosen by the player in this tourney
+export const configQuery = ({ id, uid }: Tourney, player: Player) =>
+  queryOptions({
+    queryKey: [uid, "config", player.id],
+    queryFn: () => getConfig(id),
+  });
 
 // config: the current one, its other choices are kept
 export const saveTeam = async (
