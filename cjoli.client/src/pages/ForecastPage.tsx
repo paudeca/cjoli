@@ -1,13 +1,19 @@
 import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import CJoliCard, { CJoliTitle } from "../components/CJoliCard";
 import CJoliSection from "../components/CJoliSection";
+import CJoliTabs from "../components/CJoliTabs";
 import Loading from "../components/Loading";
 import { useApi } from "../hooks/useApi";
 import { useCJoli } from "../hooks/useCJoli";
 import { useServer } from "../hooks/useServer";
 import useUid from "../hooks/useUid";
+import { useUser } from "../hooks/useUser";
+import JoinForm from "./forecast/JoinForm";
+import MyForecasts from "./forecast/MyForecasts";
+import PlayerCard from "./forecast/PlayerCard";
+import { isOpen } from "./forecast/upcoming";
 import { hasForecasts } from "./rank/places";
 import RankTableUser from "./rank/RankTableUser";
 
@@ -43,8 +49,29 @@ const Rules = () => {
   );
 };
 
+const Ranking = () => {
+  const { ranking } = useCJoli();
+  return (
+    <>
+      {hasForecasts(ranking) ? (
+        <RankTableUser />
+      ) : (
+        <CJoliCard className="p-3">
+          <Trans i18nKey="forecast.none">
+            Nobody has made a forecast in this tourney
+          </Trans>
+        </CJoliCard>
+      )}
+      <Rules />
+    </>
+  );
+};
+
 const ForecastPage = () => {
-  const { ranking } = useCJoli("ranking");
+  const { matches } = useCJoli("ranking");
+  const { user } = useUser();
+  const { t } = useTranslation();
+  const [tab, setTab] = useState("mine");
   const { register } = useServer();
   const { getRanking } = useApi();
   const uid = useUid();
@@ -56,19 +83,31 @@ const ForecastPage = () => {
     });
   }, [register, refetch]);
 
+  const hasMatch = matches.some(isOpen);
   return (
     <Loading ready={!isLoading}>
       <CJoliSection>
-        {hasForecasts(ranking) ? (
-          <RankTableUser />
-        ) : (
-          <CJoliCard className="p-3">
-            <Trans i18nKey="forecast.none">
-              Nobody has made a forecast in this tourney
-            </Trans>
-          </CJoliCard>
+        {/* once the tourney is over, only the ranking is left */}
+        {hasMatch && (
+          <CJoliTabs
+            tabs={[
+              { id: "mine", label: t("forecast.mine", "My forecasts") },
+              { id: "ranking", label: t("rank.ranking", "Ranking") },
+            ]}
+            active={tab}
+            onSelect={setTab}
+          />
         )}
-        <Rules />
+        {!hasMatch || tab == "ranking" ? (
+          <Ranking />
+        ) : user ? (
+          <>
+            <PlayerCard />
+            <MyForecasts />
+          </>
+        ) : (
+          <JoinForm />
+        )}
       </CJoliSection>
     </Loading>
   );

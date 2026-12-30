@@ -4,6 +4,7 @@ export interface User {
   id: number;
   login: string;
   password: string;
-  role?: "ADMIN";
+  // PLAYER: a pseudonym and a code, only for the forecasts
+  role?: "ADMIN" | "PLAYER";
   configs?: UserConfig[];
 }

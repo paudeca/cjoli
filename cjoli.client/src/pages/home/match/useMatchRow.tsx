@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import { MatchRowContext } from "./MatchRowContext";
 import { usePath } from "../../../hooks/useUid";
+import { useSimulation } from "../../../hooks/useSimulation";
 import { useUser } from "../../../hooks/useUser";
 import { isLiveMatch } from "../../match/matchSheet";
 
@@ -17,6 +18,8 @@ export const useMatchRow = () => {
 export const useMatchRights = () => {
   const { match, isSimulation, done } = useMatchRow();
   const { isAdmin, isConnected, canScore } = useUser();
+  // the forecasts have their own page: here they only change the simulation
+  const { isOn } = useSimulation();
   const isLive = isLiveMatch(match);
   return {
     isLive,
@@ -26,6 +29,7 @@ export const useMatchRights = () => {
       (canScore ||
         (isAdmin && match.isEvent) ||
         (isConnected &&
+          isOn &&
           !match.isEvent &&
           match.time > dayjs().format("YYYY-MM-DDTHH:mm:ss"))),
     canDelete:

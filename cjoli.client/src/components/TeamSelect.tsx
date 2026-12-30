@@ -9,6 +9,7 @@ interface TeamSelectProps {
   teams: Team[];
   onChangeTeam: (team?: Team) => void;
   placeholder?: string;
+  label?: string;
   isClearable: boolean;
 }
 const TeamSelect = ({
@@ -16,6 +17,7 @@ const TeamSelect = ({
   teams,
   onChangeTeam,
   placeholder,
+  label,
   isClearable,
 }: TeamSelectProps) => {
   const { getTeamName } = useCJoli();
@@ -51,6 +53,7 @@ const TeamSelect = ({
       }}
       isClearable={isClearable}
       placeholder={placeholder}
+      aria-label={label}
     />
   );
 };

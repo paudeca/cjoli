@@ -34,16 +34,18 @@ export const useUser = () => {
       try {
         const ranking = await cjoliService.saveUserConfig(uid, userConfig);
         loadRanking(ranking);
-        const configs =
-          state.user?.configs?.map((c) =>
-            c.tourneyId == userConfig.tourneyId ? userConfig : c
-          ) || [];
+        const tourneyId = tourney?.id ?? userConfig.tourneyId;
+        const configs = [
+          ...(state.user?.configs?.filter((c) => c.tourneyId != tourneyId) ??
+            []),
+          { ...userConfig, tourneyId },
+        ];
         loadUser({ ...state.user, configs } as User);
       } catch (error) {
         console.error("Unable to save userConfig", error);
       }
     },
-    [loadRanking, loadUser, uid, state.user]
+    [loadRanking, loadUser, uid, state.user, tourney?.id]
   );
 
   const findConfig = (user?: User) => {

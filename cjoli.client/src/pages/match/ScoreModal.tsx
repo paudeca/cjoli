@@ -1,70 +1,17 @@
 import { Button, Modal, Spinner } from "@heroui/react";
 import { ReactNode, useState } from "react";
-import { Dash, Plus } from "react-bootstrap-icons";
-import { Trans, useTranslation } from "react-i18next";
+import { Trans } from "react-i18next";
 import CounterInput from "../../components/CounterInput";
+import ScoreStepper from "../../components/ScoreStepper";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useUser } from "../../hooks/useUser";
 import BaseModal from "../../modals/BaseModal";
 import { Match } from "../../models";
-import { getSheetScore, isLiveMatch } from "./matchSheet";
+import { getSheetScore, isLiveMatch, isValidScore } from "./matchSheet";
 import { useSaveScore } from "./useSaveScore";
 
 type Side = "A" | "B";
 const SIDES = ["A", "B"] as const;
-const MAX = 100;
-
-const isValid = (score: string) =>
-  /^\d{1,3}$/.test(score) && Number(score) <= MAX;
-
-interface StepperProps {
-  name: string;
-  side: Side;
-  value: string;
-  onChange: (value: string) => void;
-}
-
-const Stepper = ({ name, side, value, onChange }: StepperProps) => {
-  const { t } = useTranslation();
-  const count = Number(value) || 0;
-  const className =
-    "inline-flex size-12 cursor-pointer items-center justify-center rounded-full bg-gray-200 text-2xl hover:bg-gray-300 focus-visible:outline-2 focus-visible:outline-focus disabled:cursor-default disabled:opacity-40";
-  return (
-    <span className="flex shrink-0 items-center gap-1">
-      <button
-        type="button"
-        className={className}
-        aria-label={`-1 ${name}`}
-        disabled={count == 0}
-        onClick={() => onChange(`${count - 1}`)}
-      >
-        <Dash />
-      </button>
-      <input
-        type="number"
-        inputMode="numeric"
-        min="0"
-        max={MAX}
-        aria-label={`${t("rank.score", "Score")} ${name}`}
-        data-testid={`score${side}`}
-        className="w-14 rounded-lg text-center text-3xl font-bold [appearance:textfield] focus:outline-2 focus:outline-focus [&::-webkit-inner-spin-button]:appearance-none"
-        value={value}
-        onFocus={(e) => e.target.select()}
-        onChange={(e) => onChange(e.target.value)}
-      />
-      <button
-        type="button"
-        className={className}
-        aria-label={`+1 ${name}`}
-        disabled={count >= MAX}
-        onClick={() => onChange(`${count + 1}`)}
-      >
-        <Plus />
-      </button>
-    </span>
-  );
-};
-
 const Choice = ({
   isSelected,
   onPress,
@@ -124,7 +71,7 @@ const ScoreModal = ({ match, title, onClose }: ScoreModalProps) => {
     A: getTeamInfo(match.positionIdA).name ?? "",
     B: getTeamInfo(match.positionIdB).name ?? "",
   };
-  const isFilled = isValid(scores.A) && isValid(scores.B);
+  const isFilled = isValidScore(scores.A) && isValidScore(scores.B);
   const hasShootout =
     match.shot && !forfeit && isFilled && Number(scores.A) == Number(scores.B);
 
@@ -154,7 +101,7 @@ const ScoreModal = ({ match, title, onClose }: ScoreModalProps) => {
             <div className="flex items-center justify-between gap-2">
               <b className="min-w-0 break-words">{names[side]}</b>
               {!forfeit && (
-                <Stepper
+                <ScoreStepper
                   name={names[side]}
                   side={side}
                   value={scores[side]}

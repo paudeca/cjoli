@@ -5,12 +5,18 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography;
 using System.Text;
 
 namespace cjoli.Server.Services
 {
     public class UserService
     {
+        // plays the forecasts with a pseudonym: the password is a code given by the server
+        public const string Player = "PLAYER";
+        // no letter or digit which looks like another one
+        private const string CodeChars = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+
         private readonly IConfiguration _configuration;
         private readonly AIService _aiService;
         private readonly ILogger<UserService> _logger;
@@ -44,6 +50,50 @@ namespace cjoli.Server.Services
             context.Users.Add(user);
             context.SaveChanges();
             return user;
+        }
+
+        public async Task<User> CreatePlayer(string? login, CJoliContext context, CancellationToken ct)
+        {
+            login = login?.Trim() ?? "";
+            if (login.Length < 2 || login.Length > 20 || await IsInsult(login, context))
+            {
+                throw new IllegalArgumentException("Login");
+            }
+            if (await context.Users.AnyAsync(u => u.Login == login, ct))
+            {
+                throw new AlreadyException($"User with login:{login} already exists");
+            }
+            var user = new User()
+            {
+                Login = login,
+                Password = RandomNumberGenerator.GetString(CodeChars, 6),
+                Role = Player,
+                Source = _configuration["Source"] ?? "prod"
+            };
+            context.Users.Add(user);
+            await context.SaveChangesAsync(ct);
+            return user;
+        }
+
+        // without an answer everybody can still play: an admin can remove a player
+        private async Task<bool> IsInsult(string login, CJoliContext context)
+        {
+            try
+            {
+                return await _aiService.CheckLogin(login, context).WaitAsync(TimeSpan.FromSeconds(5)) == "true";
+            }
+            catch (Exception e)
+            {
+                _logger.LogWarning(e, "Unable to check the login");
+                return false;
+            }
+        }
+
+        // to play on another phone. Never the password that somebody chose
+        public string? GetCode(string login, CJoliContext context)
+        {
+            User user = GetUser(login, context);
+            return user.Role == Player ? user.Password : null;
         }
 
         public User GetUser(string login, CJoliContext context)
@@ -87,6 +137,10 @@ namespace cjoli.Server.Services
         public string Login(string login, string password, CJoliContext context)
         {
             User user = GetUserDetail(login, context);
+            if (user.Role == Player)
+            {
+                password = password.Trim().ToUpperInvariant();
+            }
             if (user.Password != password)
             {
                 throw new InvalidLoginException(login);
@@ -100,8 +154,8 @@ namespace cjoli.Server.Services
             var claims = new List<Claim>()
             {
                     new Claim("Id", Guid.NewGuid().ToString()),
-                    new Claim(JwtRegisteredClaimNames.Sub, login),
-                    new Claim(JwtRegisteredClaimNames.Email, login),
+                    new Claim(JwtRegisteredClaimNames.Sub, user.Login), // as saved: also the key of the cache
+                    new Claim(JwtRegisteredClaimNames.Email, user.Login),
                     new Claim(JwtRegisteredClaimNames.Jti,Guid.NewGuid().ToString()),
                     new Claim(ClaimTypes.Role, user.Role ?? "AGENT"),
             };
@@ -116,7 +170,8 @@ namespace cjoli.Server.Services
             var tokenDescriptor = new SecurityTokenDescriptor
             {
                 Subject = new ClaimsIdentity(claims),
-                Expires = DateTime.UtcNow.AddDays(7),
+                // a player only makes forecasts, and keeps the points from one tourney to another
+                Expires = DateTime.UtcNow.AddDays(user.Role == Player && adminTourneys.Count == 0 ? 365 : 7),
                 Issuer = _configuration["Jwt:Issuer"],
                 Audience = _configuration["Jwt:Audience"],
                 SigningCredentials = new SigningCredentials(new SymmetricSecurityKey(Encoding.UTF8.GetBytes(key)), SecurityAlgorithms.HmacSha512Signature)
@@ -130,7 +185,7 @@ namespace cjoli.Server.Services
 
         public async Task SaveUserConfig(Tourney tourney, User user, UserConfigDto dto, CJoliContext context, CancellationToken ct)
         {
-            UserConfig? config = user.Configs.SingleOrDefault(c => c.Id == dto.Id);
+            UserConfig? config = user.Configs.FirstOrDefault(c => c.Tourney.Id == tourney.Id);
             if (config == null)
             {
                 config = new UserConfig() { User = user, Tourney = tourney };

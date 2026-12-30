@@ -13,6 +13,7 @@ import { useLocation } from "react-router-dom";
 import { useCJoli } from "../../hooks/useCJoli";
 import useUid, { usePath } from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
+import { isOpen } from "../forecast/upcoming";
 import { hasForecasts } from "../rank/places";
 
 export interface MenuItem {
@@ -28,7 +29,7 @@ export interface MenuItem {
 export const useMenu = (): MenuItem[] => {
   const uid = useUid();
   const path = usePath();
-  const { tourney, ranking } = useCJoli();
+  const { tourney, ranking, matches } = useCJoli();
   const { isAdmin, userConfig } = useUser();
   const { pathname } = useLocation();
   const { t } = useTranslation();
@@ -65,7 +66,7 @@ export const useMenu = (): MenuItem[] => {
       icon: <Robot />,
       main: true,
     },
-    ...(hasForecasts(ranking)
+    ...(hasForecasts(ranking) || matches.some(isOpen)
       ? [
           {
             id: "forecast",

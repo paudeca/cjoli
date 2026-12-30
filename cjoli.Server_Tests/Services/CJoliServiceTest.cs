@@ -476,6 +476,57 @@ namespace cjoli.Server_Tests.Services
             Assert.Empty(match.UserMatches);
         }
 
+        [Theory]
+        [InlineData("ADMIN")]
+        [InlineData("PLAYER")]
+        public async Task SaveForecast(string role)
+        {
+            //Arrange
+            var user = CreateUser(role);
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var ct = CancellationToken.None;
+            var dto = new ForecastDto() { MatchId = match.Id, ScoreA = 3, ScoreB = 2 };
+            //Act
+            await _service.SaveForecast(tourney.Uid, user.Login, dto, _context, ct);
+            dto.ScoreB = 1;
+            await _service.SaveForecast(tourney.Uid, user.Login, dto, _context, ct);
+            //Assert
+            Assert.False(match.Done); // never the real score, even for an admin
+            var forecast = Assert.Single(await _service.ListForecasts(tourney.Uid, user.Login, _context, ct));
+            Assert.Equal((match.Id, 3, 1), (forecast.MatchId, forecast.ScoreA, forecast.ScoreB));
+            Assert.Empty(await _service.ListForecasts(tourney.Uid, "other", _context, ct));
+
+            await Assert.ThrowsAsync<NotFoundException>(() => _service.SaveForecast("other", user.Login, dto, _context, ct));
+            match.Time = DateExtension.FrenchNow.AddMinutes(-1);
+            _context.SaveChanges();
+            await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveForecast(tourney.Uid, user.Login, dto, _context, ct));
+        }
+
+        [Fact]
+        public async Task Forecast_OnlyChangesTheSimulation()
+        {
+            //Arrange
+            var user = CreateUser("PLAYER");
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var ct = CancellationToken.None;
+            await _service.SaveForecast(tourney.Uid, user.Login, new ForecastDto() { MatchId = match.Id, ScoreA = 3 }, _context, ct);
+            var getMatch = async () =>
+            {
+                _context.ChangeTracker.Clear();
+                var ranking = await _service.CreateRanking(tourney.Uid, user.Login, false, _context, ct);
+                return ranking.Tourney!.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).Single(m => m.Id == match.Id);
+            };
+            //Act & Assert
+            Assert.Null((await getMatch()).UserMatch);
+            await _service.SaveUserConfig(tourney.Uid, user.Login, new UserConfigDto() { UseCustomEstimate = true }, _context, ct);
+            Assert.Equal(3, (await getMatch()).UserMatch!.ScoreA);
+            // again without the id: still one configuration
+            await _service.SaveUserConfig(tourney.Uid, user.Login, new UserConfigDto(), _context, ct);
+            Assert.Null((await getMatch()).UserMatch);
+        }
+
         [Fact]
         public async Task UpdateBets_Tournify()
         {

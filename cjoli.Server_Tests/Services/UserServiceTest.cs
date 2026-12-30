@@ -65,6 +65,29 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task CreatePlayer()
+        {
+            var ct = CancellationToken.None;
+            var player = await _service.CreatePlayer(" Marie ", _context, ct);
+            Assert.Equal("Marie", player.Login);
+            Assert.Matches("^[A-Z2-9]{6}$", player.Password);
+            Assert.Equal(player.Password, _service.GetCode("Marie", _context));
+            // typed on a phone
+            Assert.NotEmpty(_service.Login("Marie", $" {player.Password.ToLower()} ", _context));
+            Assert.Throws<InvalidLoginException>(() => _service.Login("Marie", "WRONG2", _context));
+
+            await Assert.ThrowsAsync<AlreadyException>(() => _service.CreatePlayer("Marie", _context, ct));
+            await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.CreatePlayer(" a ", _context, ct));
+            await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.CreatePlayer(null, _context, ct));
+        }
+
+        [Fact]
+        public void GetCode_NeverAPassword()
+        {
+            Assert.Null(_service.GetCode(CreateUser().Login, _context));
+        }
+
+        [Fact]
         public void GetUserDetail()
         {
             //Arrange

@@ -30,6 +30,11 @@ export const getWinner = (match: IMatch): "A" | "B" | undefined => {
   return match.winnerA ? "A" : match.winnerB ? "B" : undefined;
 };
 
+export const MAX_SCORE = 100;
+
+export const isValidScore = (score: string) =>
+  /^\d{1,3}$/.test(score) && Number(score) <= MAX_SCORE;
+
 export const getSheetScore = (match: Match) => {
   const goals = (match.matchEvents ?? []).filter((e) => e.type == "Goal");
   return {
