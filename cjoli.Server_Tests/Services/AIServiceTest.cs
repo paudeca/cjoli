@@ -179,6 +179,16 @@ namespace cjoli.Server_Tests.Services
             Assert.DoesNotContain("préférée de l'utilisateur est", _service.CreateSessionForChat("xx", 0, dto).Prompt);
         }
 
+        // the rest of the prompt is in French: without a reminder the model welcomes in French
+        [Fact]
+        public async Task CreateSessionForChat_Language()
+        {
+            var dto = await CreateRanking();
+
+            Assert.Contains("tu écris toujours en allemand", _service.CreateSessionForChat("de", null, dto).Prompt);
+            Assert.Contains("tu écris toujours dans la langue de l'utilisateur", _service.CreateSessionForChat("xx", null, dto).Prompt);
+        }
+
         [Fact]
         public async Task Prompt_UserWithoutConfig()
         {
