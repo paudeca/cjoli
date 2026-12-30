@@ -25,14 +25,17 @@ interface RankingPageProps {
   uid: string;
   // the name of the tourney by default, with its logo
   title?: string;
+  // it scrolls its own content
+  isFixed?: boolean;
   children: (props: RankingViewProps) => ReactNode;
 }
 
 const RankingScroll = ({
   ranking,
   refetch,
+  isFixed,
   children,
-}: Pick<RankingPageProps, "children"> & {
+}: Pick<RankingPageProps, "children" | "isFixed"> & {
   ranking: Ranking;
   refetch: () => Promise<unknown>;
 }) => {
@@ -44,27 +47,32 @@ const RankingScroll = ({
     () => createGetTeam(ranking, myTeamId),
     [ranking, myTeamId],
   );
+  const content = children({ ranking, getTeam, myTeamId, saveMyTeam });
   return (
     <TourneyTheme tourney={ranking.tourney} myTeamId={myTeamId}>
-      <ScrollView
-        {...keyboardScroll}
-        refreshControl={refreshControl}
-        // the button works at the first tap, with the keyboard open
-        keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{
-          gap: 16,
-          padding: 16,
-          paddingBottom: insets.bottom + 16,
-        }}
-      >
-        {children({ ranking, getTeam, myTeamId, saveMyTeam })}
-      </ScrollView>
+      {isFixed ? (
+        content
+      ) : (
+        <ScrollView
+          {...keyboardScroll}
+          refreshControl={refreshControl}
+          // the button works at the first tap, with the keyboard open
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={{
+            gap: 16,
+            padding: 16,
+            paddingBottom: insets.bottom + 16,
+          }}
+        >
+          {content}
+        </ScrollView>
+      )}
     </TourneyTheme>
   );
 };
 
 // a screen about a tourney, once its ranking is loaded
-const RankingPage = ({ uid, title, children }: RankingPageProps) => {
+const RankingPage = ({ uid, title, isFixed, children }: RankingPageProps) => {
   const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
     useRanking(uid);
   const logo = useTourneyLogo(data?.tourney);
@@ -80,7 +88,7 @@ const RankingPage = ({ uid, title, children }: RankingPageProps) => {
       />
       {data && <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />}
       {data ? (
-        <RankingScroll ranking={data} refetch={refetch}>
+        <RankingScroll ranking={data} refetch={refetch} isFixed={isFixed}>
           {children}
         </RankingScroll>
       ) : (
