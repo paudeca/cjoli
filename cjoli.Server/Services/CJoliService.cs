@@ -1462,6 +1462,22 @@ namespace cjoli.Server.Services
             ClearCache(uuid, user, false);
         }
 
+        public async Task RemoveForecast(string uuid, string login, int matchId, CJoliContext context, CancellationToken ct)
+        {
+            User user = _userService.GetUser(login, context);
+            Match? match = await context.Match
+                .Include(m => m.UserMatches.Where(u => u.User == user))
+                .SingleOrDefaultAsync(m => m.Id == matchId && m.Squad!.Phase.Tourney.Uid == uuid, ct);
+            if (match == null)
+            {
+                throw new NotFoundException("Match", matchId);
+            }
+            CheckNotStarted(match);
+            context.RemoveRange(match.UserMatches.Where(u => u.User == user));
+            await context.SaveChangesAsync(ct);
+            ClearCache(uuid, user, false);
+        }
+
         public void NotifyMatch(int matchId, CJoliContext context) =>
             RunThread((CJoliContext context) => NotifyTeams(matchId, context), context);
 

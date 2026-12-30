@@ -143,6 +143,15 @@ export const saveForecast = async (uid: string, forecast: Forecast) => {
   await call(`${getPath(uid)}/forecast`, forecast);
 };
 
+export const removeForecast = async (uid: string, matchId: number) => {
+  await call(
+    `${getPath(uid)}/forecast/${matchId}`,
+    undefined,
+    undefined,
+    "DELETE",
+  );
+};
+
 export const getMatchForecasts = async (
   uid: string,
   matchId: number,

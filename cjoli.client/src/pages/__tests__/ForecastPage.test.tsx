@@ -129,6 +129,20 @@ const click = (element: HTMLElement) =>
     fireEvent.click(element);
   });
 
+const fill = (label: string, value: string) =>
+  fireEvent.change(screen.getByLabelText(label), { target: { value } });
+
+const comeBack = async () => {
+  const login = vi.spyOn(cjoliService, "login").mockResolvedValue(true);
+  await renderPageWithRoute("123", <ForecastPage />);
+  await click(await screen.findByText("I already have a code"));
+  fill("Nickname", "marie");
+  fill("Code or password", "abc234");
+  await click(screen.getByRole("button", { name: "Play" }));
+  await screen.findByTestId("forecast-1");
+  return login;
+};
+
 describe("My forecasts", () => {
   beforeEach(() => {
     vi.resetAllMocks();
@@ -139,9 +153,7 @@ describe("My forecasts", () => {
     await renderPageWithRoute("123", <ForecastPage />);
     const play = await screen.findByRole("button", { name: "Play" });
     expect(play).toHaveProperty("disabled", true);
-    fireEvent.change(screen.getByLabelText("Nickname"), {
-      target: { value: "marie" },
-    });
+    fill("Nickname", "marie");
     expect(play).toHaveProperty("disabled", true);
     fireEvent.keyDown(screen.getByLabelText("Your team"), {
       key: "ArrowDown",
@@ -161,33 +173,14 @@ describe("My forecasts", () => {
 
   it("comes back with the code", async () => {
     mockApi(PLAYER);
-    const login = vi.spyOn(cjoliService, "login").mockResolvedValue(true);
-    await renderPageWithRoute("123", <ForecastPage />);
-    await click(await screen.findByText("I already have a code"));
-    fireEvent.change(screen.getByLabelText("Nickname"), {
-      target: { value: "marie" },
-    });
-    fireEvent.change(screen.getByLabelText("Code or password"), {
-      target: { value: "abc234" },
-    });
-    await click(screen.getByRole("button", { name: "Play" }));
+    const login = await comeBack();
     expect(login).toHaveBeenCalledWith({ login: "marie", password: "abc234" });
-    await screen.findByTestId("forecast-1");
     login.mockRestore();
   });
 
   it("fills the matches to come", async () => {
     const { post } = mockApi(PLAYER, [{ matchId: 1, scoreA: 3, scoreB: 1 }]);
-    const login = vi.spyOn(cjoliService, "login").mockResolvedValue(true);
-    await renderPageWithRoute("123", <ForecastPage />);
-    await click(await screen.findByText("I already have a code"));
-    fireEvent.change(screen.getByLabelText("Nickname"), {
-      target: { value: "marie" },
-    });
-    fireEvent.change(screen.getByLabelText("Code or password"), {
-      target: { value: "abc234" },
-    });
-    await click(screen.getByRole("button", { name: "Play" }));
+    const login = await comeBack();
     await screen.findByText("1 match to fill in");
     screen.getByText(/All the matches count/);
     screen.getByText("Forecast saved");
@@ -204,6 +197,25 @@ describe("My forecasts", () => {
       { matchId: 2, scoreA: 0, scoreB: 1 },
     );
     screen.getByText("All your forecasts are made");
+    login.mockRestore();
+  });
+
+  it("clears a forecast", async () => {
+    mockApi(PLAYER, [{ matchId: 1, scoreA: 3, scoreB: 1 }]);
+    const login = await comeBack();
+    // refused once the match has started: the forecast stays
+    const remove = vi.mocked(axios.delete).mockRejectedValueOnce(new Error());
+    const name = "Clear my forecast Rouen - Lyon";
+    await click(screen.getByRole("button", { name }));
+    screen.getByText("1 match to fill in");
+    remove.mockResolvedValueOnce({});
+    await click(screen.getByRole("button", { name }));
+    expect(remove).toHaveBeenLastCalledWith(
+      expect.stringContaining("/123/forecast/1"),
+    );
+    screen.getByText("2 matches to fill in");
+    expect(screen.queryByRole("button", { name })).toBeNull();
+    expect(screen.getByTestId("forecast-1").textContent).not.toContain("3");
     login.mockRestore();
   });
 });

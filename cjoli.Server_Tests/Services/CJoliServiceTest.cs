@@ -560,6 +560,30 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task RemoveForecast()
+        {
+            //Arrange
+            var (user, other) = (CreateUser("USER"), CreateUser("OTHER"));
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var ct = CancellationToken.None;
+            var dto = new ForecastDto() { MatchId = match.Id, ScoreA = 3 };
+            await _service.SaveForecast(tourney.Uid, user.Login, dto, _context, ct);
+            await _service.SaveForecast(tourney.Uid, other.Login, dto, _context, ct);
+            //Act
+            await _service.RemoveForecast(tourney.Uid, user.Login, match.Id, _context, ct);
+            //Assert
+            Assert.Empty(await _service.ListForecasts(tourney.Uid, user.Login, _context, ct));
+            Assert.Single(await _service.ListForecasts(tourney.Uid, other.Login, _context, ct));
+
+            await Assert.ThrowsAsync<NotFoundException>(() => _service.RemoveForecast("other", other.Login, match.Id, _context, ct));
+            match.Time = DateExtension.FrenchNow.AddMinutes(-1);
+            _context.SaveChanges();
+            await Assert.ThrowsAsync<AlreadyException>(() => _service.RemoveForecast(tourney.Uid, other.Login, match.Id, _context, ct));
+            Assert.Single(await _service.ListForecasts(tourney.Uid, other.Login, _context, ct));
+        }
+
+        [Fact]
         public async Task Forecast_OnlyChangesTheSimulation()
         {
             //Arrange

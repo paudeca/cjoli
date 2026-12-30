@@ -37,17 +37,32 @@ const MyForecasts = () => {
     return { ...acc, [day]: [...(acc[day] ?? []), m] };
   }, {});
 
-  const save = async (forecast: Forecast) => {
+  // without forecast: removed
+  const update = async (
+    matchId: number,
+    request: Promise<void>,
+    forecast?: Forecast,
+  ) => {
     try {
-      await forecastService.saveForecast(uid, forecast);
+      await request;
       client.setQueryData<Forecast[]>(queryKey, (list = []) => [
-        ...list.filter((f) => f.matchId != forecast.matchId),
-        forecast,
+        ...list.filter((f) => f.matchId != matchId),
+        ...(forecast ? [forecast] : []),
       ]);
+      return true;
     } catch (error) {
       showError(error);
+      return false;
     }
   };
+  const save = (forecast: Forecast) =>
+    update(
+      forecast.matchId,
+      forecastService.saveForecast(uid, forecast),
+      forecast,
+    );
+  const remove = (matchId: number) =>
+    update(matchId, forecastService.removeForecast(uid, matchId));
 
   if (isError) {
     return (
@@ -102,6 +117,7 @@ const MyForecasts = () => {
                   match={match}
                   saved={saved.get(match.id)}
                   onSave={save}
+                  onRemove={remove}
                 />
               ))}
             </ul>

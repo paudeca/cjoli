@@ -413,6 +413,8 @@
     "notLoaded": "Vos pronostics ne sont pas disponibles, réessayez plus tard",
     "confirm": "Valider",
     "change": "Modifier mon pronostic",
+    "remove": "Effacer",
+    "removeOf": "Effacer mon pronostic {{teamA}} - {{teamB}}",
     "saved": "Pronostic enregistré",
     "needsWinner": "Pas de match nul ici : le vainqueur des tirs au but a un but de plus",
     "player": "Participant",

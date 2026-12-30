@@ -13,10 +13,12 @@ import { isValidScore } from "../match/matchSheet";
 interface ForecastRowProps {
   match: Match;
   saved?: Forecast;
-  onSave: (forecast: Forecast) => Promise<void>;
+  // true when it is done
+  onSave: (forecast: Forecast) => Promise<boolean>;
+  onRemove: (matchId: number) => Promise<boolean>;
 }
 
-const ForecastRow = ({ match, saved, onSave }: ForecastRowProps) => {
+const ForecastRow = ({ match, saved, onSave, onRemove }: ForecastRowProps) => {
   const { getTeamInfo, getSquad } = useCJoli();
   const { t } = useTranslation();
   const [scoreA, setScoreA] = useState(`${saved?.scoreA ?? 0}`);
@@ -39,6 +41,15 @@ const ForecastRow = ({ match, saved, onSave }: ForecastRowProps) => {
   const save = async () => {
     setRunning(true);
     await onSave(forecast);
+    setRunning(false);
+  };
+
+  const remove = async () => {
+    setRunning(true);
+    if (await onRemove(match.id)) {
+      setScoreA("0");
+      setScoreB("0");
+    }
     setRunning(false);
   };
 
@@ -75,27 +86,46 @@ const ForecastRow = ({ match, saved, onSave }: ForecastRowProps) => {
           </Trans>
         </span>
       )}
-      {isSaved ? (
-        <span
-          role="status"
-          className="flex min-h-10 items-center justify-center gap-2 font-semibold text-green-700"
-        >
-          <CheckCircleFill />
-          <Trans i18nKey="forecast.saved">Forecast saved</Trans>
-        </span>
-      ) : (
-        <Button
-          className="w-full"
-          onPress={save}
-          isPending={running}
-          isDisabled={!isFilled || needsWinner}
-        >
-          {running && <Spinner size="sm" color="current" />}
-          {saved
-            ? t("forecast.change", "Change my forecast")
-            : t("forecast.confirm", "Confirm")}
-        </Button>
-      )}
+      <div className="flex items-center gap-2">
+        {isSaved ? (
+          <span
+            role="status"
+            className="flex min-h-10 flex-1 items-center justify-center gap-2 font-semibold text-green-700"
+          >
+            <CheckCircleFill />
+            <Trans i18nKey="forecast.saved">Forecast saved</Trans>
+          </span>
+        ) : (
+          <Button
+            className="flex-1"
+            onPress={save}
+            isPending={running}
+            isDisabled={!isFilled || needsWinner}
+          >
+            {running && <Spinner size="sm" color="current" />}
+            {saved
+              ? t("forecast.change", "Change my forecast")
+              : t("forecast.confirm", "Confirm")}
+          </Button>
+        )}
+        {saved && (
+          <Button
+            variant="outline"
+            onPress={remove}
+            isDisabled={running}
+            aria-label={t(
+              "forecast.removeOf",
+              "Clear my forecast {{teamA}} - {{teamB}}",
+              {
+                teamA: getTeamInfo(match.positionIdA).name,
+                teamB: getTeamInfo(match.positionIdB).name,
+              },
+            )}
+          >
+            <Trans i18nKey="forecast.remove">Clear</Trans>
+          </Button>
+        )}
+      </div>
     </li>
   );
 };
