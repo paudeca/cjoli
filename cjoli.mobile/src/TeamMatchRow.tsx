@@ -2,15 +2,16 @@ import dayjs from "dayjs";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Match } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import { getDisplayScore, isLiveMatch } from "./matches";
 import { getResult, isShootout, type GetTeam } from "./ranking";
 import { RESULT_COLORS } from "./ScoreBadge";
 import TeamName from "./TeamName";
 
 const RESULTS = {
-  win: { label: "V", name: "Victoire" },
-  draw: { label: "N", name: "Match nul" },
-  loss: { label: "D", name: "Défaite" },
+  win: { label: t("winShort"), name: t("win") },
+  draw: { label: t("drawShort"), name: t("draw") },
+  loss: { label: t("lossShort"), name: t("loss") },
 };
 
 interface TeamMatchRowProps {
@@ -38,17 +39,17 @@ const TeamMatchRow = ({
   const isForfeit = match.forfeitA || match.forfeitB;
   const details = [
     hasScore && time,
-    match.isEvent ? "🤝 Match amical" : squadName,
+    match.isEvent ? t("friendly") : squadName,
     match.location,
-    match.done && isForfeit && "Forfait",
-    match.done && !isForfeit && isShootout(match) && "aux tirs au but",
+    match.done && isForfeit && t("forfeit"),
+    match.done && !isForfeit && isShootout(match) && t("afterShootout"),
   ];
   return (
     <Pressable
       // a friendly match has no sheet
       disabled={match.isEvent}
       accessibilityRole={match.isEvent ? undefined : "button"}
-      accessibilityHint={match.isEvent ? undefined : "Ouvre la feuille de match"}
+      accessibilityHint={match.isEvent ? undefined : t("openSheet")}
       style={styles.row}
       onPress={() =>
         router.push({
@@ -69,11 +70,15 @@ const TeamMatchRow = ({
       )}
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: "row" }}>
-          <TeamName team={getTeam(isA ? match.positionIdB : match.positionIdA)} />
+          <TeamName
+            team={getTeam(isA ? match.positionIdB : match.positionIdA)}
+          />
         </View>
-        <Text style={styles.details}>{details.filter(Boolean).join(" · ")}</Text>
+        <Text style={styles.details}>
+          {details.filter(Boolean).join(" · ")}
+        </Text>
       </View>
-      {isLive && <Text style={styles.live}>En direct</Text>}
+      {isLive && <Text style={styles.live}>{t("live")}</Text>}
       <Text style={styles.score}>
         {hasScore
           ? isA

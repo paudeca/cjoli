@@ -5,6 +5,7 @@ import type {
   MatchEventType,
   Tourney,
 } from "../../cjoli.client/src/models";
+import { t } from "./i18n.ts";
 import type { GetTeam } from "./ranking";
 
 export const EVENT_ICONS: Record<MatchEventType, string> = {
@@ -15,10 +16,10 @@ export const EVENT_ICONS: Record<MatchEventType, string> = {
 };
 
 export const LABELS: Record<MatchEventType, string> = {
-  Start: "Début du match",
-  Goal: "But",
-  Penalty: "Pénalité",
-  Note: "Note",
+  Start: t("start"),
+  Goal: t("goal"),
+  Penalty: t("penalty"),
+  Note: t("note"),
 };
 
 // the last event first during the match, then in the order of the match.
@@ -63,7 +64,9 @@ const getRoster = (
   const declared = (team?.datas?.players ?? "")
     .split("\n")
     .map((line) => line.trim().match(/^#?(\d+)[\s.:;,-]*(.*)$/))
-    .flatMap((line) => (line ? [{ number: Number(line[1]), name: line[2] }] : []));
+    .flatMap((line) =>
+      line ? [{ number: Number(line[1]), name: line[2] }] : [],
+    );
   const day = dayjs(startTime).format("YYYY-MM-DD");
   const permanent = (team?.roster ?? [])
     .filter((p) => !p.isAbsent && (!p.endDate || p.endDate >= day))
@@ -152,7 +155,11 @@ export const getEventDetails = (
     .map(getPlayer)
     .filter(Boolean)
     .join(", ");
-  return [getPlayer(event.player), assists && `Passes ${assists}`, event.text]
+  return [
+    getPlayer(event.player),
+    assists && t("passes", { players: assists }),
+    event.text,
+  ]
     .filter(Boolean)
     .join(" · ");
 };

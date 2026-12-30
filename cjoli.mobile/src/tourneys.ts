@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import type { Team, Tourney } from "../../cjoli.client/src/models";
+import { t } from "./i18n.ts";
 
 // U9 before U11
 export const getCategories = (tourneys: Tourney[]) =>
@@ -50,12 +51,13 @@ export const formatDates = (
   isShort?: boolean,
 ) => {
   const [start, end] = [dayjs(startTime), dayjs(endTime)];
-  const day = isShort ? "D" : "ddd D";
-  const last = end.format(`${day} MMMM`);
+  const day = `${isShort ? "" : "ddd "}${t("dayFormat")}`;
+  const month = t("monthFormat");
+  const last = end.format(`${day} ${month}`);
   if (start.isSame(end, "day")) return last;
   return start.isSame(end, "month")
     ? `${start.format(day)}${isShort ? "–" : " – "}${last}`
-    : `${start.format(`${day} MMMM`)} – ${last}`;
+    : `${start.format(`${day} ${month}`)} – ${last}`;
 };
 
 // same groups and order as SelectPage on the web
@@ -79,12 +81,12 @@ export const groupTourneys = (tourneys: Tourney[], now = dayjs()) => {
     },
     {
       type: "coming",
-      title: "À venir",
+      title: t("coming"),
       data: sorted.filter(isComing).reverse(),
     },
     ...seasons.map((season) => ({
       type: "past",
-      title: season ? `Saison ${season}` : "Autres tournois",
+      title: season ? t("season", { season }) : t("otherTourneys"),
       data: past.filter((t) => (t.season || "") == season),
     })),
   ].filter((group) => group.data.length > 0);

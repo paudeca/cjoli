@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type { Match, MatchEvent, Tourney } from "../../cjoli.client/src/models";
 import { rankingQuery } from "./api";
+import { t } from "./i18n";
 import { call, getPath, HttpError, usePlayer, userQuery } from "./player";
 import { getRights, type getResult } from "./scoring";
 
@@ -11,8 +12,8 @@ export const useRights = ({ id }: Tourney) => {
 };
 
 const MESSAGES: Record<number, string> = {
-  401: "Reconnectez-vous pour saisir le match",
-  403: "Vous n'avez plus les droits sur ce tournoi",
+  401: t("signInToScore"),
+  403: t("noRights"),
 };
 
 export type Penalties = Pick<Match, "penaltyA" | "penaltyB">;
@@ -32,8 +33,7 @@ export const useScoring = (uid: string, match: Match) => {
       return true;
     } catch (e) {
       setError(
-        (e instanceof HttpError && MESSAGES[e.status]) ||
-          "Non enregistré, vérifiez la connexion et réessayez",
+        (e instanceof HttpError && MESSAGES[e.status]) || t("notSavedRetry"),
       );
       return false;
     } finally {

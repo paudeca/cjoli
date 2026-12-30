@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { useEffect, useState } from "react";
 import { StyleSheet, Text } from "react-native";
+import { t } from "./i18n";
 
 interface StaleNoticeProps {
   isError: boolean;
@@ -28,8 +29,9 @@ const StaleNotice = ({
   if (!isError && !(isOld && isSlow)) return null;
   return (
     <Text accessibilityLiveRegion="polite" style={styles.notice}>
-      {isError ? "Actualisation impossible." : "Actualisation en cours."} Données
-      du {dayjs(dataUpdatedAt).format("D MMM à LT")}.
+      {t(isError ? "updateFailed" : "updating", {
+        date: dayjs(dataUpdatedAt).format(t("updateTimeFormat")),
+      })}
     </Text>
   );
 };

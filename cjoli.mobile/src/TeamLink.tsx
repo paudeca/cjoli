@@ -1,5 +1,6 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { Pressable, StyleSheet } from "react-native";
+import { t } from "./i18n";
 import type { TeamInfo } from "./ranking";
 import TeamName from "./TeamName";
 
@@ -13,11 +14,16 @@ const TeamLink = ({ team, isBig }: { team: TeamInfo; isBig?: boolean }) => {
       // a position without a known team has no page
       disabled={!teamId}
       accessibilityRole={teamId ? "button" : undefined}
-      accessibilityLabel={teamId ? `Fiche de ${team.name}` : undefined}
+      accessibilityLabel={
+        teamId ? t("teamPageOf", { team: team.name }) : undefined
+      }
       style={styles.link}
       onPress={() =>
         teamId &&
-        router.push({ pathname: "/[uid]/team/[teamId]", params: { uid, teamId } })
+        router.push({
+          pathname: "/[uid]/team/[teamId]",
+          params: { uid, teamId },
+        })
       }
     >
       <TeamName team={team} hideStar isBig={isBig} />

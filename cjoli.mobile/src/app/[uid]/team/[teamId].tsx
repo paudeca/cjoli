@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { URL } from "../../../api";
 import FavoriteButton from "../../../FavoriteButton";
+import { DAY_FORMAT, t } from "../../../i18n";
 import { getTeamMatches } from "../../../matches";
 import { getPlayerStats } from "../../../matchSheet";
 import {
@@ -48,16 +49,16 @@ const TeamStats = ({ ranking, teamId }: TeamViewProps) => {
     <>
       <Tabs
         tabs={[
-          { id: "tourney", label: "Ce tournoi" },
-          { id: "season", label: "Saison" },
-          { id: "allTime", label: "Toutes les saisons" },
+          { id: "tourney", label: t("thisTourney") },
+          { id: "season", label: t("oneSeason") },
+          { id: "allTime", label: t("allSeasons") },
         ]}
         selected={period}
         onSelect={setPeriod}
       />
       <View style={[styles.card, card]}>
         {!score?.game ? (
-          <Text style={styles.empty}>Aucun match joué.</Text>
+          <Text style={styles.empty}>{t("noMatchPlayed")}</Text>
         ) : (
           <>
             <View style={styles.tiles}>
@@ -71,7 +72,7 @@ const TeamStats = ({ ranking, teamId }: TeamViewProps) => {
             </View>
             {period == "tourney" && (
               <View accessible style={styles.stat}>
-                <Text style={{ flex: 1 }}>Points</Text>
+                <Text style={{ flex: 1 }}>{t("points")}</Text>
                 <Text style={styles.value}>{score.total}</Text>
               </View>
             )}
@@ -97,10 +98,10 @@ const TeamMatches = ({ ranking, getTeam, teamId }: TeamViewProps) => {
   const { tourney } = ranking;
   const squads = getAllSquads(tourney);
   const matches = getTeamMatches(tourney, teamId, getTeam);
-  const days = matches.map((m) => dayjs(m.time).format("dddd D MMMM"));
+  const days = matches.map((m) => dayjs(m.time).format(`dddd ${DAY_FORMAT}`));
   return (
     <View style={[styles.card, card]}>
-      {matches.length == 0 && <Text style={styles.empty}>Aucun match.</Text>}
+      {matches.length == 0 && <Text style={styles.empty}>{t("noMatch")}</Text>}
       {matches.map((match, i) => (
         <View key={`${match.isEvent}-${match.id}`}>
           {days[i] != days[i - 1] && (
@@ -123,17 +124,17 @@ const TeamMatches = ({ ranking, getTeam, teamId }: TeamViewProps) => {
 type PlayerStats = ReturnType<typeof getPlayerStats>;
 
 const PLAYER_COLUMNS = [
-  { key: "goals", label: "Buts", info: "Buts" },
-  { key: "assists", label: "Passes", info: "Passes" },
-  { key: "points", label: "Points", info: "Points" },
-  { key: "penalties", label: "Pén.", info: "Pénalités" },
+  { key: "goals", label: t("goalsShort"), info: t("goals") },
+  { key: "assists", label: t("assistsShort"), info: t("assists") },
+  { key: "points", label: t("points"), info: t("points") },
+  { key: "penalties", label: t("penaltiesShort"), info: t("statPenalty") },
 ] as const;
 
 const TeamPlayers = ({ players }: { players: PlayerStats }) => (
   <View style={[styles.card, useTheme().card]}>
     <View style={styles.player}>
       <Text style={styles.number}>#</Text>
-      <Text style={styles.playerName}>Joueur</Text>
+      <Text style={styles.playerName}>{t("player")}</Text>
       {PLAYER_COLUMNS.map(({ key, label, info }) => (
         <Text key={key} accessibilityLabel={info} style={styles.head}>
           {label}
@@ -186,7 +187,7 @@ const TeamHeader = ({
         </Text>
         {!!place && (
           <Text style={{ fontWeight: "600" }}>
-            {place == 1 ? "1er" : `${place}e`} sur {tourney.ranks.length}
+            {t("placeOf", { count: place, total: tourney.ranks.length })}
           </Text>
         )}
         {!!score?.game && (
@@ -207,7 +208,7 @@ const TeamView = (props: TeamViewProps) => {
   if (!team) {
     return (
       <View style={styles.card}>
-        <Text>Équipe introuvable.</Text>
+        <Text>{t("teamNotFound")}</Text>
       </View>
     );
   }
@@ -219,10 +220,10 @@ const TeamView = (props: TeamViewProps) => {
       <TeamHeader {...props} team={team} />
       <Tabs
         tabs={[
-          { id: "matches", label: "Matchs" },
-          { id: "stats", label: "Statistiques" },
+          { id: "matches", label: t("matches") },
+          { id: "stats", label: t("stats") },
           ...(players.length > 0
-            ? [{ id: "players" as const, label: "Joueurs" }]
+            ? [{ id: "players" as const, label: t("players") }]
             : []),
         ]}
         selected={tab}
@@ -241,7 +242,7 @@ const TeamScreen = () => {
     teamId: string;
   }>();
   return (
-    <RankingPage uid={uid} title="Fiche équipe">
+    <RankingPage uid={uid} title={t("teamPage")}>
       {(props) => <TeamView {...props} teamId={Number(teamId)} />}
     </RankingPage>
   );

@@ -4,6 +4,7 @@ import type {
   Forecast,
   MatchForecast,
 } from "../../cjoli.client/src/models/Forecast";
+import { t } from "./i18n.ts";
 
 const getMatches = ({ tourney }: Ranking) =>
   tourney.phases
@@ -71,7 +72,9 @@ export const getReminders = (
       .filter((time) => time.format("YYYY-MM-DD") == day)
       .reduce((a, b) => (b.isBefore(a) ? b : a));
     const date = first.subtract(1, "hour");
-    return count && date.isAfter(now) ? [{ day, date: date.valueOf(), count }] : [];
+    return count && date.isAfter(now)
+      ? [{ day, date: date.valueOf(), count }]
+      : [];
   });
 
 // the same rank for the same result, from a sorted list
@@ -96,7 +99,7 @@ export const getPlayers = ({ tourney, scores }: Ranking) => {
     return {
       ...score,
       rank: players.find((p) => p.userId == score.userId)?.rank ?? 0,
-      login: user?.login ?? "Le robot",
+      login: user?.login ?? t("robot"),
       teamId: user?.configs?.find((c) => c.tourneyId == tourney.id)
         ?.favoriteTeamId,
     };
@@ -113,8 +116,8 @@ export const getRobotText = (players: Player[], mine: Player) => {
   const robot = players.find((p) => !p.userId);
   if (!robot) return undefined;
   const gap = mine.score - robot.score;
-  if (gap == 0) return "À égalité avec le robot";
-  return `${plural(Math.abs(gap), "point")} ${gap > 0 ? "d'avance" : "de retard"} sur le robot`;
+  if (gap == 0) return t("robotEven");
+  return t(gap > 0 ? "robotAhead" : "robotBehind", { count: Math.abs(gap) });
 };
 
 // what the players saw, the most chosen first
@@ -126,14 +129,16 @@ export const getOpinions = (
   const count = (isFor: (diff: number) => boolean) =>
     forecasts.filter((f) => isFor(f.scoreA - f.scoreB)).length;
   return [
-    { count: count((diff) => diff > 0), label: `voyaient ${nameA} gagner` },
-    { count: count((diff) => diff < 0), label: `voyaient ${nameB} gagner` },
-    { count: count((diff) => diff == 0), label: "voyaient un match nul" },
+    { count: count((diff) => diff > 0), team: nameA },
+    { count: count((diff) => diff < 0), team: nameB },
+    { count: count((diff) => diff == 0), team: undefined },
   ]
     .filter((o) => o.count > 0)
     .sort((a, b) => b.count - a.count)
-    .map((o) => `${Math.round((100 * o.count) / forecasts.length)} % ${o.label}`);
+    .map(({ count, team }) => {
+      const percent = Math.round((100 * count) / forecasts.length);
+      return team == undefined
+        ? t("sawDraw", { percent })
+        : t("sawWin", { percent, team });
+    });
 };
-
-export const plural = (count: number, word: string) =>
-  `${count} ${word}${count > 1 ? "s" : ""}`;

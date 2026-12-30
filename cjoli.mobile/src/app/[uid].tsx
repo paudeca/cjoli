@@ -7,6 +7,7 @@ import Bracket from "../Bracket";
 import FavoriteButton from "../FavoriteButton";
 import ForecastLink from "../ForecastLink";
 import GalleryLink from "../GalleryLink";
+import { t } from "../i18n";
 import MatchList from "../MatchList";
 import { getCurrentPhase } from "../matches";
 import NextMatch from "../NextMatch";
@@ -38,12 +39,12 @@ const FinalRanking = ({ ranking, getTeam, saveMyTeam }: RankingProps) => {
   return (
     <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.cardTitle}>
-        Classement final
+        {t("finalRanking")}
       </Text>
       {ranks.map(({ id, order, positionId, name, match, isFinal }) => {
         if (!positionId) {
           const squad = squads.find((s) => s.id == match?.squadId);
-          const label = isFinal ? "Finale" : match?.name || squad?.name;
+          const label = isFinal ? t("final") : match?.name || squad?.name;
           return (
             <View key={id} style={styles.rank}>
               <Text style={styles.order}>{order}</Text>
@@ -67,7 +68,7 @@ const FinalRanking = ({ ranking, getTeam, saveMyTeam }: RankingProps) => {
               <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
             </View>
             {isWinner && match && isShootout(match) && (
-              <Text style={styles.note}>Vainqueur aux tirs au but</Text>
+              <Text style={styles.note}>{t("shootoutWinner")}</Text>
             )}
           </View>
         );
@@ -93,8 +94,8 @@ const PhaseRanking = ({
       {canGroup && (
         <Tabs
           tabs={[
-            { id: "squad", label: "Par groupe" },
-            { id: "phase", label: "Toute la phase" },
+            { id: "squad", label: t("bySquad") },
+            { id: "phase", label: t("wholePhase") },
           ]}
           selected={mode}
           onSelect={setMode}
@@ -146,12 +147,13 @@ const TourneyView = ({
     [ranking, myTeamId],
   );
   const { phases, name, uid } = ranking.tourney;
-  const phase = phases.find((p) => p.id == phaseId) ?? getCurrentPhase(ranking.tourney);
+  const phase =
+    phases.find((p) => p.id == phaseId) ?? getCurrentPhase(ranking.tourney);
 
   if (!phase) {
     return (
       <Text style={[styles.message, { color: onPrimary }]}>
-        Tournoi non configuré.
+        {t("notConfigured")}
       </Text>
     );
   }
@@ -182,7 +184,7 @@ const TourneyView = ({
         accessibilityRole="header"
         style={[styles.title, { color: onPrimary }]}
       >
-        Matchs
+        {t("matches")}
       </Text>
       <MatchList
         phase={phase}
@@ -197,9 +199,7 @@ const TourneyView = ({
 const TourneyScreen = () => {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   return (
-    <RankingPage uid={uid}>
-      {(props) => <TourneyView {...props} />}
-    </RankingPage>
+    <RankingPage uid={uid}>{(props) => <TourneyView {...props} />}</RankingPage>
   );
 };
 

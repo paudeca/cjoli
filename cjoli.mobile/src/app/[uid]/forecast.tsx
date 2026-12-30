@@ -7,7 +7,8 @@ import type { Match } from "../../../../cjoli.client/src/models";
 import type { Forecast } from "../../../../cjoli.client/src/models/Forecast";
 import ForecastRankings from "../../ForecastRankings";
 import ForecastRow from "../../ForecastRow";
-import { canPlay, countToFill, getOpenDays, plural } from "../../forecasts";
+import { canPlay, countToFill, getOpenDays } from "../../forecasts";
+import { DAY_FORMAT, t } from "../../i18n";
 import JoinForm from "../../JoinForm";
 import MainButton from "../../MainButton";
 import {
@@ -46,11 +47,11 @@ const MyForecasts = ({
       <View style={[styles.card, card]}>
         {isError ? (
           <>
-            <Text>Vos pronostics ne sont pas disponibles.</Text>
-            <MainButton label="Réessayer" onPress={refetch} />
+            <Text>{t("forecastsNotLoaded")}</Text>
+            <MainButton label={t("retry")} onPress={refetch} />
           </>
         ) : (
-          <ActivityIndicator accessibilityLabel="Chargement" />
+          <ActivityIndicator accessibilityLabel={t("loading")} />
         )}
       </View>
     );
@@ -96,8 +97,8 @@ const MyForecasts = ({
         matchId,
         text:
           e instanceof HttpError && e.status == 409
-            ? "Trop tard : le match a déjà commencé"
-            : "Non enregistré, vérifiez la connexion et réessayez",
+            ? t("tooLate")
+            : t("notSavedRetry"),
       });
       return false;
     }
@@ -109,27 +110,22 @@ const MyForecasts = ({
 
   const title =
     days.length == 0
-      ? "Aucun match à deviner pour l'instant"
+      ? t("noForecast")
       : count
-        ? `${plural(count, "match")} à remplir`
-        : "Tous vos pronostics sont faits";
+        ? t("toFill", { count })
+        : t("allFilled");
   return (
     <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
-      {days.length > 0 && (
-        <Text style={styles.info}>
-          Tous les matchs comptent : plus vous en remplissez, plus vous pouvez
-          gagner de points
-        </Text>
-      )}
+      {days.length > 0 && <Text style={styles.info}>{t("allCount")}</Text>}
       {mine.length > 0 && (
         <View style={styles.tabs}>
           <Tabs
             tabs={[
-              { id: "all", label: "Tous les matchs" },
-              { id: "mine", label: "Mon équipe", hasStar: true },
+              { id: "all", label: t("allMatches") },
+              { id: "mine", label: t("myTeam"), hasStar: true },
             ]}
             selected={onlyMine ? "mine" : "all"}
             onSelect={(id) => setOnlyMine(id == "mine")}
@@ -139,7 +135,7 @@ const MyForecasts = ({
       {visibleDays.map(([day, matches]) => (
         <View key={day}>
           <Text accessibilityRole="header" style={styles.day}>
-            {dayjs(day).format("dddd D MMMM")}
+            {dayjs(day).format(`dddd ${DAY_FORMAT}`)}
           </Text>
           {matches.map((match) => (
             <View key={match.id}>
@@ -175,8 +171,8 @@ const ForecastView = ({ ranking, getTeam, myTeamId }: RankingViewProps) => {
       {hasMatch && (
         <Tabs
           tabs={[
-            { id: "mine", label: "Mes pronostics" },
-            { id: "ranking", label: "Classement" },
+            { id: "mine", label: t("myForecasts") },
+            { id: "ranking", label: t("ranking") },
           ]}
           selected={tab}
           onSelect={setTab}
@@ -204,7 +200,7 @@ const ForecastView = ({ ranking, getTeam, myTeamId }: RankingViewProps) => {
 const ForecastScreen = () => {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   return (
-    <RankingPage uid={uid} title="Pronostics">
+    <RankingPage uid={uid} title={t("forecasts")}>
       {(props) => <ForecastView {...props} />}
     </RankingPage>
   );

@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet } from "react-native";
+import { t } from "./i18n";
 import type { TeamInfo } from "./ranking";
 import Star from "./Star";
 
@@ -13,7 +14,7 @@ const FavoriteButton = ({ team, saveMyTeam }: FavoriteButtonProps) => {
   return (
     <Pressable
       accessibilityRole="togglebutton"
-      accessibilityLabel={`Mon équipe : ${team.name}`}
+      accessibilityLabel={t("myTeamIs", { team: team.name })}
       accessibilityState={{ checked: !!team.isMine }}
       style={styles.button}
       onPress={() => saveMyTeam(team.isMine ? undefined : team.id)}

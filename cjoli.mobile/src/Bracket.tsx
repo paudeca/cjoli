@@ -8,6 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import type { Match, Squad, Tourney } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import { getBlocks, type GetTeam } from "./ranking";
 import ScoreBadge from "./ScoreBadge";
 import TeamName from "./TeamName";
@@ -35,7 +36,7 @@ const BracketMatch = ({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityHint="Ouvre la feuille de match"
+      accessibilityHint={t("openSheet")}
       style={[
         styles.match,
         isTitle && styles.title,

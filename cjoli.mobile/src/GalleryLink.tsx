@@ -2,6 +2,7 @@ import { useInfiniteQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import { galleryQuery } from "./api";
+import { t } from "./i18n";
 import { useTheme } from "./ThemeContext";
 
 // the last photos. Also without photos: the first one is sent from there
@@ -20,7 +21,8 @@ const GalleryLink = ({ uid }: { uid: string }) => {
     >
       <View style={styles.line}>
         <Text style={styles.text}>
-          📷 Photos{total ? ` (${total})` : ""}
+          📷 {t("photos")}
+          {total ? ` (${total})` : ""}
         </Text>
         <Text style={styles.text}>›</Text>
       </View>
@@ -37,9 +39,7 @@ const GalleryLink = ({ uid }: { uid: string }) => {
           ))}
         </View>
       )}
-      {data && total == 0 && (
-        <Text style={styles.help}>Envoyez la première photo du tournoi</Text>
-      )}
+      {data && total == 0 && <Text style={styles.help}>{t("firstPhoto")}</Text>}
     </Pressable>
   );
 };

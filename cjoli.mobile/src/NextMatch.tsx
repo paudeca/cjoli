@@ -1,6 +1,7 @@
 import dayjs from "dayjs";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Tourney } from "../../cjoli.client/src/models";
+import { DAY_FORMAT, t } from "./i18n";
 import {
   getLastMatch,
   getUpcomingMatches,
@@ -25,15 +26,15 @@ const TeamMatch = ({
   const { onPrimary } = useTheme();
   const day = dayjs(match.time);
   const date = day.isSame(dayjs(), "day")
-    ? "aujourd'hui"
-    : day.format("dddd D MMMM");
+    ? t("today")
+    : day.format(`dddd ${DAY_FORMAT}`);
   return (
     <View style={{ gap: 8 }}>
       <Text
         accessibilityRole="header"
         style={[styles.title, { color: onPrimary }]}
       >
-        {isLiveMatch(match) ? "Match en cours" : `${label} · ${date}`}
+        {isLiveMatch(match) ? t("matchLive") : `${label} · ${date}`}
       </Text>
       <MatchCard
         match={match}
@@ -57,15 +58,15 @@ const NextMatch = (props: NextMatchProps) => {
   const lastMatch = getLastMatch(tourney, getTeam);
   return (
     <>
-      {match && <TeamMatch label="Prochain match" match={match} {...props} />}
+      {match && <TeamMatch label={t("nextMatch")} match={match} {...props} />}
       {/* the teams of the last phases are known late */}
       {!match && upcoming.length > 0 && (
         <Text style={[styles.text, { color: onPrimary }]}>
-          Prochain match pas encore connu.
+          {t("nextUnknown")}
         </Text>
       )}
       {lastMatch && (
-        <TeamMatch label="Dernier match" match={lastMatch} {...props} />
+        <TeamMatch label={t("lastMatch")} match={lastMatch} {...props} />
       )}
     </>
   );

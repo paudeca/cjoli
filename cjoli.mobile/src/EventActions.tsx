@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Alert, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Match, MatchEvent, Tourney } from "../../cjoli.client/src/models";
 import EventForm from "./EventForm";
+import { t } from "./i18n";
 import { getEventTitle } from "./matchSheet";
 import type { TeamInfo } from "./ranking";
 import { useScoring } from "./useScoring";
@@ -20,7 +21,7 @@ const EventActions = ({ tourney, match, event, team }: EventActionsProps) => {
     tourney.uid,
     match,
   );
-  const title = `${getEventTitle(event)}, ${event.minute} minutes`;
+  const title = `${getEventTitle(event)}, ${t("minutes", { count: event.minute })}`;
 
   const renderLink = (label: string, onPress: () => void) => (
     <Pressable
@@ -49,12 +50,12 @@ const EventActions = ({ tourney, match, event, team }: EventActionsProps) => {
       ) : (
         <View style={styles.actions}>
           {event.type != "Start" &&
-            renderLink("Modifier", () => setIsEdited(true))}
-          {renderLink("Supprimer", () =>
-            Alert.alert("Supprimer cette ligne ?", title, [
-              { text: "Annuler", style: "cancel" },
+            renderLink(t("edit"), () => setIsEdited(true))}
+          {renderLink(t("remove"), () =>
+            Alert.alert(t("removeEvent"), title, [
+              { text: t("cancel"), style: "cancel" },
               {
-                text: "Supprimer",
+                text: t("remove"),
                 style: "destructive",
                 onPress: () => removeEvent(event.id),
               },

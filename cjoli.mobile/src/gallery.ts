@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import type { Gallery, Message } from "../../cjoli.client/src/models";
+import { DAY_FORMAT, t } from "./i18n.ts";
 
 export const getNextPage = ({ page, pageSize, total }: Gallery) =>
   (page + 1) * pageSize < total ? page + 1 : undefined;
@@ -13,7 +14,7 @@ export const getPhotos = (pages: Gallery[]) => [
 export const getDays = (photos: Message[]) => {
   const getDay = (photo: Message) => dayjs(photo.time).format("YYYY-MM-DD");
   return [...new Set(photos.map(getDay))].map((day) => {
-    const title = dayjs(day).format("dddd D MMMM YYYY");
+    const title = dayjs(day).format(`dddd ${DAY_FORMAT} ${t("yearFormat")}`);
     const ofDay = photos.filter((photo) => getDay(photo) == day);
     return {
       title: title[0].toUpperCase() + title.slice(1),

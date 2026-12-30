@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { t } from "../i18n";
 import MainButton from "../MainButton";
 import {
   connect,
@@ -29,8 +30,8 @@ const LoginForm = () => {
       setError(
         // the answer of the server to a wrong password
         e instanceof HttpError && e.status == 500
-          ? "Identifiant ou mot de passe incorrect"
-          : "Vérifiez la connexion et réessayez",
+          ? t("wrongLogin")
+          : t("checkConnection"),
       );
     } finally {
       setIsRunning(false);
@@ -39,12 +40,10 @@ const LoginForm = () => {
 
   return (
     <View style={styles.card}>
-      <Text style={styles.help}>
-        Avec votre compte du site, pour saisir les matchs et valider les photos
-      </Text>
-      <Text style={styles.label}>Identifiant</Text>
+      <Text style={styles.help}>{t("loginHelp")}</Text>
+      <Text style={styles.label}>{t("login")}</Text>
       <TextInput
-        accessibilityLabel="Identifiant"
+        accessibilityLabel={t("login")}
         style={styles.input}
         value={login}
         onChangeText={setLogin}
@@ -52,9 +51,9 @@ const LoginForm = () => {
         autoComplete="username"
         autoCorrect={false}
       />
-      <Text style={styles.label}>Mot de passe</Text>
+      <Text style={styles.label}>{t("password")}</Text>
       <TextInput
-        accessibilityLabel="Mot de passe"
+        accessibilityLabel={t("password")}
         style={styles.input}
         value={password}
         onChangeText={setPassword}
@@ -69,7 +68,7 @@ const LoginForm = () => {
         </Text>
       )}
       <MainButton
-        label={isRunning ? "Un instant…" : "Se connecter"}
+        label={isRunning ? t("wait") : t("signIn")}
         isDisabled={isRunning || !login.trim() || !password}
         onPress={submit}
       />
@@ -85,19 +84,12 @@ const Account = ({ player }: { player: Player }) => {
         {player.login}
       </Text>
       {user && (
-        <Text>
-          {isAnyAdmin(user)
-            ? "Ouvrez un match de votre tournoi pour saisir son score ou sa feuille, ou ses photos pour les valider."
-            : "Ce compte ne peut pas saisir les scores."}
-        </Text>
+        <Text>{isAnyAdmin(user) ? t("adminHelp") : t("cannotScore")}</Text>
       )}
       {!!player.code && (
-        <Text style={styles.help}>
-          Avant de vous déconnecter, notez votre code des pronostics :{" "}
-          {player.code}
-        </Text>
+        <Text style={styles.help}>{t("noteCode", { code: player.code })}</Text>
       )}
-      <MainButton label="Déconnexion" isOutline onPress={disconnect} />
+      <MainButton label={t("signOut")} isOutline onPress={disconnect} />
     </View>
   );
 };
@@ -107,7 +99,7 @@ const LoginScreen = () => {
   const player = usePlayer();
   return (
     <>
-      <Stack.Screen options={{ title: "Espace organisateur" }} />
+      <Stack.Screen options={{ title: t("organizer") }} />
       <ScrollView
         keyboardShouldPersistTaps="handled"
         contentContainerStyle={{ padding: 16 }}

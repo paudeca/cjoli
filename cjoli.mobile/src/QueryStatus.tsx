@@ -5,6 +5,7 @@ import {
   Text,
   View,
 } from "react-native";
+import { t } from "./i18n";
 
 interface QueryStatusProps {
   isPending: boolean;
@@ -18,17 +19,17 @@ const QueryStatus = ({ isPending, onRetry }: QueryStatusProps) => (
       <ActivityIndicator
         size="large"
         color="white"
-        accessibilityLabel="Chargement"
+        accessibilityLabel={t("loading")}
       />
     ) : (
       <>
-        <Text style={styles.message}>Impossible de charger les données.</Text>
+        <Text style={styles.message}>{t("notLoaded")}</Text>
         <Pressable
           accessibilityRole="button"
           style={styles.button}
           onPress={onRetry}
         >
-          <Text style={styles.buttonText}>Réessayer</Text>
+          <Text style={styles.buttonText}>{t("retry")}</Text>
         </Pressable>
       </>
     )}
