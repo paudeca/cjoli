@@ -1,8 +1,10 @@
 import { Button } from "@heroui/react";
+import { useQuery } from "@tanstack/react-query";
 import { useWatch } from "react-hook-form";
 import { Trans, useTranslation } from "react-i18next";
 import CJoliCard, { CJoliTitle } from "../../components/CJoliCard";
 import { useSetting } from "../../hooks/useSetting";
+import { getTeams } from "../../services/cjoliService";
 import { isHidden } from "../select/tourneys";
 import { FieldGrid, SettingInput, SettingSelect } from "./SettingFields";
 import { useOptions } from "./useOptions";
@@ -35,6 +37,10 @@ const TourneySetting = () => {
   const { tourney, control } = useSetting();
   const { t } = useTranslation();
   const { getRules } = useOptions();
+  const { data: teams = [] } = useQuery({
+    queryKey: ["getMainTeams"],
+    queryFn: getTeams,
+  });
   const rule = useWatch({ control, name: "rule" });
   return (
     <CJoliCard className="flex flex-col gap-3 p-3 md:p-4">
@@ -51,6 +57,17 @@ const TourneySetting = () => {
           label={t("setting.category", "Category")}
           name="category"
           help={t("setting.categoryHelp", "For example U11")}
+        />
+        <SettingSelect
+          label={t("setting.hostTeam", "Host club")}
+          name="hostTeamId"
+          options={teams.map(({ id, name }) => ({ label: name, value: id }))}
+          isClearable
+          emptyValue={0}
+          help={t(
+            "setting.hostTeamHelp",
+            "Gives its logo to the tourney. Empty: the club found in the name of the tourney",
+          )}
         />
         <SettingSelect
           label={t("setting.ruleName", "Ranking rule")}

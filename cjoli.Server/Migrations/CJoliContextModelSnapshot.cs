@@ -748,6 +748,9 @@ namespace cjoli.Server.Migrations
                     b.Property<bool>("HasTournifySynchroName")
                         .HasColumnType("bit");
 
+                    b.Property<int?>("HostTeamId")
+                        .HasColumnType("int");
+
                     b.Property<int?>("MatchDuration")
                         .HasColumnType("int");
 
@@ -784,6 +787,8 @@ namespace cjoli.Server.Migrations
                         .HasColumnType("nvarchar(max)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("HostTeamId");
 
                     b.HasIndex("Uid")
                         .IsUnique();
@@ -1230,6 +1235,15 @@ namespace cjoli.Server.Migrations
                     b.Navigation("Player");
 
                     b.Navigation("Team");
+                });
+
+            modelBuilder.Entity("cjoli.Server.Models.Tourney", b =>
+                {
+                    b.HasOne("cjoli.Server.Models.Team", "HostTeam")
+                        .WithMany()
+                        .HasForeignKey("HostTeamId");
+
+                    b.Navigation("HostTeam");
                 });
 
             modelBuilder.Entity("cjoli.Server.Models.TourneyPlayer", b =>

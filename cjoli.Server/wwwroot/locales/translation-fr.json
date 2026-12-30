@@ -466,6 +466,8 @@
     "seasonHelp": "Par exemple 2026/2027",
     "category": "Catégorie",
     "categoryHelp": "Par exemple U11",
+    "hostTeam": "Club hôte",
+    "hostTeamHelp": "Donne son logo au tournoi. Vide : le club trouvé dans le nom du tournoi",
     "ruleName": "Règle de classement",
     "ruleHelp": "Points pour une victoire - un nul - une défaite",
     "unknownRule": "{{rule}} (inconnue : la règle simple est appliquée)",

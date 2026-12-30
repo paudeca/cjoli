@@ -146,7 +146,14 @@ const reducer = (state: CJoliState, action: Action) => {
       const tourney = action.payload;
       const teams = tourney.teams;
       teams.sort((a, b) => (a.name > b.name ? 1 : -1));
-      return { ...state, tourney: tourney };
+      return {
+        ...state,
+        tourney,
+        // the list shows the change too
+        tourneys: state.tourneys?.map((t) =>
+          t.uid == tourney.uid ? tourney : t,
+        ),
+      };
     }
     case CJoliActions.SELECT_TOURNEY: {
       return {
