@@ -7,32 +7,41 @@ import FilePondPluginImageExifOrientation from "filepond-plugin-image-exif-orien
 
 import "filepond/dist/filepond.min.css";
 import "filepond-plugin-image-preview/dist/filepond-plugin-image-preview.css";
-import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 registerPlugin(
   FilePondPluginImagePreview,
   FilePondPluginFileValidateType,
   FilePondPluginFileValidateSize,
-  FilePondPluginImageExifOrientation
+  FilePondPluginImageExifOrientation,
 );
 
 const url = import.meta.env.VITE_API_URL;
 
-const UploadImageInput = () => {
+const UploadImageInput = ({ onSent }: { onSent: () => void }) => {
   const uid = useUid();
-  const [files, setFiles] = useState<File[]>([]);
   const { t } = useTranslation();
 
   return (
     <FilePond
-      files={files}
-      onupdatefiles={(files) => setFiles(files.map((f) => f.file as File))}
-      allowMultiple={false}
-      maxFiles={1}
+      allowMultiple
+      maxFiles={10}
+      imagePreviewHeight={100}
+      // the server keeps what it received
+      allowRevert={false}
+      onprocessfile={(error) => !error && onSent()}
       server={`${url}/cjoli/${uid}/upload`}
       name="files"
-      labelIdle={t("gallery.selectImage", "Click to select your image")}
+      labelIdle={t("gallery.selectImage", "Click to choose your photos")}
+      labelFileProcessing={t("gallery.sending", "Sending…")}
+      labelFileProcessingComplete={t("gallery.photoSent", "Sent")}
+      labelFileProcessingError={t("gallery.sendError", "Not sent")}
+      labelFileTypeNotAllowed={t("gallery.wrongType", "JPEG or PNG only")}
+      fileValidateTypeLabelExpectedTypes=""
+      labelMaxFileSizeExceeded={t("gallery.tooLarge", "Photo too large")}
+      labelMaxFileSize="10 MB max"
+      labelTapToCancel=""
+      labelTapToRetry=""
       credits={false}
       acceptedFileTypes={["image/png", "image/jpeg"]}
       maxFileSize="10MB"

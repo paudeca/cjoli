@@ -38,7 +38,7 @@ namespace cjoli.Server_Tests.Services
         }
 
         // black, or drawn by getGrey
-        private static string CreatePng(int width, int height, Func<int, int, byte>? getGrey = null)
+        internal static string CreatePng(int width, int height, Func<int, int, byte>? getGrey = null)
         {
             var pixels = new byte[width * height * 4];
             for (int i = 0; i < width * height; i++)

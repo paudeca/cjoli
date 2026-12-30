@@ -1,81 +1,73 @@
-import { Alert, Button, Chip } from "@heroui/react";
+import { Alert, Button, Chip, Spinner } from "@heroui/react";
+import { useEffect, useRef, useState } from "react";
+import { Image } from "react-bootstrap-icons";
+import { Trans, useTranslation } from "react-i18next";
+import { useNavigate, useParams } from "react-router-dom";
 import CJoliCard from "../components/CJoliCard";
 import CJoliSection from "../components/CJoliSection";
-import { useCJoli } from "../hooks/useCJoli";
-import Loading from "../components/Loading";
-import { useEffect, useState } from "react";
-import { useServer } from "../hooks/useServer";
-import { useApi } from "../hooks/useApi";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import useUid from "../hooks/useUid";
-import { useModal } from "../hooks/useModal";
-import useScreenSize from "../hooks/useScreenSize";
-import { useUser } from "../hooks/useUser";
 import CJoliTabs from "../components/CJoliTabs";
-import { useNavigate, useParams } from "react-router-dom";
+import Loading from "../components/Loading";
+import { useCJoli } from "../hooks/useCJoli";
+import { useModal } from "../hooks/useModal";
+import { useServer } from "../hooks/useServer";
+import { useUser } from "../hooks/useUser";
 import ConfirmationModal from "../modals/ConfirmationModal";
 import { Message } from "../models";
-import { Trans, useTranslation } from "react-i18next";
-import { Image } from "react-bootstrap-icons";
-import GalleryPagination from "./gallery/GalleryPagination";
+import PhotoActions from "./gallery/PhotoActions";
+import PhotoGrid from "./gallery/PhotoGrid";
+import PhotoViewer from "./gallery/PhotoViewer";
+import { useGallery } from "./gallery/useGallery";
 
-/* eslint-disable complexity */
-/* eslint-disable max-lines-per-function */
-const GalleryPage = () => {
-  const { gallery } = useCJoli("gallery");
+const Gallery = ({ isWaiting }: { isWaiting: boolean }) => {
   const { register, path } = useServer();
-  const { getGallery, updateMessage, deleteMessage } = useApi();
-  const uid = useUid();
-  const { setShowWithData: showImage } = useModal<string>("image");
-  const { setShowWithData: showConfirmDeleteMessage } = useModal<Message>(
+  const { isAdmin } = useUser();
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const { setShow: showUploadImage } = useModal("uploadImage");
+  const { setShowWithData: showConfirmDelete } = useModal<Message>(
     "confirmDeleteMessage",
   );
-  const { setShow: showUploadImage } = useModal("uploadImage");
-
-  const { isMobile } = useScreenSize();
-  const { isAdmin } = useUser();
-  const { mode } = useParams();
-  const navigate = useNavigate();
-  const { t } = useTranslation();
-  const isWaiting = mode == "waiting";
-
-  const [page, setPage] = useState(gallery?.page ?? 0);
-  const { isLoading, refetch } = useQuery(
-    getGallery(uid, page, isWaiting, false),
-  );
-
-  const { mutate: doUpdateMessage } = useMutation(
-    updateMessage({
-      uid,
-      onSuccess: refetch,
-    }),
-  );
-  const { mutate: doDeleteMessage } = useMutation(
-    deleteMessage({
-      uid,
-      onSuccess: refetch,
-    }),
-  );
-
-  const publish = (message: Message, isPublished: boolean) =>
-    doUpdateMessage({ ...message, isPublished });
+  const { query, update, remove, publish, report } = useGallery(isWaiting);
+  const { data, refetch, hasNextPage, isFetching, fetchNextPage } = query;
+  const [openIndex, setOpenIndex] = useState<number>();
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const end = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    register("updateRanking", async () => {
+    register("updateRanking", () => {
       refetch();
     });
   }, [register, refetch]);
 
-  const count = isMobile ? 2 : 4;
-  const messages = gallery?.messages ?? [];
+  const loadMore = () => {
+    if (hasNextPage && !isFetching) fetchNextPage();
+  };
 
-  const total = gallery?.total ?? 0;
-  const totalWaiting = gallery?.totalWaiting ?? 0;
-  const pageSize = gallery?.pageSize ?? 1;
-  const pages = Math.ceil(total / pageSize);
+  const loaded = data?.pages.length ?? 0;
+  useEffect(() => {
+    if (!end.current || !hasNextPage || isFetching) return;
+    // called at once when the end is already visible
+    const observer = new IntersectionObserver(
+      ([entry]) => entry.isIntersecting && fetchNextPage(),
+      { rootMargin: "400px" },
+    );
+    observer.observe(end.current);
+    return () => observer.disconnect();
+  }, [loaded, hasNextPage, isFetching, fetchNextPage]);
+
+  // a photo published between two pages moves the last one to the next page
+  const photos = [
+    ...new Map(
+      data?.pages.flatMap((p) => p.messages).map((m) => [m.id, m]),
+    ).values(),
+  ];
+  const selected = photos
+    .map((p) => p.id)
+    .filter((i) => selectedIds.includes(i));
+  const totalWaiting = data?.pages[0].totalWaiting ?? 0;
 
   return (
-    <Loading ready={!isLoading}>
+    <Loading ready={!query.isLoading}>
       <CJoliSection>
         {isAdmin && (
           <CJoliTabs
@@ -85,7 +77,7 @@ const GalleryPage = () => {
                 id: "waiting",
                 label: (
                   <span className="inline-flex items-center gap-2">
-                    Waiting
+                    {t("gallery.waiting", "Waiting")}
                     {totalWaiting > 0 && (
                       <Chip variant="primary" color="warning">
                         {totalWaiting}
@@ -106,89 +98,110 @@ const GalleryPage = () => {
               <Image />
             </Button>
           )}
-          {messages.length == 0 && (
+          {photos.length == 0 && (
             <Alert status="warning">
               <Alert.Indicator />
               <Alert.Content>
                 <Alert.Title>
-                  <Trans i18nKey="home.noImage">
-                    No photos for the tourney
-                  </Trans>
+                  {isWaiting
+                    ? t("gallery.noWaiting", "No photo to validate")
+                    : t("home.noImage", "No photos for the tourney")}
                 </Alert.Title>
               </Alert.Content>
             </Alert>
           )}
-          <div className="flex gap-3">
-            {[...Array(count).keys()].map((col) => (
-              <div key={col} className="flex min-w-0 flex-1 flex-col gap-3">
-                {messages
-                  .filter((_, i) => i % count == col)
-                  .map((m) => (
-                    <div key={m.id}>
-                      <button
-                        type="button"
-                        aria-label={t("menu.gallery", "Gallery")}
-                        className="block w-full cursor-pointer"
-                        onClick={() => showImage(true, m.mediaUrl)}
-                      >
-                        <img
-                          src={m.mediaUrl}
-                          alt=""
-                          loading="lazy"
-                          className="w-full rounded-xl"
-                        />
-                      </button>
-                      {isAdmin && (
-                        <div className="mt-1 flex flex-wrap gap-2">
-                          {isWaiting ? (
-                            <>
-                              <Button
-                                size="sm"
-                                onPress={() => publish(m, true)}
-                              >
-                                Valid
-                              </Button>
-                              <Button
-                                size="sm"
-                                variant="danger"
-                                onPress={() =>
-                                  showConfirmDeleteMessage(true, m)
-                                }
-                              >
-                                {t("button.delete", "Delete")}
-                              </Button>
-                            </>
-                          ) : (
-                            <Button
-                              size="sm"
-                              variant="danger-soft"
-                              onPress={() => publish(m, false)}
-                            >
-                              Remove
-                            </Button>
-                          )}
-                        </div>
-                      )}
-                    </div>
-                  ))}
-              </div>
-            ))}
+          {isWaiting && photos.length > 0 && (
+            <div className="sticky top-0 z-10 mb-3 flex flex-wrap gap-2 bg-white py-2">
+              <Button
+                variant="outline"
+                onPress={() =>
+                  setSelectedIds(
+                    selected.length < photos.length
+                      ? photos.map((p) => p.id)
+                      : [],
+                  )
+                }
+              >
+                {selected.length < photos.length
+                  ? t("gallery.selectAll", "Select all")
+                  : t("gallery.selectNone", "Select none")}
+              </Button>
+              <Button
+                isDisabled={selected.length == 0 || publish.isPending}
+                onPress={() => publish.mutate(selected)}
+              >
+                {t("gallery.publish", "Validate")} ({selected.length})
+              </Button>
+            </div>
+          )}
+          <PhotoGrid
+            photos={photos}
+            onOpen={setOpenIndex}
+            renderActions={
+              isAdmin
+                ? (photo) => (
+                    <PhotoActions
+                      photo={photo}
+                      isWaiting={isWaiting}
+                      isSelected={selected.includes(photo.id)}
+                      onSelect={() =>
+                        setSelectedIds((ids) =>
+                          ids.includes(photo.id)
+                            ? ids.filter((id) => id != photo.id)
+                            : [...ids, photo.id],
+                        )
+                      }
+                      onPublish={() => publish.mutate([photo.id])}
+                      onHide={() =>
+                        update.mutate({ ...photo, isPublished: false })
+                      }
+                      onDelete={() => showConfirmDelete(true, photo)}
+                    />
+                  )
+                : undefined
+            }
+          />
+          <div ref={end} className="flex justify-center">
+            {query.isFetchingNextPage && <Spinner />}
           </div>
-          <GalleryPagination page={page} pages={pages} onChange={setPage} />
         </CJoliCard>
       </CJoliSection>
+      {openIndex != undefined && photos.length > 0 && (
+        <PhotoViewer
+          photos={photos}
+          total={data?.pages[0].total ?? 0}
+          start={openIndex}
+          onClose={() => setOpenIndex(undefined)}
+          onLoadMore={loadMore}
+          onReport={
+            isWaiting
+              ? undefined
+              : (photo) => {
+                  setOpenIndex(undefined);
+                  report.mutate(photo.id);
+                }
+          }
+        />
+      )}
       <ConfirmationModal<Message>
         id="confirmDeleteMessage"
-        title="Delete Message"
+        title={t("gallery.deleteTitle", "Delete the photo")}
         onConfirm={async (message) => {
-          doDeleteMessage(message);
+          remove.mutate(message);
           return true;
         }}
       >
-        Are you sure you want to remove this message?
+        {t("gallery.deleteConfirm", "Delete this photo for good?")}
       </ConfirmationModal>
     </Loading>
   );
+};
+
+const GalleryPage = () => {
+  useCJoli("gallery");
+  const { mode } = useParams();
+  // a tab starts without the selection of the other one
+  return <Gallery key={mode} isWaiting={mode == "waiting"} />;
 };
 
 export default GalleryPage;

@@ -29,6 +29,10 @@
         "expo-notifications",
         { "icon": "./assets/notification-icon.png", "color": "#202644" }
       ],
+      [
+        "expo-image-picker",
+        { "cameraPermission": false, "microphonePermission": false }
+      ],
       "./withShortPaths",
       "./withSigning"
     ]

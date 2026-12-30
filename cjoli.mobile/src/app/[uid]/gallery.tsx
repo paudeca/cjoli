@@ -3,17 +3,21 @@ import { Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import {
   ActivityIndicator,
-  FlatList,
+  Alert,
   Image,
-  Modal,
   Pressable,
+  SectionList,
   StyleSheet,
   Text,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { galleryQuery } from "../../api";
-import { getPhotos } from "../../gallery";
+import type { Message } from "../../../../cjoli.client/src/models";
+import { galleryQuery, reportPhoto } from "../../api";
+import { getDays, getPhotos } from "../../gallery";
+import PhotoViewer from "../../PhotoViewer";
 import QueryStatus from "../../QueryStatus";
+import SendPhotos from "../../SendPhotos";
 import { useRefresh } from "../../useRefresh";
 
 const Photo = ({ url, onOpen }: { url: string; onOpen: () => void }) => {
@@ -44,7 +48,7 @@ const Photo = ({ url, onOpen }: { url: string; onOpen: () => void }) => {
 const GalleryScreen = () => {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   const insets = useSafeAreaInsets();
-  const [openUrl, setOpenUrl] = useState<string>();
+  const [openIndex, setOpenIndex] = useState<number>();
   const {
     data,
     isPending,
@@ -55,27 +59,53 @@ const GalleryScreen = () => {
     fetchNextPage,
   } = useInfiniteQuery(galleryQuery(uid));
   const refreshControl = useRefresh(refetch);
-  const close = () => setOpenUrl(undefined);
+  const photos = getPhotos(data?.pages ?? []);
+  const loadMore = () => {
+    if (hasNextPage && !isFetching) fetchNextPage();
+  };
+  const report = async ({ id }: Message) => {
+    setOpenIndex(undefined);
+    try {
+      await reportPhoto(uid, id);
+      Alert.alert("Merci !", "La photo est masquée. Un administrateur décidera.");
+      refetch();
+    } catch {
+      Alert.alert("Impossible de signaler la photo.", "Réessayez plus tard.");
+    }
+  };
 
   return (
     <>
       <Stack.Screen options={{ title: "Photos" }} />
       {data ? (
-        <FlatList
-          data={getPhotos(data.pages)}
-          keyExtractor={(photo) => String(photo.id)}
-          numColumns={2}
+        <SectionList
+          sections={getDays(photos)}
+          keyExtractor={([photo]) => String(photo.id)}
+          stickySectionHeadersEnabled={false}
           refreshControl={refreshControl}
-          columnWrapperStyle={{ gap: 12 }}
           contentContainerStyle={{
             gap: 12,
             padding: 16,
             paddingBottom: insets.bottom + 16,
           }}
-          renderItem={({ item: { mediaUrl } }) => (
-            <Photo url={mediaUrl} onOpen={() => setOpenUrl(mediaUrl)} />
+          ListHeaderComponent={<SendPhotos uid={uid} />}
+          renderSectionHeader={({ section }) => (
+            <Text accessibilityRole="header" style={styles.title}>
+              {section.title}
+            </Text>
           )}
-          onEndReached={() => hasNextPage && !isFetching && fetchNextPage()}
+          renderItem={({ item: row }) => (
+            <View style={styles.row}>
+              {row.map((photo) => (
+                <Photo
+                  key={photo.id}
+                  url={photo.thumbUrl ?? photo.mediaUrl}
+                  onOpen={() => setOpenIndex(photos.indexOf(photo))}
+                />
+              ))}
+            </View>
+          )}
+          onEndReached={loadMore}
           ListEmptyComponent={
             <Text style={styles.message}>Pas encore de photo.</Text>
           }
@@ -86,25 +116,16 @@ const GalleryScreen = () => {
       ) : (
         <QueryStatus isPending={isPending} onRetry={refetch} />
       )}
-      <Modal
-        visible={!!openUrl}
-        animationType="fade"
-        // the back button of Android
-        onRequestClose={close}
-      >
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Fermer la photo"
-          style={styles.full}
-          onPress={close}
-        >
-          <Image
-            source={{ uri: openUrl }}
-            resizeMode="contain"
-            style={styles.image}
-          />
-        </Pressable>
-      </Modal>
+      {data && openIndex != undefined && photos.length > 0 && (
+        <PhotoViewer
+          photos={photos}
+          total={data.pages[0].total}
+          start={openIndex}
+          onClose={() => setOpenIndex(undefined)}
+          onLoadMore={loadMore}
+          onReport={report}
+        />
+      )}
     </>
   );
 };
@@ -120,7 +141,8 @@ const styles = StyleSheet.create({
     overflow: "hidden",
   },
   image: { height: "100%", width: "100%" },
-  full: { backgroundColor: "black", flex: 1 },
+  row: { flexDirection: "row", gap: 12 },
+  title: { color: "white", fontSize: 18, fontWeight: "bold", marginTop: 8 },
   message: { color: "white", fontSize: 16, textAlign: "center" },
 });
 

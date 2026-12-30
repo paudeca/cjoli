@@ -255,6 +255,10 @@ export const prompt = async (uid: string, lang: string) => {
   return data;
 };
 
+export const reportPhoto = async (uid: string, id: number) => {
+  await axios.post<void>(`${url}/cjoli/${uid}/gallery/${id}/report`);
+};
+
 export const getGallery = async (
   uid: string,
   page: number,

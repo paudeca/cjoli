@@ -36,6 +36,10 @@ export const updateMessage = async ({
   await axios.post<void>(`${url}/setting/${uid}/message`, message);
 };
 
+export const publishMessages = async (uid: string, ids: number[]) => {
+  await axios.post<void>(`${url}/setting/${uid}/messages/publish`, ids);
+};
+
 export const deleteMessage = async ({
   uid,
   message,

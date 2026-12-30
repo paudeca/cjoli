@@ -4,13 +4,12 @@ import { Pressable, StyleSheet, Text } from "react-native";
 import { galleryQuery } from "./api";
 import { useTheme } from "./ThemeContext";
 
-// hidden without photos, like in most tourneys
+// also without photos: the first one is sent from there
 const GalleryLink = ({ uid }: { uid: string }) => {
   const { card } = useTheme();
   const router = useRouter();
   const { data } = useInfiniteQuery(galleryQuery(uid));
   const total = data?.pages[0].total;
-  if (!total) return null;
   return (
     <Pressable
       accessibilityRole="button"
@@ -19,7 +18,7 @@ const GalleryLink = ({ uid }: { uid: string }) => {
         router.push({ pathname: "/[uid]/gallery", params: { uid } })
       }
     >
-      <Text style={styles.text}>📷 Photos ({total})</Text>
+      <Text style={styles.text}>📷 Photos{total ? ` (${total})` : ""}</Text>
       <Text style={styles.text}>›</Text>
     </Pressable>
   );
