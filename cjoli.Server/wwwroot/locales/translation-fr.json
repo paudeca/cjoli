@@ -524,5 +524,15 @@
     "badDates": "Le dernier jour est avant le premier",
     "alreadyExists": "Un tournoi porte déjà ce nom",
     "newHidden": "Le tournoi reste caché jusqu'à ce que vous le montriez dans ses paramètres."
+  },
+  "cast": {
+    "now": "Maintenant",
+    "next": "Prochains matchs",
+    "results": "Derniers résultats",
+    "follow": "Suivre le tournoi",
+    "pause": "Pause",
+    "play": "Reprendre",
+    "fullscreen": "Plein écran",
+    "exitFullscreen": "Quitter le plein écran"
   }
 }

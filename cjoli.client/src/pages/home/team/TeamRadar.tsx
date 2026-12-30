@@ -54,7 +54,7 @@ ChartJS.register(
   LogarithmicScale,
   RadialLinearScale,
   TimeScale,
-  TimeSeriesScale
+  TimeSeriesScale,
 );
 
 interface TeamRadarProps {
@@ -63,15 +63,8 @@ interface TeamRadarProps {
 }
 
 const TeamRadar = ({ team, teamB }: TeamRadarProps) => {
-  const {
-    ranking,
-    getTeamName,
-    getTeamRank,
-    getScoreForTeam,
-    modeScore,
-    isXl,
-    classNamesCast,
-  } = useCJoli();
+  const { ranking, getTeamName, getTeamRank, getScoreForTeam, modeScore } =
+    useCJoli();
   const uid = useUid();
   const options = {
     responsive: true,
@@ -130,7 +123,7 @@ const TeamRadar = ({ team, teamB }: TeamRadarProps) => {
       ];
       return data;
     },
-    [countTeams, winPt, modeScore, getDataRatio, getDataRatioReverse]
+    [countTeams, winPt, modeScore, getDataRatio, getDataRatioReverse],
   );
 
   if (!team || !score) {
@@ -169,9 +162,9 @@ const TeamRadar = ({ team, teamB }: TeamRadarProps) => {
     <div
       className="min-w-0"
       style={{
-        width: isXl ? "70%" : "100%",
-        maxWidth: isXl ? undefined : 450,
-        maxHeight: isXl ? 1000 : 450,
+        width: "100%",
+        maxWidth: 450,
+        maxHeight: 450,
       }}
     >
       <Radar
@@ -182,20 +175,7 @@ const TeamRadar = ({ team, teamB }: TeamRadarProps) => {
             r: {
               beginAtZero: true,
               display: true,
-              ticks: { font: { size: classNamesCast.radar } },
-              pointLabels: {
-                font: { size: classNamesCast.radar },
-              },
-            },
-          },
-
-          plugins: {
-            legend: {
-              labels: {
-                font: {
-                  size: classNamesCast.radar,
-                },
-              },
+              pointLabels: { font: { size: 12 } },
             },
           },
         }}

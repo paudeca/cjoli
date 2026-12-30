@@ -377,5 +377,15 @@
   },
   "toDo": {
     "title": "Tehtävät"
+  },
+  "cast": {
+    "now": "Nyt",
+    "next": "Seuraavat ottelut",
+    "results": "Viimeisimmät tulokset",
+    "follow": "Seuraa turnausta",
+    "pause": "Tauko",
+    "play": "Jatka",
+    "fullscreen": "Koko näyttö",
+    "exitFullscreen": "Poistu koko näytöstä"
   }
 }

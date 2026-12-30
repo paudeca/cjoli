@@ -15,11 +15,10 @@ import { Trans } from "react-i18next";
 
 interface RankingStackProps {
   phase: Phase;
-  modeCast?: boolean;
 }
 
-const RankingStack = ({ phase, modeCast }: RankingStackProps) => {
-  const { phases, isCastPage } = useCJoli();
+const RankingStack = ({ phase }: RankingStackProps) => {
+  const { phases } = useCJoli();
   const { selectDay } = useDay();
   const path = usePath();
   const navigate = useNavigate();
@@ -41,16 +40,14 @@ const RankingStack = ({ phase, modeCast }: RankingStackProps) => {
 
   return (
     <CJoliSection data-testid="ranking">
-      {!isCastPage && (
-        <CJoliTabs
-          tabs={filterPhases.map((p) => ({ id: `${p.id}`, label: p.name }))}
-          active={`${phase.id}`}
-          onSelect={handleClick}
-        />
-      )}
+      <CJoliTabs
+        tabs={filterPhases.map((p) => ({ id: `${p.id}`, label: p.name }))}
+        active={`${phase.id}`}
+        onSelect={handleClick}
+      />
       <CJoliCard>
         <Loading ready={!!phases && !!phase}>
-          {!modeCast && !hasBracket && hasMultipleSquad && (
+          {!hasBracket && hasMultipleSquad && (
             <div className="flex justify-end px-3 pt-3">
               <ToggleButton
                 size="sm"

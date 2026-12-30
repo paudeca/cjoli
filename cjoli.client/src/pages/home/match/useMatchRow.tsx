@@ -15,15 +15,13 @@ export const useMatchRow = () => {
 };
 
 export const useMatchRights = () => {
-  const { match, modeCast, isSimulation, done } = useMatchRow();
-  const { isAdmin, isConnected, canScore: hasRights } = useUser();
+  const { match, isSimulation, done } = useMatchRow();
+  const { isAdmin, isConnected, canScore } = useUser();
   const isLive = isLiveMatch(match);
-  const canScore = !modeCast && hasRights;
   return {
     isLive,
     showScore: done || (isLive && !canScore),
     canEdit:
-      !modeCast &&
       (canScore || !isLive) &&
       (canScore ||
         isAdmin ||
@@ -31,8 +29,7 @@ export const useMatchRights = () => {
           !match.isEvent &&
           match.time > dayjs().format("YYYY-MM-DDTHH:mm:ss"))),
     canDelete:
-      !modeCast &&
-      (canScore || isAdmin || (isConnected && isSimulation && !match.done)),
+      canScore || isAdmin || (isConnected && isSimulation && !match.done),
   };
 };
 
@@ -45,10 +42,10 @@ export const useOpenSheet = () => {
 
 // the whole match opens its sheet, unless there are scores to enter in it
 export const useMatchLink = () => {
-  const { match, modeCast } = useMatchRow();
+  const { match } = useMatchRow();
   const { canEdit, canDelete } = useMatchRights();
   const open = useOpenSheet();
-  if (modeCast || match.isEvent || canEdit || canDelete) {
+  if (match.isEvent || canEdit || canDelete) {
     return undefined;
   }
   return {

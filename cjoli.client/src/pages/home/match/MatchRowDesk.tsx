@@ -41,13 +41,13 @@ const Score = () => {
 };
 
 const ScoreCell = () => {
-  const { getSquad, isCastPage } = useCJoli();
+  const { getSquad } = useCJoli();
   const { match, done, teamA, teamB, clearMatch } = useMatchRow();
   const { canDelete } = useMatchRights();
   return (
     <div className="flex items-center justify-center gap-1">
       {/* the others are compared on their own page */}
-      {!isCastPage && match.isEvent && teamA && teamB && (
+      {match.isEvent && teamA && teamB && (
         <CompareButton
           team={teamA}
           teamB={teamB}
@@ -72,21 +72,20 @@ interface MatchRowDeskProps {
 }
 
 const MatchRowDesk = ({ index, rowSpan }: MatchRowDeskProps) => {
-  const { getSquad, classNamesCast } = useCJoli();
+  const { getSquad } = useCJoli();
   const { match, imatch, isSimulation, hasLocation } = useMatchRow();
   const { isLive } = useMatchRights();
   const squad = getSquad(match.squadId);
   const { t } = useTranslation();
-  const { padding } = classNamesCast;
   const link = useMatchLink();
   return (
     <tr data-testid={`match-${match.id}`} {...link}>
       {index == 0 && (
-        <td rowSpan={rowSpan} className={`bg-white font-semibold ${padding}`}>
+        <td rowSpan={rowSpan} className="bg-white font-semibold">
           {dayjs(match.time).format("LT")}
         </td>
       )}
-      <td className={padding}>
+      <td>
         <div className="flex items-center">
           {!match.isEvent
             ? squad?.name
@@ -104,20 +103,18 @@ const MatchRowDesk = ({ index, rowSpan }: MatchRowDeskProps) => {
           </div>
         )}
       </td>
-      {hasLocation && (
-        <td className={`max-lg:hidden ${padding ?? ""}`}>{match.location}</td>
-      )}
-      <td className={padding}>
+      {hasLocation && <td className="max-lg:hidden">{match.location}</td>}
+      <td>
         <TeamCell
           positionId={match.positionIdA}
           forfeit={imatch.forfeitA}
           penalty={match.penaltyA}
         />
       </td>
-      <td className={padding}>
+      <td>
         <ScoreCell />
       </td>
-      <td className={padding}>
+      <td>
         <TeamCell
           positionId={match.positionIdB}
           forfeit={imatch.forfeitB}

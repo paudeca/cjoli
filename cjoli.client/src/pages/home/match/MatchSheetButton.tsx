@@ -5,10 +5,10 @@ import { useMatchRow, useOpenSheet } from "./useMatchRow";
 
 // isLink: inside a match which opens its sheet, only for the keyboard and the eyes
 const MatchSheetButton = ({ isLink }: { isLink?: boolean }) => {
-  const { match, modeCast } = useMatchRow();
+  const { match } = useMatchRow();
   const open = useOpenSheet();
   const { t } = useTranslation();
-  if (modeCast || match.isEvent) {
+  if (match.isEvent) {
     return null;
   }
   const label = t("matchSheet.title", "Match sheet");

@@ -23,11 +23,10 @@ type MatchEvent = (Match | EventPhase) & { type: string; location?: string };
 
 interface MatchesStackProps {
   phase: Phase;
-  modeCast?: boolean;
 }
 // eslint-disable-next-line max-lines-per-function
-const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
-  const { matches, classNamesCast } = useCJoli();
+const MatchesStack = ({ phase }: MatchesStackProps) => {
+  const { matches } = useCJoli();
   const { daySelected, selectDay } = useDay();
   const { isMobile } = useScreenSize();
   const { events } = phase;
@@ -148,7 +147,6 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
           rowSpan={rowSpan}
           event={me as EventPhase}
           hasLocation={hasLocation}
-          modeCast={modeCast}
         />
       );
     }
@@ -164,7 +162,6 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
         rowSpan={rowSpan}
         clearMatch={clearMatch}
         hasLocation={hasLocation}
-        modeCast={modeCast}
       />
     );
   };
@@ -182,7 +179,6 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
     const isMatch = (me: MatchEvent) =>
       me.type == "match" || (me as EventPhase).eventType == "Friendly";
     const isInProgress =
-      !modeCast &&
       key == dayjs().format("YYYY-MM-DD") &&
       items.some((me) => isMatch(me) && !isDone(me));
     return (me: MatchEvent) =>
@@ -225,7 +221,7 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
           <div className="flex flex-col gap-2">{rows}</div>
         ) : (
           <div className="overflow-x-auto">
-            <table className={`cj-table ${classNamesCast.table ?? ""}`}>
+            <table className="cj-table">
               <tbody>{rows}</tbody>
             </table>
           </div>
@@ -237,7 +233,7 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
   const day = keys.includes(daySelected) ? daySelected : undefined;
   return (
     <CJoliSection data-testid="matches">
-      {!modeCast && hasMyTeam && (
+      {hasMyTeam && (
         <CJoliTabs
           tabs={[
             { id: "all", label: t("match.all", "All matches") },
@@ -247,7 +243,7 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
           onSelect={(id) => setOnlyMine(id == "mine")}
         />
       )}
-      {!modeCast && keys.length > 0 && (
+      {keys.length > 0 && (
         <CJoliTabs
           tabs={keys.map((key) => ({
             id: key,
@@ -259,22 +255,9 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
       )}
       <CJoliCard>
         <Loading ready={!!matches}>
-          {!modeCast && (
-            <div className="p-2 text-base text-black">
-              {day ? renderDay(day) : t("match.none", "No match")}
-            </div>
-          )}
-          {modeCast &&
-            keys.map((key) => (
-              <div key={key}>
-                <div
-                  className={`bg-team-secondary p-4 font-semibold text-team-secondary-foreground ${classNamesCast.table ?? "text-base"}`}
-                >
-                  {upperFirstLetter(dayjs(key).format("dddd LL"))}
-                </div>
-                <div className="p-2 text-base text-black">{renderDay(key)}</div>
-              </div>
-            ))}
+          <div className="p-2 text-base text-black">
+            {day ? renderDay(day) : t("match.none", "No match")}
+          </div>
         </Loading>
       </CJoliCard>
     </CJoliSection>

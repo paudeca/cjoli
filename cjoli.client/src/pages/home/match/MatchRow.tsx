@@ -13,7 +13,6 @@ export interface MatchRowProps {
   index: number;
   clearMatch: (match: Match) => Promise<void>;
   hasLocation: boolean;
-  modeCast?: boolean;
 }
 
 const MatchRow = ({
@@ -22,7 +21,6 @@ const MatchRow = ({
   index,
   clearMatch,
   hasLocation,
-  modeCast,
 }: MatchRowProps) => {
   const { findTeam } = useCJoli();
   const { isMobile } = useScreenSize();
@@ -51,7 +49,6 @@ const MatchRow = ({
       done={done}
       isSimulation={isSimulation}
       hasLocation={hasLocation}
-      modeCast={modeCast}
     >
       {isMobile && <MatchRowMobile />}
       {!isMobile && <MatchRowDesk index={index} rowSpan={rowSpan} />}
