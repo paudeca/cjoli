@@ -284,6 +284,22 @@ const fr = {
   photoChannel: "Nouvelles photos",
   forecastChannel: "Rappel des pronostics",
   yourForecasts: "Vos pronostics",
+
+  // assistant
+  assistant: "Assistant",
+  askAssistant: "Poser une question à l'assistant",
+  yourQuestion: "Votre question",
+  send: "Envoyer",
+  chatWelcome:
+    "Bonjour ! Posez vos questions sur les matchs, les résultats ou les classements du tournoi.",
+  chatWaiting: "L'assistant écrit…",
+  chatConnecting: "Connexion…",
+  chatError: "L'assistant n'a pas répondu : réessayez",
+  chatNotice: "Les réponses sont automatiques et peuvent contenir des erreurs",
+  whoIsFirst: "Qui est premier ?",
+  whatIsNext: "Quel est le prochain match ?",
+  whatResults: "Quels sont les derniers résultats ?",
+  whenPlays: "Quand joue {team} ?",
 };
 
 export default fr;

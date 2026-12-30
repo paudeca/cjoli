@@ -280,6 +280,22 @@ const en: typeof fr = {
   photoChannel: "New photos",
   forecastChannel: "Forecast reminders",
   yourForecasts: "Your forecasts",
+
+  // assistant
+  assistant: "Assistant",
+  askAssistant: "Ask the assistant a question",
+  yourQuestion: "Your question",
+  send: "Send",
+  chatWelcome:
+    "Hello! Ask me about the matches, the results or the rankings of the tourney.",
+  chatWaiting: "The assistant is writing…",
+  chatConnecting: "Connecting…",
+  chatError: "The assistant did not answer: try again",
+  chatNotice: "The answers are automatic and may contain mistakes",
+  whoIsFirst: "Who is first?",
+  whatIsNext: "What is the next match?",
+  whatResults: "What are the last results?",
+  whenPlays: "When does {team} play?",
 };
 
 export default en;

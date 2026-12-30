@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.RateLimiting;
 using Serilog.Context;
 using System.Net.WebSockets;
-using System.Text;
 using System.Text.Json;
 using System.Threading.RateLimiting;
 using cjoli.Server.Extensions;
@@ -62,23 +61,27 @@ namespace cjoli.Server.Controllers
         // anonymous: a socket has no header, so nothing here can depend on the user
         private async Task Bot(WebSocket webSocket, string uuid, string? lang, int? favoriteTeamId, CancellationToken ct)
         {
-            ChatSession? session = null;
             using var limiter = new FixedWindowRateLimiter(new() { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) });
             try
             {
-                var buffer = new byte[1024 * 4];
+                var buffer = new byte[1024 * 32];
                 while (true)
                 {
                     var result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer), ct);
                     int count = result.Count;
-                    // the end of a message too long is ignored
-                    while (!result.EndOfMessage)
+                    while (!result.EndOfMessage && count < buffer.Length)
                     {
-                        result = await webSocket.ReceiveAsync(new ArraySegment<byte>(new byte[1024 * 4]), ct);
+                        result = await webSocket.ReceiveAsync(new ArraySegment<byte>(buffer, count, buffer.Length - count), ct);
+                        count += result.Count;
                     }
                     if (result.CloseStatus.HasValue)
                     {
                         await webSocket.CloseAsync(result.CloseStatus.Value, result.CloseStatusDescription, ct);
+                        break;
+                    }
+                    if (!result.EndOfMessage)
+                    {
+                        await webSocket.CloseAsync(WebSocketCloseStatus.MessageTooBig, null, ct);
                         break;
                     }
 
@@ -88,13 +91,14 @@ namespace cjoli.Server.Controllers
                     {
                         try
                         {
+                            var question = JsonSerializer.Deserialize<ChatQuestion>(buffer.AsSpan(0, count), JsonSerializerOptions.Web)!;
                             // the chat stays open during the matches: read the last scores, not the entities already loaded
                             _context.ChangeTracker.Clear();
                             var dto = await _cjoliService.CreateRanking(uuid, null, false, _context, ct);
-                            session ??= _service.CreateSessionForChat(lang, favoriteTeamId, dto);
-                            session.Data = AIService.CreateData(dto);
-                            session.AddUserMessage(Encoding.UTF8.GetString(buffer, 0, count));
+                            var session = _service.CreateSessionForChat(lang, favoriteTeamId, dto);
+                            _service.AddQuestion(session, question);
                             reply = await _service.PromptReply(session, ct);
+                            _logger.LogInformationWithData("chat", new { Question = question.Message, Answer = reply.Message });
                         }
                         catch (Exception ex) when (!ct.IsCancellationRequested)
                         {
@@ -119,13 +123,6 @@ namespace cjoli.Server.Controllers
             catch (Exception ex)
             {
                 _logger.LogError(ex, $"An error occurred in the Bot WebSocket loop. Uuid: {uuid}.");
-            }
-            finally
-            {
-                if (session != null)
-                {
-                    _logger.LogInformationWithData("chat done", session.ChatMessages);
-                }
             }
         }
     }

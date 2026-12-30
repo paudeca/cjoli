@@ -283,6 +283,22 @@ const de: typeof fr = {
   photoChannel: "Neue Fotos",
   forecastChannel: "Erinnerung an Tipps",
   yourForecasts: "Ihre Tipps",
+
+  // assistant
+  assistant: "Assistent",
+  askAssistant: "Dem Assistenten eine Frage stellen",
+  yourQuestion: "Ihre Frage",
+  send: "Senden",
+  chatWelcome:
+    "Hallo! Fragen Sie nach den Spielen, Ergebnissen oder Tabellen des Turniers.",
+  chatWaiting: "Der Assistent schreibt…",
+  chatConnecting: "Verbindung wird hergestellt…",
+  chatError: "Der Assistent hat nicht geantwortet: Bitte erneut versuchen",
+  chatNotice: "Die Antworten sind automatisch und können Fehler enthalten",
+  whoIsFirst: "Wer ist Erster?",
+  whatIsNext: "Was ist das nächste Spiel?",
+  whatResults: "Was sind die letzten Ergebnisse?",
+  whenPlays: "Wann spielt {team}?",
 };
 
 export default de;

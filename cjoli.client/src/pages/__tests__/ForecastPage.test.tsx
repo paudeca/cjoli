@@ -215,7 +215,8 @@ describe("My forecasts", () => {
     );
     screen.getByText("2 matches to fill in");
     expect(screen.queryByRole("button", { name })).toBeNull();
-    expect(screen.getByTestId("forecast-1").textContent).not.toContain("3");
+    const inputs = screen.getByTestId("forecast-1").querySelectorAll("input");
+    expect([...inputs].map(({ value }) => value)).toEqual(["0", "0"]);
     login.mockRestore();
   });
 });

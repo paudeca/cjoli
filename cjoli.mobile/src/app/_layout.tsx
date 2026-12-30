@@ -46,6 +46,7 @@ export const unstable_settings = { anchor: "index" };
 const TOURNEY_PAGES = [
   "[uid]/match/[matchId]",
   "[uid]/team/[teamId]",
+  "[uid]/chat",
   "[uid]/gallery",
   "[uid]/forecast",
 ];

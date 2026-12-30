@@ -283,6 +283,22 @@ const cs: typeof fr = {
   photoChannel: "Nové fotky",
   forecastChannel: "Připomenutí tipů",
   yourForecasts: "Vaše tipy",
+
+  // assistant
+  assistant: "Asistent",
+  askAssistant: "Zeptat se asistenta",
+  yourQuestion: "Váš dotaz",
+  send: "Odeslat",
+  chatWelcome:
+    "Dobrý den! Zeptejte se na zápasy, výsledky nebo pořadí turnaje.",
+  chatWaiting: "Asistent píše…",
+  chatConnecting: "Připojování…",
+  chatError: "Asistent neodpověděl: zkuste to znovu",
+  chatNotice: "Odpovědi jsou automatické a mohou obsahovat chyby",
+  whoIsFirst: "Kdo je první?",
+  whatIsNext: "Jaký je příští zápas?",
+  whatResults: "Jaké jsou poslední výsledky?",
+  whenPlays: "Kdy hraje {team}?",
 };
 
 export default cs;

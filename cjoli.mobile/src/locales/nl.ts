@@ -283,6 +283,22 @@ const nl: typeof fr = {
   photoChannel: "Nieuwe foto's",
   forecastChannel: "Herinnering voorspellingen",
   yourForecasts: "Uw voorspellingen",
+
+  // assistant
+  assistant: "Assistent",
+  askAssistant: "Stel de assistent een vraag",
+  yourQuestion: "Uw vraag",
+  send: "Verzenden",
+  chatWelcome:
+    "Hallo! Stel uw vragen over de wedstrijden, de uitslagen of de standen van het toernooi.",
+  chatWaiting: "De assistent is aan het typen…",
+  chatConnecting: "Verbinden…",
+  chatError: "De assistent heeft niet geantwoord: probeer het opnieuw",
+  chatNotice: "De antwoorden zijn automatisch en kunnen fouten bevatten",
+  whoIsFirst: "Wie staat er eerste?",
+  whatIsNext: "Wat is de volgende wedstrijd?",
+  whatResults: "Wat zijn de laatste uitslagen?",
+  whenPlays: "Wanneer speelt {team}?",
 };
 
 export default nl;

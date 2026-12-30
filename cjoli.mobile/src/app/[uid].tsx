@@ -4,6 +4,7 @@ import { useMemo, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Phase } from "../../../cjoli.client/src/models";
 import Bracket from "../Bracket";
+import ChatLink from "../ChatLink";
 import FavoriteButton from "../FavoriteButton";
 import ForecastLink from "../ForecastLink";
 import GalleryLink from "../GalleryLink";
@@ -164,6 +165,7 @@ const TourneyView = ({
       {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
       <ForecastLink ranking={ranking} />
       <GalleryLink uid={uid} />
+      <ChatLink uid={uid} />
       <FinalRanking
         ranking={ranking}
         getTeam={getTeam}

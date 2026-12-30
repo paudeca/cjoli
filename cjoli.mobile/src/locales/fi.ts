@@ -280,6 +280,22 @@ const fi: typeof fr = {
   photoChannel: "Uudet kuvat",
   forecastChannel: "Ennustemuistutukset",
   yourForecasts: "Ennusteesi",
+
+  // assistant
+  assistant: "Avustaja",
+  askAssistant: "Kysy avustajalta",
+  yourQuestion: "Kysymyksesi",
+  send: "Lähetä",
+  chatWelcome:
+    "Hei! Kysy minulta turnauksen otteluista, tuloksista tai sarjataulukoista.",
+  chatWaiting: "Avustaja kirjoittaa…",
+  chatConnecting: "Yhdistetään…",
+  chatError: "Avustaja ei vastannut: yritä uudelleen",
+  chatNotice: "Vastaukset ovat automaattisia ja voivat sisältää virheitä",
+  whoIsFirst: "Kuka on ensimmäinen?",
+  whatIsNext: "Mikä on seuraava ottelu?",
+  whatResults: "Mitkä ovat viimeisimmät tulokset?",
+  whenPlays: "Milloin {team} pelaa?",
 };
 
 export default fi;

@@ -5,6 +5,8 @@ import { useForm } from "react-hook-form";
 import useWebSocket, { ReadyState } from "react-use-websocket";
 import dayjs from "dayjs";
 import useUid from "../hooks/useUid";
+import { useApi } from "../hooks/useApi";
+import { useQuery } from "@tanstack/react-query";
 import { Trans, useTranslation } from "react-i18next";
 import { useUser } from "../hooks/useUser";
 import { useCJoli } from "../hooks/useCJoli";
@@ -44,7 +46,7 @@ const ChatMessage = ({ message: m }: { message: Message }) => {
   );
 };
 
-const useChat = (favoriteTeamId = 0) => {
+const useChat = (favoriteTeamId: number, isReady: boolean) => {
   const [messages, setMessages] = useState<Message[]>([]);
   const [suggestions, setSuggestions] = useState<string[]>([]);
   const [isWaiting, setIsWaiting] = useState(false);
@@ -54,14 +56,20 @@ const useChat = (favoriteTeamId = 0) => {
     lang: i18n.resolvedLanguage ?? "",
     favoriteTeamId: `${favoriteTeamId}`,
   });
-  const { sendMessage, readyState } = useWebSocket(
+  const { sendJsonMessage, readyState } = useWebSocket(
     `${server}/chat/${uid}/ws?${params}`,
     {
-      // shortcut: the server forgets the discussion after a cut, send it the last messages if visitors notice it
       shouldReconnect: () => true,
       reconnectAttempts: 100,
       reconnectInterval: (count: number) =>
         Math.min(Math.pow(2, count) * 1000, 60000),
+      // an empty message asks for the welcome, not again after a cut
+      onOpen: () => {
+        if (messages.length == 0) {
+          setIsWaiting(true);
+          sendJsonMessage({ message: "" });
+        }
+      },
       // the answer in progress is lost
       onClose: () => setIsWaiting(false),
       onMessage: ({ data }) => {
@@ -77,6 +85,7 @@ const useChat = (favoriteTeamId = 0) => {
         }
       },
     },
+    isReady,
   );
   const lastMessage = messages.at(-1);
   const failedMessage =
@@ -89,7 +98,12 @@ const useChat = (favoriteTeamId = 0) => {
     const previous = failedMessage ? messages.slice(0, -1) : messages;
     setMessages([...previous, { message, author: "user", time: new Date() }]);
     setIsWaiting(true);
-    sendMessage(message);
+    // the server keeps nothing: a cut does not lose the discussion
+    const history = previous.slice(-10).map((m) => ({
+      type: m.author == "user" ? "user" : "assistant",
+      message: m.message,
+    }));
+    sendJsonMessage({ message, history });
   };
   const isOpen = readyState == ReadyState.OPEN;
   return { messages, suggestions, isWaiting, isOpen, failedMessage, send };
@@ -99,9 +113,12 @@ const ChatPage = () => {
   const { t } = useTranslation();
   const { userConfig } = useUser();
   const { getTeam, getTeamName } = useCJoli();
+  const { getRanking } = useApi();
+  const { isLoading } = useQuery(getRanking(useUid()));
   const favoriteTeam = getTeam(userConfig.favoriteTeamId);
   const { messages, suggestions, isWaiting, isOpen, failedMessage, send } =
-    useChat(favoriteTeam?.id);
+    // the favorite team is known with the ranking: a single welcome
+    useChat(favoriteTeam?.id ?? 0, !isLoading);
   const { register, handleSubmit, resetField } = useForm<Message>();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -145,12 +162,14 @@ const ChatPage = () => {
           role="log"
           className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3"
         >
-          <p className="text-gray-600">
-            <Trans i18nKey="assistant.welcome">
-              Hello! Ask me about the matches, the results or the rankings of
-              the tourney.
-            </Trans>
-          </p>
+          {isOpen && !isWaiting && messages.length == 0 && (
+            <p className="text-gray-600">
+              <Trans i18nKey="assistant.welcome">
+                Hello! Ask me about the matches, the results or the rankings of
+                the tourney.
+              </Trans>
+            </p>
+          )}
           {messages.map((m, i) => (
             <ChatMessage key={i} message={m} />
           ))}
