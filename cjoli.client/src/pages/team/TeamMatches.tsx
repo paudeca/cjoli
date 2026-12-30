@@ -12,9 +12,9 @@ import LiveChip from "../home/match/LiveChip";
 import { getWinner, isLiveMatch, toLiveScore } from "../match/matchSheet";
 
 const RESULTS = {
-  win: { label: "V", className: "bg-green-700" },
-  draw: { label: "N", className: "bg-amber-700" },
-  loss: { label: "D", className: "bg-red-700" },
+  win: { label: "V", className: "bg-win text-white" },
+  draw: { label: "N", className: "bg-draw text-black" },
+  loss: { label: "D", className: "bg-loss text-white" },
 };
 
 const ResultBadge = ({
@@ -35,7 +35,7 @@ const ResultBadge = ({
     <span
       role="img"
       aria-label={names[result]}
-      className={`flex size-8 shrink-0 items-center justify-center rounded-lg font-bold text-white ${className} ${isSimulation ? "opacity-60" : ""}`}
+      className={`flex size-8 shrink-0 items-center justify-center rounded-lg font-bold ${className} ${isSimulation ? "opacity-60" : ""}`}
     >
       {label}
     </span>
