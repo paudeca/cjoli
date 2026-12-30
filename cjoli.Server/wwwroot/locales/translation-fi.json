@@ -369,6 +369,7 @@
     "player": "Pelaaja",
     "robot": "Robotti",
     "none": "Kukaan ei ole tehnyt ennusteita tässä turnauksessa",
+    "closed": "Liian myöhäistä: ottelu on jo alkanut",
     "rules": "Pisteet ottelua kohti",
     "exact": "Tarkka tulos",
     "result": "Muuten oikea voittaja tai tasapeli",

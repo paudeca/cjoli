@@ -1,3 +1,4 @@
+import { toast } from "@heroui/react";
 import { act, fireEvent, screen } from "@testing-library/react";
 import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
@@ -14,6 +15,7 @@ import {
   renderPage,
   reset,
 } from "../../../../__tests__/testUtils";
+import axios from "axios"; // after testUtils, which mocks it
 import { useCJoli } from "../../../../hooks/useCJoli";
 import { useMatch } from "../../../../hooks/useMatch";
 import { useUser } from "../../../../hooks/useUser";
@@ -94,6 +96,20 @@ describe("Score entry", () => {
     expect(post).toHaveBeenCalledTimes(1);
     expect(screen.getByTestId("scoreA")).toHaveProperty("value", "3");
     screen.getByText("Save");
+    vi.mocked(console.error).mockRestore();
+  });
+
+  it("says that a forecast comes too late", async () => {
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(axios.isAxiosError).mockReturnValue(true);
+    const danger = vi.spyOn(toast, "danger");
+    const { save } = await render(match, () => {
+      throw { response: { status: 409 } };
+    });
+    await save();
+    expect(danger).toHaveBeenCalledWith(
+      "Too late: the match has already started",
+    );
     vi.mocked(console.error).mockRestore();
   });
 

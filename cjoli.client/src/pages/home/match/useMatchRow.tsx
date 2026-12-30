@@ -24,7 +24,7 @@ export const useMatchRights = () => {
     canEdit:
       (canScore || !isLive) &&
       (canScore ||
-        isAdmin ||
+        (isAdmin && match.isEvent) ||
         (isConnected &&
           !match.isEvent &&
           match.time > dayjs().format("YYYY-MM-DDTHH:mm:ss"))),

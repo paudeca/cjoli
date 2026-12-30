@@ -460,6 +460,62 @@ namespace cjoli.Server_Tests.Services
         }
 
 
+        [Theory]
+        [InlineData(-1, false)]
+        [InlineData(1, true)] // done before its time
+        public async Task SaveMatch_ForecastTooLate(int minutes, bool done)
+        {
+            //Arrange
+            var user = CreateUser("USER");
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            (match.Time, match.Done) = (DateExtension.FrenchNow.AddMinutes(minutes), done);
+            _context.SaveChanges();
+            //Act & Assert
+            await Assert.ThrowsAsync<AlreadyException>(() => _service.SaveMatch(match.ToDto(), user.Login, tourney.Uid, _context, CancellationToken.None));
+            Assert.Empty(match.UserMatches);
+        }
+
+        [Fact]
+        public async Task UpdateBets_Tournify()
+        {
+            //Arrange
+            var user = CreateUser("USER");
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var dto = match.ToDto();
+            (dto.ScoreA, dto.ScoreB) = (3, 2);
+            await _service.SaveMatch(dto, user.Login, tourney.Uid, _context, CancellationToken.None);
+            var forecast = match.UserMatches.Single();
+            var update = (int scoreA, int scoreB, Position? winner) =>
+            {
+                (match.Done, match.ScoreA, match.ScoreB, match.Winner) = (true, scoreA, scoreB, winner);
+                _context.SaveChanges();
+                _service.UpdateBets(tourney.Uid, [match.Id], _context);
+            };
+            //Act & Assert
+            // before the first match: only the estimates
+            _service.UpdateBets(tourney.Uid, [], _context);
+            var estimate = match.Estimates.Single(e => e.User == null);
+            Assert.Single(match.UserMatches);
+
+            update(3, 2, null);
+            Assert.Equal((10, true), (forecast.BetScore, forecast.BetPerfect));
+            var robot = match.UserMatches.Single(u => u.User == null);
+            Assert.Equal((estimate.ScoreA, estimate.ScoreB), (robot.ScoreA, robot.ScoreB));
+
+            // corrected by Tournify
+            update(4, 2, null);
+            Assert.Equal((6, false, true), (forecast.BetScore, forecast.BetPerfect, forecast.BetWinner));
+            Assert.Equal(2, match.UserMatches.Count);
+
+            // won in the shootout
+            update(2, 2, match.PositionA);
+            Assert.Equal((10, true), (forecast.BetScore, forecast.BetPerfect));
+            update(2, 2, match.PositionB);
+            Assert.Equal((0, false), (forecast.BetScore, forecast.BetWinner));
+        }
+
         [Fact]
         public async Task ClearMatch()
         {
@@ -696,7 +752,7 @@ namespace cjoli.Server_Tests.Services
             var ct = new CancellationToken();
             //Act
             await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = MatchEventType.Start }, _context, ct);
-            match.Time = DateExtension.FrenchNow;
+            match.Time = DateExtension.FrenchNow.AddMinutes(1);
             await _service.SaveMatch(match.ToDto(), player.Login, tourney.Uid, _context, ct);
             //Assert
             Assert.Empty(_push.Invocations);

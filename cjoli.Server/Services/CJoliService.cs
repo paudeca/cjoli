@@ -706,17 +706,22 @@ namespace cjoli.Server.Services
         private void CalculateBetScore(Match match, UserMatch userMatch)
         {
             int score = 0;
+            ResetBetScore(userMatch); // the score of the match can be corrected
             if (userMatch.LogTime > match.Time && userMatch.User != null)
             {
                 return;
             }
-            if (match.ScoreA == userMatch.ScoreA && match.ScoreB == userMatch.ScoreB)
+            // Tournify keeps the draw before the shootout, while a forecast gives one more goal to the winner
+            bool isDraw = match.ScoreA == match.ScoreB;
+            int scoreA = match.ScoreA + (isDraw && match.WinnerA ? 1 : 0);
+            int scoreB = match.ScoreB + (isDraw && match.WinnerB ? 1 : 0);
+            if (scoreA == userMatch.ScoreA && scoreB == userMatch.ScoreB)
             {
                 userMatch.BetScore = 10;
                 userMatch.BetPerfect = true;
                 return;
             }
-            int diffMatch = match.ScoreA - match.ScoreB;
+            int diffMatch = scoreA - scoreB;
             int diffUserMatch = userMatch.ScoreA - userMatch.ScoreB;
             if (diffMatch * diffUserMatch > 0 || diffMatch == diffUserMatch)
             {
@@ -728,18 +733,58 @@ namespace cjoli.Server.Services
                 userMatch.BetDiff = true;
                 score += 2;
             }
-            if (match.ScoreA == userMatch.ScoreA)
+            if (scoreA == userMatch.ScoreA)
             {
                 userMatch.BetGoal = true;
                 score += 1;
             }
-            if (match.ScoreB == userMatch.ScoreB)
+            if (scoreB == userMatch.ScoreB)
             {
                 userMatch.BetGoal = true;
                 score += 1;
             }
             userMatch.BetScore = score;
         }
+
+        private static void ResetBetScore(UserMatch userMatch)
+        {
+            userMatch.BetScore = 0;
+            userMatch.BetPerfect = false;
+            userMatch.BetWinner = false;
+            userMatch.BetDiff = false;
+            userMatch.BetGoal = false;
+        }
+
+        // the robot plays its estimate, then everybody gets the points
+        private void CalculateBetScores(Match match)
+        {
+            var estimate = match.Estimates.FirstOrDefault(e => e.User == null);
+            if (estimate != null)
+            {
+                var dtoBot = new MatchDto { Id = match.Id, ScoreA = estimate.ScoreA, ScoreB = estimate.ScoreB };
+                UpsertUserMatch(dtoBot, match, null);
+            }
+            foreach (var userMatch in match.UserMatches)
+            {
+                CalculateBetScore(match, userMatch);
+            }
+        }
+
+        // after Tournify: the points of the matches with a new score, then the estimates of the next matches
+        public void UpdateBets(string uuid, List<int> matchIds, CJoliContext context) =>
+            RunThread(async (CJoliContext context) =>
+            {
+                var matches = await context.Match
+                    .Include(m => m.PositionA)
+                    .Include(m => m.PositionB)
+                    .Include(m => m.Winner)
+                    .Include(m => m.UserMatches).ThenInclude(u => u.User)
+                    .Include(m => m.Estimates.Where(e => e.User == null))
+                    .Where(m => matchIds.Contains(m.Id) && m.Done).ToListAsync();
+                matches.ForEach(CalculateBetScores);
+                await context.SaveChangesAsync();
+                await UpdateEstimate(uuid, null, true, context, CancellationToken.None);
+            }, context);
 
 
         private void AffectationTeams(RankingDto ranking)
@@ -1284,6 +1329,7 @@ namespace cjoli.Server.Services
             Match? match = await context.Match
                 .Include(m => m.PositionA).ThenInclude(p => p.Team).ThenInclude(t => t != null ? t.MatchResults : null)
                 .Include(m => m.PositionB).ThenInclude(p => p.Team).ThenInclude(t => t != null ? t.MatchResults : null)
+                .Include(m => m.Winner)
                 .Include(m => m.UserMatches.Where(u => u.User == null || u.User.Source == serverSource)).ThenInclude(u => u.User)
                 .Include(m => m.Squad).ThenInclude(s => s!.Phase).ThenInclude(p => p.Tourney)
                 .Include(m => m.Estimates.Where(e => e.User == null))
@@ -1321,23 +1367,17 @@ namespace cjoli.Server.Services
                 SaveMatchResult(match.PositionA, match.PositionB, match, match.ScoreA, match.ScoreB);
                 SaveMatchResult(match.PositionB, match.PositionA, match, match.ScoreB, match.ScoreA);
 
-                var estimate = match.Estimates.FirstOrDefault(e => e.User == null);
-                if (estimate != null)
-                {
-                    var dtoBot = new MatchDto { Id = match.Id, ScoreA = estimate.ScoreA, ScoreB = estimate.ScoreB };
-                    UpsertUserMatch(dtoBot, match, null);
-                }
-
-                foreach (var userMatch in match.UserMatches)
-                {
-                    CalculateBetScore(match, userMatch);
-                }
+                CalculateBetScores(match);
 
                 await NotifyWebhook(match);
 
             }
             else if (user != null)
             {
+                if (match.Done || match.Time <= DateExtension.FrenchNow)
+                {
+                    throw new AlreadyException($"Match {match.Id} has started");
+                }
                 UpsertUserMatch(dto, match, user);
             }
             await context.SaveChangesAsync(ct);
@@ -1583,7 +1623,7 @@ namespace cjoli.Server.Services
             }
             userMatch.ScoreA = dto.ScoreA;
             userMatch.ScoreB = dto.ScoreB;
-            userMatch.LogTime = DateTime.Now;
+            userMatch.LogTime = DateExtension.FrenchNow;
         }
 
         public async Task ClearMatch(MatchDto dto, string? login, string uuid, CJoliContext context, CancellationToken ct, ScoreEntrySource? source = null)
@@ -1624,11 +1664,7 @@ namespace cjoli.Server.Services
                 }
                 foreach (var userMatch in match.UserMatches)
                 {
-                    userMatch.BetScore = 0;
-                    userMatch.BetPerfect = false;
-                    userMatch.BetWinner = false;
-                    userMatch.BetDiff = false;
-                    userMatch.BetGoal = false;
+                    ResetBetScore(userMatch);
                 }
                 await NotifyWebhook(match);
             }

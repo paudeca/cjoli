@@ -369,6 +369,7 @@
     "player": "Player",
     "robot": "The robot",
     "none": "Nobody has made a forecast in this tourney",
+    "closed": "Too late: the match has already started",
     "rules": "Points for each match",
     "exact": "The exact score",
     "result": "Otherwise, the right result",

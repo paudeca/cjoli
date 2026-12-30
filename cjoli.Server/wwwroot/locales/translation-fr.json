@@ -370,6 +370,7 @@
     "player": "Participant",
     "robot": "Le robot",
     "none": "Personne n'a fait de pronostic dans ce tournoi",
+    "closed": "Trop tard : le match a déjà commencé",
     "rules": "Les points de chaque match",
     "exact": "Le score exact",
     "result": "Sinon, le bon résultat",

@@ -638,6 +638,7 @@ namespace cjoli.Server.Services
                 .Where(e => !e.IsCancelled && e.Match.Squad!.Phase.Tourney.Uid == tourney.Uid)
                 .Select(e => e.Match.Id).ToListAsync();
             var endedMatches = new List<Match>();
+            var scoredMatches = new List<Match>();
 
             var mapMatches = snapshot.ToDictionary(p => p.Id, p => p.ConvertTo<MatchTournify>());
             foreach (string id in mapMatches.Keys)
@@ -694,6 +695,7 @@ namespace cjoli.Server.Services
                     {
                         endedMatches.Add(match);
                     }
+                    var before = (match.Done, match.ScoreA, match.ScoreB, match.Winner?.Id);
                     match.ScoreA = matchTournify.score1.Value;
                     match.ScoreB = matchTournify.score2.Value;
                     match.Done = true;
@@ -708,6 +710,10 @@ namespace cjoli.Server.Services
                     else
                     {
                         match.Winner = null;
+                    }
+                    if (before != (match.Done, match.ScoreA, match.ScoreB, match.Winner?.Id))
+                    {
+                        scoredMatches.Add(match);
                     }
                     //_cjoliService.SaveMatchResult(match.PositionA, match.PositionB, match, match.ScoreA, match.ScoreB);
                     //_cjoliService.SaveMatchResult(match.PositionB, match.PositionA, match, match.ScoreB, match.ScoreA);
@@ -736,6 +742,10 @@ namespace cjoli.Server.Services
             foreach (var match in endedMatches)
             {
                 _cjoliService.NotifyMatch(match.Id, context);
+            }
+            if (scoredMatches.Count > 0 || squads.SelectMany(s => s.Matches).Any(m => !m.Done))
+            {
+                _cjoliService.UpdateBets(tourney.Uid, scoredMatches.Select(m => m.Id).ToList(), context);
             }
         }
 

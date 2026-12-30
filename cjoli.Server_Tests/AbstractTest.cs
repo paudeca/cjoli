@@ -1,4 +1,5 @@
-﻿using cjoli.Server.Models;
+﻿using cjoli.Server.Extensions;
+using cjoli.Server.Models;
 
 namespace cjoli.Server_Tests
 {
@@ -10,6 +11,9 @@ namespace cjoli.Server_Tests
         {
             _context = context;
         }
+
+        // forecasts are still open
+        protected static DateTime Tomorrow => DateExtension.FrenchNow.AddDays(1);
 
         protected Tourney CreateTourney()
         {
@@ -41,7 +45,7 @@ namespace cjoli.Server_Tests
             var position2 = new Position { Name = "position2-2", ParentPosition = new ParentPosition { Position = parent2, Squad = squad, Value = 2 } };
             squad2.Positions.Add(position2);
 
-            var match = new Match() { PositionA = position1, PositionB = position2 };
+            var match = new Match() { PositionA = position1, PositionB = position2, Time = Tomorrow };
             squad2.Matches.Add(match);
 
 
@@ -77,7 +81,7 @@ namespace cjoli.Server_Tests
             var positions = squad.Positions.ToList();
             var position1 = squad.Positions.Single(p => p.Team == team1);
             var position2 = squad.Positions.Single(p => p.Team == team2);
-            var match = new Match() { PositionA = position1, PositionB = position2 };
+            var match = new Match() { PositionA = position1, PositionB = position2, Time = Tomorrow };
             if (update != null) update(match);
             squad.Matches.Add(match);
             _context.SaveChanges();
