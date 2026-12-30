@@ -14,6 +14,7 @@ import { Team } from "../../models";
 import TeamPlayers from "../home/team/TeamPlayers";
 import TeamRadar from "../home/team/TeamRadar";
 import TeamTable from "../home/team/TeamTable";
+import LinkScores from "./LinkScores";
 import TeamFilters from "./TeamFilters";
 import TeamHeader from "./TeamHeader";
 import TeamMatches from "./TeamMatches";
@@ -72,6 +73,7 @@ const TeamView = ({ team }: { team: Team }) => {
       <CJoliCard className="mb-3">
         <TeamHeader team={team} />
       </CJoliCard>
+      {uid && <LinkScores team={team} />}
       {uid && (
         <CJoliTabs
           tabs={[

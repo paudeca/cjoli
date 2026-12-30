@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import dayjs from "dayjs";
 import { Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -96,14 +96,17 @@ describe("ScoreProposal", () => {
 
   it("team gives its score", async () => {
     const post = await render({ isTable: false, teamIds: [2] });
-    const send = await screen.findByText("Send the score");
-    fireEvent.change(screen.getByLabelText("Score team1"), {
-      target: { value: "3" },
-    });
-    fireEvent.change(screen.getByLabelText("Score team2"), {
-      target: { value: "1" },
-    });
-    await act(async () => fireEvent.click(send));
+    const block = within(await screen.findByTestId("toDo"));
+    fireEvent.click(block.getByText("Enter the score"));
+    for (const [side, value] of [
+      ["A", "3"],
+      ["B", "1"],
+    ]) {
+      fireEvent.change(screen.getByTestId(`score${side}`), {
+        target: { value },
+      });
+    }
+    await act(async () => fireEvent.click(screen.getByText("Save")));
     expect(post).toHaveBeenCalledWith(
       expect.stringContaining(`/${UID}/team/2/match/1/proposeScore`),
       { scoreA: 3, scoreB: 1 },
@@ -115,7 +118,9 @@ describe("ScoreProposal", () => {
       { isTable: false, teamIds: [2] },
       { scoreEntries: [entry("TeamA", 4, 2)] },
     );
-    await act(async () => fireEvent.click(await screen.findByText("Confirm")));
+    await act(async () =>
+      fireEvent.click(await screen.findByText("This is the right score")),
+    );
     expect(post).toHaveBeenCalledWith(
       expect.stringContaining("/team/2/match/1/proposeScore"),
       { scoreA: 4, scoreB: 2 },
@@ -125,9 +130,15 @@ describe("ScoreProposal", () => {
   it("own score already given", async () => {
     await render(
       { isTable: false, teamIds: [1] },
-      { scoreEntries: [entry("TeamA", 4, 2)] },
+      {
+        scoreEntries: [entry("TeamA", 4, 2)],
+        scoreValidationTime: dayjs().add(1, "hour").format(FORMAT),
+      },
     );
-    expect(screen.queryByTestId("scoresToDo")).toBeNull();
+    await screen.findByText("Scores sent (1)");
+    screen.getByText(/^Final at/);
+    screen.getByText("Correct");
+    expect(screen.queryByText("This is the right score")).toBeNull();
   });
 
   it("future match", async () => {
@@ -135,12 +146,12 @@ describe("ScoreProposal", () => {
       { isTable: false, teamIds: [1] },
       { time: dayjs().add(1, "hour").format(FORMAT) },
     );
-    expect(screen.queryByTestId("scoresToDo")).toBeNull();
+    expect(screen.queryByTestId("toDo")).toBeNull();
   });
 
   it("other team", async () => {
     await render({ isTable: false, teamIds: [3] });
-    expect(screen.queryByTestId("scoresToDo")).toBeNull();
+    expect(screen.queryByTestId("toDo")).toBeNull();
   });
 
   it("scoring table decides", async () => {
@@ -149,7 +160,9 @@ describe("ScoreProposal", () => {
       { scoreEntries: [entry("TeamA", 4, 2), entry("TeamB", 4, 3)] },
     );
     await screen.findByText("The teams gave different scores");
-    await act(async () => fireEvent.click(screen.getAllByText("Confirm")[1]));
+    await act(async () =>
+      fireEvent.click(screen.getAllByText("This is the right score")[1]),
+    );
     expect(post).toHaveBeenCalledWith(
       expect.stringContaining(`/${UID}/saveMatch`),
       expect.objectContaining({ id: 1, scoreA: 4, scoreB: 3 }),

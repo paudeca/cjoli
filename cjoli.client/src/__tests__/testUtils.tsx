@@ -4,7 +4,12 @@ import { render, act } from "@testing-library/react";
 import { CJoliProvider } from "../contexts/CJoliContext";
 import { UserProvider } from "../contexts/UserContext";
 import { ModalProvider } from "../contexts/ModalContext";
-import { MemoryRouter, Route, Routes } from "react-router-dom";
+import {
+  createMemoryRouter,
+  Route,
+  RouterProvider,
+  Routes,
+} from "react-router-dom";
 import {
   Match,
   Ranking,
@@ -91,16 +96,27 @@ export const renderPageWithRoute = (uid: string, page: ReactNode) => {
     `/${uid}`,
   );
 };
+
+// Request of Node refuses the AbortSignal of jsdom, that the data router gives it
+class TestRequest extends Request {
+  constructor(url: string, init?: RequestInit) {
+    super(url, { ...init, signal: undefined });
+  }
+}
+vi.stubGlobal("Request", TestRequest);
+
 export const renderPage = (page: ReactNode, path?: string) => {
+  // like the app: a data router, for the pages which block the navigation
+  const router = createMemoryRouter([{ path: "*", element: page }], {
+    initialEntries: path ? [path] : undefined,
+  });
   return act(async () => {
     return render(
       <CJoliProvider>
         <UserProvider>
           <QueryClientProvider client={new QueryClient()}>
             <ModalProvider>
-              <MemoryRouter initialEntries={path ? [path] : undefined}>
-                {page}
-              </MemoryRouter>
+              <RouterProvider router={router} />
             </ModalProvider>
           </QueryClientProvider>
         </UserProvider>

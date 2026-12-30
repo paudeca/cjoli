@@ -1,6 +1,6 @@
 import CJoliModal, { Field } from "../../components/CJoliModal";
 import { Phase, Rank, Squad } from "../../models";
-import { useToast } from "../../hooks/useToast";
+import { useTranslation } from "react-i18next";
 import { useCJoli } from "../../hooks/useCJoli";
 import React from "react";
 
@@ -9,7 +9,7 @@ interface AddRankModalProps {
 }
 
 const AddRankModal = ({ onAddRank }: AddRankModalProps) => {
-  const { showToast } = useToast();
+  const { t } = useTranslation();
   const { tourney } = useCJoli();
 
   const [phase, setPhase] = React.useState<Phase | undefined>(
@@ -24,8 +24,9 @@ const AddRankModal = ({ onAddRank }: AddRankModalProps) => {
   const fields: Field<Rank>[] = [
     {
       id: "phaseId",
-      label: "Phase",
+      label: t("setting.phase", "Phase"),
       type: "select",
+      required: true,
       options: tourney?.phases.map((p) => ({ label: p.name, value: p.id })),
       onChange: (value?: string) => {
         setPhase(tourney?.phases.find((p) => p.id.toString() == value));
@@ -33,16 +34,18 @@ const AddRankModal = ({ onAddRank }: AddRankModalProps) => {
     },
     {
       id: "squadId",
-      label: "Squad",
+      label: t("setting.squad", "Squad"),
       type: "select",
+      required: true,
       options: phase?.squads.map((s) => ({ label: s.name, value: s.id })),
       onChange: (value?: string) =>
         setSquad(phase?.squads.find((s) => s.id.toString() == value)),
     },
     {
       id: "value",
-      label: "Value",
+      label: t("setting.place", "Place"),
       type: "select",
+      required: true,
       options: [
         ...Array(
           squad?.isBracket ? squad?.bracketSize : squad?.positions.length,
@@ -59,21 +62,13 @@ const AddRankModal = ({ onAddRank }: AddRankModalProps) => {
     squadId: undefined, //phase?.squads.length == 1 ? phase?.squads[0].id : undefined,
   };
 
-  const onSubmit = async (rank: Rank) => {
-    if (!(await onAddRank(rank))) {
-      showToast("danger", "Unable to add Rank");
-      return false;
-    }
-    return true;
-  };
-
   return (
     <CJoliModal
       id="addRank"
       values={values}
-      title="Add Rank"
+      title={t("setting.addRank", "Add a rank")}
       fields={fields}
-      onSubmit={onSubmit}
+      onSubmit={onAddRank}
     />
   );
 };

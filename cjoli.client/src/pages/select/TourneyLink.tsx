@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useCJoli } from "../../hooks/useCJoli";
 import { Tourney } from "../../models";
-import { formatDates, getShortName } from "./tourneys";
+import { formatDates, getShortName, isHidden } from "./tourneys";
 
 // a tourney which is live or to come
 export const TourneyCard = ({
@@ -31,6 +31,10 @@ export const TourneyCard = ({
             ? t("select.live", "Live")
             : dayjs(tourney.startTime).fromNow()}
         </span>
+        {/* only an administrator gets it */}
+        {isHidden(tourney) && (
+          <Chip size="sm">{t("select.hidden", "Hidden")}</Chip>
+        )}
       </span>
       <span className="text-2xl font-bold">{getShortName(tourney)}</span>
       <span>

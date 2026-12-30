@@ -17,6 +17,9 @@ interface SettingProps {
   register: UseFormRegister<Tourney>;
   setValue: UseFormSetValue<Tourney>;
   control: Control<Tourney>;
+  save: () => Promise<boolean>;
+  // for an action which loads the tourney again
+  saveBefore: (action: () => Promise<unknown>) => Promise<boolean>;
 }
 
 export const SettingContext = React.createContext<SettingProps | null>(null);
@@ -26,6 +29,8 @@ export const SettingProvider = ({
   register,
   setValue,
   control,
+  save,
+  saveBefore,
   children,
 }: Omit<
   SettingProps,
@@ -34,14 +39,14 @@ export const SettingProvider = ({
   children: ReactNode;
 }) => {
   const [phase, setPhase] = React.useState<Phase | undefined>(
-    tourney.phases.length > 0 ? tourney.phases[0] : undefined
+    tourney.phases.length > 0 ? tourney.phases[0] : undefined,
   );
   const [squad, setSquad] = React.useState<Squad | undefined>(phase?.squads[0]);
   const [position, setPosition] = React.useState<Position | undefined>(
-    squad?.positions[0]
+    squad?.positions[0],
   );
   const [match, setMatch] = React.useState<Match | undefined>(
-    squad?.matches[0]
+    squad?.matches[0],
   );
   const [rank, setRank] = React.useState<Rank | undefined>(tourney.ranks[0]);
   return (
@@ -51,6 +56,8 @@ export const SettingProvider = ({
         register,
         setValue,
         control,
+        save,
+        saveBefore,
         position,
         setPosition,
         phase,

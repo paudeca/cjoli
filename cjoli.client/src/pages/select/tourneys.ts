@@ -1,6 +1,22 @@
 import dayjs from "dayjs";
 import { Tourney } from "../../models";
 
+// the display time of a tourney which is not ready, like Tourney.HiddenTime of the server
+export const HIDDEN_TIME = "9999-12-31T00:00:00";
+export const isHidden = ({ displayTime }: Tourney) =>
+  `${displayTime ?? ""}`.startsWith("9999");
+
+// "Cholet U11 – été" gives "choletu11ete": the address of the tourney
+export const createUid = (name: string) =>
+  name
+    .normalize("NFD")
+    .toLowerCase()
+    .replace(/[^a-z0-9]/g, "");
+
+// the whole address or only its end
+export const getTournifyLink = (link?: string) =>
+  link?.trim().split(/[?#]/)[0].split("/").filter(Boolean).at(-1);
+
 // U9 before U11
 export const getCategories = (tourneys: Tourney[]) =>
   [...new Set(tourneys.map((t) => t.category).filter(Boolean))].sort((a, b) =>

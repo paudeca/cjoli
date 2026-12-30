@@ -46,8 +46,25 @@ namespace cjoli.Server.Controllers
             {
                 return Forbid();
             }
+            // a new tourney never replaces another one
+            if (tourney.Id == 0 && _context.Tourneys.Any(t => t.Uid == tourney.Uid))
+            {
+                return Conflict();
+            }
             await _logoService.Store(tourney.Teams ?? [], ct);
             return _settingService.Import(tourney, _context).ToDto();
+        }
+
+        [HttpGet]
+        [Route("Tourney/{uid}/ToDo")]
+        [Authorize("EditTourney")]
+        public ToDoDto GetToDo(string uid)
+        {
+            return new ToDoDto()
+            {
+                WaitingPhotos = _settingService.CountWaitingPhotos(uid, _context),
+                LastSynchro = _synchroService.GetLastSynchro(uid)
+            };
         }
 
         [HttpPost]

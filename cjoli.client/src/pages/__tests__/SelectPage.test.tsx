@@ -11,7 +11,6 @@ import SelectPage from "../SelectPage";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useEffect } from "react";
 import dayjs from "dayjs";
-import { Tourney } from "../../models";
 import { Route, Routes } from "react-router-dom";
 import { useUser } from "../../hooks/useUser";
 import axios from "axios";
@@ -59,10 +58,10 @@ describe("SelectPage", () => {
 
     //check order of tourney in future
     expect(t2.compareDocumentPosition(t5)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
     expect(t5.compareDocumentPosition(t4)).toBe(
-      Node.DOCUMENT_POSITION_FOLLOWING
+      Node.DOCUMENT_POSITION_FOLLOWING,
     );
   });
 
@@ -82,22 +81,18 @@ describe("SelectPage", () => {
       <Routes>
         <Route path="" element={<InitSelectPage />} />
         <Route path="uid-1" element={<div>uid-1</div>} />
-      </Routes>
+      </Routes>,
     );
     const div = screen.getByText("name-1");
     fireEvent.click(div);
-    await screen.getByText("uid-1");
+    await screen.findByText("uid-1");
   });
 
   it("addTourney", async () => {
     const tourneys = [createTourney({ id: 1 })];
     const user = createUser({ role: "ADMIN" });
 
-    const uid = "123";
-    const post = vi.mocked(axios.post).mockImplementationOnce((_url, data) => {
-      expect((data as Tourney).uid).toBe("123");
-      return Promise.resolve();
-    });
+    const post = vi.mocked(axios.post).mockResolvedValue({ data: {} });
 
     const InitSelectPage = initPage(SelectPage, () => {
       const { loadTourneys } = useCJoli();
@@ -114,21 +109,32 @@ describe("SelectPage", () => {
     await renderPage(
       <Routes>
         <Route path="" element={<InitSelectPage />} />
-        <Route path="uid-1" element={<div>uid-1</div>} />
-      </Routes>
+        <Route path=":uid/setting" element={<div>settings</div>} />
+      </Routes>,
     );
 
     const btn = screen.getByText("New Tourney");
     fireEvent.click(btn);
 
-    const input = screen.getByLabelText("Id");
-    fireEvent.change(input, { target: { value: uid } });
-
-    const submit = screen.getByText("Submit");
-    await act(() => {
-      fireEvent.click(submit);
+    const fill = (label: string, value: string) =>
+      fireEvent.change(screen.getByLabelText(label), { target: { value } });
+    const submit = () =>
+      act(async () => {
+        fireEvent.click(screen.getByText("Submit"));
+      });
+    fill("Name", "Été Cholet – U11");
+    // neither a day nor a Tournify link
+    await submit();
+    expect(post).not.toHaveBeenCalled();
+    fill("First day", "2027-01-09");
+    await submit();
+    expect(post).toHaveBeenCalledTimes(1);
+    expect(post.mock.calls[0][1]).toMatchObject({
+      uid: "etecholetu11",
+      startTime: "2027-01-09T00:00:00",
+      endTime: "2027-01-09T23:59:00",
+      displayTime: "9999-12-31T00:00:00",
     });
-
-    expect(post).toHaveBeenCalled();
+    await screen.findByText("settings");
   });
 });

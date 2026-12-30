@@ -17,6 +17,14 @@ export const synchroTourney = async (uid: string) => {
   return data;
 };
 
+export const getToDo = async (uid: string) => {
+  const { data } = await axios.get<{
+    waitingPhotos: number;
+    lastSynchro?: string | null;
+  }>(`${url}/setting/tourney/${uid}/todo`);
+  return data;
+};
+
 export const importTourney = async (tourney: Tourney) => {
   const { data } = await axios.post<Tourney>(`${url}/setting/tourney`, tourney);
   return data;

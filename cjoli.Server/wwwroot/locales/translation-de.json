@@ -288,13 +288,16 @@
   },
   "proposal": {
     "toDo": "Einzutragende Ergebnisse",
-    "send": "Ergebnis senden",
     "sent": "Ergebnis gesendet",
-    "confirm": "Bestätigen",
     "dispute": "Die Teams haben unterschiedliche Ergebnisse angegeben",
     "disputeHelp": "Korrigiert euer Ergebnis, sonst entscheidet das Kampfgericht",
     "waiting": "Das andere Team oder das Kampfgericht muss bestätigen",
-    "auto": "Endgültig um {{time}} ohne weitere Antwort"
+    "auto": "Endgültig um {{time}} ohne weitere Antwort",
+    "good": "Das Ergebnis stimmt",
+    "fix": "Korrigieren",
+    "sentList": "Gesendete Ergebnisse",
+    "canScore": "Sie können die Ergebnisse dieser Mannschaft eingeben",
+    "nothing": "Im Moment ist kein Ergebnis einzugeben"
   },
   "matchSheet": {
     "title": "Spielbericht",
@@ -328,7 +331,6 @@
     "none": "Kein Spiel",
     "forecast": "Prognose",
     "shootout": "Sieg nach Penaltyschießen",
-    "missingScore": "Bitte beide Ergebnisse eingeben",
     "removeScore": "Dieses Ergebnis löschen?",
     "doneMatches_one": "{{count}} beendetes Spiel",
     "doneMatches_other": "{{count}} beendete Spiele",
@@ -343,7 +345,11 @@
     },
     "compare": "Vergleichen",
     "forfeit": "Kampflos",
-    "simulated": "Simuliertes Ergebnis"
+    "simulated": "Simuliertes Ergebnis",
+    "enterScore": "Ergebnis eingeben",
+    "enterForecast": "Mein Tipp",
+    "shootoutWinner": "Wer gewinnt das Penaltyschießen?",
+    "shootoutHelp": "Der Sieger erhält ein Tor mehr"
   },
   "betScore": {
     "finalScore": "Endergebnis",
@@ -368,5 +374,8 @@
     "result": "Sonst der richtige Ausgang",
     "diff": "Mit der richtigen Tordifferenz, außer bei Unentschieden",
     "goals": "Für jedes Team die richtige Anzahl Tore"
+  },
+  "toDo": {
+    "title": "Zu erledigen"
   }
 }

@@ -10,10 +10,19 @@ import { Tourney } from "../../models";
 interface FieldProps {
   label: string;
   name: Path<Tourney>;
+  // under the field
+  help?: string;
 }
 
+const Help = ({ id, children }: { id?: string; children?: string }) =>
+  children && (
+    <span id={id} className="mt-1 block text-sm text-gray-600">
+      {children}
+    </span>
+  );
+
 export const FieldGrid = ({ children }: { children: ReactNode }) => (
-  <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-4">
+  <div className="grid items-start gap-3 sm:grid-cols-2 lg:grid-cols-4">
     {children}
   </div>
 );
@@ -21,33 +30,48 @@ export const FieldGrid = ({ children }: { children: ReactNode }) => (
 export const SettingInput = ({
   label,
   name,
+  help,
   type = "text",
 }: FieldProps & { type?: "text" | "number" | "datetime-local" }) => {
   const { register } = useSetting();
   return (
-    <label className="flex min-w-0 flex-col gap-1 font-medium">
-      {label}
-      <input
-        type={type}
-        className="cj-select font-normal"
-        {...register(name, { valueAsNumber: type == "number" })}
-      />
-    </label>
+    <div className="min-w-0">
+      <label className="flex flex-col gap-1 font-medium">
+        {label}
+        <input
+          type={type}
+          aria-describedby={help && `${name}.help`}
+          className="cj-select font-normal"
+          {...register(
+            name,
+            type == "datetime-local"
+              ? // the server refuses "" for a date
+                { setValueAs: (value) => value || undefined }
+              : { valueAsNumber: type == "number" },
+          )}
+        />
+      </label>
+      <Help id={`${name}.help`}>{help}</Help>
+    </div>
   );
 };
 
-export const SettingSwitch = ({ label, name }: FieldProps) => {
+export const SettingSwitch = ({ label, name, help }: FieldProps) => {
   const { register } = useSetting();
   return (
-    <label className="flex h-11 cursor-pointer items-center gap-2 font-medium md:h-10">
-      <input
-        type="checkbox"
-        role="switch"
-        className="size-6 accent-accent"
-        {...register(name)}
-      />
-      {label}
-    </label>
+    <div className="sm:mt-7">
+      <label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium md:min-h-10">
+        <input
+          type="checkbox"
+          role="switch"
+          aria-describedby={help && `${name}.help`}
+          className="size-6 accent-accent"
+          {...register(name)}
+        />
+        {label}
+      </label>
+      <Help id={`${name}.help`}>{help}</Help>
+    </div>
   );
 };
 
@@ -64,6 +88,7 @@ interface SelectFieldProps {
   value?: Value;
   onChange: (value?: Value) => void;
   isClearable?: boolean;
+  help?: string;
 }
 
 export const SelectField = ({
@@ -72,6 +97,7 @@ export const SelectField = ({
   value,
   onChange,
   isClearable,
+  help,
 }: SelectFieldProps) => (
   <div className="min-w-0">
     <div className="mb-1 font-medium">{label}</div>
@@ -81,9 +107,11 @@ export const SelectField = ({
       value={options.find((o) => o.value == value) ?? null}
       onChange={(option) => onChange(option?.value)}
       isClearable={isClearable}
+      placeholder=""
       // the cards hide what overflows
       menuPosition="fixed"
     />
+    <Help>{help}</Help>
   </div>
 );
 
@@ -102,7 +130,9 @@ export const SettingSelect = ({
     <SelectField
       {...props}
       value={value}
-      onChange={(v) => setValue(name, (v ?? emptyValue) as never)}
+      onChange={(v) =>
+        setValue(name, (v ?? emptyValue) as never, { shouldDirty: true })
+      }
     />
   );
 };

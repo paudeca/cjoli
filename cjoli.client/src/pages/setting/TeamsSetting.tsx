@@ -1,5 +1,6 @@
 import { Button } from "@heroui/react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import CJoliCard from "../../components/CJoliCard";
 import { useModal } from "../../hooks/useModal";
 import { useSetting } from "../../hooks/useSetting";
@@ -13,6 +14,7 @@ const Logo = ({ src }: { src?: string }) =>
 
 const TeamsSetting = () => {
   const { tourney } = useSetting();
+  const { t } = useTranslation();
   const { setShow: showTeam } = useModal("team");
   const { setShowWithData: showConfirmDeleteTeam } =
     useModal<Team>("confirmDeleteTeam");
@@ -24,8 +26,8 @@ const TeamsSetting = () => {
   return (
     <CJoliCard className="flex flex-col gap-3 p-3 md:p-4">
       <SettingHeader
-        title="Teams"
-        add="Add Team"
+        title={t("setting.teams", "Teams")}
+        add={t("setting.addTeam", "Add a team")}
         onAdd={() => showAddTeam(true)}
       />
       <ul className="divide-y divide-separator">
@@ -56,10 +58,10 @@ const TeamsSetting = () => {
                 showReplaceTeam(true);
               }}
             >
-              Replace Team
+              {t("setting.replace", "Replace")}
             </Button>
             <DeleteButton
-              label={`Remove ${team.name}`}
+              label={`${t("button.delete", "Delete")} ${team.name}`}
               testId="deleteTeam"
               onPress={() => showConfirmDeleteTeam(true, team)}
             />

@@ -288,13 +288,16 @@
   },
   "proposal": {
     "toDo": "Scores to fill in",
-    "send": "Send the score",
     "sent": "Score sent",
-    "confirm": "Confirm",
     "dispute": "The teams gave different scores",
     "disputeHelp": "Correct your score, or the scoring table will decide",
     "waiting": "The other team or the scoring table has to confirm",
-    "auto": "Final at {{time}} without another answer"
+    "auto": "Final at {{time}} without another answer",
+    "good": "This is the right score",
+    "fix": "Correct",
+    "sentList": "Scores sent",
+    "canScore": "You can fill in the scores of this team",
+    "nothing": "No score to fill in at the moment"
   },
   "matchSheet": {
     "title": "Match sheet",
@@ -328,7 +331,6 @@
     "none": "No match",
     "forecast": "Forecast",
     "shootout": "Victory after the penalty shootout",
-    "missingScore": "Fill in both scores",
     "removeScore": "Delete this score?",
     "doneMatches_one": "{{count}} finished match",
     "doneMatches_other": "{{count}} finished matches",
@@ -343,7 +345,11 @@
     },
     "compare": "Compare",
     "forfeit": "Forfeit",
-    "simulated": "Simulated result"
+    "simulated": "Simulated result",
+    "enterScore": "Enter the score",
+    "enterForecast": "My forecast",
+    "shootoutWinner": "Who wins the shootout?",
+    "shootoutHelp": "One more goal is added to the winner"
   },
   "betScore": {
     "finalScore": "Final score",
@@ -368,5 +374,8 @@
     "result": "Otherwise, the right result",
     "diff": "With the right goal difference, except a draw",
     "goals": "For each team, the right number of goals"
+  },
+  "toDo": {
+    "title": "To do"
   }
 }

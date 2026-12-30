@@ -5,7 +5,7 @@ import { useMatchLink, useMatchRights, useMatchRow } from "./useMatchRow";
 import CJoliTooltip from "../../../components/CJoliTooltip";
 import CompareButton from "./CompareButton";
 import { BracesAsterisk } from "react-bootstrap-icons";
-import ScoreCellInput from "./ScoreCellInput";
+import EnterScoreButton from "../../match/EnterScoreButton";
 import ScoreButton from "./ScoreButton";
 import dayjs from "dayjs";
 import SimulationIcon from "../../../components/SimulationIcon";
@@ -25,13 +25,7 @@ const Score = () => {
     return <ScoreMatchView match={imatch} />;
   }
   if (canEdit) {
-    return (
-      <>
-        <ScoreCellInput match={match} team="A" />
-        <b>-</b>
-        <ScoreCellInput match={match} team="B" />
-      </>
-    );
+    return <EnterScoreButton match={match} />;
   }
   if (!isOn || !teamA || !teamB) {
     return <span className="text-gray-500">-</span>;
@@ -48,9 +42,8 @@ const Score = () => {
 
 const ScoreCell = () => {
   const { getSquad, isCastPage } = useCJoli();
-  const { match, done, teamA, teamB, saveMatch, clearMatch } = useMatchRow();
-  const { canEdit, canDelete } = useMatchRights();
-  const id = `btn-m${match.id}`;
+  const { match, done, teamA, teamB, clearMatch } = useMatchRow();
+  const { canDelete } = useMatchRights();
   return (
     <div className="flex items-center justify-center gap-1">
       {/* the others are compared on their own page */}
@@ -64,13 +57,10 @@ const ScoreCell = () => {
       <Score />
       {done && canDelete && (
         <ScoreButton
-          id={id}
+          id={`btn-m${match.id}`}
           action="remove"
           onClick={() => clearMatch(match)}
         />
-      )}
-      {!done && canEdit && (
-        <ScoreButton id={id} action="save" onClick={() => saveMatch(match)} />
       )}
     </div>
   );

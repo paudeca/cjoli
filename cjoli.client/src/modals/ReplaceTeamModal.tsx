@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import CJoliModal, { Field } from "../components/CJoliModal";
 import { Team } from "../models";
 import useUid from "../hooks/useUid";
@@ -8,7 +9,8 @@ import { useSetting } from "../hooks/useSetting";
 const ReplaceTeamModal = ({ team }: { team?: Team }) => {
   const uid = useUid();
 
-  const { tourney } = useSetting();
+  const { tourney, saveBefore } = useSetting();
+  const { t } = useTranslation();
   const { getTeams, replaceTeam } = useApi();
 
   const { data: teams } = useQuery(getTeams());
@@ -18,7 +20,7 @@ const ReplaceTeamModal = ({ team }: { team?: Team }) => {
   const fields: Field<{ teamId: number }>[] = [
     {
       id: "teamId",
-      label: "Name Team",
+      label: t("setting.newTeam", "New team"),
       type: "select",
       creatable: false,
       options: teams
@@ -29,13 +31,15 @@ const ReplaceTeamModal = ({ team }: { team?: Team }) => {
   ];
 
   const onSubmit = async ({ teamId }: { teamId: number }) => {
-    doReplaceTeam({ team: team!, newTeam: teams.find((t) => t.id == teamId)! });
-    return true;
+    const newTeam = teams.find((t) => t.id == teamId);
+    return (
+      !!newTeam && saveBefore(() => doReplaceTeam({ team: team!, newTeam }))
+    );
   };
   return (
     <CJoliModal
       id="replaceTeam"
-      title={`Replace ${team?.name}`}
+      title={`${t("setting.replace", "Replace")} ${team?.name}`}
       fields={fields}
       onSubmit={onSubmit}
     />

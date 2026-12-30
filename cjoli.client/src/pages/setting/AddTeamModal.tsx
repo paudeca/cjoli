@@ -32,7 +32,7 @@ const AddTeamModal = ({ onAddTeam }: AddTeamModalProps) => {
   const fields: Field<{ nameTeam: string | number }>[] = [
     {
       id: "nameTeam",
-      label: "Name Team",
+      label: t("setting.teamName", "Team, or name of a new one"),
       type: "select",
       creatable: true,
       options: teams
@@ -47,17 +47,13 @@ const AddTeamModal = ({ onAddTeam }: AddTeamModalProps) => {
       typeof nameTeam == "number"
         ? { id: nameTeam, name: teams.find((t) => t.id == nameTeam)!.name }
         : { id: 0, name: nameTeam };
-    if (!(await onAddTeam(team))) {
-      showToast("danger", t("team.error.add", "Unable to add Team"));
-      return false;
-    }
-    return true;
+    return onAddTeam(team);
   };
 
   return (
     <CJoliModal
       id="addTeam"
-      title="Add Team"
+      title={t("setting.addTeam", "Add a team")}
       fields={fields}
       onSubmit={onSubmit}
     />

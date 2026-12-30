@@ -1,38 +1,30 @@
 import CJoliModal, { Field } from "../../components/CJoliModal";
 import { useTranslation } from "react-i18next";
-import { useToast } from "../../hooks/useToast";
 import { Phase } from "../../models";
 
 interface AddPhaseModalProps {
   onAddPhase: (phase: Phase) => Promise<boolean>;
-  fieldLabel?: string;
 }
 
-const AddPhaseModal = ({ onAddPhase, fieldLabel }: AddPhaseModalProps) => {
+const AddPhaseModal = ({ onAddPhase }: AddPhaseModalProps) => {
   const { t } = useTranslation();
-  const { showToast } = useToast();
 
   const fields: Field<{ value: string }>[] = [
     {
       id: "value",
-      label: fieldLabel ?? "Phase Name",
+      label: t("setting.phaseName", "Phase Name"),
       type: "text",
       autoFocus: true,
     },
   ];
 
-  const onSubmit = async ({ value }: { value: string }) => {
-    if (!(await onAddPhase({ id: 0, name: value, squads: [], events: [] }))) {
-      showToast("danger", t("team.error.add", "Unable to add item"));
-      return false;
-    }
-    return true;
-  };
+  const onSubmit = ({ value }: { value: string }) =>
+    onAddPhase({ id: 0, name: value, squads: [], events: [] });
 
   return (
     <CJoliModal
       id="addPhase"
-      title="Add Phase"
+      title={t("setting.addPhase", "Add a phase")}
       fields={fields}
       onSubmit={onSubmit}
     />

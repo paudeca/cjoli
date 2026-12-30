@@ -1,22 +1,21 @@
 import CJoliModal, { Field } from "../../components/CJoliModal";
 import { Phase, Position, Squad } from "../../models";
 import { useTranslation } from "react-i18next";
-import { useToast } from "../../hooks/useToast";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useState } from "react";
 import { useModal } from "../../hooks/useModal";
-import { MATCH_TYPES } from "../../models/Match";
+import { useOptions } from "./useOptions";
 
 interface AddPositionModalProps {
   onAddPosition: (
     position: Position,
-    { phase, squad }: { phase: Phase; squad: Squad }
+    { phase, squad }: { phase: Phase; squad: Squad },
   ) => Promise<boolean>;
 }
 
 const AddPositionModal = ({ onAddPosition }: AddPositionModalProps) => {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { matchTypes } = useOptions();
   const { tourney } = useCJoli();
   const { data } = useModal<{ phase: Phase; squad: Squad }>("addPosition");
 
@@ -35,31 +34,31 @@ const AddPositionModal = ({ onAddPosition }: AddPositionModalProps) => {
   const fields: Field<Position>[] = [
     {
       id: "value",
-      label: "Value",
+      label: t("setting.place", "Place"),
       type: "number",
     },
     {
       id: "name",
-      label: "Position Name",
+      label: t("setting.name", "Name"),
       type: "text",
       autoFocus: true,
       testId: "positionName",
     },
     {
       id: "short",
-      label: "Short",
+      label: t("setting.short", "Short name"),
       type: "text",
     },
     {
       id: "teamId",
-      label: "Team",
+      label: t("setting.team", "Team"),
       type: "select",
       options: tourney?.teams.map((t) => ({ label: t.name, value: t.id })),
       testId: "teamPosition",
     },
     {
       id: "parentPosition.phaseId",
-      label: "Parent Phase",
+      label: t("setting.parentPhase", "Comes from the phase"),
       type: "select",
       options: tourney?.phases
         .filter((p) => p.id != data?.phase.id)
@@ -69,44 +68,41 @@ const AddPositionModal = ({ onAddPosition }: AddPositionModalProps) => {
     },
     {
       id: "parentPosition.squadId",
-      label: "Parent Squad",
+      label: t("setting.squad", "Squad"),
       type: "select",
       options: phaseParent?.squads.map((s) => ({ label: s.name, value: s.id })),
       onChange: (value?: string) =>
         setSquadParent(
-          phaseParent?.squads.find((s) => s.id.toString() == value)
+          phaseParent?.squads.find((s) => s.id.toString() == value),
         ),
     },
     {
       id: "parentPosition.value",
-      label: "Parent Position",
+      label: t("setting.parentPlace", "Place in this phase"),
       type: "select",
       options: optionPositions,
     },
     {
       id: "matchType",
-      label: "Match",
+      label: t("setting.fromMatch", "Or comes from a match of the bracket"),
       type: "select",
-      options: MATCH_TYPES.map((v) => ({ label: v, value: v })),
+      options: matchTypes,
     },
-    { id: "winner", label: "Is Winner", type: "switch" },
+    {
+      id: "winner",
+      label: t("setting.winner", "Winner of the match"),
+      type: "switch",
+    },
   ];
 
   const onSubmit = async (position: Position) => {
-    if (!data) {
-      return false;
-    }
-    if (!(await onAddPosition(position, data))) {
-      showToast("danger", t("team.error.add", "Unable to add Position"));
-      return false;
-    }
-    return true;
+    return !!data && onAddPosition(position, data);
   };
 
   return (
     <CJoliModal
       id="addPosition"
-      title={`Add Position in ${data?.squad.name} in ${data?.phase.name}`}
+      title={`${t("setting.addPosition", "Add a position")} · ${data?.squad.name}`}
       fields={fields}
       onSubmit={onSubmit}
       values={{ value: data ? data.squad.positions.length + 1 : 1 }}

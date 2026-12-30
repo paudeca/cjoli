@@ -14,7 +14,6 @@ import {
   setDesktop,
 } from "../../../../__tests__/testUtils";
 import MatchRow from "../MatchRow";
-import { useForm } from "react-hook-form";
 import { screen } from "@testing-library/react";
 import { useCJoli } from "../../../../hooks/useCJoli";
 import { useEffect } from "react";
@@ -65,22 +64,18 @@ const render = async ({
     ],
   });
   const Row = initPage(MatchRow, () => {
-    const { register } = useForm();
     const { loadRanking } = useCJoli();
     const { loadUser } = useUser();
     useEffect(() => {
       loadRanking(createRanking({ tourney }));
       loadUser(user);
     }, [loadRanking, loadUser]);
-    return { register };
   });
   const row = (
     <Row
       match={match}
       rowSpan={1}
       index={0}
-      saveMatch={async () => {}}
-      updateMatch={async () => {}}
       clearMatch={async () => {}}
       hasLocation
     />

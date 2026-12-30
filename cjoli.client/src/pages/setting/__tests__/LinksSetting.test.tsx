@@ -23,6 +23,8 @@ const render = (tourney: Partial<Tourney> = {}) => {
       register={vi.fn()}
       setValue={vi.fn()}
       control={{} as never}
+      save={vi.fn()}
+      saveBefore={vi.fn()}
     >
       <LinksSetting />
     </SettingProvider>
@@ -57,7 +59,7 @@ describe("LinksSetting", () => {
       `${window.location.origin}/uid/#link=TABLE`,
     );
     await act(async () =>
-      fireEvent.click(screen.getByLabelText("Create link team5")),
+      fireEvent.click(screen.getByLabelText("Create the link team5")),
     );
     expect(post).toHaveBeenCalledWith(
       expect.stringContaining("/uid/links?teamId=5"),

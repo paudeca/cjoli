@@ -15,6 +15,10 @@ namespace cjoli.Server.Models
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
         public DateTime? DisplayTime { get; set; }
+        // the display time of a tourney not ready: out of the list too, unlike a tourney with a real date
+        public static readonly DateTime HiddenTime = new DateTime(9999, 12, 31);
+        [NotMapped]
+        public bool IsHidden => DisplayTime >= HiddenTime;
         public string? Season { get; set; }
         public string? Category { get; set; }
         public string? Rule { get; set; }

@@ -1,5 +1,6 @@
 import { Button } from "@heroui/react";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import CJoliTabs from "../../components/CJoliTabs";
 import { useModal } from "../../hooks/useModal";
 import { useSetting } from "../../hooks/useSetting";
@@ -20,6 +21,7 @@ interface PhaseSquad {
 
 const SquadsSetting = ({ indexPhase }: { indexPhase: number }) => {
   const { tourney } = useSetting();
+  const { t } = useTranslation();
   const { setShowWithData: showConfirmDelete } =
     useModal<PhaseSquad>("confirmDeleteSquad");
   const { setShowWithData: showAddPosition } =
@@ -48,24 +50,36 @@ const SquadsSetting = ({ indexPhase }: { indexPhase: number }) => {
       />
       <div key={squad.id} className="flex flex-col gap-3">
         <FieldGrid>
-          <SettingInput label="Name" name={`${path}.name`} />
-          <SettingInput label="Order" name={`${path}.order`} type="number" />
           <SettingInput
-            label="Bracket Size"
+            label={t("setting.name", "Name")}
+            name={`${path}.name`}
+          />
+          <SettingInput
+            label={t("setting.order", "Order")}
+            name={`${path}.order`}
+            type="number"
+            help={t("setting.orderHelp", "The smallest is shown first")}
+          />
+          <SettingInput
+            label={t("setting.bracketSize", "Teams in the bracket")}
             name={`${path}.bracketSize`}
             type="number"
           />
-          <SettingSwitch label="Bracket" name={`${path}.isBracket`} />
+          <SettingSwitch
+            label={t("setting.bracket", "Knockout bracket")}
+            name={`${path}.isBracket`}
+            help={t("setting.bracketHelp", "Off: a squad with a ranking")}
+          />
         </FieldGrid>
         <div className="flex flex-wrap gap-2">
           <Button onPress={() => showAddPosition(true, { phase, squad })}>
-            Add Position
+            {t("setting.addPosition", "Add a position")}
           </Button>
           <Button onPress={() => showAddMatch(true, { phase, squad })}>
-            Add Match
+            {t("setting.addMatch", "Add a match")}
           </Button>
           <DeleteButton
-            label={`Remove ${squad.name}`}
+            label={`${t("button.delete", "Delete")} ${squad.name}`}
             testId="deleteSquad"
             onPress={() => showConfirmDelete(true, { squad, phase })}
           />

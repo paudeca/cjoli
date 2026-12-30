@@ -116,6 +116,32 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public void Import_KeepsTheScoresAndClearsTheDisplayTime()
+        {
+            //Arrange
+            var dto = CreateTourney();
+            dto.DisplayTime = Tourney.HiddenTime;
+            var tourney = _service.Import(dto, _context);
+            Assert.True(tourney.IsHidden);
+            var match = tourney.Phases[0].Squads[0].Matches[0];
+            match.ScoreA = 3;
+            match.Done = true;
+            _context.SaveChanges();
+            // the settings were opened before the score
+            dto.Uid = tourney.Uid;
+            dto.DisplayTime = null;
+            dto.Teams[0].Id = tourney.Teams[0].Id;
+            var matchDto = dto.Phases[0].Squads[0].Matches[0];
+            matchDto.Id = match.Id;
+            matchDto.Location = "Rink";
+            //Act
+            _service.Import(dto, _context);
+            //Assert
+            Assert.False(tourney.IsHidden);
+            Assert.Equal((3, true, "Rink"), (match.ScoreA, match.Done, match.Location));
+        }
+
+        [Fact]
         public void UpdateMessage()
         {
             //Arrange

@@ -288,13 +288,16 @@
   },
   "proposal": {
     "toDo": "Resultados por introduzir",
-    "send": "Enviar o resultado",
     "sent": "Resultado enviado",
-    "confirm": "Confirmar",
     "dispute": "As equipas deram resultados diferentes",
     "disputeHelp": "Corrija o seu resultado, ou a mesa de jogo decidirá",
     "waiting": "A outra equipa ou a mesa de jogo tem de confirmar",
-    "auto": "Definitivo às {{time}} sem outra resposta"
+    "auto": "Definitivo às {{time}} sem outra resposta",
+    "good": "O resultado está certo",
+    "fix": "Corrigir",
+    "sentList": "Resultados enviados",
+    "canScore": "Pode introduzir os resultados desta equipa",
+    "nothing": "Nenhum resultado a introduzir de momento"
   },
   "matchSheet": {
     "title": "Súmula do jogo",
@@ -328,7 +331,6 @@
     "none": "Nenhum jogo",
     "forecast": "Prognóstico",
     "shootout": "Vitória nos penáltis",
-    "missingScore": "Preencha os dois resultados",
     "removeScore": "Eliminar este resultado?",
     "doneMatches_one": "{{count}} jogo terminado",
     "doneMatches_other": "{{count}} jogos terminados",
@@ -343,7 +345,11 @@
     },
     "compare": "Comparar",
     "forfeit": "W.O.",
-    "simulated": "Resultado simulado"
+    "simulated": "Resultado simulado",
+    "enterScore": "Introduzir o resultado",
+    "enterForecast": "O meu prognóstico",
+    "shootoutWinner": "Quem ganha nos penáltis?",
+    "shootoutHelp": "O vencedor recebe mais um golo"
   },
   "betScore": {
     "finalScore": "Placar final",
@@ -368,5 +374,8 @@
     "result": "Senão, o vencedor certo ou o empate",
     "diff": "Com a diferença de golos certa, exceto empate",
     "goals": "Para cada equipa, o número de golos certo"
+  },
+  "toDo": {
+    "title": "A fazer"
   }
 }

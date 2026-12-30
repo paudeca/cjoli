@@ -20,7 +20,7 @@ import {
   setDesktop,
 } from "../../__tests__/testUtils";
 import SettingPage from "../SettingPage";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import axios from "axios";
 import { Route, Routes } from "react-router-dom";
 import MainPage from "../MainPage";
@@ -72,7 +72,7 @@ const render = async ({
     `/${UID}/setting`,
   );
 
-  screen.getByText("Tourney", { selector: ":not(a, a *)" });
+  screen.getByLabelText("Season");
 
   const open = async ({ btn, testId }: { btn?: string; testId?: string }) => {
     const btns = testId
@@ -139,11 +139,21 @@ const render = async ({
   };
 };
 
+const openTab = (name: string) =>
+  fireEvent.click(screen.getByRole("button", { name }));
+
 // the positions, matches and ranks are rendered when they are open
 const openItems = () =>
   screen
     .queryAllByRole("button", { expanded: false })
     .forEach((b) => fireEvent.click(b));
+
+const choose = (label: string, option: string | RegExp) => {
+  fireEvent.keyDown(within(screen.getByRole("dialog")).getByLabelText(label), {
+    key: "ArrowDown",
+  });
+  fireEvent.click(screen.getByRole("option", { name: option }));
+};
 
 const createFullTourney = () =>
   createTourney({
@@ -174,15 +184,20 @@ const createFullTourney = () =>
     ranks: [createRank({ id: RANK_ID })],
   });
 
-const deleteItem = async (path: string, name: string, btn: string) => {
+const deleteItem = async (
+  path: string,
+  btn: string,
+  tab = "Phases and matches",
+) => {
   const { yes } = await render({
     tourney: createFullTourney(),
     del: {
       path,
-      name,
+      name: btn,
     },
   });
 
+  openTab(tab);
   openItems();
   await yes(btn);
 };
@@ -202,19 +217,19 @@ describe("SettingPage", () => {
   it("render", async () => {
     mockGetRanking(UID);
     await renderPageWithRoute(UID, <SettingPage />);
-    screen.getByText("Tourney", { selector: ":not(a, a *)" });
+    screen.getByLabelText("Season");
   });
 
   it("waiting", async () => {
     await renderPageWithRoute(UID, <SettingPage />);
-    expect(screen.queryByText("Tourney")).toBeNull();
+    expect(screen.queryByLabelText("Season")).toBeNull();
   });
 
   it("desktop", async () => {
     setDesktop();
     mockGetRanking(UID);
     await renderPageWithRoute(UID, <SettingPage />);
-    screen.getByText("Tourney", { selector: ":not(a, a *)" });
+    screen.getByLabelText("Season");
   });
 
   it("save", async () => {
@@ -243,7 +258,8 @@ describe("SettingPage", () => {
       init: () => mockGetTeams([createTeam({ id: 1, name: TEAM })]),
     });
 
-    await select("Add Team", TEAM);
+    openTab("Teams");
+    await select("Add a team", TEAM);
     await submit();
   });
 
@@ -257,7 +273,8 @@ describe("SettingPage", () => {
       },
     });
 
-    await text({ label: "Phase Name", value: PHASE, btn: "Add Phase" });
+    openTab("Phases and matches");
+    await text({ label: "Phase Name", value: PHASE, btn: "Add a phase" });
 
     await submit();
   });
@@ -281,7 +298,8 @@ describe("SettingPage", () => {
       },
     });
 
-    await text({ label: "Squad Name", value: SQUAD, btn: "Add Squad" });
+    openTab("Phases and matches");
+    await text({ label: "Squad Name", value: SQUAD, btn: "Add a squad" });
 
     await submit();
   });
@@ -315,90 +333,92 @@ describe("SettingPage", () => {
       },
     });
 
+    openTab("Phases and matches");
     await text({
       testId: "positionName",
       value: POSITION,
-      btn: "Add Position",
+      btn: "Add a position",
     });
 
     await submit();
   });
 
   it("addMatch", async () => {
-    const tourney = createTourney({
-      id: 1,
-      phases: [1, 2].map((i) => ({
-        id: i,
-        name: `phase${i}`,
-        squads: [1, 2].map((j) => ({
-          id: j,
-          name: `squad${j}`,
-          positions: [],
-          matches: [],
-          order: 0,
-          type: "Ranking",
-          isBracket: false,
-          bracketSize: 0,
-        })),
-        events: [],
-      })),
-    });
-
+    const tourney = createFullTourney();
+    tourney.phases[0].squads[0].positions = [
+      { ...createPosition({ id: 1, teamId: TEAM_ID }), value: 1 },
+      { ...createPosition({ id: 2 }), value: 2, name: "winner" },
+    ];
     const { submit, open } = await render({
       tourney,
       check: (tourney) => {
-        expect(tourney.phases[0].squads[0].matches[0].time).toBeDefined();
-        tourney.phases[0].squads[0].matches[0].id = 1;
+        const match = tourney.phases[0].squads[0].matches[2];
+        expect(match).toMatchObject({ positionA: 1, positionB: 2 });
+        match.id = 3;
         return tourney;
       },
     });
 
-    await open({ btn: "Add Match" });
-
+    openTab("Phases and matches");
+    await open({ btn: "Add a match" });
+    await act(async () => fireEvent.submit(screen.getByText("Submit")));
+    // the two teams are missing
+    expect(screen.getAllByRole("alert")).toHaveLength(2);
+    expect(axios.post).not.toHaveBeenCalled();
+    choose("Team 1", /team1/);
+    choose("Team 2", /winner/);
     await submit();
   });
 
   it("addRank", async () => {
-    const tourney = createTourney({ id: 1 });
-
     const { submit, open } = await render({
-      tourney,
+      tourney: { ...createFullTourney(), ranks: [] },
       check: (tourney) => {
-        expect(tourney.ranks[0].order).toBe(1);
+        expect(tourney.ranks[0]).toMatchObject({
+          order: 1,
+          phaseId: PHASE_ID,
+          squadId: SQUAD_ID,
+          value: 1,
+        });
         tourney.ranks[0].id = 1;
         return tourney;
       },
     });
 
-    await open({ btn: "Add Rank" });
-
+    openTab("Final ranking");
+    await open({ btn: "Add a rank" });
+    choose("Phase", "phase1");
+    choose("Squad", "squad1");
+    choose("Place", "1");
     await submit();
   });
 
   it("deleteTourney", async () => {
-    await deleteItem(`tourney/${UID}`, "removeTourney", "deleteTourney");
+    const { open } = await render({
+      tourney: createFullTourney(),
+      del: { path: `tourney/${UID}`, name: "removeTourney" },
+    });
+    await open({ testId: "deleteTourney" });
+    const button = screen.getByRole("button", { name: "Delete" });
+    expect(button).toHaveProperty("disabled", true);
+    fireEvent.change(screen.getByLabelText(/^To confirm/), {
+      target: { value: "name-1" },
+    });
+    await act(async () => fireEvent.click(button));
+    expect(axios.delete).toHaveBeenCalledTimes(1);
   });
 
   it("deleteTeam", async () => {
-    await deleteItem(
-      `tourney/${UID}/teams/${TEAM_ID}`,
-      "removeTeam",
-      "deleteTeam",
-    );
+    await deleteItem(`tourney/${UID}/teams/${TEAM_ID}`, "deleteTeam", "Teams");
   });
 
   it("deletePhase", async () => {
-    await deleteItem(
-      `tourney/${UID}/phases/${PHASE_ID}`,
-      "removePhase",
-      "deletePhase",
-    );
+    await deleteItem(`tourney/${UID}/phases/${PHASE_ID}`, "deletePhase");
   });
 
   it("deleteSquad", async () => {
     await deleteItem(
       `tourney/${UID}/phases/${PHASE_ID}/squads/${SQUAD_ID}`,
-      "removeSquad",
       "deleteSquad",
     );
   });
@@ -406,7 +426,6 @@ describe("SettingPage", () => {
   it("deletePosition", async () => {
     await deleteItem(
       `tourney/${UID}/phases/${PHASE_ID}/squads/${SQUAD_ID}/positions/${POSITION_ID}`,
-      "removePosition",
       "deletePosition",
     );
   });
@@ -415,7 +434,6 @@ describe("SettingPage", () => {
     await deleteItem(
       // the oldest match is the first one
       `tourney/${UID}/phases/${PHASE_ID}/squads/${SQUAD_ID}/matches/2`,
-      "removeMatch",
       "deleteMatch",
     );
   });
@@ -423,8 +441,8 @@ describe("SettingPage", () => {
   it("deleteRank", async () => {
     await deleteItem(
       `tourney/${UID}/ranks/${RANK_ID}`,
-      "removeRank",
       "deleteRank",
+      "Final ranking",
     );
   });
 });
@@ -439,7 +457,8 @@ describe("SettingPage data", () => {
         return tourney;
       },
     });
-    const match = screen.getByText(/2026-12-26/);
+    openTab("Phases and matches");
+    const match = screen.getAllByText(/10:00/)[0];
     fireEvent.click(match);
     fireEvent.change(screen.getByLabelText("Location"), {
       target: { value: "Rink" },
@@ -468,6 +487,7 @@ describe("SettingPage data", () => {
         return tourney;
       },
     });
+    openTab("Final ranking");
     fireEvent.click(screen.getByText(/^1 - /));
     for (const [label, option] of [
       ["Phase", "phase1"],
@@ -486,6 +506,7 @@ describe("SettingPage data", () => {
     });
     const post = vi.mocked(axios.post);
     post.mockResolvedValue({ data: createRanking({}) });
+    openTab("Teams");
     fireEvent.click(screen.getByText(TEAM));
     await act(async () => {
       fireEvent.submit(screen.getByText("Submit"));
@@ -493,5 +514,52 @@ describe("SettingPage data", () => {
     expect(post.mock.calls.map(([url]) => url)).not.toContainEqual(
       expect.stringMatching(/tourney$/),
     );
+  });
+
+  it("keeps what is typed when a phase is added", async () => {
+    const { text, submit } = await render({
+      tourney: createFullTourney(),
+      check: (tourney) => {
+        expect(tourney.name).toBe("typed");
+        expect(tourney.phases.map((p) => p.name)).toEqual(["phase1", PHASE]);
+        return tourney;
+      },
+    });
+    await text({ label: "Name", value: "typed" });
+    openTab("Phases and matches");
+    await text({ label: "Phase Name", value: PHASE, btn: "Add a phase" });
+    await submit();
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("warns before leaving with changes", async () => {
+    const { text } = await render({ tourney: createFullTourney() });
+    expect(screen.queryByText("Changes not saved")).toBeNull();
+    await text({ label: "Name", value: "typed" });
+    screen.getByText("Changes not saved");
+    await act(async () =>
+      fireEvent.click(document.querySelector(`a[href="/${UID}/gallery"]`)!),
+    );
+    await screen.findByText("Leave without saving");
+    await act(async () => fireEvent.click(screen.getByText("Stay")));
+    expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("typed");
+  });
+
+  it("shows a hidden tourney", async () => {
+    await render({
+      tourney: {
+        ...createFullTourney(),
+        displayTime: "9999-12-31T00:00:00" as never,
+      },
+      check: (tourney) => {
+        expect(tourney.displayTime).toBeUndefined();
+        return tourney;
+      },
+    });
+    await act(async () =>
+      fireEvent.click(screen.getByText("Show it to everybody")),
+    );
+    expect(axios.post).toHaveBeenCalledTimes(1);
+    expect(screen.queryByText("Show it to everybody")).toBeNull();
   });
 });
