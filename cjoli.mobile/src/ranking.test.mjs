@@ -6,7 +6,7 @@ import {
   getComparison,
   getFinalRanks,
   getResult,
-  getRounds,
+  getBlocks,
   getTeamStats,
 } from "./ranking.ts";
 
@@ -67,17 +67,30 @@ test("names a team like the web", () => {
   assert.equal(createGetTeam(createRanking("cholet2027"))(100).name, "Noir");
 });
 
-test("orders the rounds up to the final", () => {
-  const matches = [
+test("leads each side of a bracket to its final", () => {
+  const ids = (matches) =>
+    getBlocks(matches).map(({ sides, finals }) => [
+      ...sides.map((s) => [...s.quarters.map((m) => m.id), s.semi?.id]),
+      finals.map((m) => m.id),
+    ]);
+  const small = [
     match(1, "Final", 2),
     match(2, "Semi", 1),
     match(3, "Final", 1),
-    match(4, "Normal", 0),
+    match(4, "Semi", 2),
   ];
-  assert.deepEqual(
-    getRounds({ matches }).map((round) => round.map((m) => m.id)),
-    [[2], [3, 1]],
-  );
+  assert.deepEqual(ids(small), [[[2], [4], [3, 1]]]);
+  // the orders of a real tourney: the second block starts at 8
+  const big = [
+    ...[4, 2, 3, 1].map((i) => match(i, "Quarter", i)),
+    ...[9, 1, 8, 2].map((i) => match(10 + i, "Semi", i)),
+    ...[2, 9, 1, 8].map((i) => match(20 + i, "Final", i)),
+  ];
+  assert.deepEqual(ids(big), [
+    [[1, 2, 11], [3, 4, 12], [21, 22]],
+    [[18], [19], [28, 29]],
+  ]);
+  assert.deepEqual(ids([match(1, "Final", 3)]), [[[1]]]);
 });
 
 test("gives each final place once it is won", () => {

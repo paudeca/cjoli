@@ -111,7 +111,12 @@ const PhaseRanking = ({
       ) : (
         squads.map((squad) =>
           squad.type == "Bracket" ? (
-            <Bracket key={squad.id} squad={squad} getTeam={getTeam} />
+            <Bracket
+              key={squad.id}
+              tourney={tourney}
+              squad={squad}
+              getTeam={getTeam}
+            />
           ) : (
             <RankTable
               key={squad.id}
