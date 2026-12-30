@@ -44,6 +44,8 @@ const RankingScroll = ({
     <TourneyTheme tourney={ranking.tourney} myTeamId={myTeamId}>
       <ScrollView
         refreshControl={refreshControl}
+        // the button works at the first tap, with the keyboard open
+        keyboardShouldPersistTaps="handled"
         contentContainerStyle={{
           gap: 16,
           padding: 16,

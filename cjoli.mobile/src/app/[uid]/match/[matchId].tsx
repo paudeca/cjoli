@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Ranking } from "../../../../../cjoli.client/src/models";
+import MatchForecasts from "../../../MatchForecasts";
 import { getShareText, getWinnerNote, isLiveMatch } from "../../../matches";
 import {
   EVENT_ICONS,
@@ -124,6 +125,7 @@ const MatchSheet = (props: MatchSheetProps) => {
       {!match.done && !isLiveMatch(match) && (
         <BeforeMatch rows={getComparison(ranking, match, getTeam)} />
       )}
+      <MatchForecasts uid={tourney.uid} match={match} getTeam={getTeam} />
       <Timeline {...props} />
     </>
   );
