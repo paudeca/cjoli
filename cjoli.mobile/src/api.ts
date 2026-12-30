@@ -5,7 +5,9 @@ import { getNextPage } from "./gallery";
 import { parseSaved, toSaved } from "./saved";
 import { readFile, writeFile } from "./storage";
 
-export const URL = "https://cjoliserver.azurewebsites.net";
+// EXPO_PUBLIC_API_URL: a local server, to try without touching the real data
+export const URL =
+  process.env.EXPO_PUBLIC_API_URL ?? "https://cjoliserver.azurewebsites.net";
 
 export const SITE = "https://cjoli-hockey.com";
 // next to the APK, changed with it

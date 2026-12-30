@@ -1,9 +1,12 @@
 import { isRunningInExpoGo } from "expo";
 import type { NotificationResponse } from "expo-notifications";
+import { plural, type Reminder } from "./forecasts";
 
 // same names on the server
 const CHANNEL = "matches";
 const PHOTO_CHANNEL = "photos";
+// only on the phone
+const FORECAST_CHANNEL = "forecasts";
 const getTopic = (teamId: number) => `team-${teamId}`;
 
 // the server sends the start and the final score of a match to the topic of each team
@@ -46,6 +49,57 @@ export const followTeams = async (teamIds: number[], oldIds: number[] = []) => {
     console.warn("Notifications not updated", error);
   }
 };
+
+const cancelScheduled = async (prefix: string) => {
+  const Notifications = await import("expo-notifications");
+  const all = await Notifications.getAllScheduledNotificationsAsync();
+  await Promise.all(
+    all
+      .filter(({ identifier }) => identifier.startsWith(prefix))
+      .map(({ identifier }) =>
+        Notifications.cancelScheduledNotificationAsync(identifier),
+      ),
+  );
+};
+
+// one after the other: two quick changes must not mix their reminders
+let last = Promise.resolve();
+const enqueue = (update: () => Promise<void>) => {
+  if (isRunningInExpoGo()) return;
+  last = last
+    .then(update)
+    .catch((error) => console.warn("Reminders not updated", error));
+};
+
+export const cancelReminders = () => enqueue(() => cancelScheduled("forecast-"));
+
+// kept by the phone, which knows the missing forecasts: the server sends nothing
+export const setReminders = (uid: string, reminders: Reminder[]) =>
+  enqueue(async () => {
+    const Notifications = await import("expo-notifications");
+    await cancelScheduled(`forecast-${uid}-`);
+    if (reminders.length == 0) return;
+    await Notifications.setNotificationChannelAsync(FORECAST_CHANNEL, {
+      name: "Rappel des pronostics",
+      importance: Notifications.AndroidImportance.DEFAULT,
+    });
+    await Notifications.requestPermissionsAsync();
+    for (const { day, date, count } of reminders) {
+      await Notifications.scheduleNotificationAsync({
+        identifier: `forecast-${uid}-${day}`,
+        content: {
+          title: "Vos pronostics",
+          body: `Encore ${plural(count, "match")} à remplir aujourd'hui`,
+          data: { path: `${uid}/forecast` },
+        },
+        trigger: {
+          type: Notifications.SchedulableTriggerInputTypes.DATE,
+          date,
+          channelId: FORECAST_CHANNEL,
+        },
+      });
+    }
+  });
 
 // the server gives the page of each notification
 export const listenTaps = async (openPage: (path: string) => void) => {

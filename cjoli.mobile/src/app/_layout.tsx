@@ -38,6 +38,7 @@ const TOURNEY_PAGES = [
   "[uid]/match/[matchId]",
   "[uid]/team/[teamId]",
   "[uid]/gallery",
+  "[uid]/forecast",
 ];
 
 const HomeTitle = () => (
