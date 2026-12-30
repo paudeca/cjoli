@@ -1,5 +1,6 @@
 import dayjs from "dayjs";
 import { useWatch } from "react-hook-form";
+import { useTranslation } from "react-i18next";
 import Select from "react-select";
 import Collapsible from "../../components/Collapsible";
 import { useModal } from "../../hooks/useModal";
@@ -12,8 +13,7 @@ import {
   SettingInput,
   SettingSelect,
 } from "./SettingFields";
-
-const TYPES = ["Info", "Resurfacing", "Lunch", "Friendly", "Competition"];
+import { useOptions } from "./useOptions";
 
 interface EventPositionsProps {
   phase: Phase;
@@ -22,6 +22,7 @@ interface EventPositionsProps {
 
 const EventPositions = ({ phase, name }: EventPositionsProps) => {
   const { tourney, control, setValue } = useSetting();
+  const { t } = useTranslation();
   const positionIds = useWatch({ control, name }) ?? [];
 
   const getLabel = (position: Position) =>
@@ -34,16 +35,18 @@ const EventPositions = ({ phase, name }: EventPositionsProps) => {
 
   return (
     <div className="min-w-0">
-      <div className="mb-1 font-medium">Positions</div>
+      <div className="mb-1 font-medium">{t("setting.teams", "Teams")}</div>
       <Select
         isMulti
-        aria-label="Positions"
+        aria-label={t("setting.teams", "Teams")}
+        placeholder=""
         options={options}
         value={options.filter((o) => positionIds.includes(o.value))}
         onChange={(val) =>
           setValue(
             name,
             val.map((v) => v.value),
+            { shouldDirty: true },
           )
         }
         menuPosition="fixed"
@@ -54,6 +57,8 @@ const EventPositions = ({ phase, name }: EventPositionsProps) => {
 
 const EventsSetting = ({ indexPhase }: { indexPhase: number }) => {
   const { tourney } = useSetting();
+  const { t } = useTranslation();
+  const { eventTypes } = useOptions();
   const phase = tourney.phases[indexPhase];
   const { setShowWithData: showAddEvent } = useModal<Phase>("addEvent");
   const { setShowWithData: showConfirmDelete } = useModal<{
@@ -64,8 +69,8 @@ const EventsSetting = ({ indexPhase }: { indexPhase: number }) => {
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-surface-secondary p-2 md:p-3">
       <SettingHeader
-        title="Events"
-        add="Add Event"
+        title={t("setting.events", "Events")}
+        add={t("setting.addEvent", "Add an event")}
         onAdd={() => showAddEvent(true, phase)}
       />
       {phase.events.map((e, i) => {
@@ -76,7 +81,7 @@ const EventsSetting = ({ indexPhase }: { indexPhase: number }) => {
             title={
               <>
                 <span className="block text-sm text-gray-500">
-                  {dayjs(e.time).format("YYYY-MM-DD HH:mm")}
+                  {dayjs(e.time).format("dddd LL LT")}
                 </span>
                 {e.name}
               </>
@@ -84,20 +89,23 @@ const EventsSetting = ({ indexPhase }: { indexPhase: number }) => {
           >
             <FieldGrid>
               <SettingSelect
-                label="Type"
+                label={t("setting.type", "Type")}
                 name={`${name}.eventType`}
-                options={TYPES.map((v) => ({ label: v, value: v }))}
+                options={eventTypes}
               />
-              <SettingInput label="Name" name={`${name}.name`} />
               <SettingInput
-                label="Time"
+                label={t("setting.name", "Name")}
+                name={`${name}.name`}
+              />
+              <SettingInput
+                label={t("setting.time", "Date and time")}
                 name={`${name}.time`}
                 type="datetime-local"
               />
             </FieldGrid>
             <EventPositions phase={phase} name={`${name}.positionIds`} />
             <DeleteButton
-              label="Remove event"
+              label={t("button.delete", "Delete")}
               testId="deleteEvent"
               onPress={() => showConfirmDelete(true, { event: e, phase })}
             />

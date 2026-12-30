@@ -1,4 +1,5 @@
-﻿using cjoli.Server.Models;
+﻿using cjoli.Server.Extensions;
+using cjoli.Server.Models;
 using cjoli.Server.Models.Tournify;
 using Google.Cloud.Firestore;
 using Google.Cloud.Firestore.V1;
@@ -20,6 +21,10 @@ namespace cjoli.Server.Services
         private readonly CJoliService _cjoliService;
         // one writer per tourney: the live listeners and a manual synchro would insert the same items twice
         private readonly ConcurrentDictionary<string, SemaphoreSlim> _locks = new ConcurrentDictionary<string, SemaphoreSlim>();
+        // not saved: the listeners fill it again when the server starts
+        private readonly ConcurrentDictionary<string, DateTime> _lastSynchros = new ConcurrentDictionary<string, DateTime>();
+
+        public DateTime? GetLastSynchro(string uid) => _lastSynchros.TryGetValue(uid, out var time) ? time : null;
 
         public SynchroService(
             SettingService settingService,
@@ -154,6 +159,7 @@ namespace cjoli.Server.Services
                         await action.Action(snap);
                     }
                     context.SaveChanges();
+                    _lastSynchros[uid] = DateExtension.FrenchNow;
                     _memoryCache.Remove(tourney.Uid);
                 }
                 finally
@@ -178,6 +184,7 @@ namespace cjoli.Server.Services
                 LoadTourney(tourney.Uid, context); // tracks what a manual synchro added meanwhile
                 await callback();
                 context.SaveChanges();
+                _lastSynchros[tourney.Uid] = DateExtension.FrenchNow;
                 _memoryCache.Remove(tourney.Uid);
                 _memoryCache.Remove("tourneys"); // the dates
                 _serverService.UpdateRanking(tourney.Uid);

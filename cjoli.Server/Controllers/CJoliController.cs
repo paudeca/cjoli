@@ -71,14 +71,16 @@ namespace cjoli.Server.Controllers
         [Route("Tourneys")]
         public async Task<List<TourneyDto>> ListTourneys(CancellationToken ct)
         {
-            return (await _service.ListTourneys(0, _context, ct)).Select(x => x.ToDto()).ToList();
+            return await ListTourneys(0, ct);
         }
 
         [HttpGet]
         [Route("Tourneys/{teamId}")]
         public async Task<List<TourneyDto>> ListTourneys(int teamId, CancellationToken ct)
         {
-            return (await _service.ListTourneys(teamId, _context, ct)).Select(x => x.ToDto()).ToList();
+            return (await _service.ListTourneys(teamId, _context, ct))
+                .Where(t => !t.IsHidden || User.CanEditTourney(t.Uid))
+                .Select(x => x.ToDto()).ToList();
         }
 
 

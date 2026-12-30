@@ -3,7 +3,7 @@ import { Match, Phase, Squad } from "../../models";
 import { useSetting } from "../../hooks/useSetting";
 import { useModal } from "../../hooks/useModal";
 import dayjs from "dayjs";
-import { useToast } from "../../hooks/useToast";
+import { useTranslation } from "react-i18next";
 
 interface AddMatchModalProps {
   onAddMatch: (
@@ -14,19 +14,10 @@ interface AddMatchModalProps {
 
 const AddMatchModal = ({ onAddMatch }: AddMatchModalProps) => {
   const { tourney, getLabel } = useSetting();
-  const { showToast } = useToast();
+  const { t } = useTranslation();
   const { data } = useModal<{ phase: Phase; squad: Squad }>("addMatch");
 
-  const onSubmit = async (match: Match) => {
-    if (!data) {
-      return false;
-    }
-    if (!(await onAddMatch(match, data))) {
-      showToast("danger", "Unable to add Match");
-      return false;
-    }
-    return true;
-  };
+  const onSubmit = async (match: Match) => !!data && onAddMatch(match, data);
 
   const locationOptions = data?.squad.matches
     .reduce<string[]>((acc, m) => {
@@ -41,8 +32,9 @@ const AddMatchModal = ({ onAddMatch }: AddMatchModalProps) => {
   const fields: Field<Match>[] = [
     {
       id: "positionA",
-      label: "PositionA",
+      label: `${t("setting.team", "Team")} 1`,
       type: "select",
+      required: true,
       options: data?.squad.positions.map((p) => ({
         label: getLabel(p, tourney),
         value: p.value,
@@ -51,8 +43,9 @@ const AddMatchModal = ({ onAddMatch }: AddMatchModalProps) => {
     },
     {
       id: "positionB",
-      label: "PositionB",
+      label: `${t("setting.team", "Team")} 2`,
       type: "select",
+      required: true,
       options: data?.squad.positions.map((p) => ({
         label: getLabel(p, tourney),
         value: p.value,
@@ -60,20 +53,20 @@ const AddMatchModal = ({ onAddMatch }: AddMatchModalProps) => {
     },
     {
       id: "time",
-      label: "Time",
+      label: t("setting.time", "Date and time"),
       type: "datetime-local",
     },
     {
       id: "location",
-      label: "Location",
+      label: t("setting.location", "Location"),
       type: "select",
       creatable: true,
       options: locationOptions,
     },
-    { id: "name", label: "Name", type: "text" },
+    { id: "name", label: t("setting.name", "Name"), type: "text" },
     {
       id: "shot",
-      label: "Shot",
+      label: t("setting.shot", "Shootout if it is a draw"),
       type: "switch",
     },
   ];
@@ -81,7 +74,7 @@ const AddMatchModal = ({ onAddMatch }: AddMatchModalProps) => {
   return (
     <CJoliModal
       id="addMatch"
-      title={`Add Match in ${data?.squad?.name}`}
+      title={`${t("setting.addMatch", "Add a match")} · ${data?.squad?.name}`}
       fields={fields}
       onSubmit={onSubmit}
       values={{

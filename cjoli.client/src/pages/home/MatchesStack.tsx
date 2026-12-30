@@ -130,7 +130,7 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
     return value.charAt(0).toUpperCase() + value.slice(1);
   };
 
-  const { saveMatch, updateMatch, clearMatch, register } = useMatch(uid);
+  const { clearMatch } = useMatch(uid);
 
   const hasLocation = useMemo(
     () => matches.some((m) => !!m.location),
@@ -162,10 +162,7 @@ const MatchesStack = ({ phase, modeCast }: MatchesStackProps) => {
             : (me as Match)
         }
         rowSpan={rowSpan}
-        saveMatch={saveMatch}
-        updateMatch={updateMatch}
         clearMatch={clearMatch}
-        register={register}
         hasLocation={hasLocation}
         modeCast={modeCast}
       />

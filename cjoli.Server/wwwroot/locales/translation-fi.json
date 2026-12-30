@@ -288,13 +288,16 @@
   },
   "proposal": {
     "toDo": "Syötettävät tulokset",
-    "send": "Lähetä tulos",
     "sent": "Tulos lähetetty",
-    "confirm": "Vahvista",
     "dispute": "Joukkueet antoivat eri tulokset",
     "disputeHelp": "Korjaa tuloksesi, muuten toimitsijat päättävät",
     "waiting": "Toisen joukkueen tai toimitsijoiden on vahvistettava",
-    "auto": "Lopullinen klo {{time}}, jos muuta vastausta ei tule"
+    "auto": "Lopullinen klo {{time}}, jos muuta vastausta ei tule",
+    "good": "Tulos on oikein",
+    "fix": "Korjaa",
+    "sentList": "Lähetetyt tulokset",
+    "canScore": "Voit syöttää tämän joukkueen tulokset",
+    "nothing": "Ei syötettäviä tuloksia juuri nyt"
   },
   "matchSheet": {
     "title": "Ottelupöytäkirja",
@@ -328,7 +331,6 @@
     "none": "Ei otteluita",
     "forecast": "Ennuste",
     "shootout": "Voitto voittolaukauskilpailussa",
-    "missingScore": "Täytä molemmat tulokset",
     "removeScore": "Poistetaanko tämä tulos?",
     "doneMatches_one": "{{count}} päättynyt ottelu",
     "doneMatches_other": "{{count}} päättynyttä ottelua",
@@ -343,7 +345,11 @@
     },
     "compare": "Vertaa",
     "forfeit": "Luovutus",
-    "simulated": "Simuloitu tulos"
+    "simulated": "Simuloitu tulos",
+    "enterScore": "Syötä tulos",
+    "enterForecast": "Veikkaukseni",
+    "shootoutWinner": "Kuka voittaa voittolaukauskilpailun?",
+    "shootoutHelp": "Voittaja saa yhden maalin lisää"
   },
   "betScore": {
     "finalScore": "Lopputulos",
@@ -368,5 +374,8 @@
     "result": "Muuten oikea voittaja tai tasapeli",
     "diff": "Oikealla maalierolla, paitsi tasapelissä",
     "goals": "Kummankin joukkueen oikea maalimäärä"
+  },
+  "toDo": {
+    "title": "Tehtävät"
   }
 }

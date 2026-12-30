@@ -1,5 +1,6 @@
 import { Button } from "@heroui/react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useTranslation } from "react-i18next";
 import ButtonLoading from "../../components/ButtonLoading";
 import CJoliCard, { CJoliTitle } from "../../components/CJoliCard";
 import { useModal } from "../../hooks/useModal";
@@ -22,13 +23,17 @@ interface LinkRowProps {
 
 const LinkRow = ({ name, path, link, onCreate, onRemove }: LinkRowProps) => {
   const { showToast } = useToast();
+  const { t } = useTranslation();
   const url = link && createLinkUrl(path, link.token);
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(url!);
-      showToast("success", "Link copied");
+      showToast("success", t("setting.linkCopied", "Link copied"));
     } catch {
-      showToast("danger", "Not copied: select the link and copy it");
+      showToast(
+        "danger",
+        t("setting.linkNotCopied", "Not copied: select the link and copy it"),
+      );
     }
   };
   return (
@@ -38,23 +43,26 @@ const LinkRow = ({ name, path, link, onCreate, onRemove }: LinkRowProps) => {
         <>
           <input
             readOnly
-            aria-label={`Link ${name}`}
+            aria-label={`${t("setting.link", "Link")} ${name}`}
             className="cj-select min-w-0 flex-[2_1_12rem]"
             value={url}
             onFocus={(e) => e.target.select()}
           />
           <Button variant="outline" onPress={copy}>
-            Copy
+            {t("setting.copy", "Copy")}
           </Button>
           <DeleteButton
-            label={`Remove link ${name}`}
+            label={`${t("setting.deleteLink", "Delete the link")} ${name}`}
             testId="deleteLink"
             onPress={() => onRemove(link)}
           />
         </>
       ) : (
-        <ButtonLoading onClick={onCreate} label={`Create link ${name}`}>
-          Create link
+        <ButtonLoading
+          onClick={onCreate}
+          label={`${t("setting.createLink", "Create the link")} ${name}`}
+        >
+          {t("setting.createLink", "Create the link")}
         </ButtonLoading>
       )}
     </li>
@@ -63,6 +71,7 @@ const LinkRow = ({ name, path, link, onCreate, onRemove }: LinkRowProps) => {
 
 const LinksSetting = () => {
   const { tourney } = useSetting();
+  const { t } = useTranslation();
   const uid = useUid();
   const path = usePath();
   const { showToast } = useToast();
@@ -81,12 +90,19 @@ const LinksSetting = () => {
       client.setQueryData(queryKey, await action);
       return true;
     } catch {
-      showToast("danger", "Not saved");
+      showToast(
+        "danger",
+        t("matchSheet.error", "Not saved, check the connection and try again"),
+      );
       return false;
     }
   };
   const rows = [
-    { teamId: undefined, name: "Scoring table (all the matches)", path },
+    {
+      teamId: undefined,
+      name: t("setting.table", "Scoring table (all the matches)"),
+      path,
+    },
     ...tourney.teams.map(({ id, name }) => ({
       teamId: id,
       name,
@@ -96,14 +112,23 @@ const LinksSetting = () => {
 
   return (
     <CJoliCard className="flex flex-col gap-3 p-3 md:p-4">
-      <CJoliTitle>Links to fill in the scores</CJoliTitle>
+      <CJoliTitle>
+        {t("setting.linksTitle", "Links to fill in the scores")}
+      </CJoliTitle>
       {tourney.tournify ? (
-        <p>Not available: the scores come from Tournify.</p>
+        <p>
+          {t(
+            "setting.linksTournify",
+            "Not available: the scores come from Tournify.",
+          )}
+        </p>
       ) : (
         <>
           <p className="text-sm text-gray-600">
-            Anyone with a link can use it, without account, until the last day
-            of the tourney. Remove a link to stop it.
+            {t(
+              "setting.linksHelp",
+              "Anyone with a link can use it, without account, until the last day of the tourney. Delete a link to stop it.",
+            )}
           </p>
           {links && (
             <ul className="divide-y divide-separator">
@@ -124,9 +149,9 @@ const LinksSetting = () => {
       )}
       <ConfirmationModal<ShareLink>
         id="confirmDeleteLink"
-        title="Remove Link"
+        title={t("setting.deleteLink", "Delete the link")}
         message={() =>
-          "Are you sure you want to remove this link? It will stop working at once."
+          t("setting.deleteLinkHelp", "The link will stop working at once.")
         }
         onConfirm={(link) => call(shareService.removeShareLink(uid, link.id))}
       />

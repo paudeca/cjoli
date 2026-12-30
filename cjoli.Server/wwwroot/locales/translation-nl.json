@@ -288,13 +288,16 @@
   },
   "proposal": {
     "toDo": "In te vullen scores",
-    "send": "Score versturen",
     "sent": "Score verstuurd",
-    "confirm": "Bevestigen",
     "dispute": "De teams gaven verschillende scores op",
     "disputeHelp": "Corrigeer je score, anders beslist de wedstrijdtafel",
     "waiting": "Het andere team of de wedstrijdtafel moet bevestigen",
-    "auto": "Definitief om {{time}} zonder ander antwoord"
+    "auto": "Definitief om {{time}} zonder ander antwoord",
+    "good": "Deze score klopt",
+    "fix": "Corrigeren",
+    "sentList": "Verzonden scores",
+    "canScore": "U kunt de scores van dit team invoeren",
+    "nothing": "Momenteel geen score in te voeren"
   },
   "matchSheet": {
     "title": "Wedstrijdformulier",
@@ -328,7 +331,6 @@
     "none": "Geen wedstrijd",
     "forecast": "Voorspelling",
     "shootout": "Winst na shoot-out",
-    "missingScore": "Vul beide scores in",
     "removeScore": "Deze score verwijderen?",
     "doneMatches_one": "{{count}} gespeelde wedstrijd",
     "doneMatches_other": "{{count}} gespeelde wedstrijden",
@@ -343,7 +345,11 @@
     },
     "compare": "Vergelijken",
     "forfeit": "Reglementair verlies",
-    "simulated": "Gesimuleerd resultaat"
+    "simulated": "Gesimuleerd resultaat",
+    "enterScore": "Score invoeren",
+    "enterForecast": "Mijn voorspelling",
+    "shootoutWinner": "Wie wint de shoot-out?",
+    "shootoutHelp": "De winnaar krijgt één doelpunt extra"
   },
   "betScore": {
     "finalScore": "Eindscore",
@@ -368,5 +374,8 @@
     "result": "Anders, de juiste uitslag",
     "diff": "Met het juiste doelsaldo, behalve bij gelijkspel",
     "goals": "Voor elk team het juiste aantal doelpunten"
+  },
+  "toDo": {
+    "title": "Te doen"
   }
 }

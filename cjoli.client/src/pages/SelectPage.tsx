@@ -3,17 +3,14 @@ import CJoliCard, { CJoliTitle } from "../components/CJoliCard";
 import CJoliSection from "../components/CJoliSection";
 import { useCJoli } from "../hooks/useCJoli";
 import { PlusLg } from "react-bootstrap-icons";
-import { Tourney } from "../models";
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import CJoliTabs from "../components/CJoliTabs";
 import { TourneyCard, TourneyLine } from "./select/TourneyLink";
 import { getCategories, groupTourneys } from "./select/tourneys";
 import { useUser } from "../hooks/useUser";
-import AddItemModal from "../modals/AddItemModal";
+import AddTourneyModal from "./select/AddTourneyModal";
 import { useModal } from "../hooks/useModal";
-import { useMutation, useQuery } from "@tanstack/react-query";
-import { useApi } from "../hooks/useApi";
 import * as cjoliService from "../services/cjoliService";
 import { useServer } from "../hooks/useServer";
 
@@ -24,10 +21,6 @@ const SelectPage = () => {
   const [selected, setSelected] = useState("");
   const { sendMessage } = useServer();
   const { setShow: showAddTourney } = useModal("addTourney");
-  const { getTourneys, saveTourney } = useApi();
-
-  const { mutate: addTourney, isSuccess } = useMutation(saveTourney({}));
-  useQuery(getTourneys({ enabled: isSuccess }));
 
   useEffect(() => {
     const call = async () => {
@@ -54,6 +47,16 @@ const SelectPage = () => {
 
   return (
     <CJoliSection>
+      {isRootAdmin && (
+        <Button
+          variant="outline"
+          className="mb-3 bg-white"
+          onPress={() => showAddTourney(true)}
+        >
+          <PlusLg />
+          <Trans i18nKey="button.newTourney">New Tourney</Trans>
+        </Button>
+      )}
       {categories.length > 1 && (
         <CJoliTabs
           tabs={[
@@ -102,22 +105,8 @@ const SelectPage = () => {
           </div>
         ))}
         {tourneys?.length == 0 && t("select.none", "No tourney")}
-        {isRootAdmin && (
-          <Button onPress={() => showAddTourney(true)}>
-            <PlusLg />
-            <Trans i18nKey="button.newTourney">New Tourney</Trans>
-          </Button>
-        )}
       </CJoliCard>
-      <AddItemModal
-        id="addTourney"
-        title={t("select.addTourney", "Add Tourney")}
-        fieldLabel="Id"
-        onItemTeam={async (value) => {
-          addTourney({ uid: value, name: value } as Tourney);
-          return true;
-        }}
-      />
+      <AddTourneyModal categories={categories} />
     </CJoliSection>
   );
 };

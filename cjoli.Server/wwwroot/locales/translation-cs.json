@@ -291,13 +291,16 @@
   },
   "proposal": {
     "toDo": "Skóre k vyplnění",
-    "send": "Odeslat skóre",
     "sent": "Skóre odesláno",
-    "confirm": "Potvrdit",
     "dispute": "Týmy zadaly různá skóre",
     "disputeHelp": "Opravte své skóre, jinak rozhodne stolek rozhodčích",
     "waiting": "Druhý tým nebo stolek rozhodčích musí potvrdit",
-    "auto": "Konečné v {{time}}, pokud nepřijde jiná odpověď"
+    "auto": "Konečné v {{time}}, pokud nepřijde jiná odpověď",
+    "good": "Výsledek je správný",
+    "fix": "Opravit",
+    "sentList": "Odeslané výsledky",
+    "canScore": "Můžete zadávat výsledky tohoto týmu",
+    "nothing": "Momentálně není co zadávat"
   },
   "matchSheet": {
     "title": "Zápis o utkání",
@@ -331,7 +334,6 @@
     "none": "Žádný zápas",
     "forecast": "Předpověď",
     "shootout": "Vítězství po nájezdech",
-    "missingScore": "Vyplňte oba výsledky",
     "removeScore": "Smazat tento výsledek?",
     "doneMatches_one": "{{count}} odehraný zápas",
     "doneMatches_few": "{{count}} odehrané zápasy",
@@ -347,7 +349,11 @@
     },
     "compare": "Porovnat",
     "forfeit": "Kontumace",
-    "simulated": "Simulovaný výsledek"
+    "simulated": "Simulovaný výsledek",
+    "enterScore": "Zadat výsledek",
+    "enterForecast": "Můj tip",
+    "shootoutWinner": "Kdo vyhrál nájezdy?",
+    "shootoutHelp": "Vítěz dostane o gól více"
   },
   "betScore": {
     "finalScore": "Konečné skóre",
@@ -372,5 +378,8 @@
     "result": "Jinak správný vítěz nebo remíza",
     "diff": "Se správným rozdílem gólů, kromě remízy",
     "goals": "Za každý tým správný počet gólů"
+  },
+  "toDo": {
+    "title": "K vyřízení"
   }
 }

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen } from "@testing-library/react";
 import dayjs from "dayjs";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
@@ -114,7 +114,7 @@ describe("HomePage", () => {
     const selected = () =>
       screen.getAllByRole("button", { current: true })[0].textContent;
     expect(selected()).toBe("phase2");
-    fireEvent.click(screen.getByText("phase1"));
+    await act(async () => fireEvent.click(screen.getByText("phase1")));
     expect(selected()).toBe("phase1");
   });
 

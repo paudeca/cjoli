@@ -65,7 +65,8 @@ namespace cjoli.Server.Services
                     tourney.Category = tourneyDto.Category ?? tourney.Category;
                     tourney.StartTime = tourneyDto.StartTime != DateTime.MinValue ? tourneyDto.StartTime : tourney.StartTime;
                     tourney.EndTime = tourneyDto.EndTime != DateTime.MinValue ? tourneyDto.EndTime : tourney.EndTime;
-                    tourney.DisplayTime = tourneyDto.DisplayTime ?? tourney.DisplayTime;
+                    // empty: visible at once
+                    tourney.DisplayTime = tourneyDto.DisplayTime;
                     tourney.Rule = tourneyDto.Rule ?? tourney.Rule;
                     tourney.WhatsappNumber = tourneyDto.WhatsappNumber ?? tourney.WhatsappNumber;
                     tourney.WhatsappNotif = tourneyDto.WhatsappNotif ?? tourney.WhatsappNotif;
@@ -243,11 +244,15 @@ namespace cjoli.Server.Services
                 },
                 update: match =>
                 {
-                    match.ScoreA = matchDto.ScoreA;
-                    match.ScoreB = matchDto.ScoreB;
-                    match.ForfeitA = matchDto.ForfeitA;
-                    match.ForfeitB = matchDto.ForfeitB;
-                    match.Done = matchDto.Done;
+                    // the settings can stay open during the matches: they never replace a score
+                    if (match.Id == 0)
+                    {
+                        match.ScoreA = matchDto.ScoreA;
+                        match.ScoreB = matchDto.ScoreB;
+                        match.ForfeitA = matchDto.ForfeitA;
+                        match.ForfeitB = matchDto.ForfeitB;
+                        match.Done = matchDto.Done;
+                    }
                     match.Time = matchDto.Time;
                     match.Location = matchDto.Location ?? match.Location;
                     match.Shot = matchDto.Shot;
@@ -315,6 +320,9 @@ namespace cjoli.Server.Services
                 .Include(t => t.Ranks.OrderBy(r => r.Order))
                 .Single(t => t.Uid == uid);
         }
+
+        public int CountWaitingPhotos(string uid, CJoliContext context) =>
+            context.Messages.Count(m => m.Tourney.Uid == uid && m.MessageType == "image" && !m.IsPublished);
 
         public void UpdateMessage(MessageDto dto, string uid, CJoliContext context)
         {

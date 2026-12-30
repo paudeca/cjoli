@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { useEffect } from "react";
+import { Route, Routes } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createMatch,
@@ -24,7 +25,10 @@ const render = async (match: Match, check: (data: Match) => Ranking) => {
   const tourney = createTourney({
     id: 1,
     phases: [
-      createPhase({ id: 1, squads: [createSquad({ id: 1, matches: [match] })] }),
+      createPhase({
+        id: 1,
+        squads: [createSquad({ id: 1, matches: [match] })],
+      }),
     ],
   });
   const Row = initPage(MatchRow, () => {
@@ -36,13 +40,22 @@ const render = async (match: Match, check: (data: Match) => Ranking) => {
     }, [loadRanking, loadUser]);
     return useMatch("uid");
   });
-  await renderPage(<Row match={match} rowSpan={1} index={0} hasLocation />);
+  await renderPage(
+    <Routes>
+      <Route
+        path=":uid"
+        element={<Row match={match} rowSpan={1} index={0} hasLocation />}
+      />
+    </Routes>,
+    "/uid",
+  );
+  fireEvent.click(screen.getByTestId("btn-m1"));
   const save = () =>
     act(async () => {
-      fireEvent.click(screen.getByTestId("btn-m1"));
+      fireEvent.click(screen.getByText("Save"));
     });
   const fill = (team: string, value: string) =>
-    fireEvent.change(screen.getByTestId(`m1.score${team}`), {
+    fireEvent.change(screen.getByTestId(`score${team}`), {
       target: { value },
     });
   return { post, save, fill };
@@ -59,13 +72,12 @@ describe("Score entry", () => {
     reset();
   });
 
-  it("refuses an empty field, which shows no forecast", async () => {
+  it("refuses an empty field", async () => {
     const { post, save, fill } = await render(match, () => {
       throw new Error("not saved");
     });
-    expect(screen.queryByPlaceholderText("2")).toBeNull();
-    await save();
     fill("A", "3");
+    fill("B", "");
     await save();
     expect(post).not.toHaveBeenCalled();
   });
@@ -80,7 +92,8 @@ describe("Score entry", () => {
     fill("B", "0");
     await save();
     expect(post).toHaveBeenCalledTimes(1);
-    expect(screen.getByTestId("btn-m1")).toHaveProperty("disabled", false);
+    expect(screen.getByTestId("scoreA")).toHaveProperty("value", "3");
+    screen.getByText("Save");
     vi.mocked(console.error).mockRestore();
   });
 
@@ -96,5 +109,23 @@ describe("Score entry", () => {
     });
     await save();
     expect(saved).toMatchObject({ scoreA: 0, scoreB: 1 });
+  });
+
+  it("asks the winner of the shootout after a draw", async () => {
+    let saved: Match | undefined;
+    const { post, save } = await render({ ...match, shot: true }, (data) => {
+      saved = data;
+      return createRanking({ tourney: createTourney({ id: 1 }) }) as Ranking;
+    });
+    fireEvent.click(screen.getAllByRole("button", { name: /^\+1/ })[0]);
+    expect(screen.queryByText("Who wins the shootout?")).toBeNull();
+    fireEvent.click(screen.getAllByRole("button", { name: /^\+1/ })[1]);
+    screen.getByText("Who wins the shootout?");
+    await save();
+    expect(post).not.toHaveBeenCalled();
+    fireEvent.click(document.querySelectorAll("[aria-pressed]")[1]);
+    await save();
+    expect(saved).toMatchObject({ scoreA: 1, scoreB: 2 });
+    expect(screen.queryByTestId("scoreA")).toBeNull();
   });
 });

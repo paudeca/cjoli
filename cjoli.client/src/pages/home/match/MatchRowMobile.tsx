@@ -6,7 +6,7 @@ import dayjs from "dayjs";
 import SimulationIcon from "../../../components/SimulationIcon";
 import ScoreButton from "./ScoreButton";
 import { useTranslation } from "react-i18next";
-import ScoreCellInput from "./ScoreCellInput";
+import EnterScoreButton from "../../match/EnterScoreButton";
 import CJoliTooltip from "../../../components/CJoliTooltip";
 import { BracesAsterisk } from "react-bootstrap-icons";
 import LiveChip from "./LiveChip";
@@ -52,7 +52,8 @@ const Score = ({ team }: { team: "A" | "B" }) => {
     return <ScoreBadge match={imatch} mode={team} />;
   }
   if (canEdit) {
-    return <ScoreCellInput match={match} team={team} />;
+    // keeps the column
+    return <span />;
   }
   if (!isOn || !teamA || !teamB) {
     return <span className="text-gray-500">-</span>;
@@ -68,21 +69,18 @@ const Score = ({ team }: { team: "A" | "B" }) => {
 };
 
 const Action = () => {
-  const { match, done, saveMatch, clearMatch } = useMatchRow();
+  const { match, done, clearMatch } = useMatchRow();
   const { canEdit, canDelete } = useMatchRights();
-  const id = `btn-m${match.id}`;
   return (
     <div className="col-start-3 row-span-2 row-start-2 flex items-center">
       {done && canDelete && (
         <ScoreButton
-          id={id}
+          id={`btn-m${match.id}`}
           action="remove"
           onClick={() => clearMatch(match)}
         />
       )}
-      {!done && canEdit && (
-        <ScoreButton id={id} action="save" onClick={() => saveMatch(match)} />
-      )}
+      {!done && canEdit && <EnterScoreButton match={match} />}
     </div>
   );
 };

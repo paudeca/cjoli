@@ -122,15 +122,24 @@ const CJoliModal = <T extends FieldValues>({
         const onChange = (
           v: SingleValue<{ label: string; value: string | number }>,
         ) => {
-          setValue(f.id, v?.value as Parameters<typeof setValue>[1]);
+          setValue(f.id, v?.value as Parameters<typeof setValue>[1], {
+            shouldValidate: !!errors[f.id],
+          });
           f.onChange && f.onChange(v?.value as string | undefined);
         };
+        // no ref to give: only for the validation
+        registerField(f);
         const SelectType = f.creatable ? CreatableSelect : Select;
         return (
           <SelectType
             options={f.options}
             onChange={onChange}
             isClearable
+            placeholder={t("setting.choose", "Choose")}
+            noOptionsMessage={() => t("setting.noOption", "No choice")}
+            formatCreateLabel={(text: string) =>
+              `${t("setting.create", "Create")} "${text}"`
+            }
             defaultValue={f.options?.find(
               (o) => values && o.value == values[f.id],
             )}

@@ -1,7 +1,7 @@
 import CJoliModal, { Field } from "../../components/CJoliModal";
 import { useTranslation } from "react-i18next";
-import { useToast } from "../../hooks/useToast";
 import { useModal } from "../../hooks/useModal";
+import { useOptions } from "./useOptions";
 import { EventPhase, Phase } from "../../models";
 import dayjs from "dayjs";
 
@@ -11,54 +11,37 @@ interface AddEventModalProps {
 
 const AddEventModal = ({ onAddEvent }: AddEventModalProps) => {
   const { t } = useTranslation();
-  const { showToast } = useToast();
+  const { eventTypes } = useOptions();
   const { data: phase } = useModal<Phase>("addEvent");
-
-  const optionsTypes = [
-    { value: "Info", label: "Info" },
-    { value: "Resurfacing", label: "Resurfacing" },
-    { value: "Lunch", label: "Lunch" },
-    { value: "Friendly", label: "Friendly" },
-    { value: "Competition", label: "Competition" },
-  ];
 
   const fields: Field<EventPhase>[] = [
     {
       id: "eventType",
-      label: "Type",
+      label: t("setting.type", "Type"),
       type: "select",
-      options: optionsTypes,
+      options: eventTypes,
     },
     {
       id: "name",
-      label: "Name",
+      label: t("setting.name", "Name"),
       type: "text",
     },
     {
       id: "time",
-      label: "Time",
+      label: t("setting.time", "Date and time"),
       type: "datetime-local",
     },
   ];
 
-  const onSubmit = async (event: EventPhase) => {
-    if (!phase) {
-      showToast("danger", "Invalid data is undefined");
-      return false;
-    }
-    if (!(await onAddEvent(event, phase))) {
-      showToast("danger", t("team.error.add", "Unable to add item"));
-      return false;
-    }
-    return true;
-  };
+  const onSubmit = async (event: EventPhase) =>
+    !!phase && onAddEvent(event, phase);
 
   const nextTime = phase?.events[phase?.events.length - 1]?.time;
 
   return (
     <CJoliModal
       id="addEvent"
-      title="Add Event"
+      title={t("setting.addEvent", "Add an event")}
       fields={fields}
       onSubmit={onSubmit}
       values={{ time: dayjs(nextTime).format("YYYY-MM-DDTHH:mm:ss") }}
