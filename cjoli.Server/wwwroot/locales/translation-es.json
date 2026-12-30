@@ -324,6 +324,7 @@
     "error": "No guardado, compruebe la conexión e inténtelo de nuevo"
   },
   "match": {
+    "clearSheet": "La hoja del partido también se vaciará: goles, penalizaciones y notas. No se puede deshacer.",
     "afterShootout": "en los penaltis",
     "before": "Antes del partido",
     "all": "Todos los partidos",

@@ -1,4 +1,4 @@
-import { beforeEach, describe, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   createMatch,
   createPhase,
@@ -14,7 +14,7 @@ import {
   setDesktop,
 } from "../../../../__tests__/testUtils";
 import MatchRow from "../MatchRow";
-import { screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { useCJoli } from "../../../../hooks/useCJoli";
 import { useEffect } from "react";
 import { useUser } from "../../../../hooks/useUser";
@@ -103,6 +103,21 @@ describe("MatchRow", () => {
   it("desktop", async () => {
     setDesktop();
     await render({ match, user, desktop: true });
+  });
+  it("warns the admin that the sheet goes with the score", async () => {
+    const filled: Match = {
+      ...match,
+      matchEvents: [{ id: 1, type: "Goal", team: "A", minute: 3 }],
+    };
+    const open = () => {
+      fireEvent.click(screen.getByLabelText("Delete this score?"));
+      return screen.queryByText(/match sheet will also be emptied/);
+    };
+    await render({ match: filled, user: { ...user, role: "ADMIN" } });
+    expect(open()).not.toBeNull();
+    cleanup();
+    await render({ match, user: { ...user, role: "ADMIN" } });
+    expect(open()).toBeNull();
   });
   /*it("userMatch", async () => {
     setDesktop();

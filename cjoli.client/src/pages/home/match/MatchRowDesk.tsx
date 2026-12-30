@@ -1,7 +1,12 @@
 import { useTranslation } from "react-i18next";
 import { useCJoli } from "../../../hooks/useCJoli";
 import { useSimulation } from "../../../hooks/useSimulation";
-import { useMatchLink, useMatchRights, useMatchRow } from "./useMatchRow";
+import {
+  useMatchLink,
+  useClearWarning,
+  useMatchRights,
+  useMatchRow,
+} from "./useMatchRow";
 import CJoliTooltip from "../../../components/CJoliTooltip";
 import CompareButton from "./CompareButton";
 import { BracesAsterisk } from "react-bootstrap-icons";
@@ -44,6 +49,7 @@ const ScoreCell = () => {
   const { getSquad } = useCJoli();
   const { match, done, teamA, teamB, clearMatch } = useMatchRow();
   const { canDelete } = useMatchRights();
+  const warning = useClearWarning();
   return (
     <div className="flex items-center justify-center gap-1">
       {/* the others are compared on their own page */}
@@ -59,6 +65,7 @@ const ScoreCell = () => {
         <ScoreButton
           id={`btn-m${match.id}`}
           action="remove"
+          warning={warning}
           onClick={() => clearMatch(match)}
         />
       )}

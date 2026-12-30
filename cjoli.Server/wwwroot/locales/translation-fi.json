@@ -324,6 +324,7 @@
     "error": "Ei tallennettu, tarkista yhteys ja yritä uudelleen"
   },
   "match": {
+    "clearSheet": "Myös ottelupöytäkirja tyhjennetään: maalit, rangaistukset ja muistiinpanot. Tätä ei voi perua.",
     "afterShootout": "voittomaalikilpailussa",
     "before": "Ennen ottelua",
     "all": "Kaikki ottelut",

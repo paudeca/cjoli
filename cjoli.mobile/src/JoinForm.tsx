@@ -44,7 +44,7 @@ const JoinForm = ({
         await createPlayer(login);
         // after a failure, the team is chosen again on the next screen
         await saveTeam(uid, id, teamId!);
-        await client.invalidateQueries({ queryKey: [uid, "config"] });
+        await client.invalidateQueries({ queryKey: ["user"] });
       }
     } catch (e) {
       setError(

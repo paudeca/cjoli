@@ -1,4 +1,5 @@
 import { MouseEvent, useContext } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import dayjs from "dayjs";
 import { MatchRowContext } from "./MatchRowContext";
@@ -35,6 +36,19 @@ export const useMatchRights = () => {
     canDelete:
       canScore || isAdmin || (isConnected && isSimulation && !match.done),
   };
+};
+
+// in simulation, only the forecast is removed
+export const useClearWarning = () => {
+  const { match } = useMatchRow();
+  const { canScore } = useUser();
+  const { t } = useTranslation();
+  return canScore && match.matchEvents?.length
+    ? t(
+        "match.clearSheet",
+        "The match sheet will also be emptied: goals, penalties and notes. This cannot be undone.",
+      )
+    : undefined;
 };
 
 export const useOpenSheet = () => {

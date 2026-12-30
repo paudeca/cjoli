@@ -324,6 +324,7 @@
     "error": "Nicht gespeichert, Verbindung prüfen und erneut versuchen"
   },
   "match": {
+    "clearSheet": "Der Spielbericht wird ebenfalls geleert: Tore, Strafen und Notizen. Das kann nicht rückgängig gemacht werden.",
     "afterShootout": "nach Penaltyschießen",
     "before": "Vor dem Spiel",
     "all": "Alle Spiele",

@@ -10,10 +10,11 @@ import { useToast } from "../../../hooks/useToast";
 interface ScoreButtonProps {
   id: string;
   action: "remove" | "save";
+  warning?: string;
   onClick: () => Promise<void>;
 }
 
-const ScoreButton = ({ id, action, onClick }: ScoreButtonProps) => {
+const ScoreButton = ({ id, action, warning, onClick }: ScoreButtonProps) => {
   const [loading, setLoading] = useState(false);
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -38,6 +39,7 @@ const ScoreButton = ({ id, action, onClick }: ScoreButtonProps) => {
         trigger={<XCircle size={28} />}
         className="size-11 text-red-600"
       >
+        {warning && <p className="mb-3 max-w-64">{warning}</p>}
         <ButtonLoading variant="danger" onClick={handleClick}>
           {t("button.delete", "Delete")}
         </ButtonLoading>

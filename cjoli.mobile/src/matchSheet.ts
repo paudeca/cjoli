@@ -14,7 +14,7 @@ export const EVENT_ICONS: Record<MatchEventType, string> = {
   Note: "📝",
 };
 
-const LABELS: Record<MatchEventType, string> = {
+export const LABELS: Record<MatchEventType, string> = {
   Start: "Début du match",
   Goal: "But",
   Penalty: "Pénalité",

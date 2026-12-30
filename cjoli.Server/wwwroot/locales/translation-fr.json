@@ -325,6 +325,7 @@
     "error": "Non enregistré, vérifiez la connexion et réessayez"
   },
   "match": {
+    "clearSheet": "La feuille de match sera aussi vidée : buts, pénalités et notes. C'est définitif.",
     "afterShootout": "aux tirs au but",
     "before": "Avant le match",
     "all": "Tous les matchs",

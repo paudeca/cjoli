@@ -1,51 +1,12 @@
 import dayjs from "dayjs";
 import { useState } from "react";
-import { Pressable, StyleSheet, Text, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import type { Match } from "../../cjoli.client/src/models";
 import type { Forecast } from "../../cjoli.client/src/models/Forecast";
 import MainButton from "./MainButton";
 import type { TeamInfo } from "./ranking";
+import ScoreStepper from "./ScoreStepper";
 import TeamName from "./TeamName";
-
-const MAX = 100;
-
-const Stepper = ({
-  name,
-  value,
-  onChange,
-}: {
-  name: string;
-  value: number;
-  onChange: (value: number) => void;
-}) => (
-  <View style={styles.stepper}>
-    {[-1, 1].map((step) => {
-      const isDisabled = value + step < 0 || value + step > MAX;
-      const button = (
-        <Pressable
-          key={step}
-          accessibilityRole="button"
-          accessibilityLabel={`${step > 0 ? "+1" : "-1"} ${name}`}
-          disabled={isDisabled}
-          style={[styles.step, isDisabled && styles.disabled]}
-          onPress={() => onChange(value + step)}
-        >
-          <Text style={styles.sign}>{step > 0 ? "+" : "−"}</Text>
-        </Pressable>
-      );
-      return step < 0 ? (
-        button
-      ) : (
-        <View key={step} style={styles.stepper}>
-          <Text accessibilityLabel={`${name} : ${value}`} style={styles.value}>
-            {value}
-          </Text>
-          {button}
-        </View>
-      );
-    })}
-  </View>
-);
 
 interface ForecastRowProps {
   match: Match;
@@ -87,11 +48,11 @@ const ForecastRow = ({
       </Text>
       <View style={styles.line}>
         <TeamName team={teamA} />
-        <Stepper name={teamA.name} value={scoreA} onChange={setScoreA} />
+        <ScoreStepper name={teamA.name} value={scoreA} onChange={setScoreA} />
       </View>
       <View style={styles.line}>
         <TeamName team={teamB} />
-        <Stepper name={teamB.name} value={scoreB} onChange={setScoreB} />
+        <ScoreStepper name={teamB.name} value={scoreB} onChange={setScoreB} />
       </View>
       {needsWinner && (
         <Text style={styles.info}>
@@ -123,18 +84,6 @@ const styles = StyleSheet.create({
   info: { color: "#4b5563" },
   time: { color: "black", fontSize: 16, fontWeight: "bold" },
   line: { alignItems: "center", flexDirection: "row", gap: 8 },
-  stepper: { alignItems: "center", flexDirection: "row" },
-  step: {
-    alignItems: "center",
-    backgroundColor: "#e5e7eb",
-    borderRadius: 24,
-    height: 48,
-    justifyContent: "center",
-    width: 48,
-  },
-  disabled: { opacity: 0.4 },
-  sign: { fontSize: 24, fontWeight: "bold" },
-  value: { fontSize: 24, fontWeight: "bold", textAlign: "center", width: 48 },
   saved: {
     color: "#15803d",
     fontWeight: "bold",

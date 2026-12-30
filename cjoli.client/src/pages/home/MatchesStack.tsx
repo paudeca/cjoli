@@ -161,7 +161,8 @@ const MatchesStack = ({ phase }: MatchesStackProps) => {
             : (me as Match)
         }
         rowSpan={rowSpan}
-        clearMatch={clearMatch}
+        // a cleared match has not started: its sheet is emptied too
+        clearMatch={(match) => clearMatch(match, true)}
         hasLocation={hasLocation}
       />
     );

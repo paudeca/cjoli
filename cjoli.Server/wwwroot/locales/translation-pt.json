@@ -324,6 +324,7 @@
     "error": "Não salvo, verifique a conexão e tente novamente"
   },
   "match": {
+    "clearSheet": "A ficha do jogo também será esvaziada: golos, penalidades e notas. Não é possível desfazer.",
     "afterShootout": "nos penáltis",
     "before": "Antes do jogo",
     "all": "Todos os jogos",

@@ -43,9 +43,9 @@ export const useMatch = (uid: string) => {
     }
   };
 
-  const clearMatch = async (match: Match) => {
+  const clearMatch = async (match: Match, withSheet = false) => {
     const ranking = !match.isEvent
-      ? await cjoliService.clearMatch(uid, match)
+      ? await cjoliService.clearMatch(uid, match, withSheet)
       : await cjoliService.updateEvent(uid, match.event!, {
           scoreA: 0,
           scoreB: 0,

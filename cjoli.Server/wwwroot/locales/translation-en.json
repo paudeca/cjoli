@@ -324,6 +324,7 @@
     "error": "Not saved, check the connection and try again"
   },
   "match": {
+    "clearSheet": "The match sheet will also be emptied: goals, penalties and notes. This cannot be undone.",
     "afterShootout": "in the shootout",
     "before": "Before the match",
     "all": "All matches",

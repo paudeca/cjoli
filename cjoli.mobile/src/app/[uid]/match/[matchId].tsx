@@ -1,6 +1,7 @@
 import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Ranking } from "../../../../../cjoli.client/src/models";
+import EventActions from "../../../EventActions";
 import MatchForecasts from "../../../MatchForecasts";
 import { getShareText, getWinnerNote, isLiveMatch } from "../../../matches";
 import {
@@ -13,8 +14,10 @@ import {
 import { getAllSquads, getComparison, type GetTeam } from "../../../ranking";
 import RankingPage from "../../../RankingPage";
 import ScoreBoard from "../../../ScoreBoard";
+import ScoringCard from "../../../ScoringCard";
 import ShareButton from "../../../ShareButton";
 import { useTheme } from "../../../ThemeContext";
+import { useRights } from "../../../useScoring";
 
 interface MatchSheetProps {
   ranking: Ranking;
@@ -47,8 +50,14 @@ const BeforeMatch = ({ rows }: { rows: [string, string, string][] }) => {
 };
 
 // each team on its side, the minute in the middle
-const Timeline = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) => {
+const Timeline = ({
+  ranking: { tourney },
+  match,
+  getTeam,
+}: MatchSheetProps) => {
   const { card } = useTheme();
+  const { canScore } = useRights(tourney);
+  const canEdit = canScore && (!match.done || !!tourney.tournify);
   const lines = getTimeline(match);
   if (lines.length == 0) return null;
   return (
@@ -60,7 +69,8 @@ const Timeline = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) => 
         const { id, team, minute, type } = event;
         const details = getEventDetails(tourney, match, event, getTeam);
         const title = getEventTitle(event);
-        const textAlign = team == "A" ? "right" : team == "B" ? "left" : "center";
+        const textAlign =
+          team == "A" ? "right" : team == "B" ? "left" : "center";
         const content = (
           <>
             <Text style={[styles.eventTitle, { textAlign }]}>
@@ -73,26 +83,37 @@ const Timeline = ({ ranking: { tourney }, match, getTeam }: MatchSheetProps) => 
           </>
         );
         return (
-          <View
-            key={id}
-            accessible
-            accessibilityLabel={[
-              `${minute} minutes`,
-              title,
-              getEventTeam(match, event, getTeam),
-              score,
-              details,
-            ]
-              .filter(Boolean)
-              .join(", ")}
-            style={styles.event}
-          >
-            <View style={styles.line}>
-              <View style={styles.side}>{team == "A" && content}</View>
-              <Text style={styles.minute}>{minute}&apos;</Text>
-              <View style={styles.side}>{team == "B" && content}</View>
+          <View key={id} style={styles.event}>
+            <View
+              accessible
+              accessibilityLabel={[
+                `${minute} minutes`,
+                title,
+                getEventTeam(match, event, getTeam),
+                score,
+                details,
+              ]
+                .filter(Boolean)
+                .join(", ")}
+            >
+              <View style={styles.line}>
+                <View style={styles.side}>{team == "A" && content}</View>
+                <Text style={styles.minute}>{minute}&apos;</Text>
+                <View style={styles.side}>{team == "B" && content}</View>
+              </View>
+              {!team && content}
             </View>
-            {!team && content}
+            {canEdit && (
+              <EventActions
+                tourney={tourney}
+                match={match}
+                event={event}
+                team={
+                  team &&
+                  getTeam(team == "A" ? match.positionIdA : match.positionIdB)
+                }
+              />
+            )}
           </View>
         );
       })}
@@ -122,6 +143,7 @@ const MatchSheet = (props: MatchSheetProps) => {
       {!!winnerNote && (
         <Text style={[styles.winner, { color: onPrimary }]}>{winnerNote}</Text>
       )}
+      <ScoringCard {...props} />
       {!match.done && !isLiveMatch(match) && (
         <BeforeMatch rows={getComparison(ranking, match, getTeam)} />
       )}
