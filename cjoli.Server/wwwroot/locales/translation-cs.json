@@ -365,10 +365,13 @@
     "ask": "Polož svou otázku",
     "notice": "Odpovědi jsou automatické a mohou obsahovat chyby",
     "waiting": "Asistent píše…",
-    "closed": "Asistent se zastavil: načtěte stránku znovu",
+    "connecting": "Připojování…",
     "question1": "Kdo je první?",
     "question2": "Jaký je příští zápas?",
-    "question3": "Jaké jsou poslední výsledky?"
+    "question3": "Jaké jsou poslední výsledky?",
+    "question4": "Kdy hraje {{team}}?",
+    "welcome": "Ahoj! Zeptej se mě na zápasy, výsledky nebo pořadí turnaje.",
+    "error": "Asistent neodpověděl: zkus to znovu"
   },
   "forecast": {
     "sawWin": "{{percent}} % věřilo ve výhru: {{team}}",

@@ -1,35 +1,30 @@
-﻿using Azure.AI.OpenAI;
+﻿using OpenAI.Chat;
 
 namespace cjoli.Server.Chat
 {
     public class ChatSession
     {
-        public List<ChatRequestMessage> Messages = [];
+        public required string Prompt { get; init; }
+        // json of the tourney, replaced before each question
+        public string? Data { get; set; }
+        public List<OpenAI.Chat.ChatMessage> Messages = [];
         public List<ChatMessage> ChatMessages = [];
-
-        public event EventHandler<ReplyMessageEvent>? OnReply;
 
         public void AddUserMessage(string message)
         {
-            Messages.Add(new ChatRequestUserMessage(message));
+            Messages.Add(new UserChatMessage(message));
             ChatMessages.Add(new() { Type = "user", Message = message, Time = DateTime.Now });
         }
 
         public void AddSystemMessage(string message)
         {
-            Messages.Add(new ChatRequestSystemMessage(message));
+            Messages.Add(new SystemChatMessage(message));
         }
 
         public void AddAssistantMessage(string message)
         {
-            Messages.Add(new ChatRequestAssistantMessage(message));
-            ChatMessages.Add(new() { Type="assistant",Message=message, Time=DateTime.Now});
+            Messages.Add(new AssistantChatMessage(message));
+            ChatMessages.Add(new() { Type = "assistant", Message = message, Time = DateTime.Now });
         }
-
-        public void SendReply(string reply)
-        {
-            OnReply?.Invoke(this, new ReplyMessageEvent { Message = reply });
-        }
-
     }
 }

@@ -1,4 +1,4 @@
-using Azure.AI.OpenAI;
+using OpenAI.Chat;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -148,7 +148,7 @@ builder.Services.AddSingleton<StorageService>();
 builder.Services.AddSingleton<PushService>();
 builder.Services.AddSingleton<LogoService>();
 builder.Services.AddSingleton<SynchroService>();
-builder.Services.AddSingleton(new OpenAIClient(builder.Configuration["OpenAIKey"]));
+builder.Services.AddSingleton(new ChatClient("gpt-6-luna", builder.Configuration["OpenAIKey"]!));
 builder.Services.AddSingleton<LoggerMiddleware>();
 builder.Services.AddSingleton<CancellationMiddleware>();
 builder.Services.AddScoped<ShareLinkMiddleware>();

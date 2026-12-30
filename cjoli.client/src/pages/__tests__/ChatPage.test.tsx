@@ -1,5 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
+  createRanking,
+  createTeam,
+  createTourney,
   createUser,
   initPage,
   renderPageWithRoute,
@@ -7,34 +10,51 @@ import {
   setDesktop,
 } from "../../__tests__/testUtils";
 import ChatPage from "../ChatPage";
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import WS from "jest-websocket-mock";
 import { useEffect } from "react";
+import { useCJoli } from "../../hooks/useCJoli";
 import { useUser } from "../../hooks/useUser";
 
 let server: WS;
 
 const url = import.meta.env.VITE_API_WS;
 
+const reply = (message?: string, suggestions: string[] = []) =>
+  act(async () => server.send(JSON.stringify({ message, suggestions })));
+
 const InitChat = initPage(ChatPage, () => {
   const { loadUser } = useUser();
+  const { loadRanking } = useCJoli();
   useEffect(() => {
-    loadUser(createUser({}));
-  }, [loadUser]);
+    loadUser({
+      ...createUser({}),
+      configs: [
+        {
+          tourneyId: 1,
+          favoriteTeamId: 1,
+          filteredTeamId: 0,
+          useCustomEstimate: false,
+          isAdmin: false,
+        },
+      ],
+    });
+    loadRanking(
+      createRanking({
+        tourney: createTourney({ id: 1, teams: [createTeam({ id: 1 })] }),
+      }),
+    );
+  }, [loadUser, loadRanking]);
 });
 
 const renderChatPage = async ({ uid }: { uid: string }) => {
-  const welcome = "welcome";
   server = new WS(`${url}/chat/${uid}/ws`);
-  server.on("connection", () => {
-    server.send(welcome);
-  });
 
   const { container } = await renderPageWithRoute(uid, <InitChat />);
   await server.connected;
 
   screen.getByText("Assistant");
-  screen.getByText(welcome);
+  screen.getByText(/^Hello!/);
 
   return { container };
 };
@@ -55,7 +75,7 @@ describe("ChatPage", () => {
 
   it("shows the messages as text", async () => {
     const { container } = await renderChatPage({ uid: "123" });
-    await act(async () => server.send("<img src=x>\nline"));
+    await reply("<img src=x>\nline");
     screen.getByText(/<img src=x>/);
     expect(container.querySelector("img")).toBeNull();
   });
@@ -66,9 +86,46 @@ describe("ChatPage", () => {
     await expect(server).toReceiveMessage("Who is first?");
     screen.getByText("The assistant is writing…");
     expect(screen.queryByText("What is the next match?")).toBeNull();
-    await act(async () => server.send("Caen"));
+    await reply("Caen", ["When does Caen play?"]);
     screen.getByText("Caen");
     expect(screen.queryByText("The assistant is writing…")).toBeNull();
+
+    // the next questions follow the discussion
+    expect(screen.queryByText("What is the next match?")).toBeNull();
+    fireEvent.click(screen.getByText("When does Caen play?"));
+    await expect(server).toReceiveMessage("When does Caen play?");
+  });
+
+  it("asks the same question again when there is no answer", async () => {
+    await renderChatPage({ uid: "123" });
+    fireEvent.click(screen.getByText("Who is first?"));
+    await expect(server).toReceiveMessage("Who is first?");
+    await reply();
+    screen.getByText("The assistant did not answer: try again");
+    fireEvent.click(screen.getByRole("button", { name: "Who is first?" }));
+    await expect(server).toReceiveMessage("Who is first?");
+    expect(screen.getAllByText("Who is first?")).toHaveLength(1);
+    expect(
+      screen.queryByText("The assistant did not answer: try again"),
+    ).toBeNull();
+  });
+
+  it("stops waiting and connects again when the connection is cut", async () => {
+    await renderChatPage({ uid: "123" });
+    fireEvent.click(screen.getByText("Who is first?"));
+    await expect(server).toReceiveMessage("Who is first?");
+    await act(async () => server.close());
+    screen.getByText("The assistant did not answer: try again");
+    screen.getByText("Connecting…");
+    server = new WS(`${url}/chat/123/ws`);
+    await waitFor(() => screen.getByRole("button", { name: "Who is first?" }), {
+      timeout: 4000,
+    });
+  });
+
+  it("suggests a question about the favorite team", async () => {
+    await renderChatPage({ uid: "123" });
+    await screen.findByText(/^When does team1 play\?$/);
   });
 
   it("desktop", async () => {

@@ -7,6 +7,7 @@ import dayjs from "dayjs";
 import useUid from "../hooks/useUid";
 import { Trans, useTranslation } from "react-i18next";
 import { useUser } from "../hooks/useUser";
+import { useCJoli } from "../hooks/useCJoli";
 import CJoliCard from "../components/CJoliCard";
 import CJoliSection from "../components/CJoliSection";
 
@@ -14,6 +15,12 @@ interface Message {
   message: string;
   author: "bot" | "user";
   time: Date;
+}
+
+// without message: the server has no answer
+interface Reply {
+  message?: string;
+  suggestions: string[];
 }
 
 const server = import.meta.env.VITE_API_WS;
@@ -37,36 +44,64 @@ const ChatMessage = ({ message: m }: { message: Message }) => {
   );
 };
 
-const ChatPage = () => {
+const useChat = (favoriteTeamId = 0) => {
   const [messages, setMessages] = useState<Message[]>([]);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
+  const [isWaiting, setIsWaiting] = useState(false);
   const uid = useUid();
-  const { t, i18n } = useTranslation();
-  const { user } = useUser();
-  const params = [
-    { key: "lang", value: i18n.resolvedLanguage },
-    { key: "login", value: user?.login },
-  ];
-  const url = `${server}/chat/${uid}/ws?${new URLSearchParams(
-    params
-      .filter((p) => p.value)
-      .map((p) => `${p.key}=${encodeURI(p.value!)}`)
-      .join("&"),
-  ).toString()}`;
-  const { sendMessage, lastMessage, readyState } = useWebSocket<{
-    message: string;
-  }>(url);
-  useEffect(() => {
-    if (lastMessage != null) {
-      setMessages((messages) => [
-        ...messages,
-        {
-          message: lastMessage.data,
-          author: "bot",
-          time: new Date(),
-        },
-      ]);
-    }
-  }, [lastMessage, setMessages]);
+  const { i18n } = useTranslation();
+  const params = new URLSearchParams({
+    lang: i18n.resolvedLanguage ?? "",
+    favoriteTeamId: `${favoriteTeamId}`,
+  });
+  const { sendMessage, readyState } = useWebSocket(
+    `${server}/chat/${uid}/ws?${params}`,
+    {
+      // shortcut: the server forgets the discussion after a cut, send it the last messages if visitors notice it
+      shouldReconnect: () => true,
+      reconnectAttempts: 100,
+      reconnectInterval: (count: number) =>
+        Math.min(Math.pow(2, count) * 1000, 60000),
+      // the answer in progress is lost
+      onClose: () => setIsWaiting(false),
+      onMessage: ({ data }) => {
+        const reply: Reply = JSON.parse(data);
+        setIsWaiting(false);
+        if (reply.message) {
+          const message = reply.message;
+          setMessages((messages) => [
+            ...messages,
+            { message, author: "bot", time: new Date() },
+          ]);
+          setSuggestions(reply.suggestions);
+        }
+      },
+    },
+  );
+  const lastMessage = messages.at(-1);
+  const failedMessage =
+    !isWaiting && lastMessage?.author == "user"
+      ? lastMessage.message
+      : undefined;
+
+  const send = (message: string) => {
+    // the same question again after a failure
+    const previous = failedMessage ? messages.slice(0, -1) : messages;
+    setMessages([...previous, { message, author: "user", time: new Date() }]);
+    setIsWaiting(true);
+    sendMessage(message);
+  };
+  const isOpen = readyState == ReadyState.OPEN;
+  return { messages, suggestions, isWaiting, isOpen, failedMessage, send };
+};
+
+const ChatPage = () => {
+  const { t } = useTranslation();
+  const { userConfig } = useUser();
+  const { getTeam, getTeamName } = useCJoli();
+  const favoriteTeam = getTeam(userConfig.favoriteTeamId);
+  const { messages, suggestions, isWaiting, isOpen, failedMessage, send } =
+    useChat(favoriteTeam?.id);
   const { register, handleSubmit, resetField } = useForm<Message>();
   const ref = useRef<HTMLDivElement>(null);
 
@@ -74,22 +109,23 @@ const ChatPage = () => {
     if (ref.current) {
       ref.current.scrollTop = ref.current.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, isWaiting]);
 
-  const isOpen = readyState == ReadyState.OPEN;
-  // it also writes the first message
-  // shortcut: waits for ever if the server has no answer, send an error from it if it happens
-  const isWaiting = isOpen && messages.at(-1)?.author != "bot";
-  const questions = [
+  const firstQuestions = [
+    ...(favoriteTeam
+      ? [
+          t("assistant.question4", "When does {{team}} play?", {
+            team: getTeamName(favoriteTeam),
+          }),
+        ]
+      : []),
     t("assistant.question1", "Who is first?"),
     t("assistant.question2", "What is the next match?"),
     t("assistant.question3", "What are the last results?"),
   ];
+  const nextQuestions = messages.length > 0 ? suggestions : firstQuestions;
+  const questions = failedMessage ? [failedMessage] : nextQuestions;
 
-  const send = (message: string) => {
-    setMessages([...messages, { message, author: "user", time: new Date() }]);
-    sendMessage(message);
-  };
   const submit = ({ message }: Message) => {
     resetField("message");
     send(message);
@@ -109,6 +145,12 @@ const ChatPage = () => {
           role="log"
           className="flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto p-3"
         >
+          <p className="text-gray-600">
+            <Trans i18nKey="assistant.welcome">
+              Hello! Ask me about the matches, the results or the rankings of
+              the tourney.
+            </Trans>
+          </p>
           {messages.map((m, i) => (
             <ChatMessage key={i} message={m} />
           ))}
@@ -120,28 +162,32 @@ const ChatPage = () => {
               </Trans>
             </span>
           )}
-          {readyState == ReadyState.CLOSED && (
+          {failedMessage && (
             <span className="text-danger">
-              <Trans i18nKey="assistant.closed">
-                The assistant has stopped: reload the page
+              <Trans i18nKey="assistant.error">
+                The assistant did not answer: try again
               </Trans>
             </span>
           )}
-          {isOpen &&
-            !isWaiting &&
-            !messages.some((m) => m.author == "user") && (
-              <div className="flex flex-wrap gap-2">
-                {questions.map((question) => (
-                  <Button
-                    key={question}
-                    variant="outline"
-                    onPress={() => send(question)}
-                  >
-                    {question}
-                  </Button>
-                ))}
-              </div>
-            )}
+          {!isOpen && (
+            <span className="text-gray-600">
+              <Trans i18nKey="assistant.connecting">Connecting…</Trans>
+            </span>
+          )}
+          {isOpen && !isWaiting && (
+            <div className="flex flex-wrap gap-2">
+              {questions.map((question) => (
+                <Button
+                  key={question}
+                  variant="outline"
+                  className="h-auto min-h-10 py-2 whitespace-normal"
+                  onPress={() => send(question)}
+                >
+                  {question}
+                </Button>
+              ))}
+            </div>
+          )}
         </div>
         <form
           onSubmit={handleSubmit(submit)}
@@ -152,9 +198,10 @@ const ChatPage = () => {
             aria-label={t("assistant.ask", "Ask your question")}
             placeholder={t("assistant.ask", "Ask your question")}
             autoComplete="off"
+            maxLength={500}
             className="h-11 min-w-0 basis-full rounded-full border border-gray-400 px-4 text-base md:h-10 md:flex-1 md:basis-0"
           />
-          <Button type="submit" isDisabled={!isOpen}>
+          <Button type="submit" isDisabled={!isOpen || isWaiting}>
             <Trans i18nKey="button.send">Send</Trans>
             <Send />
           </Button>

@@ -1,6 +1,4 @@
-﻿using Azure;
-using Azure.AI.OpenAI;
-using cjoli.Server.Dtos;
+﻿using cjoli.Server.Dtos;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
 using cjoli.Server_Tests.Models;
@@ -10,6 +8,7 @@ using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging.Abstractions;
 using Moq;
+using OpenAI.Chat;
 
 namespace cjoli.Server_Tests
 {
@@ -36,13 +35,9 @@ namespace cjoli.Server_Tests
             services.AddApplicationInsightsTelemetryWorkerService();
 
 
-            var openAIClient = new Mock<OpenAIClient>();
-            var response = new Mock<Response<ChatCompletions>>();
-            openAIClient.Setup(x => x.GetChatCompletionsAsync(It.IsAny<ChatCompletionsOptions>(), CancellationToken.None)).ReturnsAsync(response.Object);
-            services.AddSingleton(openAIClient.Object);
-            services.AddSingleton(response);
-
-
+            var chatClient = new Mock<ChatClient>();
+            services.AddSingleton(chatClient);
+            services.AddSingleton(chatClient.Object);
 
             var fixture = new DatabaseFixture();
 

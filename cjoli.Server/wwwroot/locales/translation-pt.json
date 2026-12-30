@@ -361,10 +361,13 @@
     "ask": "Faz a tua pergunta",
     "notice": "As respostas são automáticas e podem conter erros",
     "waiting": "O assistente está a escrever…",
-    "closed": "O assistente parou: recarregue a página",
+    "connecting": "A ligar…",
     "question1": "Quem está em primeiro?",
     "question2": "Qual é o próximo jogo?",
-    "question3": "Quais são os últimos resultados?"
+    "question3": "Quais são os últimos resultados?",
+    "question4": "Quando joga {{team}}?",
+    "welcome": "Olá! Pergunta-me sobre os jogos, os resultados ou as classificações do torneio.",
+    "error": "O assistente não respondeu: tenta novamente"
   },
   "forecast": {
     "sawWin": "{{percent}}% viam {{team}} a ganhar",
