@@ -1,7 +1,8 @@
 import dayjs from "dayjs";
 import { describe, expect, it } from "vitest";
-import { Tourney } from "../../../models";
+import { Team, Tourney } from "../../../models";
 import {
+  findHostLogo,
   formatDates,
   getCategories,
   getShortName,
@@ -48,6 +49,26 @@ describe("tourneys", () => {
     expect(name("Orléans 2026 u11", "U11")).toBe("Orléans 2026");
     expect(name("U11", "U11")).toBe("U11");
     expect(name("NordCup 2026")).toBe("NordCup 2026");
+  });
+
+  it("finds the logo of the host club", () => {
+    const teams = [
+      { name: "Cholet Noir" },
+      { name: "Cholet", logo: "cholet" },
+      { name: "Orléans", fullName: "", logo: "orleans" },
+      { name: "Angers", logo: "angers" },
+      { name: "La Roche-sur-Yon", fullName: "Hogly", logo: "roche" },
+    ] as Team[];
+    const logo = (uid: string, name: string) =>
+      findHostLogo(create({ uid, name }), teams);
+    expect(logo("cholet2027", "Cholet 2027 U11")).toBe("cholet");
+    expect(logo("cup26", "ORLEANS 2026")).toBe("orleans");
+    expect(logo("angers2025", "P'tits Ducs 2025")).toBe("angers");
+    expect(logo("cup27", "La Roche sur Yon 2027")).toBe("roche");
+    expect(logo("hogly2025", "Champ'Yon Cup 2025")).toBe("roche");
+    // only whole words, and nothing without a club
+    expect(logo("choletais26", "Choletais 2026")).toBeUndefined();
+    expect(logo("nordcup26", "NordCup 2026")).toBeUndefined();
   });
 
   it("shortens the dates", () => {

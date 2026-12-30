@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import type { Tourney } from "../../cjoli.client/src/models";
+import type { Team, Tourney } from "../../cjoli.client/src/models";
 
 // U9 before U11
 export const getCategories = (tourneys: Tourney[]) =>
@@ -13,6 +13,26 @@ export const getShortName = ({ name, category }: Tourney) =>
     .split(/\s+/)
     .filter((word) => word.toLowerCase() != category?.toLowerCase())
     .join(" ") || name;
+
+// "Orléans-2026" gives " orleans 2026 ", to compare whole words
+const toWords = (text: string) =>
+  ` ${text} `
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ");
+
+// same rule as the web: the club is in the name of the tourney or in its address
+export const findHostLogo = ({ name, uid }: Tourney, teams: Team[] = []) => {
+  const words = toWords(`${uid.replace(/\d.*/, "")} ${name}`);
+  return teams.find(
+    (team) =>
+      team.logo &&
+      [team.name, team.fullName].some(
+        (club) => club && words.includes(toWords(club)),
+      ),
+  )?.logo;
+};
 
 // "sam. 2 – dim. 3 janvier", one day only once
 export const formatDates = (

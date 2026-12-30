@@ -1,6 +1,11 @@
 import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { File, UploadType } from "expo-file-system";
-import type { Gallery, Ranking, Tourney } from "../../cjoli.client/src/models";
+import type {
+  Gallery,
+  Ranking,
+  Team,
+  Tourney,
+} from "../../cjoli.client/src/models";
 import { getNextPage } from "./gallery";
 import { parseSaved, toSaved } from "./saved";
 import { readFile, writeFile } from "./storage";
@@ -48,6 +53,7 @@ const createQuery = <T>(path: string) => {
 };
 
 export const tourneysQuery = createQuery<Tourney[]>("tourneys");
+export const teamsQuery = createQuery<Team[]>("teams");
 export const teamTourneysQuery = (teamId: number) =>
   createQuery<Tourney[]>(`tourneys/${teamId}`);
 export const rankingQuery = (uid: string) =>
