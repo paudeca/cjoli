@@ -10,15 +10,8 @@ import relativeTime from "dayjs/plugin/relativeTime";
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import {
-  AppState,
-  Image,
-  StyleSheet,
-  Text,
-  useWindowDimensions,
-  View,
-  type ColorValue,
-} from "react-native";
+import { AppState, Image, Text, View } from "react-native";
+import PageTitle from "../PageTitle";
 import { listenTaps } from "../push";
 import { followMyTeams } from "../useMyTeam";
 
@@ -64,32 +57,6 @@ const HomeTitle = () => (
   </View>
 );
 
-// recalls the app on each page, next to its title
-const PageTitle = ({
-  children,
-  tintColor,
-}: {
-  children: string;
-  tintColor?: ColorValue;
-}) => (
-  <View
-    style={[
-      styles.page,
-      // the header does not cut it: the back arrow before, « Partager » after
-      { maxWidth: useWindowDimensions().width - 180 },
-    ]}
-  >
-    <Image source={require("../../assets/icon.png")} style={styles.logo} />
-    <Text
-      accessibilityRole="header"
-      numberOfLines={1}
-      style={[styles.title, { color: tintColor }]}
-    >
-      {children}
-    </Text>
-  </View>
-);
-
 const RootLayout = () => {
   // once the navigation is ready. navigate: a page already open is not opened twice
   useEffect(() => {
@@ -104,7 +71,8 @@ const RootLayout = () => {
         screenOptions={{
           headerStyle: { backgroundColor: "#202644" },
           headerTintColor: "white",
-          headerTitle: PageTitle,
+          // an element: called as a function, its hook would belong to the header
+          headerTitle: (props) => <PageTitle {...props} />,
           contentStyle: { backgroundColor: "#202644" },
         }}
       >
@@ -125,11 +93,5 @@ const RootLayout = () => {
     </QueryClientProvider>
   );
 };
-
-const styles = StyleSheet.create({
-  page: { alignItems: "center", flexDirection: "row", flexShrink: 1, gap: 8 },
-  logo: { borderRadius: 6, height: 28, width: 28 },
-  title: { flexShrink: 1, fontSize: 18, fontWeight: "600" },
-});
 
 export default RootLayout;

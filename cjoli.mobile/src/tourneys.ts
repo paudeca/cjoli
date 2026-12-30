@@ -23,13 +23,13 @@ const toWords = (text: string) =>
     .replace(/[^a-z0-9]+/g, " ");
 
 // the club chosen in the settings, or the one in the name or in the address, like on the web
-export const findHostLogo = (
+export const findHost = (
   { name, uid, hostTeamId }: Tourney,
   teams: Team[] = [],
 ) => {
   const host = teams.find((team) => team.id == hostTeamId);
   if (host?.logo) {
-    return host.logo;
+    return host;
   }
   const words = toWords(`${uid.replace(/\d.*/, "")} ${name}`);
   return teams.find(
@@ -38,8 +38,11 @@ export const findHostLogo = (
       [team.name, team.fullName].some(
         (club) => club && words.includes(toWords(club)),
       ),
-  )?.logo;
+  );
 };
+
+export const findHostLogo = (tourney: Tourney, teams?: Team[]) =>
+  findHost(tourney, teams)?.logo;
 
 // "sam. 2 – dim. 3 janvier", one day only once
 export const formatDates = (

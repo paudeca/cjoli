@@ -5,13 +5,12 @@ import { useState } from "react";
 import { Image, Pressable, SectionList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tourney } from "../../../cjoli.client/src/models";
-import { teamsQuery, teamTourneysQuery, tourneysQuery, URL } from "../api";
+import { teamsQuery, teamTourneysQuery, tourneysQuery } from "../api";
 import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
 import { useTheme } from "../ThemeContext";
 import {
-  findHostLogo,
   formatDates,
   getCategories,
   getShortName,
@@ -20,6 +19,7 @@ import {
 import UpdateNotice from "../UpdateNotice";
 import { useMyTeamIds } from "../useMyTeam";
 import { useRefresh } from "../useRefresh";
+import { useTourneyLogo } from "../useTourneyLogo";
 
 // not the name of a category
 const MY_TEAM = "my-team";
@@ -29,8 +29,7 @@ const openTourney = ({ uid }: Tourney) =>
 
 // the logo of the club which hosts it, or its initial
 const TourneyLogo = ({ tourney, size }: { tourney: Tourney; size: number }) => {
-  const { data: teams } = useQuery(teamsQuery);
-  const logo = findHostLogo(tourney, teams);
+  const logo = useTourneyLogo(tourney);
   return (
     <View
       accessibilityElementsHidden
@@ -39,7 +38,7 @@ const TourneyLogo = ({ tourney, size }: { tourney: Tourney; size: number }) => {
     >
       {logo ? (
         <Image
-          source={{ uri: logo.startsWith("/") ? URL + logo : logo }}
+          source={{ uri: logo }}
           style={styles.logoImage}
           resizeMode="contain"
         />
