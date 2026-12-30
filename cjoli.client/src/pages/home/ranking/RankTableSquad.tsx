@@ -28,32 +28,28 @@ interface RankTableSquadProps {
 }
 
 const TableHeader = () => {
-  const { tourney, classNamesCast, isXl } = useCJoli();
+  const { tourney } = useCJoli();
   const { isMobile } = useScreenSize();
   const { t } = useTranslation();
   // on mobile, the others are shown on demand under the name of the team
-  const stats = useStats(tourney).filter((s) =>
-    isMobile ? COMPACT_STATS.includes(s.key) : !isXl || !s.hideXl,
+  const stats = useStats(tourney).filter(
+    (s) => !isMobile || COMPACT_STATS.includes(s.key),
   );
-  const { padding } = classNamesCast;
   const points = (
-    <th className={`cj-focus w-11 ${padding ?? ""}`}>
+    <th className="cj-focus w-11">
       <CJoliTooltip info={t("rank.total", "Points")}>PTS</CJoliTooltip>
     </th>
   );
   return (
     <thead>
       <tr>
-        <th className={`${isMobile ? "w-7" : "w-9"} ${padding ?? ""}`}>#</th>
-        <th className={isMobile ? "" : `w-1/2 ${padding ?? ""}`}>
+        <th className={isMobile ? "w-7" : "w-9"}>#</th>
+        <th className={isMobile ? "" : "w-1/2"}>
           <Trans i18nKey="rank.team">Team</Trans>
         </th>
         {!isMobile && points}
         {stats.map((s) => (
-          <th
-            key={s.key}
-            className={isMobile ? "w-7" : `w-10 ${padding ?? ""}`}
-          >
+          <th key={s.key} className={isMobile ? "w-7" : "w-10"}>
             <CJoliTooltip info={s.info}>{s.label}</CJoliTooltip>
           </th>
         ))}
@@ -64,8 +60,7 @@ const TableHeader = () => {
 };
 
 const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
-  const { tourney, ranking, loadRanking, isCastPage, classNamesCast } =
-    useCJoli();
+  const { tourney, ranking, loadRanking } = useCJoli();
   const { squadId } = useParams();
   const navigate = useNavigate();
   const uid = useUid();
@@ -94,7 +89,7 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
   return (
     <div className="p-2 md:p-4">
       <CJoliTitle className="mb-2">
-        {squadId && !isCastPage && (
+        {squadId && (
           <IconButton
             label={t("button.back", "Back")}
             onClick={() => navigate(`${path}phase/${phase.id}`)}
@@ -102,7 +97,7 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
             <ArrowLeftSquareFill size={24} />
           </IconButton>
         )}
-        <span className={classNamesCast.title}>{name}</span>
+        <span>{name}</span>
         <SimulationIcon
           show={userMatches.length > 0}
           title={`${t("rank.simulation", "Simulation")} - ${name}`}
@@ -110,7 +105,7 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
             loadRanking(await cjoliService.clearSimulations(uid, userMatches))
           }
         />
-        {!isCastPage && squad && !squadId && squads.length > 1 && (
+        {squad && !squadId && squads.length > 1 && (
           <IconButton
             label={name}
             onClick={() =>
@@ -122,7 +117,7 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
         )}
       </CJoliTitle>
       <table
-        className={`cj-table ${isMobile ? "table-fixed [&_td]:px-0.5 [&_td]:py-1" : ""} ${classNamesCast.table ?? ""}`}
+        className={`cj-table ${isMobile ? "table-fixed [&_td]:px-0.5 [&_td]:py-1" : ""}`}
       >
         <TableHeader />
         <tbody>
@@ -137,7 +132,7 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
           ))}
         </tbody>
       </table>
-      {isMobile && !isCastPage && (
+      {isMobile && (
         <Button
           variant="ghost"
           className="mt-1 w-full"

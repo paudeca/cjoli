@@ -1,17 +1,14 @@
 import { IMatch, Match, MatchType, Phase, Squad } from "../../../models";
 import TeamName from "../../../components/TeamName";
 import ScoreBadge from "../../../components/ScoreBadge";
-import { useCJoli } from "../../../hooks/useCJoli";
 import { useUser } from "../../../hooks/useUser";
 import { CJoliTitle } from "../../../components/CJoliCard";
 
 type Bracket = Partial<Record<MatchType, Match[]>>;
 
 const MatchBracket = ({ match }: { match: Match }) => {
-  const { isXl } = useCJoli();
   const { canScore } = useUser();
-  const hasUserMatch =
-    match.userMatch && !canScore;
+  const hasUserMatch = match.userMatch && !canScore;
   const imatch: IMatch =
     !match.done && match.userMatch && hasUserMatch
       ? { ...match.userMatch, done: true }
@@ -22,14 +19,8 @@ const MatchBracket = ({ match }: { match: Match }) => {
   ] as const;
 
   return (
-    <div
-      className={`w-full rounded-xl border border-border bg-white p-2 shadow-sm ${isXl ? "text-4xl" : ""}`}
-    >
-      {match.name && (
-        <CJoliTitle className="text-sm">
-          <span className={isXl ? "text-3xl" : ""}>{match.name}</span>
-        </CJoliTitle>
-      )}
+    <div className="w-full rounded-xl border border-border bg-white p-2 shadow-sm">
+      {match.name && <CJoliTitle className="text-sm">{match.name}</CJoliTitle>}
       {teams.map(({ mode, positionId }) => (
         <div
           key={mode}
@@ -74,9 +65,8 @@ const SwipeBracket = ({ bracket }: { bracket: Bracket }) => (
 );
 
 const DesktopBracket = ({ bracket }: { bracket: Bracket }) => {
-  const { isXl } = useCJoli();
   const { Quarter = [], Semi = [], Final = [] } = bracket;
-  const hasQuarter = Quarter.length > 0 && !isXl;
+  const hasQuarter = Quarter.length > 0;
   return (
     <div className="hidden flex-col gap-6 p-4 lg:flex">
       <div className="flex gap-3">

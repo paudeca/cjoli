@@ -4,19 +4,22 @@ import ContentModal from "./ContentModal";
 import UploadImageInput from "../components/UploadImageInput";
 import { QrCode, Whatsapp } from "react-bootstrap-icons";
 import { Trans, useTranslation } from "react-i18next";
-import { useCJoli } from "../hooks/useCJoli";
+import QrCodeImage from "../components/QrCode";
 import { useModal } from "../hooks/useModal";
+import { useShareUrls } from "../hooks/useShareUrls";
 
 const UploadImageModal = () => {
-  const { tourney } = useCJoli();
   const { t } = useTranslation();
-  const whatsapp = tourney?.whatsappNumber?.replace("+", "");
+  const { whatsapp, photos } = useShareUrls();
   const { show } = useModal("uploadImage");
   const [isSent, setIsSent] = useState(false);
+  const [showCode, setShowCode] = useState(false);
   useEffect(() => {
-    if (show) setIsSent(false);
+    if (show) {
+      setIsSent(false);
+      setShowCode(false);
+    }
   }, [show]);
-  const { setShowWithData: showImage } = useModal<string>("image");
 
   return (
     <ContentModal
@@ -41,19 +44,28 @@ const UploadImageModal = () => {
         </p>
       )}
       <UploadImageInput onSent={() => setIsSent(true)} />
-      {whatsapp && (
-        <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-separator pt-4">
-          <Button onPress={() => window.open(`https://wa.me/${whatsapp}`)}>
-            <Whatsapp />
-            <Trans i18nKey="gallery.whatsapp">WhatsApp</Trans>
-          </Button>
-          <span>{t("gallery.or", "or")}</span>
-          <Button onPress={() => showImage(true, `/qrcodes/${whatsapp}.png`)}>
-            <QrCode />
-            <Trans i18nKey="gallery.qrCode">QRCode</Trans>
-          </Button>
-        </div>
-      )}
+      <div className="mt-4 flex flex-wrap items-center justify-center gap-3 border-t border-separator pt-4">
+        {whatsapp && (
+          <>
+            <Button onPress={() => window.open(whatsapp)}>
+              <Whatsapp />
+              <Trans i18nKey="gallery.whatsapp">WhatsApp</Trans>
+            </Button>
+            <span>{t("gallery.or", "or")}</span>
+          </>
+        )}
+        <Button aria-expanded={showCode} onPress={() => setShowCode(!showCode)}>
+          <QrCode />
+          <Trans i18nKey="gallery.qrCode">QRCode</Trans>
+        </Button>
+        {showCode && (
+          <QrCodeImage
+            value={photos}
+            label={t("gallery.qrCode", "QRCode")}
+            className="size-56"
+          />
+        )}
+      </div>
     </ContentModal>
   );
 };

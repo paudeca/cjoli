@@ -14,11 +14,10 @@ const TeamCell = ({
   forfeit: boolean;
   penalty: number;
 }) => {
-  const { findTeam, isCastPage } = useCJoli();
+  const { findTeam } = useCJoli();
   const { userConfig } = useUser();
   const teamId = findTeam({ positionId })?.id;
-  const isMine =
-    !isCastPage && !!teamId && teamId == userConfig.favoriteTeamId;
+  const isMine = !!teamId && teamId == userConfig.favoriteTeamId;
   return (
     <span className="flex min-w-0 flex-wrap items-center">
       <TeamName

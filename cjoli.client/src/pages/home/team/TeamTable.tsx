@@ -1,6 +1,5 @@
 /* eslint-disable max-lines */
 import TeamName from "../../../components/TeamName";
-import CJoliTooltip from "../../../components/CJoliTooltip";
 import React from "react";
 import TeamCell from "./TeamCell";
 import { Rank, Score, Squad, Team, Tourney } from "../../../models";
@@ -37,7 +36,6 @@ const useFormatRank = () => {
 };
 
 type Column = {
-  label: string;
   description: string;
   callRank?: (r: Rank) => number;
   val?: (s: Score) => number;
@@ -63,7 +61,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
   if (modeScore == "tourney" && uid) {
     columns = [
       {
-        label: "Rang",
         description: t("rank.ranking", "Ranking"),
         callRank: (r: Rank) => r.order || 0,
         getLabelRank: (r: Rank) =>
@@ -79,7 +76,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
         needTeam: true,
       },
       {
-        label: "PTS",
         description: t("rank.total", "Points"),
         val: (s: Score) => s.total,
         callScore: (col: Column) => col.val!,
@@ -94,7 +90,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
   columns = [
     ...columns,
     {
-      label: "PJ",
       description: t("rank.game", "Games played"),
       val: (s: Score) => s.game,
       callScore: (col: Column) => col.val!,
@@ -103,7 +98,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
       needTeam: false,
     },
     {
-      label: "V",
       description: t("rank.win", "Victories"),
       val: (s: Score) => s.win,
       ration: (s: Score) => (s.game > 0 ? percent(s.win, s.game) : ""),
@@ -115,7 +109,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
       needTeam: false,
     },
     {
-      label: "N",
       description: t("rank.neutral", "Drawn games"),
       val: (s: Score) => s.neutral,
       ration: (s: Score) => (s.game > 0 ? percent(s.neutral, s.game) : ""),
@@ -128,7 +121,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
       needTeam: false,
     },
     {
-      label: "D",
       description: t("rank.loss", "Defeats"),
       val: (s: Score) => s.loss,
       ration: (s: Score) => (s.game > 0 ? percent(s.loss, s.game) : ""),
@@ -140,7 +132,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
       needTeam: false,
     },
     {
-      label: "BP",
       description: t("rank.goalFor", "Goals for"),
       val: (s: Score) => {
         return s.goalFor;
@@ -158,7 +149,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
       needTeam: false,
     },
     {
-      label: "BC",
       description: t("rank.goalAgainst", "Goals against"),
       val: (s: Score) => {
         return s.goalAgainst;
@@ -177,7 +167,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
       needTeam: false,
     },
     {
-      label: "BL",
       description: t("rank.shutOut", "ShutOut"),
       val: (s: Score) => {
         return s.shutOut;
@@ -195,7 +184,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
       needTeam: false,
     },
     {
-      label: "+/-",
       description: t("rank.goalDiff", "Goal average"),
       val: (s: Score) => {
         return s.goalDiff;
@@ -218,7 +206,6 @@ const useColumns = (tourney?: Tourney, teamB?: Team) => {
     columns = [
       ...columns,
       {
-        label: "PEN",
         description: t("rank.penalty", "Penalties"),
         val: (s: Score) => s.penalty,
         ration: (s: Score) => (s.game > 0 ? average(s.penalty, s.game) : ""),
@@ -246,8 +233,6 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
     getScoreAllTeams,
     getScoreFromSquad,
     modeScore,
-    isCastPage,
-    classNamesCast,
   } = useCJoli();
   const uid = useUid();
 
@@ -292,16 +277,12 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
 
   return (
     <div className="w-full overflow-x-auto">
-      <table className={`cj-table ${classNamesCast.table ?? "text-sm"}`}>
+      <table className="cj-table text-sm">
         <thead>
           <tr>
             <th />
             {datas.map(({ team }) => (
-              <th
-                key={team?.id || 0}
-                className={`${classNamesCast.padding}`}
-                style={{ fontWeight: 600 }}
-              >
+              <th key={team?.id || 0} style={{ fontWeight: 600 }}>
                 {team ? (
                   <TeamName teamId={team.id} hideFavorite />
                 ) : modeScore == "tourney" ? (
@@ -320,13 +301,7 @@ const TeamTable = ({ team, teamB, squad }: TeamTableProps) => {
         <tbody>
           {columns.map((c, i) => (
             <tr key={i}>
-              <td className={classNamesCast.padding}>
-                {isCastPage ? (
-                  <CJoliTooltip info={c.description}>{c.label}</CJoliTooltip>
-                ) : (
-                  c.description
-                )}
-              </td>
+              <td>{c.description}</td>
               {datas.map(({ team, rank, score }, j) => (
                 <React.Fragment key={j}>
                   {c.callRank ? (

@@ -1,6 +1,5 @@
 import { CaretDownFill, CaretUpFill, PauseFill } from "react-bootstrap-icons";
 import LeftCenterDiv from "../../../components/LeftCenterDiv";
-import { useCJoli } from "../../../hooks/useCJoli";
 
 interface CellValueProps<T> {
   value?: T;
@@ -59,7 +58,6 @@ const TeamCell = <T,>({
   active,
   display,
 }: TeamCellProps<T>) => {
-  const { isXl } = useCJoli();
   const calcul = up
     ? (a: number | string, b: number | string) => (a > b ? 1 : a == b ? 0 : -1)
     : (a: number | string, b: number | string) => (a < b ? 1 : a == b ? 0 : -1);
@@ -77,10 +75,7 @@ const TeamCell = <T,>({
           display={display}
         />
         {active && <CellEvolution result={result} valB={valB} />}
-        <span
-          className={isXl ? "mx-3" : "mx-1"}
-          style={{ fontSize: isXl ? 36 : 11, color: "grey" }}
-        >
+        <span className="mx-1" style={{ fontSize: 11, color: "grey" }}>
           {getInfo && value && display && getInfo(value)}
         </span>
       </LeftCenterDiv>

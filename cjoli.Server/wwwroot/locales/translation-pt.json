@@ -377,5 +377,15 @@
   },
   "toDo": {
     "title": "A fazer"
+  },
+  "cast": {
+    "now": "Agora",
+    "next": "Próximos jogos",
+    "results": "Últimos resultados",
+    "follow": "Seguir o torneio",
+    "pause": "Pausa",
+    "play": "Retomar",
+    "fullscreen": "Ecrã inteiro",
+    "exitFullscreen": "Sair do ecrã inteiro"
   }
 }

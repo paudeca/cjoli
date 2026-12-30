@@ -377,5 +377,15 @@
   },
   "toDo": {
     "title": "Zu erledigen"
+  },
+  "cast": {
+    "now": "Jetzt",
+    "next": "Nächste Spiele",
+    "results": "Letzte Ergebnisse",
+    "follow": "Dem Turnier folgen",
+    "pause": "Pause",
+    "play": "Fortsetzen",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Vollbild beenden"
   }
 }

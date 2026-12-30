@@ -17,7 +17,6 @@ import { useApi } from "../hooks/useApi";
 import { useLogger } from "../hooks/useLogger";
 import { useTeamTheme } from "../hooks/useTeamTheme";
 import InfoModal from "../components/InfoModal";
-import ImageModal from "../modals/ImageModal";
 import UploadImageModal from "../modals/UploadImageModal";
 import useScreenSize from "../hooks/useScreenSize";
 import LoginModalMemo from "../modals/LoginModal";
@@ -83,7 +82,7 @@ const MainPage = () => {
     <Loading ready={!isLoading}>
       {!isXl && !isInFrame && <MenuNav />}
       {uid && <SimulationBanner />}
-      <main className={isXl ? "cj-xl" : isCastPage ? "" : "pb-24 md:pb-16"}>
+      <main className={isCastPage ? "" : "pb-24 md:pb-16"}>
         <Suspense fallback={<Loading ready={false}>{null}</Loading>}>
           <Outlet />
         </Suspense>
@@ -103,7 +102,6 @@ const MainPage = () => {
           </Trans>
         </p>
       </InfoModal>
-      <ImageModal />
       <UploadImageModal />
       <LoginModalMemo />
     </Loading>

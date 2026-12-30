@@ -377,5 +377,15 @@
   },
   "toDo": {
     "title": "Te doen"
+  },
+  "cast": {
+    "now": "Nu",
+    "next": "Volgende wedstrijden",
+    "results": "Laatste uitslagen",
+    "follow": "Volg het toernooi",
+    "pause": "Pauze",
+    "play": "Hervatten",
+    "fullscreen": "Volledig scherm",
+    "exitFullscreen": "Volledig scherm verlaten"
   }
 }

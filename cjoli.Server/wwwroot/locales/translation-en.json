@@ -377,5 +377,15 @@
   },
   "toDo": {
     "title": "To do"
+  },
+  "cast": {
+    "now": "Now",
+    "next": "Next matches",
+    "results": "Latest results",
+    "follow": "Follow the tourney",
+    "pause": "Pause",
+    "play": "Resume",
+    "fullscreen": "Full screen",
+    "exitFullscreen": "Exit full screen"
   }
 }

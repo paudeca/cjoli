@@ -61,11 +61,6 @@
     animation: cj-progress 3s infinite;
   }
 
-  /* badges follow the large text of the fullcast screen */
-  .cj-xl .chip {
-    @apply mx-2 h-auto rounded-xl px-3 text-2xl;
-  }
-
   .cj-select {
     @apply h-11 w-full rounded-lg border border-gray-400 bg-white px-3 text-base md:h-10;
   }

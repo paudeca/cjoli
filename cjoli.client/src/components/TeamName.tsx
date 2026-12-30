@@ -41,7 +41,7 @@ const TeamName = ({
   hideFavorite,
   className = "",
 }: TeamNameProps) => {
-  const { getTeamInfo, getTeam, findTeam, isXl, getTeamLogo, getTeamName } =
+  const { getTeamInfo, getTeam, findTeam, getTeamLogo, getTeamName } =
     useCJoli();
   const { teamId: currentTeamId } = useParams();
   const uid = useUid();
@@ -61,7 +61,6 @@ const TeamName = ({
 
   const isCurrentTeam =
     currentTeamId && team && team.id == parseInt(currentTeamId);
-  const logoSize = isXl ? "size-[60px]" : "size-7";
   const logo = getTeamLogo(team);
 
   return (
@@ -72,11 +71,11 @@ const TeamName = ({
           src={logo}
           alt=""
           loading="lazy"
-          className={`${logoSize} shrink-0 object-contain`}
+          className="size-7 shrink-0 object-contain"
         />
       )}
       <span
-        className={`line-clamp-3 min-w-0 text-left break-words ${isXl ? "leading-tight" : ""} ${isCurrentTeam ? "font-semibold text-team-title" : ""} ${className}`}
+        className={`line-clamp-3 min-w-0 text-left break-words ${isCurrentTeam ? "font-semibold text-team-title" : ""} ${className}`}
       >
         {fullname}
       </span>

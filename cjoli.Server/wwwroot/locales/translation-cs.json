@@ -381,5 +381,15 @@
   },
   "toDo": {
     "title": "K vyřízení"
+  },
+  "cast": {
+    "now": "Nyní",
+    "next": "Další zápasy",
+    "results": "Poslední výsledky",
+    "follow": "Sledovat turnaj",
+    "pause": "Pozastavit",
+    "play": "Pokračovat",
+    "fullscreen": "Celá obrazovka",
+    "exitFullscreen": "Ukončit celou obrazovku"
   }
 }

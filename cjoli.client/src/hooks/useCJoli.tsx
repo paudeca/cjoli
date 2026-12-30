@@ -283,9 +283,5 @@ export const useCJoli = (page?: TypePage) => {
     selectModeScore,
     isCastPage: state.page == "cast" || state.page == "fullcast",
     isXl: state.page == "fullcast",
-    classNamesCast:
-      state.page == "fullcast"
-        ? { title: "text-6xl", table: "text-4xl", padding: "p-3", radar: 24 }
-        : { title: undefined, table: undefined, padding: undefined, radar: 12 },
   };
 };

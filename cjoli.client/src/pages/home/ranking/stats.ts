@@ -5,7 +5,6 @@ interface Stat {
   key: keyof Score;
   label: string;
   info: string;
-  hideXl?: boolean;
 }
 
 // the ones of a phone
@@ -33,7 +32,6 @@ export const useStats = (tourney?: Tourney) => {
       key: "shutOut",
       label: "BL",
       info: t("rank.shutOut", "ShutOut"),
-      hideXl: true,
     },
   ];
   if (tourney?.config?.hasPenalty) {
@@ -41,14 +39,12 @@ export const useStats = (tourney?: Tourney) => {
       key: "penalty",
       label: "P",
       info: t("rank.penalty", "Penalty"),
-      hideXl: true,
     });
   }
   stats.push({
     key: "goalDiff",
     label: "+/-",
     info: t("rank.goalDiff", "Goal average"),
-    hideXl: true,
   });
   return stats;
 };

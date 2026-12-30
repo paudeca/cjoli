@@ -55,7 +55,7 @@ const CompactScore = ({
   ...props
 }: RankTableScoreProps & { badges: ReactNode }) => {
   const { score } = props;
-  const { tourney, findTeam, getPosition, isCastPage } = useCJoli();
+  const { tourney, findTeam, getPosition } = useCJoli();
   const { userConfig } = useUser();
   const stats = useStats(tourney);
   const navigate = useNavigate();
@@ -76,7 +76,7 @@ const CompactScore = ({
         <td>{score.rank}</td>
         <td>
           <div className="flex items-center">
-            {team && !isCastPage ? (
+            {team ? (
               <button
                 type="button"
                 className="flex min-h-8 min-w-0 flex-1 cursor-pointer items-center"
@@ -91,7 +91,7 @@ const CompactScore = ({
               <span className="min-w-0 flex-1 text-left">{name}</span>
             )}
             {badges}
-            {team && !isCastPage && (
+            {team && (
               <span className="flex [&>button]:w-7">
                 <FavoriteButton team={team} />
               </span>
@@ -127,15 +127,13 @@ const CompactScore = ({
 
 const RankTableScore = (props: RankTableScoreProps) => {
   const { score, phase, squad } = props;
-  const { tourney, findTeam, getPosition, isCastPage, isXl, classNamesCast } =
-    useCJoli();
+  const { tourney, findTeam, getPosition } = useCJoli();
   const { isMobile } = useScreenSize();
   const simulation = useSimulation({ score, phase, squad });
   const stats = useStats(tourney);
 
   const position = getPosition(score.positionId);
   const team = findTeam(score);
-  const { padding } = classNamesCast;
   const badges = (
     <>
       <SimulationIcon {...simulation} />
@@ -143,7 +141,7 @@ const RankTableScore = (props: RankTableScoreProps) => {
     </>
   );
 
-  const buttons = !isCastPage && (
+  const buttons = (
     <span className="ms-auto flex">
       {team && (
         <>
@@ -161,22 +159,18 @@ const RankTableScore = (props: RankTableScoreProps) => {
 
   return (
     <tr>
-      <td className={padding}>{score.rank}</td>
-      <td className={padding}>
+      <td>{score.rank}</td>
+      <td>
         <div className="flex items-center">
           <TeamName positionId={score.positionId} hideFavorite />
           {badges}
           {buttons}
         </div>
       </td>
-      <td className={`cj-focus ${padding ?? ""}`}>{score.total}</td>
-      {stats
-        .filter((s) => !isXl || !s.hideXl)
-        .map((s) => (
-          <td key={s.key} className={padding}>
-            {score[s.key] as number}
-          </td>
-        ))}
+      <td className="cj-focus">{score.total}</td>
+      {stats.map((s) => (
+        <td key={s.key}>{score[s.key] as number}</td>
+      ))}
     </tr>
   );
 };

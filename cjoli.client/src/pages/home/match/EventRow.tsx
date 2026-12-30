@@ -14,30 +14,21 @@ import { useUser } from "../../../hooks/useUser";
 interface EventRowProps {
   event: EventPhase;
   hasLocation: boolean;
-  modeCast?: boolean;
   index: number;
   rowSpan: number;
 }
 // eslint-disable-next-line complexity
-const EventRow = ({
-  event,
-  hasLocation,
-  modeCast,
-  index,
-  rowSpan,
-}: EventRowProps) => {
+const EventRow = ({ event, hasLocation, index, rowSpan }: EventRowProps) => {
   const { teams, findTeam } = useCJoli();
   const { t } = useTranslation();
   const uid = useUid();
   const { updateEvent } = useMatch(uid);
   const { isAdmin, isTable, userConfig } = useUser();
 
-  const isMine =
-    !modeCast &&
-    event.positionIds.some((positionId) => {
-      const teamId = findTeam({ positionId })?.id;
-      return !!teamId && teamId == userConfig.favoriteTeamId;
-    });
+  const isMine = event.positionIds.some((positionId) => {
+    const teamId = findTeam({ positionId })?.id;
+    return !!teamId && teamId == userConfig.favoriteTeamId;
+  });
 
   const extra = event.positionIds.map((positionId) => (
     <TeamName
@@ -48,7 +39,7 @@ const EventRow = ({
     />
   ));
   const { isMobile } = useScreenSize();
-  const canEdit = (isAdmin || isTable) && !modeCast;
+  const canEdit = isAdmin || isTable;
   const time = dayjs(event.time).format("LT");
 
   const label =
@@ -143,7 +134,7 @@ const EventRow = ({
     );
   }
 
-  const thin = competition || modeCast ? "" : "py-0.5! text-sm";
+  const thin = competition ? "" : "py-0.5! text-sm";
   return (
     <tr>
       {index == 0 && (
