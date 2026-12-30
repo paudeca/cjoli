@@ -40,8 +40,7 @@ const LoginForm = () => {
   return (
     <View style={styles.card}>
       <Text style={styles.help}>
-        Avec votre compte du site, pour saisir les scores et les feuilles de
-        match
+        Avec votre compte du site, pour saisir les matchs et valider les photos
       </Text>
       <Text style={styles.label}>Identifiant</Text>
       <TextInput
@@ -88,7 +87,7 @@ const Account = ({ player }: { player: Player }) => {
       {user && (
         <Text>
           {isAnyAdmin(user)
-            ? "Ouvrez un match de votre tournoi pour saisir son score ou sa feuille."
+            ? "Ouvrez un match de votre tournoi pour saisir son score ou sa feuille, ou ses photos pour les valider."
             : "Ce compte ne peut pas saisir les scores."}
         </Text>
       )}
