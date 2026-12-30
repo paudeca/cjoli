@@ -477,6 +477,28 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task ListMatchForecasts()
+        {
+            //Arrange
+            var ct = CancellationToken.None;
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            _context.UserMatch.AddRange(
+                new UserMatch() { Match = match, User = CreateUser("A"), ScoreA = 1, BetScore = 5 },
+                new UserMatch() { Match = match, User = CreateUser("B"), ScoreA = 2, BetScore = 10 },
+                new UserMatch() { Match = match, ScoreA = 3 }); // the robot
+            _context.SaveChanges();
+            //Act & Assert
+            // still secret
+            Assert.Empty(await _service.ListMatchForecasts(tourney.Uid, match.Id, _context, ct));
+            match.Time = DateExtension.FrenchNow.AddMinutes(-1);
+            _context.SaveChanges();
+            var forecasts = await _service.ListMatchForecasts(tourney.Uid, match.Id, _context, ct);
+            Assert.Equal([("login-B", 2, 10), ("login-A", 1, 5)], forecasts.Select(f => (f.Login, f.ScoreA, f.BetScore)));
+            await Assert.ThrowsAsync<NotFoundException>(() => _service.ListMatchForecasts("other", match.Id, _context, ct));
+        }
+
+        [Fact]
         public async Task ForecastRankings()
         {
             //Arrange

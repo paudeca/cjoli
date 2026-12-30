@@ -23,6 +23,7 @@ import BeforeMatch from "./match/BeforeMatch";
 import CompareTeams from "./match/CompareTeams";
 import MatchEventList from "./match/MatchEventList";
 import MatchEventModal from "./match/MatchEventModal";
+import MatchForecasts from "./match/MatchForecasts";
 import { isLiveMatch } from "./match/matchSheet";
 import ScoreBoard from "./match/ScoreBoard";
 import ScoreProposal from "./match/ScoreProposal";
@@ -123,6 +124,7 @@ const MatchSheet = ({ match }: { match: Match }) => {
         <WinnerNote match={match} />
         {!match.done && !isLiveMatch(match) && <BeforeMatch match={match} />}
         <CompareTeams match={match} />
+        <MatchForecasts match={match} />
         <ScoreProposal match={match} />
         {canEdit && (
           <Button

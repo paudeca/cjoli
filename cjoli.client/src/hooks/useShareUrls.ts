@@ -10,6 +10,7 @@ export const useShareUrls = () => {
   return {
     site: site.replace(/\/$/, ""),
     whatsapp,
+    forecasts: `${site}forecast`,
     photos: whatsapp ?? `${site}gallery`,
   };
 };

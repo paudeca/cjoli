@@ -367,6 +367,11 @@
     "question3": "Quels sont les derniers résultats ?"
   },
   "forecast": {
+    "sawWin": "{{percent}} % voyaient {{team}} gagner",
+    "sawDraw": "{{percent}} % voyaient un match nul",
+    "yours": "Votre pronostic",
+    "all_one": "{{count}} pronostic",
+    "all_other": "{{count}} pronostics",
     "myPlace": "Ma place",
     "perfects": "Scores exacts",
     "total": "Points",
@@ -564,6 +569,8 @@
     "newHidden": "Le tournoi reste caché jusqu'à ce que vous le montriez dans ses paramètres."
   },
   "cast": {
+    "podium": "Meilleurs pronostics",
+    "forecast": "Jouez !",
     "now": "Maintenant",
     "next": "Prochains matchs",
     "results": "Derniers résultats",

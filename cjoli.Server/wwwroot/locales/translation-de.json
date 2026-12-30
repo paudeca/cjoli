@@ -366,6 +366,11 @@
     "question3": "Was sind die letzten Ergebnisse?"
   },
   "forecast": {
+    "sawWin": "{{percent}} % tippten auf {{team}}",
+    "sawDraw": "{{percent}} % tippten auf Unentschieden",
+    "yours": "Ihr Tipp",
+    "all_one": "{{count}} Tipp",
+    "all_other": "{{count}} Tipps",
     "myPlace": "Mein Platz",
     "perfects": "Genaue Tipps",
     "total": "Punkte",
@@ -415,6 +420,8 @@
     "title": "Zu erledigen"
   },
   "cast": {
+    "podium": "Beste Tipps",
+    "forecast": "Mittippen!",
     "now": "Jetzt",
     "next": "Nächste Spiele",
     "results": "Letzte Ergebnisse",
