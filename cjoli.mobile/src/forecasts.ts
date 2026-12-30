@@ -103,6 +103,20 @@ export const getPlayers = ({ tourney, scores }: Ranking) => {
   });
 };
 
+export type Player = ReturnType<typeof getPlayers>[number];
+
+export const formatRank = (rank: number) =>
+  ["🤖", "🥇", "🥈", "🥉"][rank] ?? `${rank}`;
+
+// my points compared with the robot, which is absent before its first forecast
+export const getRobotText = (players: Player[], mine: Player) => {
+  const robot = players.find((p) => !p.userId);
+  if (!robot) return undefined;
+  const gap = mine.score - robot.score;
+  if (gap == 0) return "À égalité avec le robot";
+  return `${plural(Math.abs(gap), "point")} ${gap > 0 ? "d'avance" : "de retard"} sur le robot`;
+};
+
 // what the players saw, the most chosen first
 export const getOpinions = (
   forecasts: MatchForecast[],

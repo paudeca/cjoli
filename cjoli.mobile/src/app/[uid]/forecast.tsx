@@ -1,15 +1,22 @@
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import type { Match } from "../../../../cjoli.client/src/models";
 import type { Forecast } from "../../../../cjoli.client/src/models/Forecast";
 import ForecastRankings from "../../ForecastRankings";
 import ForecastRow from "../../ForecastRow";
 import { canPlay, countToFill, getOpenDays, plural } from "../../forecasts";
 import JoinForm from "../../JoinForm";
 import MainButton from "../../MainButton";
-import { HttpError, saveForecast, usePlayer, type Player } from "../../player";
+import {
+  configQuery,
+  HttpError,
+  saveForecast,
+  usePlayer,
+  type Player,
+} from "../../player";
 import PlayerCard from "../../PlayerCard";
 import { getAllSquads } from "../../ranking";
 import RankingPage, { type RankingViewProps } from "../../RankingPage";
@@ -20,12 +27,17 @@ import { getForecastsKey, useForecasts } from "../../useForecasts";
 const MyForecasts = ({
   ranking,
   getTeam,
+  myTeamId,
   player,
-}: Pick<RankingViewProps, "ranking" | "getTeam"> & { player: Player }) => {
+}: Pick<RankingViewProps, "ranking" | "getTeam" | "myTeamId"> & {
+  player: Player;
+}) => {
   const { card } = useTheme();
   const client = useQueryClient();
   const { uid } = ranking.tourney;
   const { data: forecasts, isError, refetch } = useForecasts(ranking);
+  const { data: config } = useQuery(configQuery(ranking.tourney, player));
+  const [onlyMine, setOnlyMine] = useState(false);
   const [failure, setFailure] = useState<{ matchId: number; text: string }>();
 
   if (!forecasts) {
@@ -45,6 +57,19 @@ const MyForecasts = ({
 
   const days = getOpenDays(ranking);
   const count = countToFill(days, forecasts);
+  // the team of the player, else the one followed on this phone
+  const teamId = config?.favoriteTeamId || myTeamId;
+  const mine = days
+    .map(([day, matches]): [string, Match[]] => [
+      day,
+      matches.filter((m) =>
+        [m.positionIdA, m.positionIdB].some(
+          (positionId) => !!teamId && getTeam(positionId).id == teamId,
+        ),
+      ),
+    ])
+    .filter(([, matches]) => matches.length > 0);
+  const visibleDays = onlyMine && mine.length > 0 ? mine : days;
   const saved = new Map(forecasts.map((f) => [f.matchId, f]));
   const squads = getAllSquads(ranking.tourney);
 
@@ -81,7 +106,25 @@ const MyForecasts = ({
       <Text accessibilityRole="header" style={styles.title}>
         {title}
       </Text>
-      {days.map(([day, matches]) => (
+      {days.length > 0 && (
+        <Text style={styles.info}>
+          Tous les matchs comptent : plus vous en remplissez, plus vous pouvez
+          gagner de points
+        </Text>
+      )}
+      {mine.length > 0 && (
+        <View style={styles.tabs}>
+          <Tabs
+            tabs={[
+              { id: "all", label: "Tous les matchs" },
+              { id: "mine", label: "Mon équipe", hasStar: true },
+            ]}
+            selected={onlyMine ? "mine" : "all"}
+            onSelect={(id) => setOnlyMine(id == "mine")}
+          />
+        </View>
+      )}
+      {visibleDays.map(([day, matches]) => (
         <View key={day}>
           <Text accessibilityRole="header" style={styles.day}>
             {dayjs(day).format("dddd D MMMM")}
@@ -131,7 +174,12 @@ const ForecastView = ({ ranking, getTeam, myTeamId }: RankingViewProps) => {
       ) : player ? (
         <>
           <PlayerCard ranking={ranking} player={player} />
-          <MyForecasts ranking={ranking} getTeam={getTeam} player={player} />
+          <MyForecasts
+            ranking={ranking}
+            getTeam={getTeam}
+            myTeamId={myTeamId}
+            player={player}
+          />
         </>
       ) : (
         <JoinForm ranking={ranking} myTeamId={myTeamId} />
@@ -152,6 +200,9 @@ const ForecastScreen = () => {
 const styles = StyleSheet.create({
   card: { backgroundColor: "white", borderRadius: 12, gap: 8, padding: 12 },
   title: { fontSize: 18, fontWeight: "bold" },
+  info: { color: "#4b5563" },
+  // visible on the white card
+  tabs: { borderColor: "#d1d5db", borderRadius: 28, borderWidth: 1 },
   day: {
     backgroundColor: "#f3f4f6",
     borderRadius: 8,

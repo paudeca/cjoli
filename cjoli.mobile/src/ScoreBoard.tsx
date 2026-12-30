@@ -5,6 +5,7 @@ import type { Match } from "../../cjoli.client/src/models";
 import { URL } from "./api";
 import { getDisplayScore, isLiveMatch } from "./matches";
 import { getResult, type TeamInfo } from "./ranking";
+import Star from "./Star";
 import { useTheme } from "./ThemeContext";
 
 interface BoardTeamProps {
@@ -41,7 +42,7 @@ const BoardTeam = ({ team, isForfeit, penalty }: BoardTeamProps) => {
         ))}
       </View>
       <Text style={styles.name}>
-        {team.isMine && "⭐ "}
+        {team.isMine && <Star />}
         {team.name}
       </Text>
       {isForfeit && <Text style={styles.forfeit}>Forfait</Text>}

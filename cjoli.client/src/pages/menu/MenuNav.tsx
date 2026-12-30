@@ -14,6 +14,7 @@ import useUid, { usePath } from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
 import UpdateModal from "../../modals/UpdateModal";
 import * as cjoliService from "../../services/cjoliService";
+import BetScoreTotal from "./BetScoreTotal";
 import BottomNav from "./BottomNav";
 import MenuBrand from "./MenuBrand";
 import MenuDrawer from "./MenuDrawer";
@@ -79,6 +80,7 @@ const HeaderNav = ({ openMenu }: { openMenu: () => void }) => {
         >
           {item.icon}
           {item.label}
+          {item.id == "forecast" && <BetScoreTotal />}
         </Link>
       ))}
       <button type="button" className={linkClass} onClick={openMenu}>

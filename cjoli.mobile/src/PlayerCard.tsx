@@ -2,7 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Ranking } from "../../cjoli.client/src/models";
-import { disconnect, getConfig, saveTeam, type Player } from "./player";
+import { configQuery, disconnect, saveTeam, type Player } from "./player";
 import TeamPicker from "./TeamPicker";
 import { useTheme } from "./ThemeContext";
 
@@ -17,17 +17,14 @@ const PlayerCard = ({ ranking, player }: PlayerCardProps) => {
   const client = useQueryClient();
   const { id, uid } = ranking.tourney;
   const [hasFailed, setHasFailed] = useState(false);
-  const queryKey = [uid, "config", player.id];
-  const { data: config, isSuccess } = useQuery({
-    queryKey,
-    queryFn: () => getConfig(id),
-  });
+  const query = configQuery(ranking.tourney, player);
+  const { data: config, isSuccess } = useQuery(query);
 
   const changeTeam = async (teamId: number) => {
     try {
       await saveTeam(uid, id, teamId, config);
       setHasFailed(false);
-      await client.invalidateQueries({ queryKey });
+      await client.invalidateQueries({ queryKey: query.queryKey });
     } catch {
       setHasFailed(true);
     }

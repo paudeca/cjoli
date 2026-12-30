@@ -2,6 +2,7 @@ import { Button } from "@heroui/react";
 import CJoliCard from "../../components/CJoliCard";
 import CJoliSection from "../../components/CJoliSection";
 import CJoliTabs from "../../components/CJoliTabs";
+import StarIcon from "../../components/StarIcon";
 import Loading from "../../components/Loading";
 import { EventPhase, Match, Phase } from "../../models";
 import dayjs from "dayjs";
@@ -237,7 +238,15 @@ const MatchesStack = ({ phase }: MatchesStackProps) => {
         <CJoliTabs
           tabs={[
             { id: "all", label: t("match.all", "All matches") },
-            { id: "mine", label: `⭐ ${t("match.mine", "My team")}` },
+            {
+              id: "mine",
+              label: (
+                <span className="inline-flex items-center gap-1">
+                  <StarIcon />
+                  {t("match.mine", "My team")}
+                </span>
+              ),
+            },
           ]}
           active={onlyMine ? "mine" : "all"}
           onSelect={(id) => setOnlyMine(id == "mine")}

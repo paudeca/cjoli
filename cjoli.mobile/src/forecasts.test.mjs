@@ -7,6 +7,7 @@ import {
   getOpinions,
   getPlayers,
   getReminders,
+  getRobotText,
 } from "./forecasts.ts";
 
 const now = dayjs("2027-01-01T20:00:00");
@@ -105,6 +106,15 @@ test("the robot is in the ranking without a rank", () => {
       ["lea", 2, undefined],
     ],
   );
+});
+
+test("my points compared with the robot", () => {
+  const players = getPlayers(ranking);
+  const get = (score) => getRobotText(players, { score });
+  assert.equal(get(20), "5 points d'avance sur le robot");
+  assert.equal(get(14), "1 point de retard sur le robot");
+  assert.equal(get(15), "À égalité avec le robot");
+  assert.equal(getRobotText([players[0]], players[0]), undefined);
 });
 
 test("the opinion of the players", () => {

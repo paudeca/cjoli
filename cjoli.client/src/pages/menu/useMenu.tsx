@@ -4,12 +4,12 @@ import {
   GearWide,
   Images,
   Robot,
-  StarFill,
   Trophy,
   Tv,
 } from "react-bootstrap-icons";
 import { useTranslation } from "react-i18next";
 import { useLocation } from "react-router-dom";
+import StarIcon from "../../components/StarIcon";
 import { useCJoli } from "../../hooks/useCJoli";
 import useUid, { usePath } from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
@@ -50,7 +50,7 @@ export const useMenu = (): MenuItem[] => {
     {
       id: team ? `team/${team.id}` : "team",
       label: t("menu.myTeam", "My team"),
-      icon: <StarFill />,
+      icon: <StarIcon />,
       main: true,
     },
     {
@@ -60,21 +60,21 @@ export const useMenu = (): MenuItem[] => {
       main: true,
       active: page.split("/")[0] == "gallery",
     },
-    {
-      id: "chat",
-      label: t("menu.assistant", "Assistant"),
-      icon: <Robot />,
-      main: true,
-    },
     ...(hasForecasts(ranking) || matches.some(isOpen)
       ? [
           {
             id: "forecast",
             label: t("menu.forecasts", "Forecasts"),
             icon: <Bullseye />,
+            main: true,
           },
         ]
       : []),
+    {
+      id: "chat",
+      label: t("menu.assistant", "Assistant"),
+      icon: <Robot />,
+    },
     { id: "cast", label: t("menu.cast", "Cast"), icon: <Tv /> },
     ...(isAdmin
       ? [

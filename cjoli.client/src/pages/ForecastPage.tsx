@@ -1,6 +1,9 @@
+import { Button } from "@heroui/react";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
+import { ArrowLeft } from "react-bootstrap-icons";
+import { useLocation, useNavigate } from "react-router-dom";
 import CJoliCard, { CJoliTitle } from "../components/CJoliCard";
 import CJoliSection from "../components/CJoliSection";
 import CJoliTabs from "../components/CJoliTabs";
@@ -79,6 +82,9 @@ const ForecastPage = () => {
   const { register } = useServer();
   const { getRanking } = useApi();
   const uid = useUid();
+  const navigate = useNavigate();
+  // "default": the first page opened, from the QR code for example
+  const isFirstPage = useLocation().key == "default";
   const { isLoading, refetch } = useQuery(getRanking(uid));
 
   useEffect(() => {
@@ -91,6 +97,15 @@ const ForecastPage = () => {
   return (
     <Loading ready={!isLoading}>
       <CJoliSection>
+        <div className="mb-3">
+          <Button
+            variant="outline"
+            className="bg-white text-team-title"
+            onPress={() => (isFirstPage ? navigate(`/${uid}`) : navigate(-1))}
+          >
+            <ArrowLeft /> <Trans i18nKey="button.back">Back</Trans>
+          </Button>
+        </div>
         {/* once the tourney is over, only the ranking is left */}
         {hasMatch && (
           <CJoliTabs

@@ -1,6 +1,7 @@
 import { Image, StyleSheet, Text, View } from "react-native";
 import { URL } from "./api";
 import type { TeamInfo } from "./ranking";
+import Star from "./Star";
 
 interface TeamNameProps {
   team: TeamInfo;
@@ -18,8 +19,8 @@ const TeamName = ({ team, hideStar, isBig }: TeamNameProps) => (
         resizeMode="contain"
       />
     ))}
+    {team.isMine && !hideStar && <Star label="Mon équipe" />}
     <Text style={[styles.name, team.isMine && styles.mine, isBig && styles.big]}>
-      {team.isMine && !hideStar && "⭐ "}
       {team.name}
     </Text>
   </View>

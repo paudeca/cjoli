@@ -1,12 +1,10 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { Ranking } from "../../cjoli.client/src/models";
-import { addRanks, getPlayers, plural } from "./forecasts";
+import { addRanks, formatRank, getPlayers, plural } from "./forecasts";
 import { usePlayer } from "./player";
 import { createGetTeamById } from "./ranking";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
-
-const formatRank = (rank: number) => ["🤖", "🥇", "🥈", "🥉"][rank] ?? `${rank}`;
 
 const RULES: [number, string][] = [
   [10, "Le score exact"],

@@ -18,7 +18,6 @@ import { useServer } from "../../hooks/useServer";
 import useUid, { getUidDomain } from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
 import * as cjoliService from "../../services/cjoliService";
-import BetScoreTotal from "./BetScoreTotal";
 import SimulationToggle from "./SimulationToggle";
 import { useMenu } from "./useMenu";
 
@@ -58,8 +57,7 @@ const TourneyGroup = ({ close }: { close: () => void }) => {
           className={`${itemClass} ${item.active ? "font-bold text-team-title" : ""}`}
         >
           {item.icon}
-          <span className="flex-1">{item.label}</span>
-          {item.id == "forecast" && <BetScoreTotal />}
+          {item.label}
         </Link>
       ))}
       <SimulationToggle />

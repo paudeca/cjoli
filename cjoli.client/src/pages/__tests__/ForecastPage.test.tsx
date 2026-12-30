@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import WS from "jest-websocket-mock";
+import { useEffect } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   createMatch,
@@ -13,10 +14,12 @@ import {
   renderPageWithRoute,
 } from "../../__tests__/testUtils";
 import axios from "axios"; // after testUtils, which mocks it
+import { useUser } from "../../hooks/useUser";
 import { Position, Ranking, User } from "../../models";
 import { Forecast } from "../../models/Forecast";
 import * as cjoliService from "../../services/cjoliService";
 import ForecastPage from "../ForecastPage";
+import ForecastCard from "../home/ForecastCard";
 import { hasForecasts } from "../rank/places";
 
 const url = import.meta.env.VITE_API_WS;
@@ -38,6 +41,12 @@ const createForecasts = (...userIds: number[]) => {
     teams: [{ teamId: 1, score: 9.7, players: 2 }],
   } as unknown as Ranking["scores"]["bet"];
   return ranking;
+};
+
+const Connect = ({ id }: { id: number }) => {
+  const { loadUser } = useUser();
+  useEffect(() => loadUser({ id, login: "me" } as User), [id, loadUser]);
+  return null;
 };
 
 const HOUR = 3600 * 1000;
@@ -180,6 +189,7 @@ describe("My forecasts", () => {
     });
     await click(screen.getByRole("button", { name: "Play" }));
     await screen.findByText("1 match to fill in");
+    screen.getByText(/All the matches count/);
     screen.getByText("Forecast saved");
     expect(screen.queryByTestId("forecast-3")).toBeNull();
     expect(screen.queryByTestId("forecast-4")).toBeNull();
@@ -216,6 +226,41 @@ describe("ForecastPage", () => {
     expect(row.nextSibling?.textContent).toBe("The robot112");
     screen.getByText("9.7");
     screen.getByText("+10");
+  });
+
+  it("shows the first players on the page of the tourney", async () => {
+    mockGet("123/ranking", createForecasts(7, 0, 8), "forecasts");
+    await renderPageWithRoute(
+      "123",
+      <>
+        <ForecastPage />
+        <ForecastCard />
+      </>,
+    );
+    const card = await screen.findByTestId("forecastCard");
+    expect(card.querySelector("a")!.getAttribute("href")).toBe("/123/forecast");
+    expect(
+      [...card.querySelectorAll("li")].map((li) => li.textContent),
+    ).toEqual(["🥇player712", "🥇player812"]);
+  });
+
+  it.each([
+    [15, "3 points ahead of the robot"],
+    [11, "1 point behind the robot"],
+    [12, "Level with the robot"],
+  ])("compares my %s points with the robot", async (score, text) => {
+    const ranking = createForecasts(7, 0);
+    ranking.scores.bet.scores[0].score = score;
+    mockGet("123/ranking", ranking, "forecasts");
+    await renderPageWithRoute(
+      "123",
+      <>
+        <Connect id={7} />
+        <ForecastPage />
+        <ForecastCard />
+      </>,
+    );
+    await screen.findByText(text);
   });
 
   it("is hidden when only the robot played", () => {

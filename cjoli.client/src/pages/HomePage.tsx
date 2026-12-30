@@ -14,6 +14,7 @@ import { Trans } from "react-i18next";
 import { useApi } from "../hooks/useApi";
 import RankStack from "./home/RankStack";
 import ToDo from "./home/ToDo";
+import ForecastCard from "./home/ForecastCard";
 import NextMatch from "./home/NextMatch";
 import { getCurrentMatch } from "./match/matchSheet";
 import { getPlace } from "./rank/places";
@@ -58,6 +59,7 @@ const HomePage = () => {
   return (
     <Loading ready={!loading}>
       <ToDo />
+      <ForecastCard />
       {hasPlace && <RankStack />}
       <NextMatch />
       {phase && <RankingStackMemo phase={phase} />}
