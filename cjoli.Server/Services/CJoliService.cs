@@ -1408,10 +1408,32 @@ namespace cjoli.Server.Services
 
         private static void CheckNotStarted(Match match)
         {
-            if (match.Done || match.Time <= DateExtension.FrenchNow)
+            if (HasStarted(match))
             {
                 throw new AlreadyException($"Match {match.Id} has started");
             }
+        }
+
+        private static bool HasStarted(Match match) => match.Done || match.Time <= DateExtension.FrenchNow;
+
+        // of everybody, without the robot. Nobody can copy them: empty while a forecast is possible
+        public async Task<List<MatchForecastDto>> ListMatchForecasts(string uuid, int matchId, CJoliContext context, CancellationToken ct)
+        {
+            Match? match = await context.Match.SingleOrDefaultAsync(m => m.Id == matchId && m.Squad!.Phase.Tourney.Uid == uuid, ct);
+            if (match == null)
+            {
+                throw new NotFoundException("Match", matchId);
+            }
+            if (!HasStarted(match))
+            {
+                return [];
+            }
+            var source = _configuration["Source"];
+            return await context.UserMatch
+                .Where(u => u.Match == match && u.User!.Source == source)
+                .OrderByDescending(u => u.BetScore).ThenBy(u => u.User!.Login)
+                .Select(u => new MatchForecastDto() { UserId = u.User!.Id, Login = u.User.Login, ScoreA = u.ScoreA, ScoreB = u.ScoreB, BetScore = u.BetScore })
+                .ToListAsync(ct);
         }
 
         public async Task<List<ForecastDto>> ListForecasts(string uuid, string login, CJoliContext context, CancellationToken ct)

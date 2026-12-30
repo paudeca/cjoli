@@ -30,7 +30,7 @@ const wait = (ms: number) =>
     vi.advanceTimersByTime(ms);
   });
 
-const renderCast = async (path: string, xl = true) => {
+const renderCast = async (path: string, xl = true, players = 0) => {
   const match = { positionIdA: 1, positionIdB: 2, squadId: 1, phaseId: 1 };
   const squad = createSquad({
     id: 1,
@@ -69,13 +69,24 @@ const renderCast = async (path: string, xl = true) => {
       },
     ],
   });
+  const userIds = [...Array(players).keys()].map((i) => i + 1);
+  ranking.scores.bet = {
+    // the robot, then the players
+    scores: [0, ...userIds].map((userId) => ({
+      userId,
+      score: 50 - userId,
+      perfect: 1,
+    })),
+    users: userIds.map((id) => ({ id, login: `player${id}` })),
+    teams: [],
+  } as unknown as typeof ranking.scores.bet;
   vi.mocked(axios.get).mockImplementation(async (url) => ({
     data: url.includes("ranking")
       ? ranking
       : { messages: [{ id: 1, mediaUrl: "photo.png" }] },
   }));
   await renderPage(<CastPage xl={xl} />, path);
-  await screen.findByLabelText("1 / 5");
+  await screen.findByLabelText(players ? "1 / 6" : "1 / 5");
 };
 
 describe("CastPage", () => {
@@ -104,8 +115,22 @@ describe("CastPage", () => {
     await wait(12000);
     screen.getByRole("img", { name: "Follow the tourney" });
     screen.getByRole("img", { name: "Send your photos" });
+    // a match can still be guessed
+    screen.getByRole("img", { name: "Guess the scores!" });
     await wait(12000);
     expect(current()).toBe("1 / 5");
+  });
+
+  it("shows the podium of the forecasts, without the robot", async () => {
+    await renderCast("/", true, 4);
+    fireEvent.click(screen.getByLabelText("Previous"));
+    fireEvent.click(screen.getByLabelText("Previous"));
+    const rows = screen.getByTestId("forecasts").querySelectorAll("tr");
+    expect([...rows].map((r) => r.textContent)).toEqual([
+      "🥇player149",
+      "🥈player248",
+      "🥉player347",
+    ]);
   });
 
   it("changes the slide with the buttons", async () => {

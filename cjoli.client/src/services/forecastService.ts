@@ -1,11 +1,18 @@
 import axios from "axios";
 import { User } from "../models";
-import { Forecast } from "../models/Forecast";
+import { Forecast, MatchForecast } from "../models/Forecast";
 
 const url = import.meta.env.VITE_API_URL;
 
 export const getForecasts = async (uid: string) => {
   const { data } = await axios.get<Forecast[]>(`${url}/cjoli/${uid}/forecasts`);
+  return data;
+};
+
+export const getMatchForecasts = async (uid: string, matchId: number) => {
+  const { data } = await axios.get<MatchForecast[]>(
+    `${url}/cjoli/${uid}/match/${matchId}/forecasts`,
+  );
   return data;
 };
 

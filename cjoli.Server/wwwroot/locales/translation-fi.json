@@ -366,6 +366,11 @@
     "question3": "Mitkä ovat viimeisimmät tulokset?"
   },
   "forecast": {
+    "sawWin": "{{percent}} % uskoi voittajaksi: {{team}}",
+    "sawDraw": "{{percent}} % uskoi tasapeliin",
+    "yours": "Ennusteesi",
+    "all_one": "{{count}} ennuste",
+    "all_other": "{{count}} ennustetta",
     "myPlace": "Sijoitukseni",
     "perfects": "Tarkat tulokset",
     "total": "Pisteet",
@@ -415,6 +420,8 @@
     "title": "Tehtävät"
   },
   "cast": {
+    "podium": "Parhaat ennusteet",
+    "forecast": "Pelaa mukana!",
     "now": "Nyt",
     "next": "Seuraavat ottelut",
     "results": "Viimeisimmät tulokset",

@@ -370,6 +370,12 @@
     "question3": "Jaké jsou poslední výsledky?"
   },
   "forecast": {
+    "sawWin": "{{percent}} % věřilo ve výhru: {{team}}",
+    "sawDraw": "{{percent}} % čekalo remízu",
+    "yours": "Váš tip",
+    "all_one": "{{count}} tip",
+    "all_other": "{{count}} tipů",
+    "all_few": "{{count}} tipy",
     "myPlace": "Moje místo",
     "perfects": "Přesné výsledky",
     "total": "Body",
@@ -422,6 +428,8 @@
     "title": "K vyřízení"
   },
   "cast": {
+    "podium": "Nejlepší tipy",
+    "forecast": "Hrajte!",
     "now": "Nyní",
     "next": "Další zápasy",
     "results": "Poslední výsledky",

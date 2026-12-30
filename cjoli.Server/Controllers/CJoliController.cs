@@ -167,6 +167,13 @@ namespace cjoli.Server.Controllers
             return await _service.ListForecasts(uuid, GetLogin()!, _context, ct);
         }
 
+        [HttpGet]
+        [Route("{uuid}/Match/{matchId}/Forecasts")]
+        public async Task<List<MatchForecastDto>> ListMatchForecasts([FromRoute] string uuid, [FromRoute] int matchId, CancellationToken ct)
+        {
+            return await _service.ListMatchForecasts(uuid, matchId, _context, ct);
+        }
+
         [HttpPost]
         [Authorize]
         [Route("{uuid}/Forecast")]

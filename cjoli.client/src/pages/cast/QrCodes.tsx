@@ -1,16 +1,27 @@
 import { useTranslation } from "react-i18next";
 import QrCode from "../../components/QrCode";
+import { useCJoli } from "../../hooks/useCJoli";
 import { useShareUrls } from "../../hooks/useShareUrls";
+import { isOpen } from "../forecast/upcoming";
 
 const QrCodes = () => {
-  const { site, photos } = useShareUrls();
+  const { site, photos, forecasts } = useShareUrls();
+  const { matches } = useCJoli();
   const { t } = useTranslation();
   const codes = [
     { value: site, label: t("cast.follow", "Follow the tourney") },
     { value: photos, label: t("gallery.sendPhoto", "Send your photos") },
+    ...(matches.some(isOpen)
+      ? [
+          {
+            value: forecasts,
+            label: t("cast.forecast", "Guess the scores!"),
+          },
+        ]
+      : []),
   ];
   return (
-    <div className="grid grid-cols-2 gap-[1em] text-center">
+    <div className="grid auto-cols-fr grid-flow-col gap-[1em] text-center">
       {codes.map(({ value, label }) => (
         <figure key={label} className="flex min-w-0 flex-col items-center">
           <QrCode

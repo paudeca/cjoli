@@ -5,6 +5,7 @@ import { useCJoli } from "../../hooks/useCJoli";
 import { Rank, Score } from "../../models";
 import { COMPACT_STATS, useStats } from "../home/ranking/stats";
 import { Place } from "../rank/places";
+import { formatRank, getPlayers } from "../rank/players";
 import CastTeam from "./CastTeam";
 
 const TABLE =
@@ -47,6 +48,45 @@ export const ScoreTable = ({ scores }: { scores: Score[] }) => {
             ))}
           </tr>
         ))}
+      </tbody>
+    </table>
+  );
+};
+
+export const PlayerTable = ({
+  players,
+}: {
+  players: ReturnType<typeof getPlayers>;
+}) => {
+  const { ranking, tourney, getTeam, getTeamLogo } = useCJoli();
+  return (
+    <table className={getTable(players)}>
+      <tbody>
+        {players.map(({ userId, rank, score }) => {
+          const player = ranking?.scores.bet.users.find((u) => u.id == userId);
+          const teamId = player?.configs?.find(
+            (c) => c.tourneyId == tourney?.id,
+          )?.favoriteTeamId;
+          const logo = teamId ? getTeamLogo(getTeam(teamId)) : undefined;
+          return (
+            <tr key={userId}>
+              <td className="w-[3em]">{formatRank(rank)}</td>
+              <td>
+                <span className="flex items-center gap-[0.4em] text-left">
+                  {logo && (
+                    <img
+                      src={logo}
+                      alt=""
+                      className="size-[1.5em] shrink-0 object-contain"
+                    />
+                  )}
+                  <span className="truncate">{player?.login}</span>
+                </span>
+              </td>
+              <td className="w-[4em] font-bold text-team-title">{score}</td>
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

@@ -366,6 +366,11 @@
     "question3": "Quais são os últimos resultados?"
   },
   "forecast": {
+    "sawWin": "{{percent}}% viam {{team}} a ganhar",
+    "sawDraw": "{{percent}}% viam um empate",
+    "yours": "O seu prognóstico",
+    "all_one": "{{count}} prognóstico",
+    "all_other": "{{count}} prognósticos",
     "myPlace": "O meu lugar",
     "perfects": "Resultados exatos",
     "total": "Pontos",
@@ -415,6 +420,8 @@
     "title": "A fazer"
   },
   "cast": {
+    "podium": "Melhores prognósticos",
+    "forecast": "Jogue!",
     "now": "Agora",
     "next": "Próximos jogos",
     "results": "Últimos resultados",

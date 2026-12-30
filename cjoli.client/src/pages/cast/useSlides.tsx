@@ -5,8 +5,9 @@ import { useCJoli } from "../../hooks/useCJoli";
 import { Phase } from "../../models";
 import { friendlyToMatch } from "../home/match/friendlyToMatch";
 import { getPlace } from "../rank/places";
+import { getPlayers } from "../rank/players";
 import CastFrame from "./CastFrame";
-import { PlaceTable, ScoreTable } from "./CastTables";
+import { PlaceTable, PlayerTable, ScoreTable } from "./CastTables";
 import MatchLines from "./MatchLines";
 import QrCodes from "./QrCodes";
 import {
@@ -88,6 +89,11 @@ export const useSlides = (now: Dayjs, photos: string[]): Slide[] => {
     ...getPlace(rank, ranking!, now),
   }));
 
+  // the podium, on one slide even with many equal places
+  const players = getPlayers(ranking)
+    .filter((p) => p.rank <= 3)
+    .slice(0, TEAMS);
+
   const slides = [
     ...(current.length + next.length > 0
       ? [
@@ -121,6 +127,15 @@ export const useSlides = (now: Dayjs, photos: string[]): Slide[] => {
           getPages(places, TEAMS),
           (page) => <PlaceTable places={page} />,
         )
+      : []),
+    ...(players.length
+      ? [
+          getSlide(
+            "forecasts",
+            t("cast.podium", "Best forecasts"),
+            <PlayerTable players={players} />,
+          ),
+        ]
       : []),
     getSlide("qrcode", ranking?.tourney.name ?? "", <QrCodes />),
   ];

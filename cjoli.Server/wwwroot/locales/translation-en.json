@@ -366,6 +366,11 @@
     "question3": "What are the last results?"
   },
   "forecast": {
+    "sawWin": "{{percent}}% saw {{team}} win",
+    "sawDraw": "{{percent}}% saw a draw",
+    "yours": "Your forecast",
+    "all_one": "{{count}} forecast",
+    "all_other": "{{count}} forecasts",
     "myPlace": "My place",
     "perfects": "Exact scores",
     "total": "Points",
@@ -415,6 +420,8 @@
     "title": "To do"
   },
   "cast": {
+    "podium": "Best forecasts",
+    "forecast": "Guess the scores!",
     "now": "Now",
     "next": "Next matches",
     "results": "Latest results",

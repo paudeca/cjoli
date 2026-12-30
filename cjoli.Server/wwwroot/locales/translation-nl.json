@@ -366,6 +366,11 @@
     "question3": "Wat zijn de laatste uitslagen?"
   },
   "forecast": {
+    "sawWin": "{{percent}}% zag {{team}} winnen",
+    "sawDraw": "{{percent}}% zag een gelijkspel",
+    "yours": "Uw voorspelling",
+    "all_one": "{{count}} voorspelling",
+    "all_other": "{{count}} voorspellingen",
     "myPlace": "Mijn plaats",
     "perfects": "Exacte uitslagen",
     "total": "Punten",
@@ -415,6 +420,8 @@
     "title": "Te doen"
   },
   "cast": {
+    "podium": "Beste voorspellingen",
+    "forecast": "Speel mee!",
     "now": "Nu",
     "next": "Volgende wedstrijden",
     "results": "Laatste uitslagen",
