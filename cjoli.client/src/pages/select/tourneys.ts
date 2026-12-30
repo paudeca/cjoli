@@ -1,5 +1,5 @@
 import dayjs from "dayjs";
-import { Tourney } from "../../models";
+import { Team, Tourney } from "../../models";
 
 // the display time of a tourney which is not ready, like Tourney.HiddenTime of the server
 export const HIDDEN_TIME = "9999-12-31T00:00:00";
@@ -29,6 +29,26 @@ export const getShortName = ({ name, category }: Tourney) =>
     .split(/\s+/)
     .filter((word) => word.toLowerCase() != category?.toLowerCase())
     .join(" ") || name;
+
+// "Orléans-2026" gives " orleans 2026 ", to compare whole words
+const toWords = (text: string) =>
+  ` ${text} `
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ");
+
+// the club is in the name of the tourney or in its address: "angers2025" for "P'tits Ducs 2025"
+export const findHostLogo = ({ name, uid }: Tourney, teams: Team[] = []) => {
+  const words = toWords(`${uid.replace(/\d.*/, "")} ${name}`);
+  return teams.find(
+    (team) =>
+      team.logo &&
+      [team.name, team.fullName].some(
+        (club) => club && words.includes(toWords(club)),
+      ),
+  )?.logo;
+};
 
 // "sat. 2 – sun. 3 January", one day only once
 export const formatDates = (

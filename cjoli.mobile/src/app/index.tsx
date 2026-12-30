@@ -2,15 +2,16 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Pressable, SectionList, StyleSheet, Text } from "react-native";
+import { Image, Pressable, SectionList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tourney } from "../../../cjoli.client/src/models";
-import { teamTourneysQuery, tourneysQuery } from "../api";
+import { teamsQuery, teamTourneysQuery, tourneysQuery, URL } from "../api";
 import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
 import { useTheme } from "../ThemeContext";
 import {
+  findHostLogo,
   formatDates,
   getCategories,
   getShortName,
@@ -25,6 +26,34 @@ const MY_TEAM = "my-team";
 
 const openTourney = ({ uid }: Tourney) =>
   router.push({ pathname: "/[uid]", params: { uid } });
+
+// the logo of the club which hosts it, or its initial
+const TourneyLogo = ({ tourney, size }: { tourney: Tourney; size: number }) => {
+  const { data: teams } = useQuery(teamsQuery);
+  const logo = findHostLogo(tourney, teams);
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      style={[styles.logo, { borderRadius: size / 2, height: size, width: size }]}
+    >
+      {logo ? (
+        <Image
+          source={{ uri: logo.startsWith("/") ? URL + logo : logo }}
+          style={styles.logoImage}
+          resizeMode="contain"
+        />
+      ) : (
+        <Text
+          allowFontScaling={false}
+          style={[styles.initial, { fontSize: size * 0.4 }]}
+        >
+          {tourney.name[0]}
+        </Text>
+      )}
+    </View>
+  );
+};
 
 // a tourney which is live or to come
 const TourneyCard = ({
@@ -43,13 +72,16 @@ const TourneyCard = ({
       style={[styles.card, { backgroundColor: secondary }]}
       onPress={() => openTourney(tourney)}
     >
-      <Text style={[styles.when, color]}>
-        {isLive ? "● En direct" : fromNow[0].toUpperCase() + fromNow.slice(1)}
-      </Text>
-      <Text style={[styles.bigName, color]}>{getShortName(tourney)}</Text>
-      <Text style={color}>
-        {[tourney.category, formatDates(tourney)].filter(Boolean).join(" · ")}
-      </Text>
+      <TourneyLogo tourney={tourney} size={56} />
+      <View style={styles.cardText}>
+        <Text style={[styles.when, color]}>
+          {isLive ? "● En direct" : fromNow[0].toUpperCase() + fromNow.slice(1)}
+        </Text>
+        <Text style={[styles.bigName, color]}>{getShortName(tourney)}</Text>
+        <Text style={color}>
+          {[tourney.category, formatDates(tourney)].filter(Boolean).join(" · ")}
+        </Text>
+      </View>
     </Pressable>
   );
 };
@@ -61,6 +93,7 @@ const TourneyLine = ({ tourney }: { tourney: Tourney }) => (
     style={styles.line}
     onPress={() => openTourney(tourney)}
   >
+    <TourneyLogo tourney={tourney} size={36} />
     <Text style={styles.name}>{getShortName(tourney)}</Text>
     {!!tourney.category && (
       <Text style={styles.category}>{tourney.category}</Text>
@@ -74,13 +107,14 @@ const TourneyList = () => {
   const insets = useSafeAreaInsets();
   const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
     useQuery(tourneysQuery);
+  const { refetch: refetchLogos } = useQuery(teamsQuery);
   const myTeamIds = useMyTeamIds();
   const teamQueries = useQueries({
     queries: myTeamIds.map(teamTourneysQuery),
   });
   const refetchTeams = () => Promise.all(teamQueries.map((q) => q.refetch()));
   const refreshControl = useRefresh(() =>
-    Promise.all([refetch(), refetchTeams()]),
+    Promise.all([refetch(), refetchTeams(), refetchLogos()]),
   );
 
   if (!data) {
@@ -170,7 +204,24 @@ const styles = StyleSheet.create({
     marginBottom: 8,
     marginTop: 20,
   },
-  card: { borderRadius: 12, gap: 4, marginTop: 12, padding: 16 },
+  card: {
+    alignItems: "center",
+    borderRadius: 12,
+    flexDirection: "row",
+    gap: 12,
+    marginTop: 12,
+    padding: 16,
+  },
+  cardText: { flex: 1, gap: 4 },
+  logo: {
+    alignItems: "center",
+    backgroundColor: "white",
+    borderColor: "#d1d5db",
+    borderWidth: StyleSheet.hairlineWidth,
+    justifyContent: "center",
+  },
+  logoImage: { height: "75%", width: "75%" },
+  initial: { color: "#4b5563", fontWeight: "bold" },
   when: { fontWeight: "600" },
   bigName: { fontSize: 24, fontWeight: "bold" },
   line: {
