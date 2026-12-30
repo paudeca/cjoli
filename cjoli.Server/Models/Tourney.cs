@@ -30,6 +30,9 @@ namespace cjoli.Server.Models
         // in minutes, 0 or null: unknown
         public int? MatchDuration { get; set; }
         public string? WebhookConfig { get; set; }
+        // the club which hosts it: gives its logo in the list of tourneys
+        public int? HostTeamId { get; set; }
+        public Team? HostTeam { get; set; }
 
         [NotMapped]
         public IRule? Config { get; set; }

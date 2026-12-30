@@ -22,8 +22,15 @@ const toWords = (text: string) =>
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ");
 
-// same rule as the web: the club is in the name of the tourney or in its address
-export const findHostLogo = ({ name, uid }: Tourney, teams: Team[] = []) => {
+// the club chosen in the settings, or the one in the name or in the address, like on the web
+export const findHostLogo = (
+  { name, uid, hostTeamId }: Tourney,
+  teams: Team[] = [],
+) => {
+  const host = teams.find((team) => team.id == hostTeamId);
+  if (host?.logo) {
+    return host.logo;
+  }
   const words = toWords(`${uid.replace(/\d.*/, "")} ${name}`);
   return teams.find(
     (team) =>
