@@ -11,7 +11,7 @@ const storageKey = "useEstimate";
 // invented results in place of the real ones
 export const useSimulation = () => {
   const { loadRanking } = useCJoli();
-  const { userConfig, handleSaveUserConfig, isAdmin } = useUser();
+  const { userConfig, handleSaveUserConfig, isAdmin, isConnected } = useUser();
   const uid = useUid();
   const { t } = useTranslation();
   const { showToast } = useToast();
@@ -28,7 +28,7 @@ export const useSimulation = () => {
     // until the tab is closed
     sessionStorage.setItem(storageKey, `${selected}`);
     try {
-      if (isAdmin || (!selected && userConfig.useCustomEstimate)) {
+      if (isConnected) {
         await handleSaveUserConfig({
           ...userConfig,
           useCustomEstimate: selected,

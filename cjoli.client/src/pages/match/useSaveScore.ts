@@ -9,6 +9,22 @@ import { useUser } from "../../hooks/useUser";
 import { Match } from "../../models";
 import * as shareService from "../../services/shareService";
 
+// says why a score or a forecast is not saved
+export const useSaveError = () => {
+  const { showToast } = useToast();
+  const { t } = useTranslation();
+  return (error: unknown) =>
+    showToast(
+      "danger",
+      axios.isAxiosError(error) && error.response?.status == 409
+        ? t("forecast.closed", "Too late: the match has already started")
+        : t(
+            "matchSheet.error",
+            "Not saved, check the connection and try again",
+          ),
+    );
+};
+
 type Result = Pick<Match, "scoreA" | "scoreB"> & Partial<Match>;
 
 // the final score, the score proposed by a team with its link, or a forecast
@@ -18,6 +34,7 @@ export const useSaveScore = (match: Match) => {
   const { canScore, getLinkTeamId } = useUser();
   const { saveMatch, updateMatch } = useMatch(uid);
   const { showToast } = useToast();
+  const showError = useSaveError();
   const { t } = useTranslation();
 
   const teamId = canScore ? undefined : getLinkTeamId(match);
@@ -47,15 +64,7 @@ export const useSaveScore = (match: Match) => {
       await saveMatch(saved, result);
       return true;
     } catch (error) {
-      showToast(
-        "danger",
-        axios.isAxiosError(error) && error.response?.status == 409
-          ? t("forecast.closed", "Too late: the match has already started")
-          : t(
-              "matchSheet.error",
-              "Not saved, check the connection and try again",
-            ),
-      );
+      showError(error);
       return false;
     }
   };

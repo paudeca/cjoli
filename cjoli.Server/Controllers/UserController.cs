@@ -5,6 +5,7 @@ using cjoli.Server.Models;
 using cjoli.Server.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using System.Security.Claims;
 
 namespace cjoli.Server.Controllers
@@ -64,8 +65,41 @@ namespace cjoli.Server.Controllers
             return _service.Register(dto, _context).ToDto();
         }
 
+        // a pseudonym is enough to make forecasts: the answer gives the code
+        [HttpPost]
+        [Route("Player")]
+        [EnableRateLimiting("login")]
+        public async Task<ActionResult<UserDto>> CreatePlayer(UserDto dto, CancellationToken ct)
+        {
+            try
+            {
+                var user = await _service.CreatePlayer(dto.Login, _context, ct);
+                var player = user.ToDto();
+                player.Password = user.Password;
+                return player;
+            }
+            catch (AlreadyException)
+            {
+                return Conflict();
+            }
+            catch (IllegalArgumentException)
+            {
+                return BadRequest();
+            }
+        }
+
+        [HttpGet]
+        [Route("Code")]
+        [Authorize]
+        public string? GetCode()
+        {
+            return _service.GetCode(GetLogin()!, _context);
+        }
+
+        // limited: the code of a player is short
         [HttpPost]
         [Route("Login")]
+        [EnableRateLimiting("login")]
         public IResult Login(UserDto userDto)
         {
             _logger.LogInformation("Login user {login}", userDto.Login);

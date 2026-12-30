@@ -159,6 +159,30 @@ namespace cjoli.Server.Controllers
             }
         }
 
+        [HttpGet]
+        [Authorize]
+        [Route("{uuid}/Forecasts")]
+        public async Task<List<ForecastDto>> ListForecasts([FromRoute] string uuid, CancellationToken ct)
+        {
+            return await _service.ListForecasts(uuid, GetLogin()!, _context, ct);
+        }
+
+        [HttpPost]
+        [Authorize]
+        [Route("{uuid}/Forecast")]
+        public async Task<IActionResult> SaveForecast([FromRoute] string uuid, [FromBody] ForecastDto forecast, CancellationToken ct)
+        {
+            try
+            {
+                await _service.SaveForecast(uuid, GetLogin()!, forecast, _context, ct);
+                return NoContent();
+            }
+            catch (AlreadyException)
+            {
+                return Conflict(); // the match has started
+            }
+        }
+
         [HttpPost]
         [Authorize("SaveMatch")]
         [Route("{uuid}/UpdateMatch")]

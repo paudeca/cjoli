@@ -199,10 +199,13 @@ namespace cjoli.Server.Services
 
         private async Task<Tourney> GetTourney(string tourneyUid, User? user, CJoliContext context, CancellationToken ct)
         {
+            bool isPlayer = user != null && !user.IsAdminWithNoCustomEstimate(tourneyUid);
+            // without the simulation, a forecast must not change the ranking nor the teams of the finals
+            bool isSimulation = user.HasCustomEstimate();
             Tourney? tourney = await context.Tourneys
                 .Include(t => t.Phases).ThenInclude(p => p.Squads.OrderBy(s => s.Order)).ThenInclude(s => s.Positions.OrderBy(p => p.Value)).ThenInclude(p => p.Team)
                 .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Positions).ThenInclude(p => p.ParentPosition)
-                .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(m => m.UserMatches.Where(u => user != null && !user.IsAdminWithNoCustomEstimate(tourneyUid) && u.User == user))
+                .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(m => m.UserMatches.Where(u => isPlayer && (isSimulation || u.Match.Done) && u.User == user))
                 .Include(t => t.Phases).ThenInclude(p => p.Squads).ThenInclude(s => s.Matches).ThenInclude(
                     m => m.Estimates.Where(s => user != null && user.HasCustomEstimate() ? s.User == user : s.User == null)
                  )
@@ -1374,10 +1377,7 @@ namespace cjoli.Server.Services
             }
             else if (user != null)
             {
-                if (match.Done || match.Time <= DateExtension.FrenchNow)
-                {
-                    throw new AlreadyException($"Match {match.Id} has started");
-                }
+                CheckNotStarted(match);
                 UpsertUserMatch(dto, match, user);
             }
             await context.SaveChangesAsync(ct);
@@ -1387,6 +1387,40 @@ namespace cjoli.Server.Services
                 NotifyMatch(match.Id, context);
             }
             RunThread(async (CJoliContext context) => await UpdateEstimate(uuid, login, isOfficial, context, new CancellationToken()), context);
+        }
+
+        private static void CheckNotStarted(Match match)
+        {
+            if (match.Done || match.Time <= DateExtension.FrenchNow)
+            {
+                throw new AlreadyException($"Match {match.Id} has started");
+            }
+        }
+
+        public async Task<List<ForecastDto>> ListForecasts(string uuid, string login, CJoliContext context, CancellationToken ct)
+        {
+            return await context.UserMatch
+                .Where(u => u.User!.Login == login && u.Match.Squad!.Phase.Tourney.Uid == uuid)
+                .OrderBy(u => u.LogTime)
+                .Select(u => new ForecastDto() { MatchId = u.Match.Id, ScoreA = u.ScoreA, ScoreB = u.ScoreB })
+                .ToListAsync(ct);
+        }
+
+        // always a forecast: SaveMatch gives the real score when an admin uses it
+        public async Task SaveForecast(string uuid, string login, ForecastDto dto, CJoliContext context, CancellationToken ct)
+        {
+            User user = _userService.GetUser(login, context);
+            Match? match = await context.Match
+                .Include(m => m.UserMatches.Where(u => u.User == user))
+                .SingleOrDefaultAsync(m => m.Id == dto.MatchId && m.Squad!.Phase.Tourney.Uid == uuid, ct);
+            if (match == null)
+            {
+                throw new NotFoundException("Match", dto.MatchId);
+            }
+            CheckNotStarted(match);
+            UpsertUserMatch(new MatchDto() { Id = match.Id, ScoreA = dto.ScoreA, ScoreB = dto.ScoreB }, match, user);
+            await context.SaveChangesAsync(ct);
+            ClearCache(uuid, user, false);
         }
 
         public void NotifyMatch(int matchId, CJoliContext context) =>

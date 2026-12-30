@@ -146,14 +146,17 @@ const AccountGroup = ({ close }: { close: () => void }) => {
     <Group title={user?.login ?? t("menu.account", "My account")}>
       {user ? (
         <>
-          <button
-            type="button"
-            className={itemClass}
-            onClick={() => showModal("update")}
-          >
-            <PersonSquare />
-            <Trans i18nKey="menu.update">Update</Trans>
-          </button>
+          {/* the code of a player is on the page of the forecasts */}
+          {user.role != "PLAYER" && (
+            <button
+              type="button"
+              className={itemClass}
+              onClick={() => showModal("update")}
+            >
+              <PersonSquare />
+              <Trans i18nKey="menu.update">Update</Trans>
+            </button>
+          )}
           {isRootAdmin && (
             <Link to="/admin" onClick={close} className={itemClass}>
               <GearWide />
