@@ -11,9 +11,17 @@ interface RankTableProps<T> {
     value: (val: T, index: number) => ReactNode;
   }[];
   datas: T[];
+  isMine?: (val: T) => boolean;
+  children?: ReactNode;
 }
 
-const RankTable = <T,>({ title, columns, datas }: RankTableProps<T>) => {
+const RankTable = <T,>({
+  title,
+  columns,
+  datas,
+  isMine,
+  children,
+}: RankTableProps<T>) => {
   return (
     <CJoliCard className="p-3">
       <CJoliTitle className="mb-2">{title}</CJoliTitle>
@@ -34,7 +42,11 @@ const RankTable = <T,>({ title, columns, datas }: RankTableProps<T>) => {
           </thead>
           <tbody>
             {datas.map((data, i) => (
-              <tr key={i}>
+              <tr
+                key={i}
+                aria-current={isMine?.(data) || undefined}
+                className="aria-[current]:font-bold aria-[current]:text-team-title"
+              >
                 {columns.map((c) => (
                   <td key={c.id} className={c.focus ? "cj-focus" : ""}>
                     {c.value(data, i)}
@@ -45,6 +57,7 @@ const RankTable = <T,>({ title, columns, datas }: RankTableProps<T>) => {
           </tbody>
         </table>
       </div>
+      {children}
     </CJoliCard>
   );
 };

@@ -51,7 +51,7 @@ const render = async (match: Match, check: (data: Match) => Ranking) => {
     </Routes>,
     "/uid",
   );
-  fireEvent.click(screen.getByTestId("btn-m1"));
+  fireEvent.click(await screen.findByTestId("btn-m1"));
   const save = () =>
     act(async () => {
       fireEvent.click(screen.getByText("Save"));

@@ -1,54 +1,86 @@
 import { useTranslation } from "react-i18next";
-import { useCJoli } from "../../hooks/useCJoli";
-import { useCallback } from "react";
-import RankTable from "./RankTable";
-import { BetScore } from "../../models/BetScore";
-import { User } from "../../models";
-import { useUser } from "../../hooks/useUser";
 import { Robot } from "react-bootstrap-icons";
+import CJoliCard from "../../components/CJoliCard";
+import TeamName from "../../components/TeamName";
+import { useCJoli } from "../../hooks/useCJoli";
+import { useUser } from "../../hooks/useUser";
+import { BetScore } from "../../models/BetScore";
+import { formatRank, getPlayers } from "./players";
+import RankTable from "./RankTable";
 
-const useColumnsTourney = () => {
-  const { ranking, getTeam, getTeamLogo } = useCJoli();
+type Player = BetScore & { rank: number };
+
+const usePerfect = () => {
   const { t } = useTranslation();
-  const { findConfig } = useUser();
+  return (count: number) =>
+    t("forecast.perfect", {
+      count,
+      defaultValue_one: "{{count}} exact score",
+      defaultValue_other: "{{count}} exact scores",
+    });
+};
 
-  const formatRank = useCallback((order: number) => {
-    switch (order) {
-      case 1:
-        return "🥇";
-      case 2:
-        return "🥈";
-      case 3:
-        return "🥉";
-      default:
-        return order;
-    }
-  }, []);
+// stays on the screen in a long ranking
+const MyPlace = ({ player, total }: { player: Player; total: number }) => {
+  const { t } = useTranslation();
+  const getPerfect = usePerfect();
+  return (
+    <CJoliCard className="sticky top-16 z-20 mb-3 flex items-center gap-3 p-3 shadow-lg md:top-20">
+      <span className="text-2xl font-bold">{formatRank(player.rank)}</span>
+      <span className="min-w-0 grow">
+        <b className="block">{t("forecast.myPlace", "My place")}</b>
+        <span className="text-sm text-gray-600">
+          {player.rank} / {total} · {getPerfect(player.perfect)}
+        </span>
+      </span>
+      <b className="text-xl whitespace-nowrap">
+        {t("forecast.points", {
+          count: player.score,
+          defaultValue_one: "{{count}} point",
+          defaultValue_other: "{{count}} points",
+        })}
+      </b>
+    </CJoliCard>
+  );
+};
 
-  const users: Record<number, User> = ranking!.scores.bet.users.reduce(
-    (acc, u) => ({ ...acc, [u.id]: u }),
-    {},
+const RankTableUser = () => {
+  const { ranking, tourney, getTeam } = useCJoli();
+  const { user } = useUser();
+  const { t } = useTranslation();
+
+  const { scores, users } = ranking!.scores.bet;
+  const players = getPlayers(ranking);
+  const mine = players.find((p) => p.userId == user?.id);
+  // the robot is at its place by points, without taking a rank
+  const rows = scores.map(
+    (s) => players.find((p) => p.userId == s.userId) ?? { ...s, rank: 0 },
   );
 
-  const getUserLabel = (userId: number) => {
-    const user = users[userId];
-    if (!user) {
+  const renderPlayer = ({ userId }: Player) => {
+    if (!userId) {
       return (
-        <span className="flex items-center gap-2">
-          <Robot className="mx-1" size={20} />
+        <div className="text-left font-semibold">
           {t("forecast.robot", "The robot")}
-        </span>
+        </div>
       );
     }
-    const config = findConfig(user);
-    const logo = getTeamLogo(getTeam(config.favoriteTeamId));
+    const player = users.find((u) => u.id == userId);
+    const teamId = player?.configs?.find(
+      (c) => c.tourneyId == tourney?.id,
+    )?.favoriteTeamId;
+    const team = teamId ? getTeam(teamId) : undefined;
     return (
-      <span className="flex items-center gap-2">
-        <span className="size-7 shrink-0">
-          {logo && <img src={logo} alt="" className="size-7 object-contain" />}
-        </span>
-        {user.login}
-      </span>
+      <div className="flex flex-col items-start text-left">
+        <span className="font-semibold break-all">{player?.login}</span>
+        {team && (
+          <TeamName
+            team={team}
+            hideFavorite
+            className="text-sm font-normal text-gray-600"
+          />
+        )}
+      </div>
     );
   };
 
@@ -56,37 +88,41 @@ const useColumnsTourney = () => {
     {
       id: "rank",
       label: "#",
-      value: (_score: BetScore, index: number) => formatRank(index + 1),
+      value: ({ rank }: Player) =>
+        rank ? formatRank(rank) : <Robot className="mx-auto" size={20} />,
       width: "10%",
     },
     {
       id: "user",
       label: t("forecast.player", "Player"),
-      value: (score: BetScore) => getUserLabel(score.userId),
-      width: "30%",
+      value: renderPlayer,
+      width: "50%",
+    },
+    {
+      id: "perfect",
+      label: t("forecast.perfects", "Exact scores"),
+      value: ({ perfect }: Player) => perfect,
+      width: "20%",
     },
     {
       id: "score",
-      label: t("rank.score", "Score"),
-      value: (score: BetScore) => score.score,
+      label: t("forecast.total", "Points"),
+      value: ({ score }: Player) => score,
       focus: true,
       width: "20%",
     },
   ];
-  const datas = ranking?.scores.bet.scores ?? [];
-  return { columns, datas };
-};
-
-const RankTableUser = () => {
-  const { columns, datas } = useColumnsTourney();
-  const { t } = useTranslation();
 
   return (
-    <RankTable<BetScore>
-      title={t("menu.forecasts", "Forecasts")}
-      columns={columns}
-      datas={datas}
-    />
+    <>
+      {mine && <MyPlace player={mine} total={players.length} />}
+      <RankTable<Player>
+        title={t("forecast.players", "Ranking of the players")}
+        columns={columns}
+        datas={rows}
+        isMine={(player) => player == mine}
+      />
+    </>
   );
 };
 

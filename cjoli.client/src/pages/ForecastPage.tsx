@@ -15,6 +15,7 @@ import MyForecasts from "./forecast/MyForecasts";
 import PlayerCard from "./forecast/PlayerCard";
 import { isOpen } from "./forecast/upcoming";
 import { hasForecasts } from "./rank/places";
+import RankTableBetTeam from "./rank/RankTableBetTeam";
 import RankTableUser from "./rank/RankTableUser";
 
 // same points as CalculateBetScore on the server
@@ -54,11 +55,14 @@ const Ranking = () => {
   return (
     <>
       {hasForecasts(ranking) ? (
-        <RankTableUser />
+        <>
+          <RankTableUser />
+          <RankTableBetTeam />
+        </>
       ) : (
         <CJoliCard className="p-3">
           <Trans i18nKey="forecast.none">
-            Nobody has made a forecast in this tourney
+            The ranking starts after the first finished match
           </Trans>
         </CJoliCard>
       )}

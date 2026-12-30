@@ -1,6 +1,7 @@
 import BetScoreBadge from "../../components/BetScoreBadge";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useUser } from "../../hooks/useUser";
+import { formatRank, getPlayers } from "../rank/players";
 
 const BetScoreTotal = () => {
   const { matches, ranking } = useCJoli();
@@ -13,27 +14,12 @@ const BetScoreTotal = () => {
     return acc + (m.userMatch?.betScore || 0);
   }, 0);
 
-  const rank = ranking?.scores.bet.scores.findIndex(
-    (s) => s.userId == user?.id,
-  );
-
-  const getRank = () => {
-    switch (rank) {
-      case 0:
-        return "🥇";
-      case 1:
-        return "🥈";
-      case 2:
-        return "🥉";
-      default:
-        return "";
-    }
-  };
+  const rank = getPlayers(ranking).find((p) => p.userId == user?.id)?.rank;
 
   return (
     <span className="whitespace-nowrap">
       <BetScoreBadge score={score} />
-      {getRank()}
+      {rank && rank <= 3 && formatRank(rank)}
     </span>
   );
 };

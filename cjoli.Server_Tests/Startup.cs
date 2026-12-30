@@ -55,6 +55,7 @@ namespace cjoli.Server_Tests
                 .AddInMemoryCollection(initialData: [
                     KeyValuePair.Create<string, string?>("JwtKey", "xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx-xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx"),
                     KeyValuePair.Create<string, string?>("ConnectionStrings:AzureStorage", "UseDevelopmentStorage=true"),
+                    KeyValuePair.Create<string, string?>("Source", ""), // like CreateUser
                     KeyValuePair.Create<string, string?>("IsTesting", "true")
                  ])
                 .Build();
