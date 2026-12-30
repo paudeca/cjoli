@@ -2,7 +2,7 @@
 {
     public class ChatMessage
     {
-        public DateTime Time { get; set; }
+        // user or assistant
         public required string Type { get; set; }
         public required string Message { get; set; }
     }

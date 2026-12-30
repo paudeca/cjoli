@@ -9,6 +9,13 @@
         public DateTime StartTime { get; set; }
         public DateTime EndTime { get; set; }
 
+        public int? PointsWin { get; set; }
+        public int? PointsDraw { get; set; }
+        public int? PointsLoss { get; set; }
+
+        // all those of the same time
+        public List<MatchAI> NextMatches { get; set; } = new List<MatchAI>();
+        public List<MatchAI> LastMatches { get; set; } = new List<MatchAI>();
         public List<PhaseAI> Phases { get; set; } = new List<PhaseAI>();
         public List<TeamAI> Teams { get; set; } = new List<TeamAI>();
         public List<RankAI> Ranks { get; set; } = new List<RankAI>();
