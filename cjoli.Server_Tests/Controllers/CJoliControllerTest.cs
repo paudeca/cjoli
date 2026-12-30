@@ -1,5 +1,6 @@
 using cjoli.Server.Controllers;
 using cjoli.Server.Dtos;
+using cjoli.Server.Exceptions;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
 using Microsoft.AspNetCore.Http;
@@ -103,6 +104,19 @@ namespace cjoli.Server_Tests.Controllers
             //Assert
             Assert.All(tourneys, t => Assert.Equal(Notif, t.WhatsappNotif));
             Assert.All(after, t => Assert.Null(t.WhatsappNotif));
+        }
+
+        [Fact]
+        public async Task Export_NotVisibleYet()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            tourney.DisplayTime = Tomorrow;
+            _context.SaveChanges();
+            //Act & Assert
+            await Assert.ThrowsAsync<NotFoundException>(() => CreateController().Export("uid", CancellationToken.None));
+            await Assert.ThrowsAsync<NotFoundException>(() => CreateController("ADMIN_other").Export("uid", CancellationToken.None));
+            Assert.Equal("uid", (await CreateController("ADMIN_uid").Export("uid", CancellationToken.None)).Uid);
         }
 
         [Fact]

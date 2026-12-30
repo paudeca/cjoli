@@ -131,7 +131,13 @@ namespace cjoli.Server.Controllers
         [Route("{uuid}/Export")]
         public async Task<TourneyDto> Export(string uuid, CancellationToken ct)
         {
-            return HideNotif((await _service.GetTourney(uuid, _context, ct)).ToDto());
+            var tourney = await _service.GetTourney(uuid, _context, ct);
+            // not visible yet, like the ranking
+            if (tourney.DisplayTime > DateTime.Now && !User.CanEditTourney(tourney.Uid))
+            {
+                throw new NotFoundException("Tourney", uuid);
+            }
+            return HideNotif(tourney.ToDto());
         }
 
         [HttpPost]
