@@ -1,4 +1,4 @@
-import { act, fireEvent, screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import WS from "jest-websocket-mock";
 import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -74,8 +74,8 @@ describe("GalleryPage", () => {
       [photo(1, "2027-01-02T10:00:00")],
     );
     await renderGallery("/123/gallery");
-    expect(await screen.findAllByLabelText("Enlarge the photo")).toHaveLength(
-      3,
+    await waitFor(() =>
+      expect(screen.getAllByLabelText("Enlarge the photo")).toHaveLength(3),
     );
     expect(screen.getAllByRole("heading").map((h) => h.textContent)).toEqual([
       "Sunday January 3, 2027",
