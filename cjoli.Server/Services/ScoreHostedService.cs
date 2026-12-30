@@ -28,7 +28,8 @@ namespace cjoli.Server.Services
                         using var scope = _service.CreateScope();
                         await _shareService.ValidateScores(scope.ServiceProvider.GetRequiredService<CJoliContext>(), stoppingToken);
                     }
-                    catch (Exception e) when (e is not OperationCanceledException)
+                    // a webhook too slow is also an OperationCanceledException: it would stop the whole server
+                    catch (Exception e) when (!stoppingToken.IsCancellationRequested)
                     {
                         _logger.LogError(e, "Unable to validate the scores");
                     }
