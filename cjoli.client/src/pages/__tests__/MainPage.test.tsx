@@ -11,7 +11,7 @@ import {
   reset,
 } from "../../__tests__/testUtils";
 import MainPage from "../MainPage";
-import { Route, Routes } from "react-router-dom";
+import { Link, Route, Routes } from "react-router-dom";
 import { ReactNode } from "react";
 import { Team } from "../../models";
 import HomePage from "../HomePage";
@@ -134,7 +134,12 @@ describe("MainPage", async () => {
     const uid = "123";
     const { check } = await renderMainPage({
       uid,
-      page: <HomePage />,
+      page: (
+        <>
+          <HomePage />
+          <Link to="/">List</Link>
+        </>
+      ),
       call: () =>
         mockGetRanking(
           uid,
@@ -151,6 +156,13 @@ describe("MainPage", async () => {
         ),
     });
     check();
+
+    const getColor = () =>
+      document.documentElement.style.getPropertyValue("--cj-secondary");
+    expect(getColor()).toBe("#000000");
+    // the list of the tourneys keeps the colors of CJoli
+    fireEvent.click(screen.getByText("List"));
+    expect(getColor()).toBe("#952721");
   });
 
   it("nextMatch", async () => {
