@@ -151,6 +151,14 @@ export const removeRank = async ({
   return data;
 };
 
+// the new code of a player who lost it
+export const renewCode = async (userId: number) => {
+  const { data } = await axios.post<string>(
+    `${url}/setting/users/${userId}/code`,
+  );
+  return data;
+};
+
 export const removeUser = async ({ userId }: { userId: number }) => {
   await axios.delete<void>(`${url}/setting/users/${userId}`);
 };
