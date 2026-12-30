@@ -10,8 +10,8 @@ interface ScoreBadgeProps {
 
 const getColor = (match: IMatch, mode: "A" | "B") => {
   const winner = getWinner(match);
-  if (!winner) return "warning";
-  return winner == mode ? "success" : "danger";
+  if (!winner) return "bg-draw text-black";
+  return winner == mode ? "bg-win text-white" : "bg-loss text-white";
 };
 
 const ScoreBadge = ({ match, mode, className = "" }: ScoreBadgeProps) => {
@@ -20,8 +20,7 @@ const ScoreBadge = ({ match, mode, className = "" }: ScoreBadgeProps) => {
   return (
     <Chip
       variant="primary"
-      color={getColor(match, mode)}
-      className={`min-w-9 justify-center rounded-lg text-lg font-bold ${match.done ? "" : "opacity-60"} ${className}`}
+      className={`min-w-9 justify-center rounded-lg text-lg font-bold ${getColor(match, mode)} ${match.done ? "" : "opacity-60"} ${className}`}
     >
       {isA ? match.scoreA : match.scoreB}
     </Chip>

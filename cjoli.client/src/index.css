@@ -7,6 +7,10 @@
   --color-team-secondary: var(--cj-secondary);
   --color-team-secondary-foreground: var(--cj-secondary-foreground);
   --color-team-title: var(--cj-title);
+  /* the results, same colors as the mobile app */
+  --color-win: #15803d;
+  --color-draw: #f59e0b;
+  --color-loss: #b91c1c;
 }
 
 :root {

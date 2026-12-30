@@ -4,12 +4,13 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Match } from "../../cjoli.client/src/models";
 import { getDisplayScore, isLiveMatch } from "./matches";
 import { getResult, isShootout, type GetTeam } from "./ranking";
+import { RESULT_COLORS } from "./ScoreBadge";
 import TeamName from "./TeamName";
 
 const RESULTS = {
-  win: { label: "V", name: "Victoire", color: "#15803d" },
-  draw: { label: "N", name: "Match nul", color: "#b45309" },
-  loss: { label: "D", name: "Défaite", color: "#b91c1c" },
+  win: { label: "V", name: "Victoire" },
+  draw: { label: "N", name: "Match nul" },
+  loss: { label: "D", name: "Défaite" },
 };
 
 interface TeamMatchRowProps {
@@ -33,7 +34,7 @@ const TeamMatchRow = ({
   const hasScore = match.done || isLive;
   const { scoreA, scoreB } = getDisplayScore(match);
   const time = dayjs(match.time).format("LT");
-  const result = RESULTS[getResult(match, isA)];
+  const result = getResult(match, isA);
   const isForfeit = match.forfeitA || match.forfeitB;
   const details = [
     hasScore && time,
@@ -58,10 +59,10 @@ const TeamMatchRow = ({
     >
       {match.done ? (
         <Text
-          accessibilityLabel={result.name}
-          style={[styles.result, { backgroundColor: result.color }]}
+          accessibilityLabel={RESULTS[result].name}
+          style={[styles.result, RESULT_COLORS[result]]}
         >
-          {result.label}
+          {RESULTS[result].label}
         </Text>
       ) : (
         <View style={{ width: 32 }} />
@@ -101,7 +102,6 @@ const styles = StyleSheet.create({
   },
   result: {
     borderRadius: 8,
-    color: "white",
     fontWeight: "bold",
     overflow: "hidden",
     paddingVertical: 6,
