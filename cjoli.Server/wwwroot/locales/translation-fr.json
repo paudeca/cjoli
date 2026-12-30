@@ -362,10 +362,13 @@
     "ask": "Pose ta question",
     "notice": "Les réponses sont automatiques et peuvent contenir des erreurs",
     "waiting": "L'assistant écrit…",
-    "closed": "L'assistant s'est arrêté : rechargez la page",
+    "connecting": "Connexion…",
     "question1": "Qui est premier ?",
     "question2": "Quel est le prochain match ?",
-    "question3": "Quels sont les derniers résultats ?"
+    "question3": "Quels sont les derniers résultats ?",
+    "question4": "Quand joue {{team}} ?",
+    "welcome": "Bonjour ! Pose-moi tes questions sur les matchs, les résultats ou les classements du tournoi.",
+    "error": "L'assistant n'a pas répondu : réessaie"
   },
   "forecast": {
     "sawWin": "{{percent}} % voyaient {{team}} gagner",

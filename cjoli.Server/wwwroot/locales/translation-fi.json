@@ -361,10 +361,13 @@
     "ask": "Kysy kysymyksesi",
     "notice": "Vastaukset ovat automaattisia ja voivat sisältää virheitä",
     "waiting": "Avustaja kirjoittaa…",
-    "closed": "Avustaja on pysähtynyt: lataa sivu uudelleen",
+    "connecting": "Yhdistetään…",
     "question1": "Kuka on ensimmäinen?",
     "question2": "Mikä on seuraava ottelu?",
-    "question3": "Mitkä ovat viimeisimmät tulokset?"
+    "question3": "Mitkä ovat viimeisimmät tulokset?",
+    "question4": "Milloin {{team}} pelaa?",
+    "welcome": "Hei! Kysy minulta turnauksen otteluista, tuloksista tai sarjataulukoista.",
+    "error": "Avustaja ei vastannut: yritä uudelleen"
   },
   "forecast": {
     "sawWin": "{{percent}} % uskoi voittajaksi: {{team}}",

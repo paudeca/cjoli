@@ -1,11 +1,11 @@
-﻿using Azure;
-using Azure.AI.OpenAI;
-using cjoli.Server.Chat;
+﻿using cjoli.Server.Chat;
 using cjoli.Server.Dtos;
-using cjoli.Server.Exceptions;
+using cjoli.Server.Extensions;
 using cjoli.Server.Models;
 using cjoli.Server.Models.AI;
 using Microsoft.EntityFrameworkCore;
+using OpenAI.Chat;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -13,8 +13,30 @@ namespace cjoli.Server.Services
 {
     public class AIService
     {
-        private readonly OpenAIClient _openAIClient;
-        private readonly IConfiguration _configuration;
+        // the last messages sent with a question: the cost of a long chat stays the same
+        private const int MaxMessages = 20;
+
+        private readonly ChatClient _chatClient;
+
+        private static readonly JsonSerializerOptions JSON = new()
+        {
+            PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+            // for the model only, never in a page: the accents take fewer tokens
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        };
+
+        private static readonly ChatResponseFormat REPLY_FORMAT = ChatResponseFormat.CreateJsonSchemaFormat("reply", BinaryData.FromString("""
+            {
+              "type": "object",
+              "properties": {
+                "message": { "type": "string" },
+                "suggestions": { "type": "array", "items": { "type": "string" } }
+              },
+              "required": ["message", "suggestions"],
+              "additionalProperties": false
+            }
+            """), jsonSchemaIsStrict: true);
 
         private readonly Dictionary<string, string> LANGS = new Dictionary<string, string>{
             { "fr", "français" },
@@ -27,154 +49,179 @@ namespace cjoli.Server.Services
             { "cs", "tchèque" }
         };
 
-        public AIService(OpenAIClient openAIClient, IConfiguration configuration)
+        public AIService(ChatClient chatClient)
         {
-            _openAIClient = openAIClient;
-            _configuration = configuration;
+            _chatClient = chatClient;
         }
 
 
         public async Task<string?> Prompt(string uuid, string lang, string? login, RankingDto dto, CJoliContext context)
         {
-            var session = CreateSessionForPrompt(uuid, lang, login, "Tu donnes les dernières actualités du tournoi ou du dernier match. Ne prendre en compte uniquement les matches passées.", dto, context);
+            var user = context.Users.Include(u => u.Configs.Where(c => c.Tourney.Uid == uuid)).ThenInclude(c => c.FavoriteTeam).SingleOrDefault(u => u.Login == login);
+            var session = CreateSessionForChat(lang, user?.Configs.FirstOrDefault()?.FavoriteTeam?.Id, dto);
+            session.AddSystemMessage("Donne les dernières actualités du tournoi ou du dernier match. Prends en compte uniquement les matchs joués.");
             return await PromptMessage(session);
         }
 
         public async Task<string?> CheckLogin(string login, CJoliContext context)
         {
             string prompt = $"Tu dois indiquer si le login suivant est une injure ou non. La réponse doit être 'true' ou 'false' en minuscule et sans point. '{login}'";
-            var session = CreateSessionForQuestion(prompt);
-            return await PromptMessage(session);
+            return await PromptMessage(new ChatSession { Prompt = prompt });
         }
 
-
-
-        public ChatSession CreateSessionForChat(string uuid, string? lang, string? login, RankingDto dto, CJoliContext context)
+        public ChatSession CreateSessionForChat(string? lang, int? favoriteTeamId, RankingDto dto)
         {
-            var source = _configuration["Source"];
-            Tourney? tourney = context.Tourneys.SingleOrDefault(t => t.Uid == uuid);
-            if (tourney == null)
+            var tourney = dto.Tourney!;
+            string langPrompt = lang != null && LANGS.TryGetValue(lang, out var name) ? $"en {name}" : "dans la langue de l'utilisateur";
+            string prompt = $"""
+                Tu es l'assistant du tournoi de hockey sur glace '{tourney.Name}'. Tu réponds {langPrompt}, en 3 phrases au maximum, parfois avec des émoticônes.
+                Utilise uniquement les données du tournoi qui te sont données : n'invente jamais un score, un horaire ou une équipe. Si elles ne contiennent pas la réponse, dis-le simplement.
+                Si la question n'a pas de rapport avec le tournoi ou le hockey, ramène poliment l'utilisateur vers le tournoi.
+                Si l'utilisateur envoie une image, remercie-le et indique-lui que tu as bien reçu l'image.
+                """;
+            var favorite = tourney.Teams.FirstOrDefault(t => t.Id == favoriteTeamId);
+            if (favorite != null)
             {
-                throw new NotFoundException("Tourney", uuid);
+                prompt += $"\nL'équipe préférée de l'utilisateur est {GetName(favorite, tourney)} : tu la soutiens aussi.";
             }
-
-            User? user = context.Users.Include(u => u.Configs.Where(c => c.Tourney == tourney)).ThenInclude(c => c.FavoriteTeam).SingleOrDefault(u => u.Login == login);
-            UserConfig? config = user != null && user.Configs.Count > 0 ? user.Configs[0] : null;
-            if (config == null || config.FavoriteTeam == null)
-            {
-                user = context.Users
-                    .Include(u => u.Configs.Where(c => c.Tourney == tourney)).ThenInclude(c => c.FavoriteTeam)
-                    .Where(u => u.Source == source)
-                    .OrderBy(u => u.Id)
-                    .FirstOrDefault();
-                config = user != null && user.Configs.Count > 0 ? user.Configs[0] : null;
-            }
-
-            string langPrompt = lang != null ? $"tu réponds en {LANGS[lang]} parfois avec des émoticones." : "tu réponds parfois avec des émoticones.";
-            string prompt = "" +
-@$"Tu es assistant durant le tournois d'Hockey sur glace '{tourney.Name}', {langPrompt}.
-Si l'utilisateur envoie une image, remercie le et indique lui que tu as bien reçu l'image.
-Les réponses ne doivent pas dépasser 3 phrases.
-Ton premier message est un message d'accueil en soutenant une équipe. ";
-            //Ton premier message doit indiquer que tu es dans une phase de Beta, et que les réponses ne sont pas fiables. ";
-            if (config != null && config.FavoriteTeam != null)
-            {
-                prompt += $"Ton équipe préféré est {config.FavoriteTeam.FullName ?? config.FavoriteTeam.Name}.";
-            }
-            return CreateSessionWithTourney(prompt, dto);
+            return new ChatSession { Prompt = prompt, Data = CreateData(dto) };
         }
 
-        public ChatSession CreateSessionForQuestion(string prompt)
+        // the names of the website, which tell apart the teams of a same club
+        private static string GetName(TeamDto team, TourneyDto tourney)
         {
-            return CreateSession(prompt);
+            string? name = team.Datas?.Name;
+            if (string.IsNullOrEmpty(name)) return team.Name;
+            return tourney.Uid.StartsWith("cholet") ? name : $"{team.Name} {name}";
         }
 
-        public ChatSession CreateSessionForPrompt(string uuid, string lang, string? login, string initPrompt, RankingDto dto, CJoliContext context)
+        public static string CreateData(RankingDto dto)
         {
-            Tourney? tourney = context.Tourneys.SingleOrDefault(t => t.Uid == uuid);
-            if (tourney == null)
+            var tourney = dto.Tourney!;
+            var teams = tourney.Teams.ToDictionary(t => t.Id, t => GetName(t, tourney));
+            var positions = tourney.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Positions).ToDictionary(p => p.Id);
+            // the place in the draw while the team is unknown
+            string? FindName(int positionId) => positions.TryGetValue(positionId, out var p) ? teams.GetValueOrDefault(p.TeamId) ?? p.Name : null;
+
+            var ai = new TourneyAI
             {
-                throw new NotFoundException("Tourney", uuid);
-            }
-
-            User? user = context.Users.Include(u => u.Configs.Where(c => c.Tourney == tourney)).ThenInclude(c => c.FavoriteTeam).SingleOrDefault(u => u.Login == login);
-            UserConfig? config = user?.Configs[0];
-
-            string prompt = "" +
-@"Tu es assistant durant le tournois d'Hockey sur glace '" + tourney.Name + @"', tu réponds en " + LANGS[lang] + @" avec parfois des emoticones.
-Les réponses ne doivent pas dépasser 3 phrases.
-" + initPrompt + ". ";
-            //Ton premier message doit indiquer que tu es dans une phase de Beta, et que les réponses ne sont pas fiables. ";
-            if (config != null && config.FavoriteTeam != null)
-            {
-                prompt += $"Ton équipe préféré est {config.FavoriteTeam.FullName ?? config.FavoriteTeam.Name}.";
-            }
-            return CreateSessionWithTourney(prompt, dto);
-        }
-
-
-        private ChatSession CreateSession(string prompt)
-        {
-            ChatSession session = new();
-            session.AddSystemMessage(prompt);
-            return session;
-        }
-
-        private ChatSession CreateSessionWithTourney(string prompt, RankingDto dto)
-        {
-            var session = CreateSession(prompt);
-
-            var tourneyAI = dto.Tourney!.ToAI();
-            tourneyAI.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).ToList().ForEach(m =>
-            {
-                m.TeamA = tourneyAI.Teams.SingleOrDefault(t => t.Id == m.TeamIdA)?.Name;
-                m.TeamB = tourneyAI.Teams.SingleOrDefault(t => t.Id == m.TeamIdB)?.Name;
-            });
-            tourneyAI.Ranks.ForEach(r =>
-            {
-                r.Team = tourneyAI.Teams.SingleOrDefault(t => t.Id == r.TeamId)?.Name;
-            });
-            dto.Scores?.ScoreTeams.ToList().ForEach(kv =>
-            {
-                var score = new ScoreAI();
-                score.Merge(kv.Value);
-                score.Team = tourneyAI.Teams.Single(t => t.Id == kv.Key).Name;
-                tourneyAI.Scores.Add(score);
-            });
-
-            string json = JsonSerializer.Serialize(tourneyAI, new JsonSerializerOptions()
-            {
-                PropertyNamingPolicy = JsonNamingPolicy.CamelCase,
-                DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
-            });
-
-            session.AddSystemMessage("Utilise le json suivant pour donner des informations.\n" + json);
-
-            return session;
-        }
-
-
-        public async Task<string?> PromptMessage(ChatSession session)
-        {
-            var options = new ChatCompletionsOptions()
-            {
-                DeploymentName = "gpt-4o",
-            };
-            session.Messages.ForEach(options.Messages.Add);
-
-            Response<ChatCompletions> response = await _openAIClient.GetChatCompletionsAsync(options);
-            ChatChoice? responseChoice = response.Value.Choices.FirstOrDefault();
-            if (responseChoice != null)
-            {
-                if (responseChoice.FinishReason == CompletionsFinishReason.Stopped)
+                Name = tourney.Name,
+                Uid = tourney.Uid,
+                Season = tourney.Season,
+                Category = tourney.Category,
+                StartTime = tourney.StartTime,
+                EndTime = tourney.EndTime,
+                Teams = tourney.Teams.Select(t => new TeamAI { Name = teams[t.Id], Alias = t.Alias }).ToList(),
+                Ranks = tourney.Ranks.Select(r => new RankAI { Order = r.Order, Name = r.Name, Team = teams.GetValueOrDefault(r.TeamId) }).ToList(),
+                Phases = tourney.Phases.Select(p => new PhaseAI
                 {
-                    string reply = responseChoice.Message.Content;
-                    session.AddAssistantMessage(reply);
-                    session.SendReply(reply);
-                    return reply;
-                }
+                    Name = p.Name,
+                    Squads = p.Squads.Select(s => new SquadAI
+                    {
+                        Name = s.Name,
+                        Ranking = s.IsBracket ? null : dto.Scores?.ScoreSquads.FirstOrDefault(x => x.SquadId == s.Id)?.Scores
+                            .Select(score => ToAI(score, FindName(score.PositionId), score.Rank)).ToList(),
+                        Matches = s.Matches.OrderBy(m => m.Time).Select(m => ToAI(m, FindName(m.PositionIdA), FindName(m.PositionIdB))).ToList()
+                    }).ToList()
+                }).ToList(),
+                Scores = dto.Scores?.ScoreTeams.Select(kv => ToAI(kv.Value, teams.GetValueOrDefault(kv.Key), null)).ToList() ?? []
+            };
+            return JsonSerializer.Serialize(ai, JSON);
+        }
+
+        private static ScoreAI ToAI(Score score, string? team, int? rank) => new()
+        {
+            Rank = rank,
+            Team = team,
+            Points = score.Total,
+            Game = score.Game,
+            Win = score.Win,
+            Draw = score.Neutral,
+            Loss = score.Loss,
+            GoalFor = score.GoalFor,
+            GoalAgainst = score.GoalAgainst,
+            GoalDiff = score.GoalDiff
+        };
+
+        private static MatchAI ToAI(MatchDto match, string? teamA, string? teamB)
+        {
+            var ai = new MatchAI
+            {
+                Type = match.MatchType == Models.MatchType.Normal ? null : match.MatchType.ToString(),
+                TeamA = teamA,
+                TeamB = teamB,
+                Done = match.Done,
+                Location = match.Location,
+                Time = match.Time
+            };
+            if (match.Done)
+            {
+                ai.ScoreA = match.ScoreA;
+                ai.ScoreB = match.ScoreB;
+                ai.Forfeit = match.ForfeitA || match.ForfeitB ? true : null;
+                ai.Shot = match.Shot ? true : null;
+                ai.Winner = match.ScoreA > match.ScoreB || match.ForfeitB || match.WinnerA ? teamA
+                    : match.ScoreA < match.ScoreB || match.ForfeitA || match.WinnerB ? teamB
+                    : null;
             }
-            return null;
+            return ai;
+        }
+
+        public async Task<string?> PromptMessage(ChatSession session, CancellationToken ct = default)
+        {
+            string? reply = await Complete(session, null, ct);
+            if (reply != null)
+            {
+                session.AddAssistantMessage(reply);
+            }
+            return reply;
+        }
+
+        // for the page: with the next questions
+        public async Task<ChatReply> PromptReply(ChatSession session, CancellationToken ct)
+        {
+            string? json = await Complete(session, REPLY_FORMAT, ct);
+            var reply = json != null ? JsonSerializer.Deserialize<ChatReply>(json, JSON) : null;
+            if (string.IsNullOrWhiteSpace(reply?.Message))
+            {
+                return new ChatReply(null, []);
+            }
+            session.AddAssistantMessage(reply.Message);
+            return reply with { Suggestions = (reply.Suggestions ?? []).Where(s => !string.IsNullOrWhiteSpace(s)).Distinct().Take(3).ToList() };
+        }
+
+        private async Task<string?> Complete(ChatSession session, ChatResponseFormat? format, CancellationToken ct)
+        {
+            // from the most stable to the least one: OpenAI caches the beginning
+            List<OpenAI.Chat.ChatMessage> messages = [new SystemChatMessage(session.Prompt)];
+            if (format != null)
+            {
+                messages.Add(new SystemChatMessage("""
+                    Dans 'suggestions', propose 2 ou 3 questions que l'utilisateur pourrait poser ensuite, dans sa langue, à la première personne ou neutres, de 6 mots environ.
+                    Elles suivent la discussion ou concernent son équipe préférée, les données du tournoi permettent d'y répondre, et elles n'ont pas déjà été posées.
+                    """));
+            }
+            if (session.Data != null)
+            {
+                messages.Add(new SystemChatMessage($"""
+                    Données du tournoi en json. 'done' indique un match joué, sinon il est à venir ou en cours. 'ranking' est le classement d'un groupe, 'scores' le total de chaque équipe sur le tournoi, 'ranks' le classement final, provisoire tant qu'il reste des matchs.
+                    {session.Data}
+                    """));
+                messages.Add(new SystemChatMessage($"Nous sommes le {DateExtension.FrenchNow:yyyy-MM-dd HH:mm}, même fuseau horaire que les matchs."));
+            }
+            messages.AddRange(session.Messages.TakeLast(MaxMessages));
+
+#pragma warning disable OPENAI001 // the effort is still experimental in the library
+            var options = new ChatCompletionOptions
+            {
+                MaxOutputTokenCount = 1000,
+                ResponseFormat = format,
+                // short answers from given data: no need to think, and the page waits
+                ReasoningEffortLevel = new ChatReasoningEffortLevel("none")
+            };
+#pragma warning restore OPENAI001
+            ChatCompletion completion = await _chatClient.CompleteChatAsync(messages, options, ct);
+            return completion.FinishReason == ChatFinishReason.Stop ? completion.Content.FirstOrDefault()?.Text : null;
         }
     }
 }

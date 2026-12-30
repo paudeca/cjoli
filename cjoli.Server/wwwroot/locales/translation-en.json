@@ -361,10 +361,13 @@
     "ask": "Ask your question",
     "notice": "The answers are automatic and may contain mistakes",
     "waiting": "The assistant is writing…",
-    "closed": "The assistant has stopped: reload the page",
+    "connecting": "Connecting…",
     "question1": "Who is first?",
     "question2": "What is the next match?",
-    "question3": "What are the last results?"
+    "question3": "What are the last results?",
+    "question4": "When does {{team}} play?",
+    "welcome": "Hello! Ask me about the matches, the results or the rankings of the tourney.",
+    "error": "The assistant did not answer: try again"
   },
   "forecast": {
     "sawWin": "{{percent}}% saw {{team}} win",

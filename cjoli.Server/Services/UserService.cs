@@ -33,8 +33,7 @@ namespace cjoli.Server.Services
             {
                 throw new IllegalArgumentException("Password");
             }
-            var invalidLogin = _aiService.CheckLogin(userDto.Login, context).Result;
-            if (invalidLogin == "true")
+            if (IsInsult(userDto.Login, context).Result)
             {
                 throw new IllegalArgumentException("Login");
             }
@@ -86,7 +85,7 @@ namespace cjoli.Server.Services
             return user.Password;
         }
 
-        // without an answer everybody can still play: an admin can remove a player
+        // without an answer everybody can still register: an admin can remove a user
         private async Task<bool> IsInsult(string login, CJoliContext context)
         {
             try

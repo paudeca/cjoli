@@ -4,7 +4,8 @@
     {
         public required string Name { get; set; }
 
-        public List<PositionAI>? Positions { get; set; }
+        // null for a bracket
+        public List<ScoreAI>? Ranking { get; set; }
         public List<MatchAI> Matches { get; set; } = new List<MatchAI>();
     }
 }

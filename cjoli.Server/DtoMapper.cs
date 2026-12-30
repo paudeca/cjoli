@@ -1,6 +1,5 @@
 using cjoli.Server.Dtos;
 using cjoli.Server.Models;
-using cjoli.Server.Models.AI;
 using cjoli.Server.Services.Rules;
 using Riok.Mapperly.Abstractions;
 
@@ -191,26 +190,5 @@ namespace cjoli.Server
         [MapperIgnoreTarget(nameof(UserConfigDto.TourneyId))]
         [MapperIgnoreTarget(nameof(UserConfigDto.FavoriteTeamId))]
         private static partial UserConfigDto MapUserConfig(UserConfig config);
-
-        [MapperIgnoreTarget(nameof(TourneyAI.Scores))]
-        public static partial TourneyAI ToAI(this TourneyDto tourney);
-
-        [UserMapping(Default = true)]
-        private static SquadAI ToAI(SquadDto squad)
-        {
-            var ai = MapSquadAI(squad);
-            ai.Matches = squad.Matches.Where(m => m.Done).Select(ToAI).ToList();
-            return ai;
-        }
-
-        [MapperIgnoreTarget(nameof(SquadAI.Matches))]
-        private static partial SquadAI MapSquadAI(SquadDto squad);
-
-        [MapperIgnoreTarget(nameof(MatchAI.TeamA))]
-        [MapperIgnoreTarget(nameof(MatchAI.TeamB))]
-        private static partial MatchAI ToAI(MatchDto match);
-
-        [MapperIgnoreTarget(nameof(RankAI.Team))]
-        private static partial RankAI ToAI(RankDto rank);
     }
 }

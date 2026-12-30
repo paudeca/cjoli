@@ -361,10 +361,13 @@
     "ask": "Stell deine Frage",
     "notice": "Die Antworten sind automatisch und können Fehler enthalten",
     "waiting": "Der Assistent schreibt…",
-    "closed": "Der Assistent wurde beendet: Laden Sie die Seite neu",
+    "connecting": "Verbindung wird hergestellt…",
     "question1": "Wer ist Erster?",
     "question2": "Was ist das nächste Spiel?",
-    "question3": "Was sind die letzten Ergebnisse?"
+    "question3": "Was sind die letzten Ergebnisse?",
+    "question4": "Wann spielt {{team}}?",
+    "welcome": "Hallo! Frag mich nach den Spielen, Ergebnissen oder Tabellen des Turniers.",
+    "error": "Der Assistent hat nicht geantwortet: Versuch es noch einmal"
   },
   "forecast": {
     "sawWin": "{{percent}} % tippten auf {{team}}",

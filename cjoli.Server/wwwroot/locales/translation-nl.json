@@ -361,10 +361,13 @@
     "ask": "Stel je vraag",
     "notice": "De antwoorden zijn automatisch en kunnen fouten bevatten",
     "waiting": "De assistent is aan het typen…",
-    "closed": "De assistent is gestopt: herlaad de pagina",
+    "connecting": "Verbinden…",
     "question1": "Wie staat er eerste?",
     "question2": "Wat is de volgende wedstrijd?",
-    "question3": "Wat zijn de laatste uitslagen?"
+    "question3": "Wat zijn de laatste uitslagen?",
+    "question4": "Wanneer speelt {{team}}?",
+    "welcome": "Hallo! Stel me je vragen over de wedstrijden, de uitslagen of de standen van het toernooi.",
+    "error": "De assistent heeft niet geantwoord: probeer het opnieuw"
   },
   "forecast": {
     "sawWin": "{{percent}}% zag {{team}} winnen",

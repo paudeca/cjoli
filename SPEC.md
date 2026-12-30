@@ -16,7 +16,7 @@
 | Pronostics / paris | Points (`BetScore`) attribués selon l'écart entre pronostic et score réel ; classement des parieurs | `CalculateBetScore`, `RankPage`, `BetScoreTotal` |
 | Estimations | Score « bot » estimé automatiquement à partir de l'historique | `EstimateService` |
 | Fiche équipe | Historique et statistiques d'une équipe sur plusieurs tournois | `TeamPage`, `GET /CJoli/Team/{teamId}` |
-| Résumé IA | Texte généré par OpenAI à partir du classement, plus un chat conversationnel | `AIService`, `ChatController` (WebSocket) |
+| Résumé IA | Texte généré par OpenAI (`gpt-6-luna`) à partir des matchs et des classements, plus un chat conversationnel qui propose les questions suivantes | `AIService`, `ChatController` (WebSocket) |
 | Galerie | Photos envoyées par upload web ou par WhatsApp (Twilio), stockées sur Azure Blob | `MessageService`, `GalleryPage` |
 | Diffusion | Page d'affichage pour écran (cast) | `CastPage` |
 | Temps réel | WebSocket serveur pour pousser les mises à jour aux clients | `ServerController /Server/ws`, `ServerService` |
@@ -110,8 +110,8 @@ Mis à jour le 2026-12-28. Les identifiants sont conservés ; les points corrig�
 |---|---|
 | D1 | `CJoliService` fait environ 1 700 lignes et mélange classement, cache, matchs et paris. À découper lors d'une prochaine évolution de ce code, pas pour lui-même. |
 | D2 | Dossiers `cjoli.client.bs`, `.core`, `.common` (non suivis par git : seulement `dist/` et `node_modules`), `.heroui` et `.mobile` (5 fichiers suivis chacun). À supprimer selon la réponse à F4. |
-| D3 | `Azure.AI.OpenAI` est figé en `1.0.0-beta.17` et les codecs PhotoSauce sont en préversion. Le passage à `Azure.AI.OpenAI` 2.x change toute l'API : à faire avec une clé OpenAI pour vérifier. |
-| D7 | Pas de test sur `AIService` (1 seul), les règles de classement et les contrôleurs. |
+| D3 | Les codecs PhotoSauce sont en préversion. |
+| D7 | Pas de test sur les règles de classement et les contrôleurs. |
 | D10 | Une position parente enregistrée ne peut pas être retirée dans les réglages : `SettingService` ignore une valeur vide. À corriger côté serveur. |
 
 ### Questions à trancher
@@ -140,7 +140,7 @@ Mis à jour le 2026-12-28. Les identifiants sont conservés ; les points corrig�
 | S5 | Signature `X-Twilio-Signature` vérifiée (`[ValidateRequest]`) ; le schéma HTTPS vient de `X-Forwarded-Proto`. |
 | S7 | `[Authorize("EditTourney")]` lit l'uid dans la route et répond 403. Les messages sont aussi filtrés par tournoi. |
 | S8 | Seul le login est journalisé, plus le `UserDto`. |
-| S10 | `Prompt`, `Upload` et l'ouverture du chat : 30 requêtes par minute et par IP. Le nombre de messages dans un chat ouvert n'est pas limité. |
+| S10 | `Prompt`, `Upload` et l'ouverture du chat : 30 requêtes par minute et par IP. Un chat ouvert accepte 10 questions par minute. Il est anonyme : il ne donne rien d'un tournoi masqué. |
 | R1, R2 | `ConcurrentDictionary` pour les verrous et les caches. `_rules` n'est écrit que dans le constructeur : pas de risque. |
 | R3 | Plus de fichier temporaire. |
 | R4 | La synchro Tournify n'est pas horaire : elle écoute Firestore en continu. Un verrou par tournoi empêche une synchro manuelle d'écrire en même temps. |

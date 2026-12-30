@@ -68,7 +68,7 @@ namespace cjoli.Server.Services
         private async Task<string?> GenerateAnswer(string uuid, Tourney tourney, String from, String body, bool isUser, CJoliContext context, CancellationToken ct)
         {
             var dto = await _cjoliService.CreateRanking(uuid, null, false, context, ct);
-            var session = _aiService.CreateSessionForChat(uuid, null, null, dto, context);
+            var session = _aiService.CreateSessionForChat(null, null, dto);
 
             List<Message> messages = context.Messages
                 .Where(m => m.Tourney == tourney && (m.From == from || m.To == from) && m.Body != null && m.Time > DateTime.Now.AddMinutes(-60))
@@ -95,9 +95,16 @@ namespace cjoli.Server.Services
             {
                 session.AddSystemMessage(body);
             }
-            string? answer = await _aiService.PromptMessage(session);
-            return answer;
-
+            try
+            {
+                return await _aiService.PromptMessage(session, ct);
+            }
+            catch (Exception e) when (!ct.IsCancellationRequested)
+            {
+                // the message or the photo received is still saved
+                _logger.LogError(e, "Unable to answer");
+                return null;
+            }
         }
 
         private Message CreateMessage(Tourney tourney, MessageTwilio message, CJoliContext context)
