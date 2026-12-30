@@ -1,10 +1,11 @@
 import { beforeEach, describe, it, vi, expect, Mock, afterEach } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import {
   createMatch,
   createTeam,
   createTourney,
   mockGetRanking,
+  mockGetTeams,
   mockGetTourneys,
   mockGetUser,
   renderPage,
@@ -56,6 +57,13 @@ const renderMainPage = async ({
     () => mockGetTourneys(uid),
   ];
   if (call) calls.push(call);
+  // the clubs, to find the logo of the tourney
+  calls.push(() =>
+    mockGetTeams([
+      createTeam({ id: 1, name: "Rouen", logo: "/rouen.png" }),
+      createTeam({ id: 2, name: "Cholet", logo: "/cholet.png" }),
+    ]),
+  );
   const gets = calls.map((c) => c());
   const get = gets[0];
 
@@ -128,6 +136,28 @@ describe("MainPage", async () => {
         ),
     });
     check();
+  });
+
+  it("shows the logo of the tourney, not of the favorite team", async () => {
+    const uid = "123";
+    await renderMainPage({
+      uid,
+      page: <HomePage />,
+      call: () =>
+        mockGetRanking(uid, {
+          ...createTourney({
+            id: 1,
+            teams: [createTeam({ id: 1, name: "Rouen", logo: "/rouen.png" })],
+          }),
+          name: "Cholet 2027",
+        }),
+    });
+    const home = screen.getAllByRole("button", { name: "Home" })[0];
+    await waitFor(() =>
+      expect(
+        [...home.querySelectorAll("img")].map((i) => i.getAttribute("src")),
+      ).toEqual(["/logo.svg", "/cholet.png"]),
+    );
   });
 
   it("favoriteWhite", async () => {

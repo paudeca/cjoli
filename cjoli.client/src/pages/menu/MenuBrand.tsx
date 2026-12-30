@@ -1,21 +1,19 @@
 import { useCJoli } from "../../hooks/useCJoli";
-import { useUser } from "../../hooks/useUser";
+import { useMainTeams } from "../../hooks/useMainTeams";
 import { useNavigate } from "react-router-dom";
 import useUid from "../../hooks/useUid";
 import { useTranslation } from "react-i18next";
+import { findHostLogo } from "../select/tourneys";
 
 const MenuBrand = () => {
-  const { tourney, teams, getTeamLogo } = useCJoli();
-  const { userConfig } = useUser();
+  const { tourney } = useCJoli();
   const navigate = useNavigate();
   const uid = useUid();
   const { t } = useTranslation();
 
-  // the list of the tourneys is not the page of a team
-  const team = uid
-    ? teams?.find((t) => t.id == userConfig.favoriteTeamId)
-    : undefined;
-  const logo = getTeamLogo(team);
+  const teams = useMainTeams(!!uid && !!tourney);
+  // the list of the tourneys is not the page of a tourney
+  const logo = uid && tourney ? findHostLogo(tourney, teams) : undefined;
   const tourneyLabel = uid && tourney?.name;
 
   return (
@@ -34,13 +32,6 @@ const MenuBrand = () => {
         {logo && (
           <img
             src={logo}
-            alt=""
-            className="size-10 object-contain md:size-12"
-          />
-        )}
-        {team?.datas?.logo && uid != "cholet2026" && (
-          <img
-            src={team.datas.logo}
             alt=""
             className="size-10 object-contain md:size-12"
           />
