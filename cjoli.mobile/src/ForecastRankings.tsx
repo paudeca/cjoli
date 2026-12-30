@@ -1,16 +1,17 @@
 import { StyleSheet, Text, View } from "react-native";
 import type { Ranking } from "../../cjoli.client/src/models";
-import { addRanks, formatRank, getPlayers, plural } from "./forecasts";
+import { addRanks, formatRank, getPlayers } from "./forecasts";
+import { formatDecimal, t } from "./i18n";
 import { usePlayer } from "./player";
 import { createGetTeamById } from "./ranking";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
 
 const RULES: [number, string][] = [
-  [10, "Le score exact"],
-  [5, "Sinon, le bon résultat"],
-  [2, "Avec le bon écart de buts, sauf match nul"],
-  [1, "Pour chaque équipe, le bon nombre de buts"],
+  [10, t("ruleExact")],
+  [5, t("ruleResult")],
+  [2, t("ruleDiff")],
+  [1, t("ruleGoals")],
 ];
 
 const Title = ({ children }: { children: string }) => (
@@ -46,25 +47,23 @@ const ForecastRankings = ({
         <View style={[styles.card, card, styles.line]}>
           <Text style={styles.myRank}>{formatRank(mine.rank)}</Text>
           <View style={styles.name}>
-            <Text style={styles.bold}>Ma place</Text>
+            <Text style={styles.bold}>{t("myPlace")}</Text>
             <Text style={styles.info}>
               {mine.rank} / {players.length} ·{" "}
-              {`${mine.perfect} score${mine.perfect > 1 ? "s" : ""} exact${mine.perfect > 1 ? "s" : ""}`}
+              {t("countPerfects", { count: mine.perfect })}
             </Text>
           </View>
-          <Text style={points}>{plural(mine.score, "point")}</Text>
+          <Text style={points}>{t("point", { count: mine.score })}</Text>
         </View>
       )}
       <View style={[styles.card, card]}>
-        <Title>Classement des participants</Title>
+        <Title>{t("playerRanking")}</Title>
         {players.length == 0 ? (
-          <Text style={styles.info}>
-            Le classement commence après le premier match terminé
-          </Text>
+          <Text style={styles.info}>{t("noRanking")}</Text>
         ) : (
           <>
             <Text style={[styles.info, styles.legend]}>
-              Scores exacts · Points
+              {t("perfects")} · {t("points")}
             </Text>
             {rows.map((row) => {
               const team = getTeamById(row.teamId);
@@ -83,13 +82,15 @@ const ForecastRankings = ({
                     )}
                   </View>
                   <Text
-                    accessibilityLabel={`${row.perfect} scores exacts`}
+                    accessibilityLabel={t("countPerfects", {
+                      count: row.perfect,
+                    })}
                     style={styles.perfect}
                   >
                     {row.perfect}
                   </Text>
                   <Text
-                    accessibilityLabel={plural(row.score, "point")}
+                    accessibilityLabel={t("point", { count: row.score })}
                     style={points}
                   >
                     {row.score}
@@ -102,10 +103,8 @@ const ForecastRankings = ({
       </View>
       {teams.length > 0 && (
         <View style={[styles.card, card]}>
-          <Title>Classement des équipes</Title>
-          <Text style={styles.info}>
-            Moyenne des 3 meilleurs participants de chaque équipe
-          </Text>
+          <Title>{t("teamRanking")}</Title>
+          <Text style={styles.info}>{t("teamRankingHelp")}</Text>
           {teams.map(({ teamId, rank, score, players: count }) => {
             const team = getTeamById(teamId);
             return (
@@ -120,10 +119,10 @@ const ForecastRankings = ({
                       <TeamName team={team} />
                     </View>
                     <Text style={styles.info}>
-                      {plural(count, "participant")}
+                      {t("participants", { count })}
                     </Text>
                   </View>
-                  <Text style={points}>{String(score).replace(".", ",")}</Text>
+                  <Text style={points}>{formatDecimal(String(score))}</Text>
                 </View>
               )
             );
@@ -131,7 +130,7 @@ const ForecastRankings = ({
         </View>
       )}
       <View style={[styles.card, card]}>
-        <Title>Les points de chaque match</Title>
+        <Title>{t("rules")}</Title>
         {RULES.map(([value, label]) => (
           <View key={value} style={styles.row}>
             <Text style={styles.rule}>+{value}</Text>

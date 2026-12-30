@@ -11,17 +11,14 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Ranking } from "../../cjoli.client/src/models";
 import { getFailedMessage } from "./chat";
+import { t } from "./i18n";
 import MainButton from "./MainButton";
 import { createGetTeamById } from "./ranking";
 import { useTheme } from "./ThemeContext";
 import { useChat } from "./useChat";
 import { useKeyboardSpace } from "./useKeyboardSpace";
 
-const QUESTIONS = [
-  "Qui est premier ?",
-  "Quel est le prochain match ?",
-  "Quels sont les derniers résultats ?",
-];
+const QUESTIONS = [t("whoIsFirst"), t("whatIsNext"), t("whatResults")];
 
 const ChatView = ({
   ranking,
@@ -42,7 +39,7 @@ const ChatView = ({
   const failedMessage = getFailedMessage(state);
   const myTeam = createGetTeamById(ranking)(myTeamId);
   const firstQuestions = [
-    ...(myTeam ? [`Quand joue ${myTeam.name} ?`] : []),
+    ...(myTeam ? [t("whenPlays", { team: myTeam.name })] : []),
     ...QUESTIONS,
   ];
   const nextQuestions = messages.length > 0 ? suggestions : firstQuestions;
@@ -73,10 +70,7 @@ const ChatView = ({
           onLayout={() => list.current?.scrollToEnd()}
         >
           {canAsk && messages.length == 0 && (
-            <Text style={styles.info}>
-              Bonjour ! Posez vos questions sur les matchs, les résultats ou les
-              classements du tournoi.
-            </Text>
+            <Text style={styles.info}>{t("chatWelcome")}</Text>
           )}
           {messages.map(({ type, message }, i) => {
             const isUser = type == "user";
@@ -101,15 +95,15 @@ const ChatView = ({
           {isWaiting && (
             <View style={styles.waiting}>
               <ActivityIndicator />
-              <Text style={styles.info}>L'assistant écrit…</Text>
+              <Text style={styles.info}>{t("chatWaiting")}</Text>
             </View>
           )}
           {failedMessage && (
             <Text accessibilityLiveRegion="polite" style={styles.error}>
-              L'assistant n'a pas répondu : réessayez
+              {t("chatError")}
             </Text>
           )}
-          {!isOpen && <Text style={styles.info}>Connexion…</Text>}
+          {!isOpen && <Text style={styles.info}>{t("chatConnecting")}</Text>}
           {canAsk &&
             questions.map((q) => (
               <Pressable
@@ -124,8 +118,8 @@ const ChatView = ({
         </ScrollView>
         <View style={styles.form}>
           <TextInput
-            accessibilityLabel="Votre question"
-            placeholder="Votre question"
+            accessibilityLabel={t("yourQuestion")}
+            placeholder={t("yourQuestion")}
             placeholderTextColor="#6b7280"
             style={styles.input}
             value={text}
@@ -136,14 +130,12 @@ const ChatView = ({
             onSubmitEditing={send}
           />
           <MainButton
-            label="Envoyer"
+            label={t("send")}
             isDisabled={!canAsk || !question}
             onPress={send}
           />
         </View>
-        <Text style={styles.notice}>
-          Les réponses sont automatiques et peuvent contenir des erreurs
-        </Text>
+        <Text style={styles.notice}>{t("chatNotice")}</Text>
       </View>
     </View>
   );

@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Match } from "../../cjoli.client/src/models";
 import { URL } from "./api";
+import { DAY_FORMAT, t } from "./i18n";
 import { getDisplayScore, isLiveMatch } from "./matches";
 import { getResult, type TeamInfo } from "./ranking";
 import Star from "./Star";
@@ -23,11 +24,16 @@ const BoardTeam = ({ team, isForfeit, penalty }: BoardTeamProps) => {
       // a position without a known team has no page
       disabled={!teamId}
       accessibilityRole={teamId ? "button" : undefined}
-      accessibilityLabel={teamId ? `Fiche de ${team.name}` : undefined}
+      accessibilityLabel={
+        teamId ? t("teamPageOf", { team: team.name }) : undefined
+      }
       style={styles.team}
       onPress={() =>
         teamId &&
-        router.push({ pathname: "/[uid]/team/[teamId]", params: { uid, teamId } })
+        router.push({
+          pathname: "/[uid]/team/[teamId]",
+          params: { uid, teamId },
+        })
       }
     >
       <View style={styles.logos}>
@@ -45,7 +51,7 @@ const BoardTeam = ({ team, isForfeit, penalty }: BoardTeamProps) => {
         {team.isMine && <Star />}
         {team.name}
       </Text>
-      {isForfeit && <Text style={styles.forfeit}>Forfait</Text>}
+      {isForfeit && <Text style={styles.forfeit}>{t("forfeit")}</Text>}
       {!!penalty && <Text style={styles.penalty}>{penalty}P</Text>}
     </Pressable>
   );
@@ -65,11 +71,15 @@ const ScoreBoard = ({ match, squadName, teamA, teamB }: ScoreBoardProps) => {
   const { scoreA, scoreB } = getDisplayScore(match);
   const getColor = (isA: boolean) =>
     match.done && getResult(match, isA) == "win" ? "#15803d" : "black";
-  const details = [time.format("dddd D MMMM LT"), squadName, match.location];
+  const details = [
+    time.format(`dddd ${DAY_FORMAT} LT`),
+    squadName,
+    match.location,
+  ];
   return (
     <View style={[styles.card, card]}>
-      {isLive && <Text style={styles.live}>En direct</Text>}
-      {match.done && <Text style={styles.final}>Score final</Text>}
+      {isLive && <Text style={styles.live}>{t("live")}</Text>}
+      {match.done && <Text style={styles.final}>{t("finalScore")}</Text>}
       <Text style={styles.details}>{details.filter(Boolean).join(" · ")}</Text>
       <View style={styles.board}>
         <BoardTeam
@@ -79,7 +89,7 @@ const ScoreBoard = ({ match, squadName, teamA, teamB }: ScoreBoardProps) => {
         />
         {match.done || isLive ? (
           <Text
-            accessibilityLabel={`${scoreA} à ${scoreB}`}
+            accessibilityLabel={t("scoreSpoken", { a: scoreA, b: scoreB })}
             style={styles.score}
           >
             <Text style={{ color: getColor(true) }}>{scoreA}</Text>
@@ -121,7 +131,12 @@ const styles = StyleSheet.create({
   },
   final: { fontWeight: "bold" },
   details: { color: "#4b5563", textAlign: "center" },
-  board: { alignItems: "flex-start", flexDirection: "row", gap: 4, marginTop: 8 },
+  board: {
+    alignItems: "flex-start",
+    flexDirection: "row",
+    gap: 4,
+    marginTop: 8,
+  },
   team: { alignItems: "center", flex: 1, gap: 8, minHeight: 48 },
   logos: { alignItems: "flex-end", flexDirection: "row", minHeight: 64 },
   logo: { height: 64, width: 64 },

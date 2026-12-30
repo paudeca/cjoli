@@ -2,10 +2,18 @@ import { useQueries, useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Image, Pressable, SectionList, StyleSheet, Text, View } from "react-native";
+import {
+  Image,
+  Pressable,
+  SectionList,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tourney } from "../../../cjoli.client/src/models";
 import { teamsQuery, teamTourneysQuery, tourneysQuery } from "../api";
+import { t } from "../i18n";
 import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
@@ -34,7 +42,10 @@ const TourneyLogo = ({ tourney, size }: { tourney: Tourney; size: number }) => {
     <View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.logo, { borderRadius: size / 2, height: size, width: size }]}
+      style={[
+        styles.logo,
+        { borderRadius: size / 2, height: size, width: size },
+      ]}
     >
       {logo ? (
         <Image
@@ -74,7 +85,9 @@ const TourneyCard = ({
       <TourneyLogo tourney={tourney} size={56} />
       <View style={styles.cardText}>
         <Text style={[styles.when, color]}>
-          {isLive ? "● En direct" : fromNow[0].toUpperCase() + fromNow.slice(1)}
+          {isLive
+            ? `● ${t("live")}`
+            : fromNow[0].toUpperCase() + fromNow.slice(1)}
         </Text>
         <Text style={[styles.bigName, color]}>{getShortName(tourney)}</Text>
         <Text style={color}>
@@ -122,9 +135,9 @@ const TourneyList = () => {
 
   const categories = getCategories(data);
   const tabs = [
-    { id: "", label: "Tous" },
+    { id: "", label: t("all") },
     ...categories.map((c) => ({ id: c, label: c })),
-    ...(myTeamIds.length > 0 ? [{ id: MY_TEAM, label: "Mon équipe" }] : []),
+    ...(myTeamIds.length > 0 ? [{ id: MY_TEAM, label: t("myTeam") }] : []),
   ];
   // all, also when the filter is no longer in the list
   const filter = tabs.some((tab) => tab.id == selected) ? selected : "";
@@ -177,7 +190,7 @@ const TourneyList = () => {
             style={styles.admin}
             onPress={() => router.push("/login")}
           >
-            <Text style={styles.adminText}>Espace organisateur</Text>
+            <Text style={styles.adminText}>{t("organizer")}</Text>
           </Pressable>
         }
         ListEmptyComponent={
@@ -187,7 +200,7 @@ const TourneyList = () => {
               onRetry={refetchTeams}
             />
           ) : (
-            <Text style={styles.message}>Aucun tournoi.</Text>
+            <Text style={styles.message}>{t("noTourney")}</Text>
           )
         }
       />

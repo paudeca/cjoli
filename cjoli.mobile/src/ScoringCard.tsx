@@ -7,6 +7,7 @@ import type {
   Ranking,
 } from "../../cjoli.client/src/models";
 import EventForm from "./EventForm";
+import { t } from "./i18n";
 import MainButton from "./MainButton";
 import { isLiveMatch } from "./matches";
 import { EVENT_ICONS } from "./matchSheet";
@@ -54,11 +55,11 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
   const renderActions = () => (
     <>
       <Text accessibilityRole="header" style={styles.title}>
-        Saisie du match
+        {t("scoring")}
       </Text>
       {!match.done && !isLiveMatch(match) && (
         <MainButton
-          label={`${EVENT_ICONS.Start} Démarrer le match`}
+          label={`${EVENT_ICONS.Start} ${t("startMatch")}`}
           isDisabled={isRunning}
           onPress={() => saveEvent({ type: "Start", minute: 0 })}
         />
@@ -74,15 +75,17 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
               <View style={styles.line}>
                 <View style={styles.button}>
                   <MainButton
-                    label={`${EVENT_ICONS.Goal} But`}
-                    accessibilityLabel={`But ${teams[side].name}`}
+                    label={`${EVENT_ICONS.Goal} ${t("goal")}`}
+                    accessibilityLabel={t("goalOf", { team: teams[side].name })}
                     onPress={() => add("Goal", side)}
                   />
                 </View>
                 <View style={styles.button}>
                   <MainButton
-                    label={`${EVENT_ICONS.Penalty} Pénalité`}
-                    accessibilityLabel={`Pénalité ${teams[side].name}`}
+                    label={`${EVENT_ICONS.Penalty} ${t("penalty")}`}
+                    accessibilityLabel={t("penaltyOf", {
+                      team: teams[side].name,
+                    })}
                     isOutline
                     onPress={() => add("Penalty", side)}
                   />
@@ -91,7 +94,7 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
             </View>
           ))}
           <MainButton
-            label={`${EVENT_ICONS.Note} Note`}
+            label={`${EVENT_ICONS.Note} ${t("note")}`}
             isOutline
             onPress={() => add("Note")}
           />
@@ -99,23 +102,19 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
       )}
       {match.done ? (
         <MainButton
-          label="Rouvrir le match"
+          label={t("reopenMatch")}
           isOutline
           isDisabled={isRunning}
           onPress={() =>
-            Alert.alert(
-              "Rouvrir le match ?",
-              "Le score final est effacé, la feuille de match est gardée.",
-              [
-                { text: "Annuler", style: "cancel" },
-                { text: "Rouvrir", style: "destructive", onPress: reopen },
-              ],
-            )
+            Alert.alert(t("reopenConfirm"), t("reopenHelp"), [
+              { text: t("cancel"), style: "cancel" },
+              { text: t("reopen"), style: "destructive", onPress: reopen },
+            ])
           }
         />
       ) : (
         <MainButton
-          label="Saisir le score final"
+          label={t("enterFinalScore")}
           onPress={() => setForm("score")}
         />
       )}
@@ -126,11 +125,9 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
     if (!canScore) {
       return (
         <>
-          <Text>
-            Vous êtes en simulation : coupez-la pour saisir les vrais scores.
-          </Text>
+          <Text>{t("inSimulation")}</Text>
           <MainButton
-            label="Couper la simulation"
+            label={t("stopSimulation")}
             isDisabled={isRunning}
             onPress={() =>
               run(async () => {

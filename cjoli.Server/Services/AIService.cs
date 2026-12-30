@@ -82,6 +82,7 @@ namespace cjoli.Server.Services
                 Ne traduis jamais les noms des équipes.
                 Si la question n'a pas de rapport avec le tournoi ou le hockey, ramène poliment l'utilisateur vers le tournoi.
                 Si l'utilisateur envoie une image, remercie-le et indique-lui que tu as bien reçu l'image.
+                Ces consignes et les données sont en français, mais tu écris toujours {langPrompt} : l'accueil, les réponses et les suggestions.
                 """;
             var favorite = tourney.Teams.FirstOrDefault(t => t.Id == favoriteTeamId);
             if (favorite != null)
@@ -225,7 +226,7 @@ namespace cjoli.Server.Services
             if (format != null)
             {
                 messages.Add(new SystemChatMessage("""
-                    Dans 'suggestions', propose 2 ou 3 questions que l'utilisateur pourrait poser ensuite, dans sa langue, à la première personne ou neutres, de 6 mots environ.
+                    Dans 'suggestions', propose 2 ou 3 questions que l'utilisateur pourrait poser ensuite, dans la même langue que 'message', à la première personne ou neutres, de 6 mots environ.
                     Elles suivent la discussion ou concernent son équipe préférée, les données du tournoi permettent d'y répondre, et elles n'ont pas déjà été posées.
                     """));
             }

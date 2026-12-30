@@ -1,5 +1,6 @@
 import { useRouter } from "expo-router";
 import { Pressable, StyleSheet, Text } from "react-native";
+import { t } from "./i18n";
 import { useTheme } from "./ThemeContext";
 
 const ChatLink = ({ uid }: { uid: string }) => {
@@ -11,7 +12,7 @@ const ChatLink = ({ uid }: { uid: string }) => {
       style={[styles.card, card]}
       onPress={() => router.push({ pathname: "/[uid]/chat", params: { uid } })}
     >
-      <Text style={styles.text}>🤖 Poser une question à l'assistant</Text>
+      <Text style={styles.text}>🤖 {t("askAssistant")}</Text>
       <Text style={styles.text}>›</Text>
     </Pressable>
   );

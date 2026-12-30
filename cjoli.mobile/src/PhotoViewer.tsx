@@ -13,6 +13,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Message } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import ZoomImage from "./ZoomImage";
 
 interface PhotoViewerProps {
@@ -40,7 +41,7 @@ export const sharePhoto = async ({
     );
     await shareAsync(file.uri, { mimeType: mediaContentType });
   } catch {
-    Alert.alert("Impossible de partager la photo.");
+    Alert.alert(t("shareError"));
   }
 };
 
@@ -92,7 +93,7 @@ const PhotoViewer = ({
       <View style={[styles.screen, { paddingTop: insets.top }]}>
         <View style={styles.header}>
           <Text style={[styles.text, styles.position]}>
-            {current + 1} sur {total}
+            {t("position", { n: current + 1, total })}
           </Text>
           {actions.map(({ label, onPress }) => (
             <HeaderButton
@@ -102,7 +103,7 @@ const PhotoViewer = ({
               onPress={() => onPress(photos[current])}
             />
           ))}
-          <HeaderButton label="Fermer" onPress={onClose} />
+          <HeaderButton label={t("close")} onPress={onClose} />
         </View>
         <FlatList
           horizontal

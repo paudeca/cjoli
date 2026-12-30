@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Message } from "../../../../cjoli.client/src/models";
 import { galleryQuery, reportPhoto } from "../../api";
 import { getDays, getPhotos } from "../../gallery";
+import { t } from "../../i18n";
 import MainButton from "../../MainButton";
 import PhotoViewer, { sharePhoto } from "../../PhotoViewer";
 import QueryStatus from "../../QueryStatus";
@@ -28,15 +29,13 @@ const Photo = ({ url, onOpen }: { url: string; onOpen: () => void }) => {
   return (
     <Pressable
       accessibilityRole="imagebutton"
-      accessibilityLabel={
-        isMissing ? "Photo indisponible" : "Agrandir la photo"
-      }
+      accessibilityLabel={isMissing ? t("photoMissing") : t("openPhoto")}
       disabled={isMissing}
       style={styles.tile}
       onPress={onOpen}
     >
       {isMissing ? (
-        <Text style={styles.message}>Photo indisponible</Text>
+        <Text style={styles.message}>{t("photoMissing")}</Text>
       ) : (
         <Image
           source={{ uri: url }}
@@ -79,25 +78,18 @@ const GalleryScreen = () => {
     setOpenIndex(undefined);
     try {
       await reportPhoto(uid, id);
-      Alert.alert(
-        "Merci !",
-        "La photo est masquée. Un administrateur décidera.",
-      );
+      Alert.alert(t("thanks"), t("reported"));
       refetch();
     } catch {
-      Alert.alert("Impossible de signaler la photo.", "Réessayez plus tard.");
+      Alert.alert(t("reportError"), t("retryLater"));
     }
   };
 
   const confirmReport = (photo: Message) =>
-    Alert.alert(
-      "Signaler cette photo ?",
-      "Elle sera masquée, puis un administrateur décidera de la retirer ou non.",
-      [
-        { text: "Annuler", style: "cancel" },
-        { text: "Signaler", onPress: () => report(photo) },
-      ],
-    );
+    Alert.alert(t("reportConfirm"), t("reportHelp"), [
+      { text: t("cancel"), style: "cancel" },
+      { text: t("report"), onPress: () => report(photo) },
+    ]);
   // the viewer closes with the last photo
   const closeAfter = async (count: number, action: Promise<void>) => {
     await action;
@@ -106,20 +98,20 @@ const GalleryScreen = () => {
   const publishOne = ({ id }: Message) => closeAfter(1, publish([id]));
   const confirmPublishAll = () =>
     Alert.alert(
-      `Valider ces ${photos.length} photos ?`,
+      t("publishConfirm", { count: photos.length }),
       photos.some((p) => p.isReported)
-        ? "⚠️ Une photo signalée en fait partie. Tout le monde pourra les voir."
-        : "Tout le monde pourra les voir.",
+        ? t("publishReported")
+        : t("publishHelp"),
       [
-        { text: "Annuler", style: "cancel" },
-        { text: "Valider", onPress: () => publish(photos.map((p) => p.id)) },
+        { text: t("cancel"), style: "cancel" },
+        { text: t("publish"), onPress: () => publish(photos.map((p) => p.id)) },
       ],
     );
   const confirmRemove = ({ id }: Message) =>
-    Alert.alert("Supprimer cette photo ?", "Elle sera perdue pour toujours.", [
-      { text: "Annuler", style: "cancel" },
+    Alert.alert(t("removePhoto"), t("removePhotoHelp"), [
+      { text: t("cancel"), style: "cancel" },
       {
-        text: "Supprimer",
+        text: t("remove"),
         style: "destructive",
         onPress: () => closeAfter(1, remove(id)),
       },
@@ -127,7 +119,7 @@ const GalleryScreen = () => {
 
   return (
     <>
-      <Stack.Screen options={{ title: "Photos" }} />
+      <Stack.Screen options={{ title: t("photos") }} />
       {data ? (
         <SectionList
           sections={getDays(photos)}
@@ -144,10 +136,10 @@ const GalleryScreen = () => {
               {isAdmin && (
                 <Tabs
                   tabs={[
-                    { id: "gallery", label: "Galerie" },
+                    { id: "gallery", label: t("gallery") },
                     {
                       id: "waiting",
-                      label: `À valider${totalWaiting ? ` (${totalWaiting})` : ""}`,
+                      label: `${t("waitingPhotos")}${totalWaiting ? ` (${totalWaiting})` : ""}`,
                     },
                   ]}
                   selected={tab}
@@ -157,7 +149,7 @@ const GalleryScreen = () => {
               {!isWaiting && <SendPhotos uid={uid} />}
               {isWaiting && photos.length > 1 && (
                 <MainButton
-                  label={`Valider les ${photos.length} photos affichées`}
+                  label={t("publishShown", { count: photos.length })}
                   isDisabled={isRunning}
                   onPress={confirmPublishAll}
                 />
@@ -180,15 +172,15 @@ const GalleryScreen = () => {
                   {isWaiting && (
                     <>
                       {photo.isReported && (
-                        <Text style={styles.message}>⚠️ Signalée</Text>
+                        <Text style={styles.message}>⚠️ {t("isReported")}</Text>
                       )}
                       <MainButton
-                        label="Valider"
+                        label={t("publish")}
                         isDisabled={isRunning}
                         onPress={() => publishOne(photo)}
                       />
                       <MainButton
-                        label="Supprimer"
+                        label={t("remove")}
                         isOutline
                         isDisabled={isRunning}
                         onPress={() => confirmRemove(photo)}
@@ -202,7 +194,7 @@ const GalleryScreen = () => {
           onEndReached={loadMore}
           ListEmptyComponent={
             <Text style={styles.message}>
-              {isWaiting ? "Aucune photo à valider." : "Pas encore de photo."}
+              {isWaiting ? t("noWaiting") : t("noPhoto")}
             </Text>
           }
           ListFooterComponent={
@@ -223,12 +215,12 @@ const GalleryScreen = () => {
           actions={
             isWaiting
               ? [
-                  { label: "Valider", onPress: publishOne },
-                  { label: "Supprimer", onPress: confirmRemove },
+                  { label: t("publish"), onPress: publishOne },
+                  { label: t("remove"), onPress: confirmRemove },
                 ]
               : [
-                  { label: "Signaler", onPress: confirmReport },
-                  { label: "Partager", onPress: sharePhoto },
+                  { label: t("report"), onPress: confirmReport },
+                  { label: t("share"), onPress: sharePhoto },
                 ]
           }
         />

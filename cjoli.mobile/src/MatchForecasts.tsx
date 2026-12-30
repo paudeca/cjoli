@@ -3,7 +3,8 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Match } from "../../cjoli.client/src/models";
 import type { MatchForecast } from "../../cjoli.client/src/models/Forecast";
-import { getOpinions, isOpen, plural } from "./forecasts";
+import { getOpinions, isOpen } from "./forecasts";
+import { t } from "./i18n";
 import { getMatchForecasts, usePlayer } from "./player";
 import type { GetTeam } from "./ranking";
 import { useTheme } from "./ThemeContext";
@@ -37,7 +38,7 @@ const MatchForecasts = ({ uid, match, getTeam }: MatchForecastsProps) => {
       </Text>
       {done && (
         <Text
-          accessibilityLabel={plural(forecast.betScore, "point")}
+          accessibilityLabel={t("point", { count: forecast.betScore })}
           style={styles.points}
         >
           +{forecast.betScore}
@@ -48,10 +49,10 @@ const MatchForecasts = ({ uid, match, getTeam }: MatchForecastsProps) => {
   return (
     <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.title}>
-        Pronostics
+        {t("forecasts")}
       </Text>
       {mine && (
-        <View style={styles.mine}>{renderLine(mine, "Votre pronostic")}</View>
+        <View style={styles.mine}>{renderLine(mine, t("yourForecast"))}</View>
       )}
       {getOpinions(
         forecasts,
@@ -69,7 +70,7 @@ const MatchForecasts = ({ uid, match, getTeam }: MatchForecastsProps) => {
         onPress={() => setShowAll(!showAll)}
       >
         <Text style={styles.bold}>
-          {plural(forecasts.length, "pronostic")}
+          {t("countForecasts", { count: forecasts.length })}
           {showAll ? "  ▴" : "  ▾"}
         </Text>
       </Pressable>

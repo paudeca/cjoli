@@ -2,6 +2,7 @@ import { launchImageLibraryAsync } from "expo-image-picker";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import { sendPhoto } from "./api";
+import { t } from "./i18n";
 import { useTheme } from "./ThemeContext";
 
 // without an account, like on the site
@@ -22,7 +23,7 @@ const SendPhotos = ({ uid }: { uid: string }) => {
     setIsSending(true);
     let failed = 0;
     for (const [i, { uri }] of assets.entries()) {
-      setMessage(`Envoi ${i + 1} sur ${assets.length}…`);
+      setMessage(t("sending", { n: i + 1, total: assets.length }));
       try {
         await sendPhoto(uid, uri);
       } catch {
@@ -32,8 +33,8 @@ const SendPhotos = ({ uid }: { uid: string }) => {
     setIsSending(false);
     setMessage(
       failed
-        ? `${failed} sur ${assets.length} non envoyée${failed > 1 ? "s" : ""}. Réessayez.`
-        : "Merci ! En attente de validation",
+        ? t("photosNotSent", { count: failed, total: assets.length })
+        : t("photosSent"),
     );
   };
 
@@ -49,11 +50,11 @@ const SendPhotos = ({ uid }: { uid: string }) => {
         onPress={send}
       >
         <Text style={[styles.label, { color: onSecondary }]}>
-          Envoyer des photos
+          {t("sendPhotos")}
         </Text>
       </Pressable>
       <Text accessibilityLiveRegion="polite" style={styles.message}>
-        {message ?? "Vos photos seront visibles après validation."}
+        {message ?? t("beforeSend")}
       </Text>
     </View>
   );

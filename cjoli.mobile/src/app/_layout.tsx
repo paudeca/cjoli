@@ -4,21 +4,29 @@ import {
   QueryClientProvider,
 } from "@tanstack/react-query";
 import dayjs from "dayjs";
+import "dayjs/locale/cs";
+import "dayjs/locale/de";
+import "dayjs/locale/en-gb";
+import "dayjs/locale/es";
+import "dayjs/locale/fi";
 import "dayjs/locale/fr";
+import "dayjs/locale/nl";
+import "dayjs/locale/pt";
 import localizedFormat from "dayjs/plugin/localizedFormat";
 import relativeTime from "dayjs/plugin/relativeTime";
 import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { AppState, Image, Text, View } from "react-native";
+import { language } from "../i18n";
 import PageTitle from "../PageTitle";
 import { listenTaps } from "../push";
 import { followMyTeams } from "../useMyTeam";
 
 dayjs.extend(localizedFormat);
 dayjs.extend(relativeTime);
-// shortcut: French only, use the web translations when another language is needed
-dayjs.locale("fr");
+// en-gb: 24 hours and the day before the month, like the other languages
+dayjs.locale(language == "en" ? "en-gb" : language);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1 } },

@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import Constants from "expo-constants";
 import { Linking, Pressable, StyleSheet, Text } from "react-native";
 import { latestVersionQuery, SITE } from "./api";
+import { t } from "./i18n";
 
 // the app does not come from the Play Store: Android does not update it
 const UpdateNotice = () => {
@@ -13,8 +14,8 @@ const UpdateNotice = () => {
       style={styles.notice}
       onPress={() => Linking.openURL(`${SITE}/app`)}
     >
-      <Text style={styles.text}>Nouvelle version disponible</Text>
-      <Text style={styles.link}>Télécharger ›</Text>
+      <Text style={styles.text}>{t("newVersion")}</Text>
+      <Text style={styles.link}>{t("download")}</Text>
     </Pressable>
   );
 };

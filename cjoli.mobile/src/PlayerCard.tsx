@@ -2,6 +2,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Ranking } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import { configQuery, disconnect, saveTeam, type Player } from "./player";
 import TeamPicker from "./TeamPicker";
 import { useTheme } from "./ThemeContext";
@@ -41,7 +42,7 @@ const PlayerCard = ({ ranking, player }: PlayerCardProps) => {
           style={styles.link}
           onPress={disconnect}
         >
-          <Text style={styles.linkText}>Déconnexion</Text>
+          <Text style={styles.linkText}>{t("signOut")}</Text>
         </Pressable>
       </View>
       {isSuccess && (
@@ -53,14 +54,14 @@ const PlayerCard = ({ ranking, player }: PlayerCardProps) => {
       )}
       {hasFailed && (
         <Text accessibilityLiveRegion="polite" style={styles.error}>
-          Équipe non enregistrée, réessayez
+          {t("teamNotSaved")}
         </Text>
       )}
       {!!player.code && (
         <Text style={styles.help}>
-          Votre code <Text style={styles.code}>{player.code}</Text>
-          {"\n"}Gardez-le : avec votre pseudo, il permet de retrouver vos points
-          sur le site ou un autre téléphone
+          {t("yourCode")} <Text style={styles.code}>{player.code}</Text>
+          {"\n"}
+          {t("codeHelp")}
         </Text>
       )}
     </View>

@@ -1,6 +1,7 @@
 import { isRunningInExpoGo } from "expo";
 import type { NotificationResponse } from "expo-notifications";
-import { plural, type Reminder } from "./forecasts";
+import type { Reminder } from "./forecasts";
+import { t } from "./i18n";
 
 // same names on the server
 const CHANNEL = "matches";
@@ -27,20 +28,18 @@ export const followTeams = async (teamIds: number[], oldIds: number[] = []) => {
     if (teamIds.length > 0) {
       // Android asks for the permission only once a channel exists
       await Notifications.setNotificationChannelAsync(CHANNEL, {
-        name: "Matchs de mon équipe",
+        name: t("matchChannel"),
         importance: Notifications.AndroidImportance.HIGH,
       });
       await Notifications.setNotificationChannelAsync(PHOTO_CHANNEL, {
-        name: "Nouvelles photos",
+        name: t("photoChannel"),
         // silent: an admin validates many photos in a row
         importance: Notifications.AndroidImportance.LOW,
       });
       await Notifications.requestPermissionsAsync();
     }
     await Promise.all([
-      ...teamIds.map((id) =>
-        Notifications.subscribeToTopicAsync(getTopic(id)),
-      ),
+      ...teamIds.map((id) => Notifications.subscribeToTopicAsync(getTopic(id))),
       ...oldIds
         .filter((id) => !teamIds.includes(id))
         .map((id) => Notifications.unsubscribeFromTopicAsync(getTopic(id))),
@@ -71,7 +70,8 @@ const enqueue = (update: () => Promise<void>) => {
     .catch((error) => console.warn("Reminders not updated", error));
 };
 
-export const cancelReminders = () => enqueue(() => cancelScheduled("forecast-"));
+export const cancelReminders = () =>
+  enqueue(() => cancelScheduled("forecast-"));
 
 // kept by the phone, which knows the missing forecasts: the server sends nothing
 export const setReminders = (uid: string, reminders: Reminder[]) =>
@@ -80,7 +80,7 @@ export const setReminders = (uid: string, reminders: Reminder[]) =>
     await cancelScheduled(`forecast-${uid}-`);
     if (reminders.length == 0) return;
     await Notifications.setNotificationChannelAsync(FORECAST_CHANNEL, {
-      name: "Rappel des pronostics",
+      name: t("forecastChannel"),
       importance: Notifications.AndroidImportance.DEFAULT,
     });
     await Notifications.requestPermissionsAsync();
@@ -88,8 +88,8 @@ export const setReminders = (uid: string, reminders: Reminder[]) =>
       await Notifications.scheduleNotificationAsync({
         identifier: `forecast-${uid}-${day}`,
         content: {
-          title: "Vos pronostics",
-          body: `Encore ${plural(count, "match")} à remplir aujourd'hui`,
+          title: t("yourForecasts"),
+          body: t("toFillToday", { count }),
           data: { path: `${uid}/forecast` },
         },
         trigger: {

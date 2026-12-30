@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Score, Tourney } from "../../cjoli.client/src/models";
 import FavoriteButton from "./FavoriteButton";
+import { t } from "./i18n";
 import { COMPACT_STATS, getStats, type GetTeam } from "./ranking";
 import TeamLink from "./TeamLink";
 import { useTheme } from "./ThemeContext";
@@ -44,7 +45,7 @@ const RankTable = ({
       </Text>
       <View style={styles.row}>
         <Text style={[styles.rank, styles.head]}>#</Text>
-        <Text style={[styles.head, { flex: 1 }]}>Équipe</Text>
+        <Text style={[styles.head, { flex: 1 }]}>{t("team")}</Text>
         {stats.map(({ key, label, info }) => (
           <Text
             key={key}
@@ -54,7 +55,7 @@ const RankTable = ({
             {label}
           </Text>
         ))}
-        <Text style={points}>PTS</Text>
+        <Text style={points}>{t("pointsShort")}</Text>
       </View>
       {scores.map((score) => {
         const team = getTeam(score.positionId);
@@ -103,7 +104,8 @@ const RankTable = ({
         onPress={() => setShowAll(!showAll)}
       >
         <Text style={styles.head}>
-          Voir toutes les statistiques{showAll ? "  ▴" : "  ▾"}
+          {t("allStats")}
+          {showAll ? "  ▴" : "  ▾"}
         </Text>
       </Pressable>
     </View>

@@ -2,11 +2,8 @@ import dayjs from "dayjs";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type {
-  EventPhase,
-  Match,
-  Phase,
-} from "../../cjoli.client/src/models";
+import type { EventPhase, Match, Phase } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import {
   getDays,
   getDefaultDay,
@@ -40,7 +37,7 @@ export const MatchCard = ({
   const isLive = isLiveMatch(match);
   const score = getDisplayScore(match);
   const details = [
-    match.isEvent ? "🤝 Match amical" : squadName,
+    match.isEvent ? t("friendly") : squadName,
     match.location,
   ].filter(Boolean);
 
@@ -48,7 +45,7 @@ export const MatchCard = ({
     <Pressable
       disabled={!canOpen}
       accessibilityRole={canOpen ? "button" : undefined}
-      accessibilityHint={canOpen ? "Ouvre la feuille de match" : undefined}
+      accessibilityHint={canOpen ? t("openSheet") : undefined}
       style={[styles.card, useTheme().card]}
       onPress={() =>
         router.push({
@@ -62,7 +59,7 @@ export const MatchCard = ({
           <Text style={styles.time}>{dayjs(match.time).format("LT")}</Text>
           {details.map((detail) => ` · ${detail}`)}
         </Text>
-        {isLive && <Text style={styles.live}>En direct</Text>}
+        {isLive && <Text style={styles.live}>{t("live")}</Text>}
         {canOpen && (
           <Text importantForAccessibility="no" style={styles.arrow}>
             ›
@@ -77,7 +74,7 @@ export const MatchCard = ({
               team={getTeam(isA ? match.positionIdA : match.positionIdB)}
             />
             {(isA ? match.forfeitA : match.forfeitB) && (
-              <Text style={styles.forfeit}>Forfait</Text>
+              <Text style={styles.forfeit}>{t("forfeit")}</Text>
             )}
             {!!penalty && <Text style={styles.penalty}>{penalty}P</Text>}
             {(match.done || isLive) && <ScoreBadge match={score} isA={isA} />}
@@ -116,8 +113,7 @@ const EventCard = ({
             {dayjs(event.time).format("LT")}
           </Text>
           {` ${getEventLabel(event)}`}
-          {teams.length > 0 &&
-            " · "}
+          {teams.length > 0 && " · "}
           {isMine && <Star size={14} />}
           {teams.map((team) => team.name).join(", ")}
         </Text>
@@ -179,20 +175,22 @@ const MatchList = ({
       {hasMyTeam && (
         <Tabs
           tabs={[
-            { id: "all", label: "Tous les matchs" },
-            { id: "mine", label: "Mon équipe", hasStar: true },
+            { id: "all", label: t("allMatches") },
+            { id: "mine", label: t("myTeam"), hasStar: true },
           ]}
           selected={onlyMine ? "mine" : "all"}
           onSelect={(id) => setOnlyMine(id == "mine")}
         />
       )}
       {!day && (
-        <Text style={[styles.message, { color: onPrimary }]}>Aucun match.</Text>
+        <Text style={[styles.message, { color: onPrimary }]}>
+          {t("noMatch")}
+        </Text>
       )}
       <Tabs
         tabs={[...days.keys()].map((key) => ({
           id: key,
-          label: dayjs(key).format("ddd D MMM"),
+          label: dayjs(key).format(t("shortDayFormat")),
         }))}
         selected={day ?? ""}
         onSelect={setSelected}
@@ -205,7 +203,7 @@ const MatchList = ({
           onPress={() => setShowDone(!showDone)}
         >
           <Text style={{ color: onPrimary, fontWeight: "600" }}>
-            {count == 1 ? "1 match terminé" : `${count} matchs terminés`}
+            {t("doneMatches", { count })}
             {showDone ? "  ▴" : "  ▾"}
           </Text>
         </Pressable>

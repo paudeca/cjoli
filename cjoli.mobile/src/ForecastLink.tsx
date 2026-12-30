@@ -9,21 +9,21 @@ import {
   getOpenDays,
   getPlayers,
   getRobotText,
-  plural,
   type Player,
 } from "./forecasts";
+import { t } from "./i18n";
 import { usePlayer } from "./player";
 import { createGetTeamById } from "./ranking";
 import { useTheme } from "./ThemeContext";
 import { useForecasts } from "./useForecasts";
 
 const getText = (hasPlayer: boolean, matches: Match[], toFill?: Match[]) => {
-  if (matches.length == 0) return "Aucun match à deviner pour l'instant";
-  if (!hasPlayer) return "Devinez les scores et gagnez des points";
-  if (!toFill) return "Mes pronostics et le classement";
+  if (matches.length == 0) return t("noForecast");
+  if (!hasPlayer) return t("guessAndWin");
+  if (!toFill) return t("forecastsAndRanking");
   return toFill.length
-    ? `Encore ${plural(toFill.length, "match")} à remplir`
-    : "Tous vos pronostics sont faits";
+    ? t("stillToFill", { count: toFill.length })
+    : t("allFilled");
 };
 
 const Podium = ({ ranking, mine }: { ranking: Ranking; mine?: Player }) => {
@@ -37,8 +37,8 @@ const Podium = ({ ranking, mine }: { ranking: Ranking; mine?: Player }) => {
       {mine && (
         <View style={styles.mine}>
           <Text style={styles.bold}>
-            Ma place : {mine.rank} / {players.length} ·{" "}
-            {plural(mine.score, "point")}
+            {t("myPlaceIs", { place: `${mine.rank} / ${players.length}` })} ·{" "}
+            {t("point", { count: mine.score })}
           </Text>
           {robotText && <Text style={styles.info}>🤖 {robotText}</Text>}
         </View>
@@ -101,13 +101,13 @@ const ForecastLink = ({ ranking }: { ranking: Ranking }) => {
           🎯
         </Text>
         <View style={styles.texts}>
-          <Text style={[styles.title, color]}>Pronostics</Text>
+          <Text style={[styles.title, color]}>{t("forecasts")}</Text>
           <Text style={color}>
-            {isOpen ? getText(!!player, matches, toFill) : "Voir le classement"}
+            {isOpen ? getText(!!player, matches, toFill) : t("seeRanking")}
           </Text>
           {next && (
             <Text style={color}>
-              Prochain match {dayjs(next.time).fromNow()}
+              {t("nextIn", { time: dayjs(next.time).fromNow() })}
             </Text>
           )}
         </View>

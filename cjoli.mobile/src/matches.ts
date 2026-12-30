@@ -6,11 +6,24 @@ import type {
   Phase,
   Tourney,
 } from "../../cjoli.client/src/models";
+import { t } from "./i18n.ts";
 import type { GetTeam } from "./ranking";
 
 export type DayItem =
-  | { type: "match"; key: string; time: string; location?: string; match: Match }
-  | { type: "event"; key: string; time: string; location?: string; event: EventPhase };
+  | {
+      type: "match";
+      key: string;
+      time: string;
+      location?: string;
+      match: Match;
+    }
+  | {
+      type: "event";
+      key: string;
+      time: string;
+      location?: string;
+      event: EventPhase;
+    };
 
 export interface Podium {
   first?: number;
@@ -180,12 +193,12 @@ export const getShareText = (match: Match, getTeam: GetTeam) => {
   const teamA = getTeam(match.positionIdA).name;
   const teamB = getTeam(match.positionIdB).name;
   if (!match.done && !isLiveMatch(match)) {
-    const time = dayjs(match.time).format("DD/MM à HH:mm");
-    return `${teamA} - ${teamB}, le ${time}`;
+    const time = dayjs(match.time).format(t("shareTimeFormat"));
+    return t("shareNext", { teamA, teamB, time });
   }
   const { scoreA, scoreB } = getDisplayScore(match);
   const score = `${teamA} ${scoreA} - ${scoreB} ${teamB}`;
-  return match.done ? score : `En cours : ${score}`;
+  return match.done ? score : t("shareLive", { score });
 };
 
 // when the score alone does not tell why a team wins
@@ -194,17 +207,17 @@ export const getWinnerNote = (match: Match, getTeam: GetTeam) => {
   const nameA = getTeam(match.positionIdA).name;
   const nameB = getTeam(match.positionIdB).name;
   if (match.forfeitA || match.forfeitB) {
-    return `Forfait : ${match.forfeitA ? nameA : nameB}`;
+    return t("forfeitNote", { team: match.forfeitA ? nameA : nameB });
   }
   if (match.scoreA != match.scoreB || (!match.winnerA && !match.winnerB)) {
     return undefined;
   }
-  return `Victoire aux tirs au but : ${match.winnerA ? nameA : nameB}`;
+  return t("shootoutNote", { team: match.winnerA ? nameA : nameB });
 };
 
 export const getEventLabel = ({ eventType, name }: EventPhase) => {
-  if (eventType == "Resurfacing") return "🚛 Surfaçage";
-  return name || (eventType == "Lunch" ? "Repas" : "");
+  if (eventType == "Resurfacing") return t("resurfacing");
+  return name || (eventType == "Lunch" ? t("lunch") : "");
 };
 
 export const getPodium = ({ eventType, datas }: EventPhase): Podium =>

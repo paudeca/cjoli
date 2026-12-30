@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, TourneyConfig } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import MainButton from "./MainButton";
 import { getDisplayScore } from "./matches";
 import type { TeamInfo } from "./ranking";
@@ -47,7 +48,7 @@ const ScoreForm = ({
   return (
     <View style={styles.form}>
       <Text accessibilityRole="header" style={styles.title}>
-        Score final
+        {t("finalScore")}
       </Text>
       {SIDES.map((side) => {
         const { name } = teams[side];
@@ -67,9 +68,9 @@ const ScoreForm = ({
             </View>
             {config?.hasPenalty && (
               <View style={styles.line}>
-                <Text style={styles.label}>Pénalités</Text>
+                <Text style={styles.label}>{t("statPenalty")}</Text>
                 <ScoreStepper
-                  name={`Pénalités ${name}`}
+                  name={t("penaltiesOf", { team: name })}
                   value={penalties[side]}
                   onChange={(value) =>
                     setPenalties({ ...penalties, [side]: value })
@@ -79,7 +80,11 @@ const ScoreForm = ({
             )}
             {config?.hasForfeit && (
               <MainButton
-                label={forfeit == side ? "✓ Forfait" : `Forfait de ${name}`}
+                label={
+                  forfeit == side
+                    ? `✓ ${t("forfeit")}`
+                    : t("forfeitOf", { team: name })
+                }
                 isOutline={forfeit != side}
                 onPress={() =>
                   setEntry({
@@ -94,7 +99,7 @@ const ScoreForm = ({
       })}
       {hasShootout && (
         <View style={styles.team}>
-          <Text style={styles.bold}>Qui gagne les tirs au but ?</Text>
+          <Text style={styles.bold}>{t("whoWinsShootout")}</Text>
           {SIDES.map((side) => (
             <MainButton
               key={side}
@@ -103,11 +108,11 @@ const ScoreForm = ({
               onPress={() => setEntry({ ...entry, winner: side })}
             />
           ))}
-          <Text style={styles.help}>Le vainqueur a un but de plus</Text>
+          <Text style={styles.help}>{t("shootoutHelp")}</Text>
         </View>
       )}
       <MainButton
-        label={isRunning ? "Un instant…" : "Enregistrer le score final"}
+        label={isRunning ? t("wait") : t("saveFinalScore")}
         isDisabled={isRunning || (hasShootout && !winner)}
         onPress={() =>
           onSave(
@@ -118,7 +123,7 @@ const ScoreForm = ({
           )
         }
       />
-      <MainButton label="Annuler" isOutline onPress={onCancel} />
+      <MainButton label={t("cancel")} isOutline onPress={onCancel} />
     </View>
   );
 };

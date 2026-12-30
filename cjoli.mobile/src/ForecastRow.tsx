@@ -3,6 +3,7 @@ import { useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match } from "../../cjoli.client/src/models";
 import type { Forecast } from "../../cjoli.client/src/models/Forecast";
+import { t } from "./i18n";
 import MainButton from "./MainButton";
 import type { TeamInfo } from "./ranking";
 import ScoreStepper from "./ScoreStepper";
@@ -66,20 +67,16 @@ const ForecastRow = ({
         <TeamName team={teamB} />
         <ScoreStepper name={teamB.name} value={scoreB} onChange={setScoreB} />
       </View>
-      {needsWinner && (
-        <Text style={styles.info}>
-          Pas de match nul ici : le vainqueur des tirs au but a un but de plus
-        </Text>
-      )}
+      {needsWinner && <Text style={styles.info}>{t("needsWinner")}</Text>}
       <View style={styles.line}>
         <View style={styles.main}>
           {isSaved ? (
             <Text accessibilityLiveRegion="polite" style={styles.saved}>
-              ✓ Pronostic enregistré
+              ✓ {t("forecastSaved")}
             </Text>
           ) : (
             <MainButton
-              label={saved ? "Modifier mon pronostic" : "Valider"}
+              label={saved ? t("changeForecast") : t("confirm")}
               isDisabled={isRunning || needsWinner}
               onPress={save}
             />
@@ -87,8 +84,11 @@ const ForecastRow = ({
         </View>
         {saved && (
           <MainButton
-            label="Effacer"
-            accessibilityLabel={`Effacer mon pronostic ${teamA.name} - ${teamB.name}`}
+            label={t("clear")}
+            accessibilityLabel={t("clearOf", {
+              teamA: teamA.name,
+              teamB: teamB.name,
+            })}
             isOutline
             isDisabled={isRunning}
             onPress={remove}

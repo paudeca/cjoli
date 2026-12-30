@@ -9,6 +9,7 @@ import type {
   Squad,
   Tourney,
 } from "../../cjoli.client/src/models";
+import { formatDecimal, t } from "./i18n.ts";
 
 export interface TeamInfo {
   id?: number;
@@ -23,10 +24,7 @@ export type GetTeam = (
 ) => TeamInfo;
 
 // same names and logos as TeamName on the web
-export const createGetTeamById = (
-  { tourney }: Ranking,
-  myTeamId?: number,
-) => {
+export const createGetTeamById = ({ tourney }: Ranking, myTeamId?: number) => {
   const teams = new Map(tourney.teams.map((t) => [t.id, t]));
   return (teamId?: number): TeamInfo | undefined => {
     const team = teams.get(teamId ?? 0);
@@ -182,12 +180,14 @@ export const getComparison = (
   match: Match,
   getTeam: GetTeam,
 ): [string, string, string][] => {
-  const ids = [match.positionIdA, match.positionIdB].map((id) => getTeam(id).id);
+  const ids = [match.positionIdA, match.positionIdB].map(
+    (id) => getTeam(id).id,
+  );
   if (!ids[0] || !ids[1]) return [];
   const [a, b] = ids.map((teamId) => {
     const group = getGroupRank(ranking, teamId!, match.squadId);
     const score = ranking.scores.scoreTeams[teamId!];
-    const place = group && (group.rank == 1 ? "1er" : `${group.rank}e`);
+    const place = group && t("place", { count: group.rank });
     return {
       hasPlayed: !!score?.game,
       rank: group ? `${place} · ${group.squad.name}` : "-",
@@ -199,15 +199,15 @@ export const getComparison = (
   const rows: [string, string, string][] =
     a.hasPlayed || b.hasPlayed
       ? [
-          [a.rank, "Classement", b.rank],
-          [a.win, "Victoires", b.win],
-          [a.neutral, "Matchs nuls", b.neutral],
-          [a.loss, "Défaites", b.loss],
+          [a.rank, t("ranking"), b.rank],
+          [a.win, t("statWin"), b.win],
+          [a.neutral, t("statDraw"), b.neutral],
+          [a.loss, t("statLoss"), b.loss],
         ]
       : [];
   if (match.estimate) {
     const { scoreA, scoreB } = match.estimate;
-    rows.push([String(scoreA), "Pronostic", String(scoreB)]);
+    rows.push([String(scoreA), t("forecast"), String(scoreB)]);
   }
   return rows;
 };
@@ -224,32 +224,42 @@ export const getResult = (match: IMatch, isA: boolean) => {
 export const getStats = (
   tourney: Tourney,
 ): { key: keyof Score; label: string; info: string }[] => [
-  { key: "game", label: "PJ", info: "Matchs joués" },
-  { key: "win", label: "V", info: "Victoires" },
-  { key: "neutral", label: "N", info: "Matchs nuls" },
-  { key: "loss", label: "D", info: "Défaites" },
-  { key: "goalFor", label: "BP", info: "Buts marqués" },
-  { key: "goalAgainst", label: "BC", info: "Buts encaissés" },
-  { key: "shutOut", label: "BL", info: "Matchs sans encaisser" },
+  { key: "game", label: t("gameShort"), info: t("statGame") },
+  { key: "win", label: t("winShort"), info: t("statWin") },
+  { key: "neutral", label: t("drawShort"), info: t("statDraw") },
+  { key: "loss", label: t("lossShort"), info: t("statLoss") },
+  { key: "goalFor", label: t("goalForShort"), info: t("statGoalFor") },
+  {
+    key: "goalAgainst",
+    label: t("goalAgainstShort"),
+    info: t("statGoalAgainst"),
+  },
+  { key: "shutOut", label: t("shutOutShort"), info: t("statShutOut") },
   ...(tourney.config?.hasPenalty
-    ? [{ key: "penalty" as const, label: "P", info: "Pénalités" }]
+    ? [
+        {
+          key: "penalty" as const,
+          label: t("penaltyShort"),
+          info: t("statPenalty"),
+        },
+      ]
     : []),
-  { key: "goalDiff", label: "+/-", info: "Différence de buts" },
+  { key: "goalDiff", label: "+/-", info: t("statGoalDiff") },
 ];
 
 // one line by team, the others on demand
-export const COMPACT_STATS: (keyof Score)[] = ["game", "win", "neutral", "loss"];
-
-const formatNumber = (value: number) => value.toFixed(1).replace(".", ",");
-
-const count = (value: number, one: string, many: string) =>
-  `${value} ${value > 1 ? many : one}`;
+export const COMPACT_STATS: (keyof Score)[] = [
+  "game",
+  "win",
+  "neutral",
+  "loss",
+];
 
 export const getRecord = ({ win, neutral, loss }: Score) =>
   [
-    count(win, "victoire", "victoires"),
-    count(neutral, "nul", "nuls"),
-    count(loss, "défaite", "défaites"),
+    t("wins", { count: win }),
+    t("draws", { count: neutral }),
+    t("losses", { count: loss }),
   ].join(", ");
 
 // the statistics of a team: its values by match and its rank among the teams
@@ -271,10 +281,12 @@ export const getTeamStats = (tourney: Tourney, score: Score) =>
           ? ""
           : isCount
             ? `${Math.round((value / score.game) * 100)} %`
-            : `${formatNumber(value / score.game)} / match`,
+            : t("perMatch", {
+                value: formatDecimal((value / score.game).toFixed(1)),
+              }),
       rank:
         rank === undefined || score.game == 0 || !hasRank
           ? ""
-          : (["🥇 1er", "🥈 2e", "🥉 3e"][rank] ?? `${rank + 1}e`),
+          : `${["🥇 ", "🥈 ", "🥉 "][rank] ?? ""}${t("place", { count: rank + 1 })}`,
     };
   });

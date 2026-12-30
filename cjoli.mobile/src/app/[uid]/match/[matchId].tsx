@@ -2,6 +2,7 @@ import { useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Ranking } from "../../../../../cjoli.client/src/models";
 import EventActions from "../../../EventActions";
+import { t } from "../../../i18n";
 import MatchForecasts from "../../../MatchForecasts";
 import { getShareText, getWinnerNote, isLiveMatch } from "../../../matches";
 import {
@@ -31,7 +32,7 @@ const BeforeMatch = ({ rows }: { rows: [string, string, string][] }) => {
   return (
     <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.title}>
-        Avant le match
+        {t("beforeMatch")}
       </Text>
       {rows.map(([a, label, b]) => (
         <View
@@ -63,7 +64,7 @@ const Timeline = ({
   return (
     <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.title}>
-        Déroulé
+        {t("timeline")}
       </Text>
       {lines.map(({ event, score }) => {
         const { id, team, minute, type } = event;
@@ -87,7 +88,7 @@ const Timeline = ({
             <View
               accessible
               accessibilityLabel={[
-                `${minute} minutes`,
+                t("minutes", { count: minute }),
                 title,
                 getEventTeam(match, event, getTeam),
                 score,
@@ -159,7 +160,7 @@ const MatchScreen = () => {
     matchId: string;
   }>();
   return (
-    <RankingPage uid={uid} title="Feuille de match">
+    <RankingPage uid={uid} title={t("sheet")}>
       {({ ranking, getTeam }) => {
         const match = ranking.tourney.phases
           .flatMap((phase) => phase.squads)
@@ -169,7 +170,7 @@ const MatchScreen = () => {
           <MatchSheet ranking={ranking} match={match} getTeam={getTeam} />
         ) : (
           <View style={styles.card}>
-            <Text>Match introuvable.</Text>
+            <Text>{t("matchNotFound")}</Text>
           </View>
         );
       }}

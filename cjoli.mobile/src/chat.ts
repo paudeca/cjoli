@@ -1,3 +1,4 @@
+import { language } from "./i18n.ts";
 import { openSocket } from "./live.ts";
 
 export interface ChatMessage {
@@ -43,7 +44,7 @@ export const createChat = (onChange: (state: ChatState) => void) => {
   return {
     connect: (server: string, uid: string, teamId = 0) => {
       const socket = openSocket(
-        `${server}/chat/${encodeURIComponent(uid)}/ws?lang=fr&favoriteTeamId=${teamId}`,
+        `${server}/chat/${encodeURIComponent(uid)}/ws?lang=${language}&favoriteTeamId=${teamId}`,
         {
           onOpen: () => {
             const isNew = state.messages.length == 0;

@@ -1,6 +1,7 @@
 import { Stack } from "expo-router";
 import { Pressable, Share, StyleSheet, Text } from "react-native";
 import { SITE } from "./api";
+import { t } from "./i18n";
 import { useTheme } from "./ThemeContext";
 
 interface ShareButtonProps {
@@ -21,7 +22,9 @@ const ShareButton = ({ text, path }: ShareButtonProps) => {
             style={styles.button}
             onPress={() => Share.share({ message: `${text}\n${SITE}/${path}` })}
           >
-            <Text style={[styles.text, { color: onPrimary }]}>Partager</Text>
+            <Text style={[styles.text, { color: onPrimary }]}>
+              {t("share")}
+            </Text>
           </Pressable>
         ),
       }}

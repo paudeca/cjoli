@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Ranking } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import { createGetTeamById } from "./ranking";
 import TeamName from "./TeamName";
 
@@ -19,7 +20,9 @@ const TeamPicker = ({ ranking, teamId, onSelect }: TeamPickerProps) => {
     <View style={styles.box}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Votre équipe : ${team?.name ?? "à choisir"}`}
+        accessibilityLabel={
+          team ? t("yourTeamIs", { team: team.name }) : t("chooseTeam")
+        }
         accessibilityState={{ expanded: isOpen }}
         style={styles.line}
         onPress={() => setIsOpen(!isOpen)}
@@ -27,7 +30,7 @@ const TeamPicker = ({ ranking, teamId, onSelect }: TeamPickerProps) => {
         {team ? (
           <TeamName team={team} />
         ) : (
-          <Text style={styles.empty}>Choisissez votre équipe</Text>
+          <Text style={styles.empty}>{t("chooseTeam")}</Text>
         )}
         <Text>{isOpen ? "▴" : "▾"}</Text>
       </Pressable>

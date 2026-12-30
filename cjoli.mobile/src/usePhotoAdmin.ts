@@ -8,6 +8,7 @@ import { Alert } from "react-native";
 import type { Gallery } from "../../cjoli.client/src/models";
 import { galleryQuery, rankingQuery } from "./api";
 import { getNextPage } from "./gallery";
+import { t } from "./i18n";
 import { call, getPath, HttpError, usePlayer, userQuery } from "./player";
 import { getRights } from "./scoring";
 
@@ -25,8 +26,8 @@ export const waitingQuery = (uid: string) =>
   });
 
 const MESSAGES: Record<number, string> = {
-  401: "Reconnectez-vous dans l'espace organisateur.",
-  403: "Vous n'avez plus les droits sur ce tournoi.",
+  401: t("signInForPhotos"),
+  403: t("noRights"),
 };
 
 // what an admin does with the photos
@@ -43,9 +44,8 @@ export const usePhotoAdmin = (uid: string) => {
       await action();
     } catch (e) {
       Alert.alert(
-        "Non enregistré",
-        (e instanceof HttpError && MESSAGES[e.status]) ||
-          "Vérifiez la connexion et réessayez.",
+        t("notSaved"),
+        (e instanceof HttpError && MESSAGES[e.status]) || t("checkConnection"),
       );
     } finally {
       // also after a failure: the answer can be lost once the change is saved

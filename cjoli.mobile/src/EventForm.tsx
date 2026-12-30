@@ -7,6 +7,7 @@ import {
   type KeyboardTypeOptions,
 } from "react-native";
 import type { MatchEvent, Tourney } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import MainButton from "./MainButton";
 import { EVENT_ICONS, getPlayerName, LABELS } from "./matchSheet";
 import type { TeamInfo } from "./ranking";
@@ -113,7 +114,7 @@ const EventForm = ({
         </View>
       )}
       <Field
-        label={matchDuration ? "Minutes restantes" : "Minute"}
+        label={matchDuration ? t("remaining") : t("minute")}
         value={minute}
         keyboardType="numeric"
         autoFocus
@@ -121,21 +122,21 @@ const EventForm = ({
       />
       {type == "Goal" && (
         <>
-          {renderPlayer("player", "Buteur (numéro)")}
-          {renderPlayer("assist1", "Passe 1 (numéro)")}
-          {renderPlayer("assist2", "Passe 2 (numéro)")}
+          {renderPlayer("player", t("scorer"))}
+          {renderPlayer("assist1", t("assist1"))}
+          {renderPlayer("assist2", t("assist2"))}
         </>
       )}
-      {type == "Penalty" && renderPlayer("player", "Joueur (numéro)")}
+      {type == "Penalty" && renderPlayer("player", t("playerNumber"))}
       {type != "Goal" && (
         <Field
-          label={type == "Note" ? "Note" : "Motif"}
+          label={type == "Note" ? t("note") : t("reason")}
           value={text}
           onChange={setText}
         />
       )}
       <MainButton
-        label={isRunning ? "Un instant…" : "Enregistrer"}
+        label={isRunning ? t("wait") : t("save")}
         isDisabled={isRunning || !isValid}
         onPress={() =>
           onSave({
@@ -148,7 +149,7 @@ const EventForm = ({
           })
         }
       />
-      <MainButton label="Annuler" isOutline onPress={onCancel} />
+      <MainButton label={t("cancel")} isOutline onPress={onCancel} />
     </View>
   );
 };

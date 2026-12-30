@@ -2,16 +2,17 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View } from "react-native";
 import type { Ranking } from "../../cjoli.client/src/models";
+import { t } from "./i18n";
 import MainButton from "./MainButton";
 import { connect, createPlayer, HttpError, saveTeam } from "./player";
 import TeamPicker from "./TeamPicker";
 import { useTheme } from "./ThemeContext";
 
 const MESSAGES: Record<number, string> = {
-  400: "Choisissez un autre pseudo, de 2 à 20 caractères",
+  400: t("badName"),
   // the answer of the server to a wrong code
-  500: "Ce pseudo et ce code ne vont pas ensemble",
-  409: "Ce pseudo est déjà pris",
+  500: t("wrongCode"),
+  409: t("nameTaken"),
 };
 
 // a pseudonym and a team, or the code of a player who comes back
@@ -48,8 +49,7 @@ const JoinForm = ({
       }
     } catch (e) {
       setError(
-        (e instanceof HttpError && MESSAGES[e.status]) ||
-          "Vérifiez la connexion et réessayez",
+        (e instanceof HttpError && MESSAGES[e.status]) || t("checkConnection"),
       );
     } finally {
       setIsRunning(false);
@@ -59,16 +59,12 @@ const JoinForm = ({
   return (
     <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.title}>
-        {hasCode ? "Retrouver mes points" : "Devinez les scores"}
+        {hasCode ? t("comeBack") : t("join")}
       </Text>
-      {!hasCode && (
-        <Text style={styles.help}>
-          Un pseudo et votre équipe suffisent, sans mot de passe
-        </Text>
-      )}
-      <Text style={styles.label}>Pseudo</Text>
+      {!hasCode && <Text style={styles.help}>{t("joinHelp")}</Text>}
+      <Text style={styles.label}>{t("nickname")}</Text>
       <TextInput
-        accessibilityLabel="Pseudo"
+        accessibilityLabel={t("nickname")}
         style={styles.input}
         value={login}
         onChangeText={setLogin}
@@ -76,11 +72,11 @@ const JoinForm = ({
         autoCorrect={false}
       />
       <Text style={styles.label}>
-        {hasCode ? "Code ou mot de passe" : "Votre équipe"}
+        {hasCode ? t("codeOrPassword") : t("yourTeam")}
       </Text>
       {hasCode ? (
         <TextInput
-          accessibilityLabel="Code ou mot de passe"
+          accessibilityLabel={t("codeOrPassword")}
           style={styles.input}
           value={code}
           onChangeText={setCode}
@@ -96,7 +92,7 @@ const JoinForm = ({
         </Text>
       )}
       <MainButton
-        label={isRunning ? "Un instant…" : "Jouer"}
+        label={isRunning ? t("wait") : t("play")}
         isDisabled={
           isRunning ||
           login.trim().length < 2 ||
@@ -113,7 +109,7 @@ const JoinForm = ({
         }}
       >
         <Text style={styles.linkText}>
-          {hasCode ? "Je n'ai jamais joué" : "J'ai déjà un code"}
+          {hasCode ? t("newPlayer") : t("hasCode")}
         </Text>
       </Pressable>
     </View>
