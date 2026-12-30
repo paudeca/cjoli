@@ -56,14 +56,15 @@ const MainPage = () => {
   }, [uid, tourneys, selectTourney]);
 
   useEffect(() => {
-    const team = teams?.find((t) => t.id == userConfig.favoriteTeamId);
-    if (team) {
-      setColor(
-        team.datas?.primaryColor ?? team.primaryColor ?? "#2b2937f2", //"#202644",
-        team.datas?.secondaryColor ?? team.secondaryColor ?? "#952721", //"#932829",
-      );
-    }
-  }, [teams, userConfig.favoriteTeamId, setColor]);
+    // the colors of a team stay in its tourney
+    const team = uid
+      ? teams?.find((t) => t.id == userConfig.favoriteTeamId)
+      : undefined;
+    setColor(
+      team?.datas?.primaryColor ?? team?.primaryColor ?? "#2b2937f2", //"#202644",
+      team?.datas?.secondaryColor ?? team?.secondaryColor ?? "#952721", //"#932829",
+    );
+  }, [uid, teams, userConfig.favoriteTeamId, setColor]);
 
   useEffect(() => {
     if (!init) {
