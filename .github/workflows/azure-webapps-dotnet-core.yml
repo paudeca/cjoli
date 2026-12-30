@@ -31,6 +31,10 @@ on:
     branches: [ "main" ]
   workflow_dispatch:
 
+# Azure refuses two deployments at the same time: the next one waits
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+
 permissions:
   contents: read
 
