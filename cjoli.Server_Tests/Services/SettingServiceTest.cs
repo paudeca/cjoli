@@ -1,4 +1,5 @@
-﻿using cjoli.Server.Dtos;
+﻿using cjoli.Server;
+using cjoli.Server.Dtos;
 using cjoli.Server.Exceptions;
 using cjoli.Server.Models;
 using cjoli.Server.Services;
@@ -113,6 +114,41 @@ namespace cjoli.Server_Tests.Services
             dto.Teams.First().Id = tourney.Teams.First().Id;
             dto.MatchDuration = null;
             Assert.Equal(20, _service.Import(dto, _context).MatchDuration);
+        }
+
+        [Fact]
+        public void Import_HostTeam()
+        {
+            //Arrange
+            var dto = CreateTourney();
+            var tourney = _service.Import(dto, _context);
+            var teamId = tourney.Teams.First().Id;
+            dto.Uid = tourney.Uid;
+            dto.Teams.First().Id = teamId;
+            //Act & Assert
+            dto.HostTeamId = teamId;
+            Assert.Equal(teamId, _service.Import(dto, _context).ToDto().HostTeamId);
+            dto.HostTeamId = null;
+            Assert.Equal(teamId, _service.Import(dto, _context).HostTeamId);
+            dto.HostTeamId = 0;
+            Assert.Null(_service.Import(dto, _context).HostTeamId);
+        }
+
+        [Fact]
+        public void ReplaceTeam_KeepsTheHost()
+        {
+            //Arrange
+            var tourney = _service.Import(CreateTourney(), _context);
+            var team = tourney.Teams.First();
+            team.TeamDatas.Add(new TeamData() { Team = team, Tourney = tourney });
+            var newTeam = new Team() { Name = "newTeam" };
+            _context.Add(newTeam);
+            tourney.HostTeamId = team.Id;
+            _context.SaveChanges();
+            //Act
+            var result = _service.ReplaceTeam(tourney.Uid, team.Id, newTeam.Id, _context);
+            //Assert
+            Assert.Equal(newTeam.Id, result.HostTeamId);
         }
 
         [Fact]

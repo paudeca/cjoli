@@ -60,16 +60,19 @@ test("does not repeat the category in the name", () => {
 
 test("finds the logo of the host club", () => {
   const teams = [
-    { name: "Cholet Noir" },
-    { name: "Cholet", logo: "cholet" },
-    { name: "Orléans", fullName: "", logo: "orleans" },
-    { name: "La Roche-sur-Yon", fullName: "Hogly", logo: "roche" },
+    { id: 1, name: "Cholet Noir" },
+    { id: 2, name: "Cholet", logo: "cholet" },
+    { id: 3, name: "Orléans", fullName: "", logo: "orleans" },
+    { id: 4, name: "La Roche-sur-Yon", fullName: "Hogly", logo: "roche" },
   ];
-  const logo = (uid, name) => findHostLogo({ uid, name }, teams);
+  const logo = (uid, name, hostTeamId) =>
+    findHostLogo({ uid, name, hostTeamId }, teams);
   assert.equal(logo("cholet2027", "Cholet 2027 U11"), "cholet");
   assert.equal(logo("orleans26", "Petits Renards"), "orleans");
   assert.equal(logo("cup27", "La Roche sur Yon 2027"), "roche");
   assert.equal(logo("hogly2025", "Champ'Yon Cup 2025"), "roche");
+  assert.equal(logo("nordcup26", "NordCup 2026", 2), "cholet");
+  assert.equal(logo("orleans26", "Orléans 2026", 1), "orleans");
   assert.equal(logo("choletais26", "Choletais 2026"), undefined);
   assert.equal(findHostLogo({ uid: "cholet2027", name: "Cholet" }), undefined);
 });

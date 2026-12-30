@@ -34,6 +34,8 @@ namespace cjoli.Server.Models
             modelBuilder.Entity<Tourney>().HasIndex(t => t.Uid).IsUnique();
             modelBuilder.Entity<Tourney>().HasMany(t => t.Phases).WithOne(p => p.Tourney).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Tourney>().HasMany(t => t.Teams).WithMany(t => t.Tourneys);
+            // SQL Server forbids SetNull here, a team already reaches its tourneys by another path
+            modelBuilder.Entity<Tourney>().HasOne(t => t.HostTeam).WithMany().OnDelete(DeleteBehavior.ClientSetNull);
 
             modelBuilder.Entity<Phase>().HasMany(p => p.Squads).WithOne(s => s.Phase).OnDelete(DeleteBehavior.Cascade);
             modelBuilder.Entity<Phase>().HasMany(p => p.ParentPositions).WithOne(p => p.Phase).OnDelete(DeleteBehavior.ClientCascade);

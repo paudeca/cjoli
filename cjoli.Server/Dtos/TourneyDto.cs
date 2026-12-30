@@ -21,6 +21,8 @@ namespace cjoli.Server.Dtos
         public string? RuleConfig { get; set; }
         [Range(0, 200)]
         public int? MatchDuration { get; set; }
+        // 0: removes it
+        public int? HostTeamId { get; set; }
 
 
 

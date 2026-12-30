@@ -247,6 +247,22 @@ describe("SettingPage", () => {
     await save();
   });
 
+  it("chooses the host club", async () => {
+    const { save } = await render({
+      tourney: createTourney({ id: 1 }),
+      check: (tourney) => {
+        expect(tourney.hostTeamId).toBe(5);
+        return tourney;
+      },
+      init: () => mockGetTeams([createTeam({ id: 5, name: TEAM })]),
+    });
+    fireEvent.keyDown(await screen.findByLabelText("Host club"), {
+      key: "ArrowDown",
+    });
+    fireEvent.click(screen.getByRole("option", { name: TEAM }));
+    await save();
+  });
+
   it("addTeam", async () => {
     const tourney = createTourney({ id: 1 });
     const { submit, select } = await render({
@@ -255,7 +271,12 @@ describe("SettingPage", () => {
         expect(tourney.teams[0].name).toBe(TEAM);
         return tourney;
       },
-      init: () => mockGetTeams([createTeam({ id: 1, name: TEAM })]),
+      init: () => {
+        const teams = [createTeam({ id: 1, name: TEAM })];
+        // for the host club, then for the new team
+        mockGetTeams(teams);
+        mockGetTeams(teams);
+      },
     });
 
     openTab("Teams");

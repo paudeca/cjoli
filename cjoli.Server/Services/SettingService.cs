@@ -72,6 +72,7 @@ namespace cjoli.Server.Services
                     tourney.WhatsappNotif = tourneyDto.WhatsappNotif ?? tourney.WhatsappNotif;
                     tourney.Tournify = tourneyDto.Tournify ?? tourney.Tournify;
                     tourney.MatchDuration = tourneyDto.MatchDuration ?? tourney.MatchDuration;
+                    tourney.HostTeamId = tourneyDto.HostTeamId == 0 ? null : tourneyDto.HostTeamId ?? tourney.HostTeamId;
 
                 },
                 children: [
@@ -360,6 +361,7 @@ namespace cjoli.Server.Services
             tourney.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Positions).Where(p => p.Team == team).ToList().ForEach(p => p.Team = newTeam);
             // the team is deleted, its players are kept
             context.TeamPlayer.Where(p => p.Team.Id == teamId).ToList().ForEach(p => p.Team = newTeam);
+            context.Tourneys.Where(t => t.HostTeamId == teamId).ToList().ForEach(t => t.HostTeamId = newTeamId);
             tourney.Teams.Remove(team);
             context.Team.Remove(team);
 

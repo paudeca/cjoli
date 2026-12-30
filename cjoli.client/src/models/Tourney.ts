@@ -23,4 +23,6 @@ export interface Tourney {
   whatsappNotif?: string;
   tournify?: string;
   matchDuration?: number;
+  // the club which hosts it
+  hostTeamId?: number;
 }
