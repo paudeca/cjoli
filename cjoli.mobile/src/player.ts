@@ -63,7 +63,7 @@ export class HttpError extends Error {
   }
 }
 
-const call = async (
+export const call = async (
   path: string,
   body?: unknown,
   token = getPlayer()?.token,
@@ -82,7 +82,7 @@ const call = async (
   if (!response.ok) throw new HttpError(response.status);
   return response.text();
 };
-const getPath = (uid: string) => `cjoli/${encodeURIComponent(uid)}`;
+export const getPath = (uid: string) => `cjoli/${encodeURIComponent(uid)}`;
 
 export const connect = async (login: string, password: string) => {
   const token: string = JSON.parse(
@@ -94,27 +94,33 @@ export const connect = async (login: string, password: string) => {
   savePlayer({ id: user.id, login: user.login, token, code });
 };
 
-const getConfig = async (tourneyId: number) => {
-  const user: User = JSON.parse(await call("user"));
-  // null: a query has no undefined data
-  return user.configs?.find((c) => c.tourneyId == tourneyId) ?? null;
-};
+// its rights and its choices in each tourney
+export const userQuery = (playerId?: number) =>
+  queryOptions({
+    queryKey: ["user", playerId],
+    queryFn: async (): Promise<User> => JSON.parse(await call("user")),
+    enabled: !!playerId,
+  });
 
 // the team chosen by the player in this tourney
-export const configQuery = ({ id, uid }: Tourney, player: Player) =>
+export const configQuery = ({ id }: Tourney, player: Player) =>
   queryOptions({
-    queryKey: [uid, "config", player.id],
-    queryFn: () => getConfig(id),
+    ...userQuery(player.id),
+    select: (user) => user.configs?.find((c) => c.tourneyId == id),
   });
+
+export const saveConfig = async (uid: string, config: Partial<UserConfig>) => {
+  await call(`${getPath(uid)}/saveUserConfig`, config);
+};
 
 // config: the current one, its other choices are kept
 export const saveTeam = async (
   uid: string,
   tourneyId: number,
   favoriteTeamId: number,
-  config?: UserConfig | null,
+  config?: UserConfig,
 ) => {
-  await call(`${getPath(uid)}/saveUserConfig`, {
+  await saveConfig(uid, {
     useCustomEstimate: false,
     ...config,
     tourneyId,

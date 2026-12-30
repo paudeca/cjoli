@@ -1,0 +1,176 @@
+import { useState } from "react";
+import {
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+  type KeyboardTypeOptions,
+} from "react-native";
+import type { MatchEvent, Tourney } from "../../cjoli.client/src/models";
+import MainButton from "./MainButton";
+import { EVENT_ICONS, getPlayerName, LABELS } from "./matchSheet";
+import type { TeamInfo } from "./ranking";
+import { isValidMinute, toClock, toNumber, type EventDraft } from "./scoring";
+import TeamName from "./TeamName";
+
+const Field = ({
+  label,
+  help,
+  value,
+  keyboardType,
+  autoFocus,
+  onChange,
+}: {
+  label: string;
+  help?: string;
+  value: string;
+  keyboardType?: KeyboardTypeOptions;
+  autoFocus?: boolean;
+  onChange: (value: string) => void;
+}) => (
+  <View style={styles.field}>
+    <Text style={styles.label}>{label}</Text>
+    <View style={styles.line}>
+      <TextInput
+        accessibilityLabel={label}
+        style={[styles.input, keyboardType ? styles.short : styles.long]}
+        value={value}
+        onChangeText={onChange}
+        keyboardType={keyboardType}
+        selectTextOnFocus
+        autoFocus={autoFocus}
+      />
+      {!!help && (
+        <Text accessibilityLiveRegion="polite" style={styles.help}>
+          {help}
+        </Text>
+      )}
+    </View>
+  </View>
+);
+
+interface EventFormProps {
+  tourney: Tourney;
+  event: EventDraft;
+  // none for a note
+  team?: TeamInfo;
+  isRunning: boolean;
+  onSave: (event: Omit<MatchEvent, "id"> & { id?: number }) => void;
+  onCancel: () => void;
+}
+
+const toText = (value?: number | null) => (value == null ? "" : `${value}`);
+
+// a line of the sheet: a goal, a penalty or a note
+const EventForm = ({
+  tourney,
+  event,
+  team,
+  isRunning,
+  onSave,
+  onCancel,
+}: EventFormProps) => {
+  const { type } = event;
+  const { matchDuration } = tourney;
+  const [minute, setMinute] = useState(
+    `${toClock(event.minute ?? 0, matchDuration)}`,
+  );
+  const [numbers, setNumbers] = useState({
+    player: toText(event.player),
+    assist1: toText(event.assist1),
+    assist2: toText(event.assist2),
+  });
+  const [text, setText] = useState(event.text ?? "");
+
+  const renderPlayer = (id: keyof typeof numbers, label: string) => {
+    const number = toNumber(numbers[id]);
+    return (
+      <Field
+        label={label}
+        // the name confirms the number
+        help={
+          number === undefined
+            ? undefined
+            : getPlayerName(tourney, team?.id, number)
+        }
+        value={numbers[id]}
+        keyboardType="number-pad"
+        onChange={(value) => setNumbers({ ...numbers, [id]: value })}
+      />
+    );
+  };
+
+  const isValid =
+    isValidMinute(minute, matchDuration) && (type != "Note" || !!text.trim());
+  return (
+    <View style={styles.form}>
+      <Text accessibilityRole="header" style={styles.title}>
+        {EVENT_ICONS[type]} {LABELS[type]}
+      </Text>
+      {team && (
+        <View style={styles.line}>
+          <TeamName team={team} hideStar />
+        </View>
+      )}
+      <Field
+        label={matchDuration ? "Minutes restantes" : "Minute"}
+        value={minute}
+        keyboardType="numeric"
+        autoFocus
+        onChange={setMinute}
+      />
+      {type == "Goal" && (
+        <>
+          {renderPlayer("player", "Buteur (numéro)")}
+          {renderPlayer("assist1", "Passe 1 (numéro)")}
+          {renderPlayer("assist2", "Passe 2 (numéro)")}
+        </>
+      )}
+      {type == "Penalty" && renderPlayer("player", "Joueur (numéro)")}
+      {type != "Goal" && (
+        <Field
+          label={type == "Note" ? "Note" : "Motif"}
+          value={text}
+          onChange={setText}
+        />
+      )}
+      <MainButton
+        label={isRunning ? "Un instant…" : "Enregistrer"}
+        isDisabled={isRunning || !isValid}
+        onPress={() =>
+          onSave({
+            ...event,
+            minute: toClock(Number(minute), matchDuration),
+            player: toNumber(numbers.player),
+            assist1: toNumber(numbers.assist1),
+            assist2: toNumber(numbers.assist2),
+            text: text.trim() || undefined,
+          })
+        }
+      />
+      <MainButton label="Annuler" isOutline onPress={onCancel} />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  form: { gap: 12, paddingVertical: 8 },
+  title: { fontSize: 18, fontWeight: "bold" },
+  line: { alignItems: "center", flexDirection: "row", gap: 12 },
+  field: { gap: 4 },
+  label: { fontWeight: "600" },
+  input: {
+    borderColor: "#9ca3af",
+    borderRadius: 8,
+    borderWidth: 1,
+    color: "black",
+    fontSize: 18,
+    minHeight: 48,
+    paddingHorizontal: 12,
+  },
+  short: { width: 88 },
+  long: { flex: 1 },
+  help: { flex: 1, fontSize: 16 },
+});
+
+export default EventForm;

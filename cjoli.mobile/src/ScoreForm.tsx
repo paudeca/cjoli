@@ -1,0 +1,136 @@
+import { useState } from "react";
+import { StyleSheet, Text, View } from "react-native";
+import type { Match, TourneyConfig } from "../../cjoli.client/src/models";
+import MainButton from "./MainButton";
+import { getDisplayScore } from "./matches";
+import type { TeamInfo } from "./ranking";
+import ScoreStepper from "./ScoreStepper";
+import {
+  getResult,
+  needsWinner,
+  SIDES,
+  type ScoreEntry,
+  type Side,
+} from "./scoring";
+import TeamName from "./TeamName";
+import type { Penalties } from "./useScoring";
+
+interface ScoreFormProps {
+  match: Match;
+  config?: TourneyConfig;
+  teams: Record<Side, TeamInfo>;
+  isRunning: boolean;
+  onSave: (result: ReturnType<typeof getResult>, penalties?: Penalties) => void;
+  onCancel: () => void;
+}
+
+// the final score, which starts from the goals of the sheet
+const ScoreForm = ({
+  match,
+  config,
+  teams,
+  isRunning,
+  onSave,
+  onCancel,
+}: ScoreFormProps) => {
+  const [entry, setEntry] = useState<ScoreEntry>(() => {
+    const { scoreA, scoreB } = getDisplayScore(match);
+    return { scores: { A: scoreA, B: scoreB } };
+  });
+  const [penalties, setPenalties] = useState({
+    A: match.penaltyA ?? 0,
+    B: match.penaltyB ?? 0,
+  });
+  const { scores, forfeit, winner } = entry;
+  const hasShootout = needsWinner(match, entry);
+
+  return (
+    <View style={styles.form}>
+      <Text accessibilityRole="header" style={styles.title}>
+        Score final
+      </Text>
+      {SIDES.map((side) => {
+        const { name } = teams[side];
+        return (
+          <View key={side} style={styles.team}>
+            <View style={styles.line}>
+              <TeamName team={teams[side]} hideStar />
+              {!forfeit && (
+                <ScoreStepper
+                  name={name}
+                  value={scores[side]}
+                  onChange={(value) =>
+                    setEntry({ ...entry, scores: { ...scores, [side]: value } })
+                  }
+                />
+              )}
+            </View>
+            {config?.hasPenalty && (
+              <View style={styles.line}>
+                <Text style={styles.label}>Pénalités</Text>
+                <ScoreStepper
+                  name={`Pénalités ${name}`}
+                  value={penalties[side]}
+                  onChange={(value) =>
+                    setPenalties({ ...penalties, [side]: value })
+                  }
+                />
+              </View>
+            )}
+            {config?.hasForfeit && (
+              <MainButton
+                label={forfeit == side ? "✓ Forfait" : `Forfait de ${name}`}
+                isOutline={forfeit != side}
+                onPress={() =>
+                  setEntry({
+                    ...entry,
+                    forfeit: forfeit == side ? undefined : side,
+                  })
+                }
+              />
+            )}
+          </View>
+        );
+      })}
+      {hasShootout && (
+        <View style={styles.team}>
+          <Text style={styles.bold}>Qui gagne les tirs au but ?</Text>
+          {SIDES.map((side) => (
+            <MainButton
+              key={side}
+              label={`${winner == side ? "✓ " : ""}${teams[side].name}`}
+              isOutline={winner != side}
+              onPress={() => setEntry({ ...entry, winner: side })}
+            />
+          ))}
+          <Text style={styles.help}>Le vainqueur a un but de plus</Text>
+        </View>
+      )}
+      <MainButton
+        label={isRunning ? "Un instant…" : "Enregistrer le score final"}
+        isDisabled={isRunning || (hasShootout && !winner)}
+        onPress={() =>
+          onSave(
+            getResult(match, entry),
+            config?.hasPenalty
+              ? { penaltyA: penalties.A, penaltyB: penalties.B }
+              : undefined,
+          )
+        }
+      />
+      <MainButton label="Annuler" isOutline onPress={onCancel} />
+    </View>
+  );
+};
+
+const styles = StyleSheet.create({
+  form: { gap: 12 },
+  title: { fontSize: 18, fontWeight: "bold" },
+  team: { gap: 8 },
+  line: { alignItems: "center", flexDirection: "row", gap: 8 },
+  label: { flex: 1 },
+  bold: { fontWeight: "bold" },
+  help: { color: "#4b5563" },
+});
+
+export default ScoreForm;

@@ -208,12 +208,12 @@ namespace cjoli.Server.Controllers
         [HttpPost]
         [Authorize("SaveMatch")]
         [Route("{uuid}/ClearMatch")]
-        public async Task<RankingDto> ClearMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct)
+        public async Task<RankingDto> ClearMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct, [FromQuery] bool withSheet = false)
         {
             using (LogContext.PushProperty("uid", uuid))
             {
                 var login = GetLogin();
-                await _service.ClearMatch(match, login, uuid, _context, ct, GetSource(uuid));
+                await _service.ClearMatch(match, login, uuid, _context, ct, GetSource(uuid), withSheet);
                 _logger.LogInformationWithData("ClearMatch", match);
                 return await GetRanking(uuid, ct);
             }

@@ -645,6 +645,30 @@ namespace cjoli.Server_Tests.Services
 
         }
 
+        [Theory]
+        [InlineData(false)]
+        [InlineData(true)]
+        public async Task ClearMatch_Sheet(bool withSheet)
+        {
+            //Arrange
+            var user = CreateUser();
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            match.PenaltyA = 1; // by hand
+            var ct = new CancellationToken();
+            foreach (var type in new[] { MatchEventType.Goal, MatchEventType.Penalty })
+            {
+                await _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = type, Team = "A" }, _context, ct);
+            }
+            await _service.SaveMatch(match.ToDto(), user.Login, tourney.Uid, _context, ct);
+            //Act
+            await _service.ClearMatch(match.ToDto(), user.Login, tourney.Uid, _context, ct, withSheet: withSheet);
+            //Assert
+            Assert.False(match.Done);
+            Assert.Equal(withSheet ? 0 : 2, _context.Match.Where(m => m.Id == match.Id).SelectMany(m => m.MatchEvents).Count());
+            Assert.Equal(withSheet ? 1 : 2, match.PenaltyA);
+        }
+
         [Fact]
         public async Task ClearMatch_NotFound()
         {

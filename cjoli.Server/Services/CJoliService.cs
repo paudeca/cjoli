@@ -1699,7 +1699,8 @@ namespace cjoli.Server.Services
             userMatch.LogTime = DateExtension.FrenchNow;
         }
 
-        public async Task ClearMatch(MatchDto dto, string? login, string uuid, CJoliContext context, CancellationToken ct, ScoreEntrySource? source = null)
+        // withSheet: without its events, else a match cleared by mistake stays live
+        public async Task ClearMatch(MatchDto dto, string? login, string uuid, CJoliContext context, CancellationToken ct, ScoreEntrySource? source = null, bool withSheet = false)
         {
             Stopwatch sw = Stopwatch.StartNew();
             User? user = login == null ? null : await GetUserWithConfigMatch(login, uuid, context, ct);
@@ -1710,6 +1711,7 @@ namespace cjoli.Server.Services
                 .Include(m => m.Squad).ThenInclude(s => s!.Phase).ThenInclude(p => p.Tourney)
                 .Include(m => m.UserMatches)
                 .Include(m => m.ScoreEntries)
+                .Include(m => m.MatchEvents)
                 .Include(m => m.MatchResults)
                 .SingleOrDefaultAsync(m => m.Id == dto.Id && m.Squad!.Phase.Tourney.Uid == uuid, ct);
 
@@ -1729,6 +1731,14 @@ namespace cjoli.Server.Services
                 foreach (var entry in match.ScoreEntries)
                 {
                     entry.IsCancelled = true;
+                }
+                if (withSheet)
+                {
+                    foreach (var matchEvent in match.MatchEvents)
+                    {
+                        CountPenalty(match, matchEvent, -1);
+                        context.Remove(matchEvent);
+                    }
                 }
 
                 foreach (var matchResult in match.MatchResults)

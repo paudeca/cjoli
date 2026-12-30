@@ -7,6 +7,7 @@ import QueryStatus from "./QueryStatus";
 import { createGetTeam, type GetTeam } from "./ranking";
 import StaleNotice from "./StaleNotice";
 import TourneyTheme from "./TourneyTheme";
+import { useKeyboardScroll } from "./useKeyboardScroll";
 import { useMyTeam } from "./useMyTeam";
 import { useRanking } from "./useRanking";
 import { useRefresh } from "./useRefresh";
@@ -35,6 +36,7 @@ const RankingScroll = ({
 }) => {
   const insets = useSafeAreaInsets();
   const refreshControl = useRefresh(refetch);
+  const keyboardScroll = useKeyboardScroll();
   const { myTeamId, saveMyTeam } = useMyTeam(ranking.tourney);
   const getTeam = useMemo(
     () => createGetTeam(ranking, myTeamId),
@@ -43,6 +45,7 @@ const RankingScroll = ({
   return (
     <TourneyTheme tourney={ranking.tourney} myTeamId={myTeamId}>
       <ScrollView
+        {...keyboardScroll}
         refreshControl={refreshControl}
         // the button works at the first tap, with the keyboard open
         keyboardShouldPersistTaps="handled"

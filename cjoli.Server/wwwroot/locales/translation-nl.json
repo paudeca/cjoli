@@ -324,6 +324,7 @@
     "error": "Niet opgeslagen, controleer de verbinding en probeer opnieuw"
   },
   "match": {
+    "clearSheet": "Het wedstrijdformulier wordt ook leeggemaakt: doelpunten, straffen en notities. Dit kan niet ongedaan worden gemaakt.",
     "afterShootout": "na shoot-outs",
     "before": "Voor de wedstrijd",
     "all": "Alle wedstrijden",

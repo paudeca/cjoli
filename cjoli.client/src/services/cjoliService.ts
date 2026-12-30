@@ -209,8 +209,15 @@ export const removeMatchEvent = async (
   return data;
 };
 
-export const clearMatch = async (uid: string, match: Match) => {
-  const { data } = await axios.post(`${url}/cjoli/${uid}/clearMatch`, match);
+// withSheet: also removes the events of its sheet
+export const clearMatch = async (
+  uid: string,
+  match: Match,
+  withSheet = false,
+) => {
+  const { data } = await axios.post(`${url}/cjoli/${uid}/clearMatch`, match, {
+    params: { withSheet },
+  });
   return data;
 };
 

@@ -138,6 +138,15 @@ const TourneyList = () => {
             <TourneyCard tourney={item} isLive={section.type == "live"} />
           )
         }
+        ListFooterComponent={
+          <Pressable
+            accessibilityRole="button"
+            style={styles.admin}
+            onPress={() => router.push("/login")}
+          >
+            <Text style={styles.adminText}>Espace organisateur</Text>
+          </Pressable>
+        }
         ListEmptyComponent={
           isTeamMissing ? (
             <QueryStatus
@@ -185,6 +194,13 @@ const styles = StyleSheet.create({
     paddingVertical: 2,
   },
   dates: { color: "#4b5563", marginLeft: "auto" },
+  admin: {
+    alignSelf: "center",
+    justifyContent: "center",
+    marginTop: 16,
+    minHeight: 48,
+  },
+  adminText: { color: "white", textDecorationLine: "underline" },
   message: { color: "white", fontSize: 16, marginTop: 24, textAlign: "center" },
 });
 

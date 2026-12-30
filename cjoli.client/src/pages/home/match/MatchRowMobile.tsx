@@ -1,6 +1,11 @@
 import { useCJoli } from "../../../hooks/useCJoli";
 import { useSimulation } from "../../../hooks/useSimulation";
-import { useMatchLink, useMatchRights, useMatchRow } from "./useMatchRow";
+import {
+  useMatchLink,
+  useClearWarning,
+  useMatchRights,
+  useMatchRow,
+} from "./useMatchRow";
 import CompareButton from "./CompareButton";
 import dayjs from "dayjs";
 import SimulationIcon from "../../../components/SimulationIcon";
@@ -71,12 +76,14 @@ const Score = ({ team }: { team: "A" | "B" }) => {
 const Action = () => {
   const { match, done, clearMatch } = useMatchRow();
   const { canEdit, canDelete } = useMatchRights();
+  const warning = useClearWarning();
   return (
     <div className="col-start-3 row-span-2 row-start-2 flex items-center">
       {done && canDelete && (
         <ScoreButton
           id={`btn-m${match.id}`}
           action="remove"
+          warning={warning}
           onClick={() => clearMatch(match)}
         />
       )}

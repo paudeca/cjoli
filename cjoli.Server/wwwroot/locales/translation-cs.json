@@ -327,6 +327,7 @@
     "error": "Neuloženo, zkontrolujte připojení a zkuste to znovu"
   },
   "match": {
+    "clearSheet": "Vymaže se také zápis o utkání: góly, tresty a poznámky. Tuto akci nelze vrátit.",
     "afterShootout": "po nájezdech",
     "before": "Před zápasem",
     "all": "Všechny zápasy",

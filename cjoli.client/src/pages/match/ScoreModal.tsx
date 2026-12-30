@@ -3,6 +3,7 @@ import { ReactNode, useState } from "react";
 import { Trans } from "react-i18next";
 import CounterInput from "../../components/CounterInput";
 import ScoreStepper from "../../components/ScoreStepper";
+import TeamName from "../../components/TeamName";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useUser } from "../../hooks/useUser";
 import BaseModal from "../../modals/BaseModal";
@@ -71,6 +72,14 @@ const ScoreModal = ({ match, title, onClose }: ScoreModalProps) => {
     A: getTeamInfo(match.positionIdA).name ?? "",
     B: getTeamInfo(match.positionIdB).name ?? "",
   };
+  // with the logo, not to mix up the teams
+  const renderTeam = (side: Side) => (
+    <TeamName
+      positionId={side == "A" ? match.positionIdA : match.positionIdB}
+      hideFavorite
+      className="font-bold"
+    />
+  );
   const isFilled = isValidScore(scores.A) && isValidScore(scores.B);
   const hasShootout =
     match.shot && !forfeit && isFilled && Number(scores.A) == Number(scores.B);
@@ -99,7 +108,7 @@ const ScoreModal = ({ match, title, onClose }: ScoreModalProps) => {
         {SIDES.map((side) => (
           <div key={side} className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
-              <b className="min-w-0 break-words">{names[side]}</b>
+              {renderTeam(side)}
               {!forfeit && (
                 <ScoreStepper
                   name={names[side]}
@@ -152,7 +161,7 @@ const ScoreModal = ({ match, title, onClose }: ScoreModalProps) => {
                   isSelected={winner == side}
                   onPress={() => setWinner(side)}
                 >
-                  {names[side]}
+                  {renderTeam(side)}
                 </Choice>
               ))}
             </div>
