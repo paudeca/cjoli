@@ -68,6 +68,10 @@ namespace cjoli.Server.Controllers
 
         private ScoreEntrySource? GetSource(string uuid) => User.IsTable(uuid) ? ScoreEntrySource.Table : null;
 
+        // the phone numbers of the alerts are only for the administrators. A copy: the ranking stays in the cache
+        private TourneyDto HideNotif(TourneyDto tourney) =>
+            User.CanEditTourney(tourney.Uid) ? tourney : tourney with { WhatsappNotif = null };
+
         [HttpGet]
         [Route("Tourneys")]
         public async Task<List<TourneyDto>> ListTourneys(CancellationToken ct)
@@ -81,7 +85,7 @@ namespace cjoli.Server.Controllers
         {
             return (await _service.ListTourneys(teamId, _context, ct))
                 .Where(t => !t.IsHidden || User.CanEditTourney(t.Uid))
-                .Select(x => x.ToDto()).ToList();
+                .Select(x => HideNotif(x.ToDto())).ToList();
         }
 
 
@@ -109,7 +113,8 @@ namespace cjoli.Server.Controllers
 
             var useEstimate = HttpContext.Request.Headers["CJoli-UseEstimate"];
 
-            return await _service.CreateRanking(uuid, login, useEstimate == "true", _context, ct);
+            var ranking = await _service.CreateRanking(uuid, login, useEstimate == "true", _context, ct);
+            return ranking with { Tourney = HideNotif(ranking.Tourney!) };
         }
 
         [HttpGet]
@@ -126,7 +131,13 @@ namespace cjoli.Server.Controllers
         [Route("{uuid}/Export")]
         public async Task<TourneyDto> Export(string uuid, CancellationToken ct)
         {
-            return (await _service.GetTourney(uuid, _context, ct)).ToDto();
+            var tourney = await _service.GetTourney(uuid, _context, ct);
+            // not visible yet, like the ranking
+            if (tourney.DisplayTime > DateTime.Now && !User.CanEditTourney(tourney.Uid))
+            {
+                throw new NotFoundException("Tourney", uuid);
+            }
+            return HideNotif(tourney.ToDto());
         }
 
         [HttpPost]
