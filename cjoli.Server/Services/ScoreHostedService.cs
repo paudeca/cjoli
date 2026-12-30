@@ -20,7 +20,7 @@ namespace cjoli.Server.Services
         {
             while (!stoppingToken.IsCancellationRequested)
             {
-                // no useless query: it would keep the serverless database awake
+                // no useless query: the database is small
                 if (_shareService.HasWaitingScores)
                 {
                     try

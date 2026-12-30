@@ -2,13 +2,13 @@
 
 | Ressource | Offre | Coût |
 |---|---|---|
-| Azure SQL Database | offre gratuite serverless (100 000 vCore-s/mois, 32 Go, pause auto) | 0 € |
+| Azure SQL Database | Basic (5 DTU, 2 Go), prix fixe | ≈ 5,60 €/mois |
 | App Service (API + front) | B1 Linux | ≈ 12 €/mois (F1 : 0 €, sans Always On ni domaine perso) |
 | Key Vault (secrets) | Standard | moins d'un centime |
 | Storage (médias + `$web`) | LRS | quelques centimes |
 
 Limites de F1 : 60 min CPU/jour, pas d'Always On (les services en tâche de fond `SynchroHostedService` / `MetricHostedService` s'arrêtent quand l'appli dort), pas de domaine personnalisé.
-L'offre SQL gratuite : une seule base par abonnement ; quand le quota mensuel est épuisé la base se met en pause jusqu'au mois suivant.
+La base ne se met jamais en pause. Si elle est trop lente pendant un tournoi, passer le `sku` en S0 (10 DTU, environ 0,37 € de plus par jour) dans `main.bicep`, puis revenir en Basic. Azure ne permet pas de revenir à l'offre gratuite.
 
 ## 1. Créer les ressources (Bicep)
 
@@ -45,7 +45,7 @@ L'App Service relit les secrets sous 24 h. Pour l'appliquer tout de suite :
 az rest --method post --url "$(az webapp show -g rg-cjoli -n cjoliServer --query id -o tsv)/config/configreferences/appsettings/refresh?api-version=2022-03-01"
 ```
 
-`sqlConnectionString` (le timeout de 60 s laisse à la base serverless le temps de sortir de pause) :
+`sqlConnectionString` :
 `Server=tcp:cjoli-sql.database.windows.net,1433;Database=cjoli;User ID=cjoliadmin;Password=<mot de passe>;Encrypt=True;Connection Timeout=60`
 
 ### Le reste

@@ -1,4 +1,4 @@
-// CJoli infra: Azure SQL free offer + App Service + storage.
+// CJoli infra: Azure SQL Basic + App Service + storage.
 // Deployed by the GitHub workflow with main.bicepparam, see DEPLOY.md.
 
 param location string = resourceGroup().location
@@ -41,18 +41,16 @@ resource allowClient 'Microsoft.Sql/servers/firewallRules@2023-08-01-preview' = 
   properties: { startIpAddress: clientIp, endIpAddress: clientIp }
 }
 
-// Free offer: one per subscription, billed once the free quota of the month is used. Azure does not allow going back to AutoPause
+// Fixed price, never paused. A tourney can need more: sku S0. Azure does not allow going back to the free offer
 resource sqlDb 'Microsoft.Sql/servers/databases@2023-08-01-preview' = {
   parent: sqlServer
   name: 'cjoli'
   location: location
-  sku: { name: 'GP_S_Gen5', tier: 'GeneralPurpose', family: 'Gen5', capacity: 2 }
+  sku: { name: 'Basic', tier: 'Basic', capacity: 5 }
   properties: {
-    useFreeLimit: true
-    freeLimitExhaustionBehavior: 'BillOverUsage'
-    autoPauseDelay: 60
-    minCapacity: json('0.5')
-    maxSizeBytes: 34359738368
+    useFreeLimit: false
+    maxSizeBytes: 2147483648
+    requestedBackupStorageRedundancy: 'Local'
   }
 }
 
