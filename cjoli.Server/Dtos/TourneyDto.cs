@@ -2,7 +2,7 @@
 
 namespace cjoli.Server.Dtos
 {
-    public class TourneyDto
+    public record TourneyDto
     {
         public int Id { get; set; }
         public string? Uid { get; set; }

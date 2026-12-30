@@ -247,6 +247,24 @@ describe("SettingPage", () => {
     await save();
   });
 
+  // the server keeps the numbers for null, and erases them for ""
+  it.each(["notif", null])("save keeps the alerts: %s", async (notif) => {
+    const { save, text } = await render({
+      tourney: {
+        ...createTourney({ id: 1 }),
+        whatsappNotif: notif as string,
+      },
+      check: (data) => {
+        expect(data.whatsappNotif).toBe(notif);
+        return data;
+      },
+    });
+    const input = screen.getByLabelText("WhatsApp alerts");
+    expect((input as HTMLInputElement).value).toBe(notif ?? "");
+    await text({ label: "Season", value: "new season" });
+    await save();
+  });
+
   it("addTeam", async () => {
     const tourney = createTourney({ id: 1 });
     const { submit, select } = await render({
