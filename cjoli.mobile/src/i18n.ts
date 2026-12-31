@@ -19,10 +19,28 @@ export const toLanguage = (locale: string): Language => {
 
 // EXPO_PUBLIC_LANGUAGE: to try another language than the one of the phone.
 // shortcut: read once, a new language of the phone is used at the next start of the app
-export const language = toLanguage(
+export const phoneLanguage = toLanguage(
   process.env.EXPO_PUBLIC_LANGUAGE ??
     Intl.DateTimeFormat().resolvedOptions().locale,
 );
+
+// the one chosen in the app, or the one of the phone
+export let language = phoneLanguage;
+export const setLanguage = (lang: Language) => {
+  language = lang;
+};
+
+// each one in its own language
+export const LANGUAGE_NAMES: Record<Language, string> = {
+  cs: "🇨🇿 Čeština",
+  de: "🇩🇪 Deutsch",
+  en: "🇬🇧 English",
+  es: "🇪🇸 Español",
+  fi: "🇫🇮 Suomi",
+  fr: "🇫🇷 Français",
+  nl: "🇳🇱 Nederlands",
+  pt: "🇵🇹 Português",
+};
 
 // Hermes has no Intl.PluralRules
 const getForm = (lang: Language, count: number) => {
@@ -45,7 +63,7 @@ export const t = (key: TextKey, values?: Record<string, string | number>) =>
   translate(language, key, values);
 
 // "D MMMM", in the order and with the words of the language
-export const DAY_FORMAT = `${t("dayFormat")} ${t("monthFormat")}`;
+export const getDayFormat = () => `${t("dayFormat")} ${t("monthFormat")}`;
 
 export const formatDecimal = (value: string) =>
   language == "en" ? value : value.replace(".", ",");

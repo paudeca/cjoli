@@ -1,20 +1,38 @@
 import { isRunningInExpoGo } from "expo";
 import type { NotificationResponse } from "expo-notifications";
 import type { Reminder } from "./forecasts";
-import { t } from "./i18n";
+import { language, t } from "./i18n";
+import { getTopics, parseTopics } from "./myTeams";
+import { readFile, writeFile } from "./storage";
 
 // same names on the server
 const CHANNEL = "matches";
 const PHOTO_CHANNEL = "photos";
 // only on the phone
 const FORECAST_CHANNEL = "forecasts";
-const getTopic = (teamId: number) => `team-${teamId}`;
+const TOPICS_FILE = "topics.txt";
 
-// the server sends the start and the final score of a match to the topic of each team
-export const followTeams = async (teamIds: number[], oldIds: number[] = []) => {
+// one after the other: two quick changes must not mix their topics or their reminders
+let last = Promise.resolve();
+const enqueue = (update: () => Promise<void>) => {
   // Expo Go has no push on Android
   if (isRunningInExpoGo()) return;
-  try {
+  last = last
+    .then(update)
+    .catch((error) => console.warn("Notifications not updated", error));
+};
+
+// the server sends the start and the final score of a match to the topic of each team, in each language
+export const followTeams = (teamIds: number[]) =>
+  enqueue(async () => {
+    const topics = getTopics(teamIds, language);
+    // the first versions of the app did not keep them
+    const file = readFile(TOPICS_FILE) ?? getTopics(teamIds, "fr").join("\n");
+    const oldTopics = parseTopics(file).filter(
+      (topic) => !topics.includes(topic),
+    );
+    // kept before the changes: after a failure, the next start leaves the old ones
+    writeFile(TOPICS_FILE, [...topics, ...oldTopics].join("\n"));
     const Notifications = await import("expo-notifications");
     // also shown while the app is open
     Notifications.setNotificationHandler({
@@ -25,7 +43,7 @@ export const followTeams = async (teamIds: number[], oldIds: number[] = []) => {
         shouldSetBadge: false,
       }),
     });
-    if (teamIds.length > 0) {
+    if (topics.length > 0) {
       // Android asks for the permission only once a channel exists
       await Notifications.setNotificationChannelAsync(CHANNEL, {
         name: t("matchChannel"),
@@ -39,15 +57,13 @@ export const followTeams = async (teamIds: number[], oldIds: number[] = []) => {
       await Notifications.requestPermissionsAsync();
     }
     await Promise.all([
-      ...teamIds.map((id) => Notifications.subscribeToTopicAsync(getTopic(id))),
-      ...oldIds
-        .filter((id) => !teamIds.includes(id))
-        .map((id) => Notifications.unsubscribeFromTopicAsync(getTopic(id))),
+      ...topics.map((topic) => Notifications.subscribeToTopicAsync(topic)),
+      ...oldTopics.map((topic) =>
+        Notifications.unsubscribeFromTopicAsync(topic),
+      ),
     ]);
-  } catch (error) {
-    console.warn("Notifications not updated", error);
-  }
-};
+    writeFile(TOPICS_FILE, topics.join("\n"));
+  });
 
 const cancelScheduled = async (prefix: string) => {
   const Notifications = await import("expo-notifications");
@@ -59,15 +75,6 @@ const cancelScheduled = async (prefix: string) => {
         Notifications.cancelScheduledNotificationAsync(identifier),
       ),
   );
-};
-
-// one after the other: two quick changes must not mix their reminders
-let last = Promise.resolve();
-const enqueue = (update: () => Promise<void>) => {
-  if (isRunningInExpoGo()) return;
-  last = last
-    .then(update)
-    .catch((error) => console.warn("Reminders not updated", error));
 };
 
 export const cancelReminders = () =>

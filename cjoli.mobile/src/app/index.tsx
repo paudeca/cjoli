@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tourney } from "../../../cjoli.client/src/models";
 import { teamsQuery, tourneysQuery } from "../api";
 import { t } from "../i18n";
+import LanguageButton from "../LanguageButton";
 import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
@@ -159,6 +160,13 @@ const TourneyList = () => {
   );
 };
 
+const HomeScreen = () => (
+  <>
+    <LanguageButton />
+    <TourneyList />
+  </>
+);
+
 const styles = StyleSheet.create({
   myTeams: { gap: 8, marginBottom: 12 },
   myTeam: {
@@ -197,4 +205,4 @@ const styles = StyleSheet.create({
   message: { color: "white", fontSize: 16, marginTop: 24, textAlign: "center" },
 });
 
-export default TourneyList;
+export default HomeScreen;

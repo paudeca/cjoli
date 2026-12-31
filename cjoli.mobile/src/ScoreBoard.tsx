@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { Image, Pressable, StyleSheet, Text, View } from "react-native";
 import type { Match } from "../../cjoli.client/src/models";
 import { URL } from "./api";
-import { DAY_FORMAT, t } from "./i18n";
+import { getDayFormat, t } from "./i18n";
 import { getDisplayScore, isLiveMatch } from "./matches";
 import { getResult, type TeamInfo } from "./ranking";
 import Star from "./Star";
@@ -72,7 +72,7 @@ const ScoreBoard = ({ match, squadName, teamA, teamB }: ScoreBoardProps) => {
   const getColor = (isA: boolean) =>
     match.done && getResult(match, isA) == "win" ? "#15803d" : "black";
   const details = [
-    time.format(`dddd ${DAY_FORMAT} LT`),
+    time.format(`dddd ${getDayFormat()} LT`),
     squadName,
     match.location,
   ];

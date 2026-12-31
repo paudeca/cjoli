@@ -18,15 +18,14 @@ import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { AppState, Image, Text, View } from "react-native";
-import { language, t } from "../i18n";
+import { t } from "../i18n";
 import PageTitle from "../PageTitle";
 import { listenTaps } from "../push";
+import { useLanguage } from "../useLanguage";
 import { followMyTeams } from "../useMyTeam";
 
 dayjs.extend(localizedFormat);
 dayjs.extend(relativeTime);
-// en-gb: 24 hours and the day before the month, like the other languages
-dayjs.locale(language == "en" ? "en-gb" : language);
 
 const queryClient = new QueryClient({
   defaultOptions: { queries: { retry: 1 } },
@@ -67,6 +66,7 @@ const HomeTitle = () => (
 );
 
 const RootLayout = () => {
+  const { chosen } = useLanguage();
   // once the navigation is ready. navigate: a page already open is not opened twice
   useEffect(() => {
     listenTaps((path) => router.navigate(`/${path}`));
@@ -77,6 +77,8 @@ const RootLayout = () => {
       {/* before the screens: the last one wins */}
       <StatusBar style="light" />
       <Stack
+        // a new language draws every text again
+        key={chosen}
         screenOptions={{
           headerStyle: { backgroundColor: "#202644" },
           headerTintColor: "white",

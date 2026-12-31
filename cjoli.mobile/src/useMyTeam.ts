@@ -26,11 +26,10 @@ export const useMyTeam = ({ teams }: Tourney) => {
   const myIds = useMyTeamIds();
   const tourneyTeamIds = teams.map((team) => team.id);
   const saveMyTeam = (teamId?: number) => {
-    const oldIds = getIds();
-    ids = chooseTeam(oldIds, tourneyTeamIds, teamId);
+    ids = chooseTeam(getIds(), tourneyTeamIds, teamId);
     writeFile(FILE, JSON.stringify(ids));
     listeners.forEach((listener) => listener());
-    followTeams(ids, oldIds);
+    followTeams(ids);
   };
   return { myTeamId: getMyTeamId(myIds, tourneyTeamIds), saveMyTeam };
 };

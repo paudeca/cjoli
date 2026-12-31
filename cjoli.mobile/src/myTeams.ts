@@ -11,6 +11,12 @@ export const parseTeamIds = (text: string): number[] => {
   }
 };
 
+// of the notifications sent by the server. French has the names of the first versions of the app
+export const getTopics = (ids: number[], language: string) =>
+  ids.map((id) => `team-${id}${language == "fr" ? "" : `-${language}`}`);
+
+export const parseTopics = (text: string) => text.split("\n").filter(Boolean);
+
 // a tourney follows one team
 export const getMyTeamId = (ids: number[], tourneyTeamIds: number[]) =>
   ids.find((id) => tourneyTeamIds.includes(id));

@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { toLanguage, translate } from "./i18n.ts";
+import { setLanguage, t, toLanguage, translate } from "./i18n.ts";
 import fr from "./locales/fr.ts";
 
 const LANGUAGES = ["cs", "de", "en", "es", "fi", "fr", "nl", "pt"];
@@ -10,6 +10,13 @@ test("the language of the phone, or English", () => {
   assert.equal(toLanguage("cs"), "cs");
   // Filipino is not Finnish
   assert.equal(toLanguage("fil-PH"), "en");
+});
+
+test("the language chosen in the app", () => {
+  setLanguage("nl");
+  assert.equal(t("language"), "Taal");
+  setLanguage("fr");
+  assert.equal(t("language"), "Langue");
 });
 
 test("the plural of each language", () => {

@@ -8,7 +8,7 @@ import type { Forecast } from "../../../../cjoli.client/src/models/Forecast";
 import ForecastRankings from "../../ForecastRankings";
 import ForecastRow from "../../ForecastRow";
 import { canPlay, countToFill, getOpenDays } from "../../forecasts";
-import { DAY_FORMAT, t } from "../../i18n";
+import { getDayFormat, t } from "../../i18n";
 import JoinForm from "../../JoinForm";
 import MainButton from "../../MainButton";
 import {
@@ -135,7 +135,7 @@ const MyForecasts = ({
       {visibleDays.map(([day, matches]) => (
         <View key={day}>
           <Text accessibilityRole="header" style={styles.day}>
-            {dayjs(day).format(`dddd ${DAY_FORMAT}`)}
+            {dayjs(day).format(`dddd ${getDayFormat()}`)}
           </Text>
           {matches.map((match) => (
             <View key={match.id}>
