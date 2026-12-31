@@ -195,7 +195,14 @@
       "assists": "Passes",
       "points": "Points",
       "penalties": "Pénalités",
-      "empty": "Aucun joueur dans les feuilles de match pour le moment"
+      "empty": "Aucun joueur dans les feuilles de match pour le moment",
+      "scorers": "Meilleurs marqueurs",
+      "matches": "Ce tournoi, match par match",
+      "seasons": "Par saison",
+      "noEvent": "Rien dans les feuilles de match de ce tournoi.",
+      "number": "N° {{number}}",
+      "showAll": "Voir tout",
+      "showLess": "Voir moins"
     },
     "form": {
       "logo": "Logo",

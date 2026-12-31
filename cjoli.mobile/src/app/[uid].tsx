@@ -22,6 +22,7 @@ import {
 } from "../ranking";
 import RankingPage, { type RankingViewProps } from "../RankingPage";
 import RankTable from "../RankTable";
+import Scorers from "../Scorers";
 import ShareButton from "../ShareButton";
 import Tabs from "../Tabs";
 import TeamLink from "../TeamLink";
@@ -184,6 +185,7 @@ const TourneyView = ({
         getTeam={getTeam}
         saveMyTeam={saveMyTeam}
       />
+      <Scorers ranking={ranking} getTeam={getTeam} />
       <Text
         accessibilityRole="header"
         style={[styles.title, { color: onPrimary }]}

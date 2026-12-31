@@ -15,6 +15,7 @@ import { useApi } from "../hooks/useApi";
 import RankStack from "./home/RankStack";
 import ToDo from "./home/ToDo";
 import ForecastCard from "./home/ForecastCard";
+import Scorers from "./home/Scorers";
 import NextMatch from "./home/NextMatch";
 import { getCurrentMatch } from "./match/matchSheet";
 import { getPlace } from "./rank/places";
@@ -64,6 +65,7 @@ const HomePage = () => {
       {hasPlace && <RankStack />}
       <NextMatch />
       {phase && <RankingStackMemo phase={phase} />}
+      <Scorers />
       {phase && <MatchesStackMemo phase={phase} />}
       {!phase && (
         <CJoliSection>

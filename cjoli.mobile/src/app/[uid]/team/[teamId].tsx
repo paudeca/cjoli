@@ -21,6 +21,7 @@ import {
 } from "../../../ranking";
 import RankingPage, { type RankingViewProps } from "../../../RankingPage";
 import Tabs from "../../../Tabs";
+import TeamPlayers from "../../../TeamPlayers";
 import TeamPicker from "../../../TeamPicker";
 import TeamMatchRow from "../../../TeamMatchRow";
 import { useTheme } from "../../../ThemeContext";
@@ -152,44 +153,6 @@ const TeamMatches = ({ ranking, getTeam, teamId }: TeamViewProps) => {
   );
 };
 
-type PlayerStats = ReturnType<typeof getPlayerStats>;
-
-const PLAYER_COLUMNS = [
-  { key: "goals", label: t("goalsShort"), info: t("goals") },
-  { key: "assists", label: t("assistsShort"), info: t("assists") },
-  { key: "points", label: t("points"), info: t("points") },
-  { key: "penalties", label: t("penaltiesShort"), info: t("statPenalty") },
-] as const;
-
-const TeamPlayers = ({ players }: { players: PlayerStats }) => (
-  <View style={[styles.card, useTheme().card]}>
-    <View style={styles.player}>
-      <Text style={styles.number}>#</Text>
-      <Text style={styles.playerName}>{t("player")}</Text>
-      {PLAYER_COLUMNS.map(({ key, label, info }) => (
-        <Text key={key} accessibilityLabel={info} style={styles.head}>
-          {label}
-        </Text>
-      ))}
-    </View>
-    {players.map((player) => (
-      <View key={player.number} style={styles.player}>
-        <Text style={styles.number}>{player.number}</Text>
-        <Text style={{ flex: 1 }}>{player.name || "-"}</Text>
-        {PLAYER_COLUMNS.map(({ key, info }) => (
-          <Text
-            key={key}
-            accessibilityLabel={`${info} : ${player[key]}`}
-            style={styles.count}
-          >
-            {player[key]}
-          </Text>
-        ))}
-      </View>
-    ))}
-  </View>
-);
-
 const TeamHeader = ({
   ranking,
   getTeam,
@@ -262,7 +225,9 @@ const TeamView = (props: TeamViewProps) => {
       />
       {tab == "matches" && <TeamMatches {...props} />}
       {tab == "stats" && <TeamStats {...props} />}
-      {tab == "players" && <TeamPlayers players={players} />}
+      {tab == "players" && (
+        <TeamPlayers ranking={ranking} getTeam={getTeam} teamId={teamId} />
+      )}
     </>
   );
 };
@@ -305,18 +270,6 @@ const styles = StyleSheet.create({
   },
   tileValue: { fontSize: 24, fontWeight: "bold" },
   tileInfo: { color: "#4b5563", fontSize: 12, textAlign: "center" },
-  player: {
-    alignItems: "center",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: "#9ca3af",
-    flexDirection: "row",
-    gap: 4,
-    minHeight: 40,
-  },
-  number: { fontWeight: "bold", textAlign: "center", width: 32 },
-  playerName: { flex: 1, fontWeight: "bold" },
-  head: { fontSize: 12, fontWeight: "bold", textAlign: "center", width: 44 },
-  count: { textAlign: "center", width: 44 },
   empty: { color: "#4b5563", paddingVertical: 12, textAlign: "center" },
   stat: {
     flexDirection: "row",
