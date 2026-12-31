@@ -457,6 +457,21 @@ const pt: typeof fr = {
   photoChannel: "Novas fotos",
   forecastChannel: "Lembrete de prognósticos",
   yourForecasts: "Os seus prognósticos",
+  no: "Não",
+  yes: "Sim",
+  alerts: "Alertas da minha equipa",
+  reminder: "Lembrete antes do jogo",
+  goalAlerts: "Golos em direto",
+  alertsHelp:
+    "O primeiro golo, um empate ou uma mudança de líder tocam. Os outros golos mudam o resultado sem som.",
+  goalChannel: "Golos da minha equipa",
+  quietGoalChannel: "Outros golos, sem som",
+  announcement: "Anúncio do organizador",
+  writeAnnouncement: "Escrever um anúncio",
+  announcementHelp:
+    "Mostrado no torneio e enviado aos telemóveis que seguem uma das suas equipas.",
+  sendAnnouncement: "Enviar este anúncio?",
+  removeAnnouncement: "Eliminar este anúncio?",
 
   // assistant
   assistant: "Assistente",

@@ -25,4 +25,7 @@ export interface Tourney {
   matchDuration?: number;
   // the club which hosts it
   hostTeamId?: number;
+  // of the organizer, to everybody
+  announcement?: string;
+  announcementTime?: Date;
 }

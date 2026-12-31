@@ -37,6 +37,7 @@ namespace cjoli.Server.Services
             _memoryCache.Remove("teamScores");
             _memoryCache.Remove("teams");
             _memoryCache.Remove("tourneys");
+            _memoryCache.Remove("reminders");
         }
 
 

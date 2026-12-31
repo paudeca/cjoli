@@ -456,6 +456,21 @@ const fi: typeof fr = {
   photoChannel: "Uudet kuvat",
   forecastChannel: "Ennustemuistutukset",
   yourForecasts: "Ennusteesi",
+  no: "Ei",
+  yes: "Kyllä",
+  alerts: "Joukkueeni ilmoitukset",
+  reminder: "Muistutus ennen ottelua",
+  goalAlerts: "Maalit suorana",
+  alertsHelp:
+    "Ensimmäinen maali, tasoitus tai johtajan vaihtuminen soi. Muut maalit muuttavat tulosta äänettömästi.",
+  goalChannel: "Joukkueeni maalit",
+  quietGoalChannel: "Muut maalit, ei ääntä",
+  announcement: "Järjestäjän tiedote",
+  writeAnnouncement: "Kirjoita tiedote",
+  announcementHelp:
+    "Näkyy turnauksessa ja lähetetään puhelimiin, jotka seuraavat jotakin sen joukkueista.",
+  sendAnnouncement: "Lähetetäänkö tämä tiedote?",
+  removeAnnouncement: "Poistetaanko tämä tiedote?",
 
   // assistant
   assistant: "Avustaja",

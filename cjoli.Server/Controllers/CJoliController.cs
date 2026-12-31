@@ -251,6 +251,14 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Announcement")]
+        public async Task SaveAnnouncement([FromRoute] string uuid, [FromBody] AnnouncementDto dto, CancellationToken ct)
+        {
+            await _service.SaveAnnouncement(uuid, dto.Text, _context, ct);
+        }
+
+        [HttpPost]
         [Authorize("SaveMatch")]
         [Route("{uuid}/ClearMatch")]
         public async Task<RankingDto> ClearMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct, [FromQuery] bool withSheet = false)

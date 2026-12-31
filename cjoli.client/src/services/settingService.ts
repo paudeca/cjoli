@@ -25,6 +25,11 @@ export const getToDo = async (uid: string) => {
   return data;
 };
 
+// empty: removes it
+export const saveAnnouncement = async (uid: string, text: string) => {
+  await axios.post<void>(`${url}/cjoli/${uid}/announcement`, { text });
+};
+
 export const importTourney = async (tourney: Tourney) => {
   const { data } = await axios.post<Tourney>(`${url}/setting/tourney`, tourney);
   return data;

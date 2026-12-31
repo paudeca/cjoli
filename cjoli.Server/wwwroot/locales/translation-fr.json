@@ -54,7 +54,13 @@
   "home": {
     "tourneyNotConfigured": "Tournoi non configuré",
     "noImage": "Aucune photo pour le tournoi",
-    "selectTeam": "Voir les tournois d'une équipe"
+    "selectTeam": "Voir les tournois d'une équipe",
+    "announcement": "Annonce de l'organisateur",
+    "announcementText": "Texte (200 caractères maximum)",
+    "writeAnnouncement": "Écrire une annonce",
+    "announcementHelp": "Affichée sur le tournoi, et envoyée aux téléphones qui suivent une de ses équipes.",
+    "sendAnnouncement": "Envoyer cette annonce ?",
+    "removeAnnouncement": "Supprimer cette annonce ?"
   },
   "gallery": {
     "sendPhoto": "Envoyez-nous vos photos",

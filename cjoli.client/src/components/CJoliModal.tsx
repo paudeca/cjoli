@@ -162,6 +162,7 @@ const CJoliModal = <T extends FieldValues>({
           <TextArea
             id={f.id}
             rows={5}
+            maxLength={f.max}
             variant="secondary"
             className="text-base"
             {...registerField(f)}

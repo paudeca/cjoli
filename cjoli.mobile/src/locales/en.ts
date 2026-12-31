@@ -456,6 +456,21 @@ const en: typeof fr = {
   photoChannel: "New photos",
   forecastChannel: "Forecast reminders",
   yourForecasts: "Your forecasts",
+  no: "No",
+  yes: "Yes",
+  alerts: "Alerts of my team",
+  reminder: "Reminder before the match",
+  goalAlerts: "Live goals",
+  alertsHelp:
+    "The first goal, a tie or a new leader make a sound. The other goals change the score silently.",
+  goalChannel: "Goals of my team",
+  quietGoalChannel: "Other goals, silent",
+  announcement: "Announcement of the organizer",
+  writeAnnouncement: "Write an announcement",
+  announcementHelp:
+    "Shown on the tourney, and sent to the phones which follow one of its teams.",
+  sendAnnouncement: "Send this announcement?",
+  removeAnnouncement: "Delete this announcement?",
 
   // assistant
   assistant: "Assistant",

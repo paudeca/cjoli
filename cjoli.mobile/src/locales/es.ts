@@ -461,6 +461,21 @@ const es: typeof fr = {
   photoChannel: "Nuevas fotos",
   forecastChannel: "Recordatorio de pronósticos",
   yourForecasts: "Sus pronósticos",
+  no: "No",
+  yes: "Sí",
+  alerts: "Alertas de mi equipo",
+  reminder: "Aviso antes del partido",
+  goalAlerts: "Goles en directo",
+  alertsHelp:
+    "El primer gol, un empate o un cambio de líder suenan. Los demás goles cambian el resultado en silencio.",
+  goalChannel: "Goles de mi equipo",
+  quietGoalChannel: "Otros goles, sin sonido",
+  announcement: "Anuncio del organizador",
+  writeAnnouncement: "Escribir un anuncio",
+  announcementHelp:
+    "Se muestra en el torneo y se envía a los teléfonos que siguen a uno de sus equipos.",
+  sendAnnouncement: "¿Enviar este anuncio?",
+  removeAnnouncement: "¿Eliminar este anuncio?",
 
   // assistant
   assistant: "Asistente",

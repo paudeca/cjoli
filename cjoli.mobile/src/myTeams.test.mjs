@@ -4,6 +4,7 @@ import {
   chooseTeam,
   getMyTeamId,
   getTopics,
+  parseAlerts,
   parseTeamIds,
   parseTopics,
 } from "./myTeams.ts";
@@ -40,6 +41,22 @@ test("ignores a damaged file", () => {
 test("the notifications of the language, French keeps the first names", () => {
   assert.deepEqual(getTopics([6, 108], "fr"), ["team-6", "team-108"]);
   assert.deepEqual(getTopics([6], "nl"), ["team-6-nl"]);
+  assert.deepEqual(getTopics([6], "nl", { reminder: 45, goals: true }), [
+    "team-6-nl",
+    "soon45-6-nl",
+    "goals-6-nl",
+  ]);
+  assert.deepEqual(getTopics([6], "fr", { reminder: 0, goals: false }), [
+    "team-6",
+  ]);
   assert.deepEqual(parseTopics(""), []);
   assert.deepEqual(parseTopics("team-6\nteam-6-nl"), ["team-6", "team-6-nl"]);
+});
+
+test("the alerts: a reminder, and no goal before the choice", () => {
+  const first = { reminder: 20, goals: false };
+  assert.deepEqual(parseAlerts(""), first);
+  assert.deepEqual(parseAlerts('{"reminder":30,"goals":"x"}'), first);
+  const chosen = { reminder: 0, goals: true };
+  assert.deepEqual(parseAlerts(JSON.stringify(chosen)), chosen);
 });
