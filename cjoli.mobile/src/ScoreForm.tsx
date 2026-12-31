@@ -3,7 +3,7 @@ import { StyleSheet, Text, View } from "react-native";
 import type { Match, TourneyConfig } from "../../cjoli.client/src/models";
 import { t } from "./i18n";
 import MainButton from "./MainButton";
-import { getDisplayScore } from "./matches";
+import { getDisplayScore, isLiveMatch } from "./matches";
 import type { TeamInfo } from "./ranking";
 import ScoreStepper from "./ScoreStepper";
 import {
@@ -25,7 +25,8 @@ interface ScoreFormProps {
   onCancel: () => void;
 }
 
-// the final score, which starts from the goals of the sheet
+// the final score, which starts from the goals of the sheet, else from the score
+// given by a team
 const ScoreForm = ({
   match,
   config,
@@ -35,7 +36,9 @@ const ScoreForm = ({
   onCancel,
 }: ScoreFormProps) => {
   const [entry, setEntry] = useState<ScoreEntry>(() => {
-    const { scoreA, scoreB } = getDisplayScore(match);
+    const { scoreA, scoreB } =
+      (!isLiveMatch(match) && match.scoreEntries?.[0]) ||
+      getDisplayScore(match);
     return { scores: { A: scoreA, B: scoreB } };
   });
   const [penalties, setPenalties] = useState({

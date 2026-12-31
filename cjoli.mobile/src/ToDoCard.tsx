@@ -12,6 +12,7 @@ import {
   friendlyToMatch,
   getEventLabel,
   getLateResults,
+  hasDispute,
   isMatchDay,
 } from "./matches";
 import { call } from "./player";
@@ -146,6 +147,19 @@ const Content = ({ ranking, getTeam }: ToDoCardProps) => {
                     .filter(Boolean)
                     .join(" · ")}
                 </Text>
+                {!!match.scoreEntries?.length && (
+                  <Text style={hasDispute(match) && styles.dispute}>
+                    {hasDispute(match)
+                      ? `⚠️ ${t("differentScores")}`
+                      : t("toConfirm")}{" "}
+                    :{" "}
+                    {match.scoreEntries
+                      .map(({ scoreA, scoreB }) => `${scoreA} - ${scoreB}`)
+                      .join(" / ")
+                      // not cut in the middle of a score
+                      .replaceAll(" ", "\u00a0")}
+                  </Text>
+                )}
               </View>
               <Text style={styles.arrow}>›</Text>
             </Pressable>
@@ -189,10 +203,17 @@ const styles = StyleSheet.create({
   card: { backgroundColor: "white", borderRadius: 12, gap: 16, padding: 12 },
   title: { fontSize: 18, fontWeight: "bold" },
   group: { gap: 8 },
-  line: { alignItems: "center", flexDirection: "row", gap: 8, minHeight: 48 },
+  line: {
+    alignItems: "center",
+    flexDirection: "row",
+    gap: 8,
+    minHeight: 48,
+    paddingVertical: 4,
+  },
   text: { flex: 1 },
   name: { flexShrink: 1, fontSize: 16, fontWeight: "600" },
   details: { color: "#4b5563" },
+  dispute: { color: "#b91c1c", fontWeight: "600" },
   arrow: { color: "#4b5563", fontSize: 22, marginLeft: "auto" },
 });
 

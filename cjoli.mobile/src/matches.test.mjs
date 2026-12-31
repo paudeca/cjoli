@@ -273,3 +273,21 @@ test("finds the results still expected", () => {
   assert.deepEqual(getIds(tournify, false), [[], [1]]);
   assert.deepEqual(getIds(tournify, true, now.add(1, "month")), [[], []]);
 });
+
+test("puts the matches with two different scores first", () => {
+  const time = "2027-01-02T10:00:00";
+  const entry = { scoreA: 1, scoreB: 0 };
+  const matches = [
+    { id: 1, time },
+    { id: 2, time, scoreEntries: [entry] },
+    // final soon, without anybody
+    { id: 3, time, scoreEntries: [entry], scoreValidationTime: time },
+    { id: 4, time, scoreEntries: [entry, { ...entry, scoreB: 1 }] },
+  ];
+  const tourney = { phases: [{ squads: [{ matches }], events: [] }] };
+  const late = getLateResults(tourney, true, dayjs("2027-01-02T12:00:00"));
+  assert.deepEqual(
+    late.matches.map((m) => m.id),
+    [4, 1, 2],
+  );
+});
