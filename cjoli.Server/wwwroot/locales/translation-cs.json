@@ -155,14 +155,16 @@
       "update": "Aktualizace"
     },
     "form": {
+      "currentPassword": "Současné heslo",
+      "newPassword": "Nové heslo",
       "login": "Uživatelské jméno",
       "password": "Heslo",
       "confirmPassword": "Potvrdit heslo"
     },
     "error": {
+      "password": "Heslo nebylo změněno: zkontrolujte současné",
       "invalidLogin": "Neplatné přihlášení",
-      "register": "Registrace účtu se nezdařila",
-      "update": "Aktualizace účtu se nezdařila"
+      "register": "Registrace účtu se nezdařila"
     },
     "success": {
       "register": "Účet vytvořen",

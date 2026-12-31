@@ -60,6 +60,18 @@ export const formatDates = (
     : `${start.format(`${day} ${month}`)} – ${last}`;
 };
 
+// the ones whose admins can still change, the next one first
+export const getManagedTourneys = (
+  tourneys: Tourney[],
+  adminIds: number[],
+  now = dayjs(),
+) =>
+  tourneys
+    .filter((t) => !now.isAfter(t.endTime, "day") || adminIds.includes(t.id))
+    .sort(
+      (a, b) => dayjs(a.startTime).valueOf() - dayjs(b.startTime).valueOf(),
+    );
+
 // same groups and order as SelectPage on the web
 export const groupTourneys = (tourneys: Tourney[], now = dayjs()) => {
   const sorted = [...tourneys].sort(

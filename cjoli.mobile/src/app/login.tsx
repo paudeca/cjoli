@@ -1,12 +1,14 @@
 import { useQuery } from "@tanstack/react-query";
 import { Stack } from "expo-router";
 import { useState } from "react";
-import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
+import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import AccountList from "../AccountList";
 import { t } from "../i18n";
 import MainButton from "../MainButton";
-import PlayerCodes from "../PlayerCodes";
+import PasswordForm from "../PasswordForm";
 import {
   connect,
+  createAccount,
   disconnect,
   HttpError,
   usePlayer,
@@ -14,9 +16,17 @@ import {
   type Player,
 } from "../player";
 import { isAnyAdmin } from "../scoring";
+import TextField from "../TextField";
 import { useKeyboardScroll } from "../useKeyboardScroll";
 
+const getRegisterMessages = (): Record<number, string> => ({
+  400: t("badName"),
+  409: t("nameTaken"),
+});
+
 const LoginForm = () => {
+  const [isNew, setIsNew] = useState(false);
+  const [confirmation, setConfirmation] = useState("");
   const [login, setLogin] = useState("");
   const [password, setPassword] = useState("");
   const [isRunning, setIsRunning] = useState(false);
@@ -27,53 +37,80 @@ const LoginForm = () => {
     setError(undefined);
     try {
       // the form disappears here
-      await connect(login, password);
+      await (isNew ? createAccount : connect)(login, password);
     } catch (e) {
       setError(
-        // the answer of the server to a wrong password
-        e instanceof HttpError && e.status == 500
-          ? t("wrongLogin")
-          : t("checkConnection"),
+        (e instanceof HttpError &&
+          // 500: the answer of the server to a wrong password
+          (isNew ? getRegisterMessages() : { 500: t("wrongLogin") })[
+            e.status
+          ]) ||
+          t("checkConnection"),
       );
     } finally {
       setIsRunning(false);
     }
   };
 
+  const isDifferent = isNew && !!confirmation && confirmation != password;
   return (
     <View style={styles.card}>
-      <Text style={styles.help}>{t("loginHelp")}</Text>
-      <Text style={styles.label}>{t("login")}</Text>
-      <TextInput
-        accessibilityLabel={t("login")}
-        style={styles.input}
+      <Text accessibilityRole="header" style={styles.title}>
+        {isNew ? t("createAccount") : t("signIn")}
+      </Text>
+      <Text style={styles.help}>
+        {isNew ? t("accountHelp") : t("loginHelp")}
+      </Text>
+      <TextField
+        label={t("login")}
         value={login}
         onChangeText={setLogin}
-        autoCapitalize="none"
+        maxLength={isNew ? 20 : undefined}
         autoComplete="username"
-        autoCorrect={false}
       />
-      <Text style={styles.label}>{t("password")}</Text>
-      <TextInput
-        accessibilityLabel={t("password")}
-        style={styles.input}
+      <TextField
+        label={t("password")}
         value={password}
         onChangeText={setPassword}
-        autoCapitalize="none"
-        autoComplete="current-password"
-        autoCorrect={false}
+        autoComplete={isNew ? "new-password" : "current-password"}
         secureTextEntry
       />
-      {!!error && (
+      {isNew && (
+        <TextField
+          label={t("confirmPassword")}
+          value={confirmation}
+          onChangeText={setConfirmation}
+          autoComplete="new-password"
+          secureTextEntry
+        />
+      )}
+      {(isDifferent || !!error) && (
         <Text accessibilityLiveRegion="polite" style={styles.error}>
-          {error}
+          {isDifferent ? t("passwordsDiffer") : error}
         </Text>
       )}
       <MainButton
-        label={isRunning ? t("wait") : t("signIn")}
-        isDisabled={isRunning || !login.trim() || !password}
+        label={isRunning ? t("wait") : isNew ? t("createAccount") : t("signIn")}
+        isDisabled={
+          isRunning ||
+          login.trim().length < (isNew ? 2 : 1) ||
+          !password ||
+          (isNew && confirmation != password)
+        }
         onPress={submit}
       />
+      <Pressable
+        accessibilityRole="button"
+        style={styles.link}
+        onPress={() => {
+          setIsNew(!isNew);
+          setError(undefined);
+        }}
+      >
+        <Text style={styles.linkText}>
+          {isNew ? t("hasAccount") : t("createAccount")}
+        </Text>
+      </Pressable>
     </View>
   );
 };
@@ -94,9 +131,10 @@ const Account = ({ player }: { player: Player }) => {
             {t("noteCode", { code: player.code })}
           </Text>
         )}
+        {!!user && user.role != "PLAYER" && <PasswordForm />}
         <MainButton label={t("signOut")} isOutline onPress={disconnect} />
       </View>
-      {user?.role == "ADMIN" && <PlayerCodes />}
+      {user?.role == "ADMIN" && <AccountList />}
     </>
   );
 };
@@ -127,17 +165,9 @@ const styles = StyleSheet.create({
   card: { backgroundColor: "white", borderRadius: 12, gap: 8, padding: 12 },
   title: { fontSize: 18, fontWeight: "bold" },
   help: { color: "#4b5563" },
-  label: { fontWeight: "600" },
-  input: {
-    borderColor: "#9ca3af",
-    borderRadius: 8,
-    borderWidth: 1,
-    color: "black",
-    fontSize: 16,
-    minHeight: 48,
-    paddingHorizontal: 12,
-  },
   error: { color: "#b91c1c", fontWeight: "600" },
+  link: { alignSelf: "flex-start", justifyContent: "center", minHeight: 48 },
+  linkText: { fontWeight: "600", textDecorationLine: "underline" },
 });
 
 export default LoginScreen;

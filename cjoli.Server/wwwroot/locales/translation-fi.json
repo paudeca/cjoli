@@ -152,14 +152,16 @@
       "update": "Päivitys"
     },
     "form": {
+      "currentPassword": "Nykyinen salasana",
+      "newPassword": "Uusi salasana",
       "login": "Käyttäjätunnus",
       "password": "Salasana",
       "confirmPassword": "Vahvista salasana"
     },
     "error": {
+      "password": "Salasanaa ei vaihdettu: tarkista nykyinen",
       "invalidLogin": "Virheellinen kirjautuminen",
-      "register": "Tilin luonti epäonnistui",
-      "update": "Tilin päivitys epäonnistui"
+      "register": "Tilin luonti epäonnistui"
     },
     "success": {
       "register": "Tili luotu",

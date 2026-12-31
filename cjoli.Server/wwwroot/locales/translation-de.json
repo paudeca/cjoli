@@ -152,14 +152,16 @@
       "update": "Aktualisierung"
     },
     "form": {
+      "currentPassword": "Aktuelles Passwort",
+      "newPassword": "Neues Passwort",
       "login": "Benutzername",
       "password": "Passwort",
       "confirmPassword": "Passwort bestätigen"
     },
     "error": {
+      "password": "Passwort nicht geändert: Prüfen Sie das aktuelle",
       "invalidLogin": "Ungültige Anmeldung",
-      "register": "Konto konnte nicht erstellt werden",
-      "update": "Konto konnte nicht aktualisiert werden"
+      "register": "Konto konnte nicht erstellt werden"
     },
     "success": {
       "register": "Konto erstellt",

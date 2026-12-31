@@ -7,6 +7,7 @@ import {
   findHostLogo,
   formatDates,
   getCategories,
+  getManagedTourneys,
   getShortName,
   groupTourneys,
 } from "./tourneys.ts";
@@ -27,7 +28,12 @@ test("groups the tourneys, the closest first", () => {
       tourney("old", "2025-01-01T08:00:00", "2025-01-02T18:00:00", "2024/2025"),
       tourney("far", "2027-01-01T08:00:00", "2027-01-02T18:00:00"),
       tourney("live", "2026-05-09T08:00:00", "2026-05-10T18:00:00"),
-      tourney("recent", "2026-04-01T08:00:00", "2026-04-02T18:00:00", "2025/2026"),
+      tourney(
+        "recent",
+        "2026-04-01T08:00:00",
+        "2026-04-02T18:00:00",
+        "2025/2026",
+      ),
       tourney("next", "2026-06-01T08:00:00", "2026-06-02T18:00:00"),
     ],
     dayjs("2026-05-10T10:00:00"),
@@ -41,6 +47,20 @@ test("groups the tourneys, the closest first", () => {
       ["Saison 2024/2025", ["old"]],
       ["Autres tournois", ["none"]],
     ],
+  );
+});
+
+test("gives the rights on the tourneys to come, and shows the old ones", () => {
+  const tourneys = [
+    { id: 1, ...tourney("next", "2027-02-06", "2027-02-07") },
+    { id: 2, ...tourney("today", "2027-01-02", "2027-01-03") },
+    { id: 3, ...tourney("old", "2026-01-03", "2026-01-04") },
+    { id: 4, ...tourney("older", "2025-01-03", "2025-01-04") },
+  ];
+  const managed = getManagedTourneys(tourneys, [4], dayjs("2027-01-03T20:00"));
+  assert.deepEqual(
+    managed.map(({ id }) => id),
+    [4, 2, 1],
   );
 });
 

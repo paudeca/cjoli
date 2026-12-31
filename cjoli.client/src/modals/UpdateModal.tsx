@@ -4,7 +4,7 @@ import { useToast } from "../hooks/useToast";
 import { User } from "../models";
 import * as cjoliService from "../services/cjoliService";
 
-type UserUpdate = User & { passwordConfirm: string };
+type UserUpdate = User & { currentPassword: string; passwordConfirm: string };
 
 const UpdateModal = () => {
   const { showToast } = useToast();
@@ -12,11 +12,17 @@ const UpdateModal = () => {
 
   const fields: Field<UserUpdate>[] = [
     {
-      id: "password",
-      label: t("login.form.password", "Password"),
+      id: "currentPassword",
+      label: t("login.form.currentPassword", "Current password"),
       type: "password",
       required: true,
       autoFocus: false,
+    },
+    {
+      id: "password",
+      label: t("login.form.newPassword", "New password"),
+      type: "password",
+      required: true,
     },
     {
       id: "passwordConfirm",
@@ -29,7 +35,13 @@ const UpdateModal = () => {
   const onSubmit = async (user: User) => {
     const result = await cjoliService.update(user);
     if (!result) {
-      showToast("danger", t("login.error.update", "Unable to update account"));
+      showToast(
+        "danger",
+        t(
+          "login.error.password",
+          "Password not changed: check the current one",
+        ),
+      );
       return false;
     } else {
       showToast("success", t("login.success.update", "Account updated"));

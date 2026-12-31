@@ -152,14 +152,16 @@
       "update": "Mise à jour"
     },
     "form": {
+      "currentPassword": "Mot de passe actuel",
+      "newPassword": "Nouveau mot de passe",
       "login": "Identifiant",
       "password": "Mot de passe",
       "confirmPassword": "Confirmer le mot de passe"
     },
     "error": {
+      "password": "Mot de passe non changé : vérifiez l'actuel",
       "invalidLogin": "Identifiant invalide",
-      "register": "Impossible de créer le compte",
-      "update": "Impossible de mettre à jour le compte"
+      "register": "Impossible de créer le compte"
     },
     "success": {
       "register": "Compte créé",
@@ -487,7 +489,9 @@
   },
   "admin": {
     "newCode": "Nouveau code",
-    "newCodeHelp": "L'ancien code ne marche plus",
+    "newCodeHelp": "L'ancien code ne marchera plus",
+    "newPassword": "Mot de passe provisoire",
+    "newPasswordHelp": "L'ancien mot de passe ne marchera plus. À changer après la connexion, dans le menu",
     "users": "Utilisateurs",
     "search": "Rechercher un utilisateur",
     "none": "Aucun utilisateur",

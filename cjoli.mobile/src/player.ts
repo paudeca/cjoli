@@ -95,6 +95,19 @@ export const connect = async (login: string, password: string) => {
   savePlayer({ id: user.id, login: user.login, token, code });
 };
 
+// an account without any right
+export const createAccount = async (login: string, password: string) => {
+  await call("user/register", { login: login.trim(), password }, "");
+  await connect(login, password);
+};
+
+export const changePassword = async (
+  currentPassword: string,
+  password: string,
+) => {
+  await call("user/update", { currentPassword, password });
+};
+
 // its rights and its choices in each tourney
 export const userQuery = (playerId?: number) =>
   queryOptions({

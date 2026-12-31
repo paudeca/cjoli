@@ -152,14 +152,16 @@
       "update": "Atualização"
     },
     "form": {
+      "currentPassword": "Palavra-passe atual",
+      "newPassword": "Nova palavra-passe",
       "login": "Usuário",
       "password": "Senha",
       "confirmPassword": "Confirmar senha"
     },
     "error": {
+      "password": "Palavra-passe não alterada: verifique a atual",
       "invalidLogin": "Login inválido",
-      "register": "Não foi possível criar a conta",
-      "update": "Não foi possível atualizar a conta"
+      "register": "Não foi possível criar a conta"
     },
     "success": {
       "register": "Conta criada",

@@ -18,11 +18,24 @@ import * as settingService from "../services/settingService";
 const getAdmins = (user: User) =>
   user.configs?.filter((c) => c.isAdmin).map((c) => c.tourneyId) ?? [];
 
-// a player who lost the code: the forecasts and the points are kept
+// a player who lost the code, or an account which lost its password:
+// the forecasts and the points are kept
 const NewCode = ({ user }: { user: User }) => {
   const { t } = useTranslation();
   const { showToast } = useToast();
-  const { mutate, data, isPending } = useMutation({
+  const modalId = `newCode${user.id}`;
+  const { setShowWithData } = useModal<User>(modalId);
+  const isPlayer = user.role == "PLAYER";
+  const title = isPlayer
+    ? t("admin.newCode", "New code")
+    : t("admin.newPassword", "Temporary password");
+  const help = isPlayer
+    ? t("admin.newCodeHelp", "The old code will not work any more")
+    : t(
+        "admin.newPasswordHelp",
+        "The old password will not work any more. To change after the login, in the menu",
+      );
+  const { mutateAsync, data } = useMutation({
     mutationFn: () => settingService.renewCode(user.id),
     onError: () =>
       showToast(
@@ -32,15 +45,24 @@ const NewCode = ({ user }: { user: User }) => {
   });
   return (
     <div className="flex flex-wrap items-center gap-3">
-      <Button variant="outline" isPending={isPending} onPress={() => mutate()}>
-        {t("admin.newCode", "New code")}
+      <Button variant="outline" onPress={() => setShowWithData(true, user)}>
+        {title}
       </Button>
+      <ConfirmationModal<User>
+        id={modalId}
+        title={`${title}: ${user.login}`}
+        message={() => help}
+        onConfirm={() =>
+          mutateAsync().then(
+            () => true,
+            () => false,
+          )
+        }
+      />
       {data && (
         <span role="status">
           <b className="text-lg tracking-widest">{data}</b>
-          <span className="block text-sm text-gray-600">
-            {t("admin.newCodeHelp", "The old code does not work any more")}
-          </span>
+          <span className="block text-sm text-gray-600">{help}</span>
         </span>
       )}
     </div>
@@ -137,7 +159,7 @@ const AdminPage = () => {
                     menuPosition="fixed"
                   />
                 </div>
-                {u.role == "PLAYER" && <NewCode user={u} />}
+                <NewCode user={u} />
                 <div className="flex justify-between">
                   <Button onPress={() => saveAdmins({ user: u, admins })}>
                     {t("button.save", "Save")}
