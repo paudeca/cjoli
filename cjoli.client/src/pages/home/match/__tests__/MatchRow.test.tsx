@@ -111,7 +111,7 @@ describe("MatchRow", () => {
     };
     const open = () => {
       fireEvent.click(screen.getByLabelText("Delete this score?"));
-      return screen.queryByText(/match sheet will also be emptied/);
+      return screen.queryByText(/You will lose/);
     };
     await render({ match: filled, user: { ...user, role: "ADMIN" } });
     expect(open()).not.toBeNull();

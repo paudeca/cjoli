@@ -10,7 +10,7 @@ import EventForm from "./EventForm";
 import { t } from "./i18n";
 import MainButton from "./MainButton";
 import { isLiveMatch } from "./matches";
-import { EVENT_ICONS } from "./matchSheet";
+import { EVENT_ICONS, getSheetLoss } from "./matchSheet";
 import { saveConfig } from "./player";
 import type { GetTeam } from "./ranking";
 import ScoreForm from "./ScoreForm";
@@ -32,10 +32,8 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
   const client = useQueryClient();
   const { tourney } = ranking;
   const { isAdmin, canScore, config } = useRights(tourney);
-  const { isRunning, error, run, saveScore, saveEvent, reopen } = useScoring(
-    tourney.uid,
-    match,
-  );
+  const { isRunning, error, run, saveScore, saveEvent, reopen, clear } =
+    useScoring(tourney.uid, match);
   const { stop } = useSimulation(tourney.uid);
   const [form, setForm] = useState<"score" | EventDraft>();
   if (!isAdmin) return null;
@@ -54,6 +52,7 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
       minute: match.matchEvents?.at(-1)?.minute ?? 0,
     });
 
+  const clearLabel = t(match.done ? "clearAll" : "clearSheet");
   const renderActions = () => (
     <>
       <Text accessibilityRole="header" style={styles.title}>
@@ -118,6 +117,19 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
         <MainButton
           label={t("enterFinalScore")}
           onPress={() => setForm("score")}
+        />
+      )}
+      {!!match.matchEvents?.length && (
+        <MainButton
+          label={clearLabel}
+          isOutline
+          isDisabled={isRunning}
+          onPress={() =>
+            Alert.alert(clearLabel, getSheetLoss(match, !!tourney.tournify), [
+              { text: t("cancel"), style: "cancel" },
+              { text: t("clear"), style: "destructive", onPress: clear },
+            ])
+          }
         />
       )}
     </>

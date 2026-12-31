@@ -200,6 +200,16 @@ const de: typeof fr = {
   reopenHelp:
     "Das Endergebnis wird gelöscht, der Spielbericht bleibt erhalten.",
   reopen: "Wieder öffnen",
+  clearAll: "Ergebnis und Spielbericht löschen",
+  clearSheet: "Spielbericht leeren",
+  willLose: "Verloren gehen: {list}. Das kann nicht rückgängig gemacht werden.",
+  lostScore: "Ergebnis {score}",
+  countGoals: "{count} Tor|{count} Tore",
+  countPenalties: "{count} Strafe|{count} Strafen",
+  countNotes: "{count} Notiz|{count} Notizen",
+  upcomingAgain: "Das Spiel steht dann wieder bevor.",
+  tournifyScoreBack:
+    "Kommt das Ergebnis von Tournify, erscheint es von selbst wieder, der Spielbericht aber nicht.",
   choosePodium: "Podium wählen",
   pickTeam: "Team wählen",
   nobody: "Kein Team",

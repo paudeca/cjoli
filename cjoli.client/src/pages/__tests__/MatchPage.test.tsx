@@ -164,6 +164,31 @@ describe("MatchPage", () => {
     screen.getByText("Reopen the match");
   });
 
+  it("clears the score and the sheet after a confirmation", async () => {
+    await render(
+      createUser({ role: "ADMIN" }),
+      { done: true, scoreA: 1, scoreB: 0, matchEvents: [goalA] },
+      { tournify: "url" },
+    );
+    const clear = mockPost<Match, Ranking>(
+      "uid/clearMatch",
+      () => ranking({}),
+      "clearMatch",
+    );
+    await act(async () => {
+      fireEvent.click(screen.getByText("Clear the score and the sheet"));
+    });
+    const text = screen.getByRole("dialog").textContent;
+    expect(text).toContain("score 1 - 0");
+    expect(text).toContain("Tournify");
+    expect(clear).not.toHaveBeenCalled();
+    await act(async () => {
+      fireEvent.click(screen.getByText("Yes"));
+    });
+    expect(screen.queryByText("Clear the score and the sheet")).toBeNull();
+    expect(screen.queryByTestId("event-1")).toBeNull();
+  });
+
   it("completes the sheet after the score of Tournify", async () => {
     await render(
       createUser({ role: "ADMIN" }),

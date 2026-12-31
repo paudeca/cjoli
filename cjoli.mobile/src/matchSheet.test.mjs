@@ -8,6 +8,7 @@ import {
   getPlayerMatches,
   getScorers,
   getSeasonStats,
+  getSheetLoss,
   getPlayerName,
   getPlayerStats,
   getTimeline,
@@ -136,5 +137,20 @@ test("ranks the scorers of all the teams, and gives their matches", () => {
   assert.deepEqual(
     getPlayerMatches(played, 1, getTeam, { number: 9 }).map((m) => [m.match.id, m.stats.goals]),
     [[1, 1], [2, 1]],
+  );
+});
+
+test("tells what is lost with the sheet", () => {
+  const matchEvents = ["Start", "Goal", "Goal", "Penalty"].map((type) => ({ type }));
+  const done = { done: true, scoreA: 2, scoreB: 0, matchEvents };
+  assert.equal(
+    getSheetLoss(done, false),
+    "Vous allez perdre : score 2 - 0, 2 buts, 1 pénalité. C'est définitif.",
+  );
+  assert.match(getSheetLoss(done, true), /Tournify/);
+  // started by mistake
+  assert.equal(
+    getSheetLoss({ done: false, matchEvents: [{ type: "Start" }] }, true),
+    "Le match sera de nouveau à venir.",
   );
 });
