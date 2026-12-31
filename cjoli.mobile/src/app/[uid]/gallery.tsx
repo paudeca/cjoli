@@ -50,10 +50,13 @@ const Photo = ({ url, onOpen }: { url: string; onOpen: () => void }) => {
 };
 
 const GalleryScreen = () => {
-  const { uid } = useLocalSearchParams<{ uid: string }>();
+  const { uid, tab: firstTab } = useLocalSearchParams<{
+    uid: string;
+    tab?: "waiting";
+  }>();
   const insets = useSafeAreaInsets();
   const [openIndex, setOpenIndex] = useState<number>();
-  const [tab, setTab] = useState<"gallery" | "waiting">("gallery");
+  const [tab, setTab] = useState<"gallery" | "waiting">(firstTab ?? "gallery");
   const { isAdmin, isRunning, publish, remove } = usePhotoAdmin(uid);
   const isWaiting = isAdmin && tab == "waiting";
   const {

@@ -1,10 +1,27 @@
 import dayjs from "dayjs";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useUser } from "../../hooks/useUser";
-import { Match } from "../../models";
+import { Match, Tourney } from "../../models";
 
 // in minutes, when the tourney does not give it
 const DEFAULT_DURATION = 60;
+
+// the result should be known: finished since "delay" minutes, but not a
+// result forgotten in an old tourney
+export const isExpected = (
+  time: Match["time"],
+  tourney?: Tourney,
+  delay = 0,
+) => {
+  const end = dayjs(time).add(
+    (tourney?.matchDuration || DEFAULT_DURATION) + delay,
+    "minute",
+  );
+  return end.isBefore(dayjs()) && end.isAfter(dayjs().subtract(7, "day"));
+};
+
+// in minutes: Tournify gives the score a little after the match
+const TOURNIFY_DELAY = 20;
 
 // the matches waiting for a score of the visitor, and the scores already sent
 export const useScoresToDo = () => {
@@ -42,7 +59,28 @@ export const useScoresToDo = () => {
     return !!getLinkTeamId(match) && dayjs(match.time).isBefore(dayjs());
   };
 
-  // Tournify gives the scores
-  const list = tourney?.tournify ? [] : matches;
-  return { toDo: list.filter(isToDo), sent: list.filter(isSent) };
+  // Tournify gives the scores: only those it forgets
+  if (tourney?.tournify) {
+    const isMissing = (match: Match) =>
+      canScore &&
+      !match.done &&
+      !!match.teamIdA &&
+      !!match.teamIdB &&
+      isExpected(match.time, tourney, TOURNIFY_DELAY);
+    return { toDo: matches.filter(isMissing), sent: [] };
+  }
+  return { toDo: matches.filter(isToDo), sent: matches.filter(isSent) };
+};
+
+// the friendly matches without score and the contests without podium
+export const useEventsToDo = () => {
+  const { phases, tourney } = useCJoli();
+  return (phases ?? [])
+    .flatMap((phase) => phase.events ?? [])
+    .filter(
+      ({ eventType, datas, time }) =>
+        (eventType == "Friendly" || eventType == "Competition") &&
+        !(datas && JSON.parse(datas).done) &&
+        isExpected(time, tourney),
+    );
 };

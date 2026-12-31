@@ -32,6 +32,7 @@ import Tabs from "../Tabs";
 import TeamLink from "../TeamLink";
 import TeamPath from "../TeamPath";
 import { useTheme } from "../ThemeContext";
+import ToDoCard from "../ToDoCard";
 import { useSimulation } from "../useSimulation";
 
 const MEDALS = ["🏆", "🥈", "🥉"];
@@ -215,6 +216,7 @@ const TourneyView = ({
   return (
     <>
       <ShareButton text={name} path={uid} />
+      <ToDoCard ranking={ranking} getTeam={getTeam} />
       {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
       <ForecastLink ranking={ranking} />
       <FinalRanking
