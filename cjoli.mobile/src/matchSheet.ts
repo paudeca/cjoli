@@ -45,6 +45,33 @@ export const getTimeline = (match: Match) => {
   return match.done ? lines : lines.reverse();
 };
 
+// what is lost with the sheet of a match, before the admin confirms
+export const getSheetLoss = (match: Match, hasTournify: boolean) => {
+  const events = match.matchEvents ?? [];
+  const count = (type: MatchEventType) =>
+    events.filter((e) => e.type == type).length;
+  const [goals, penalties, notes] = [
+    count("Goal"),
+    count("Penalty"),
+    count("Note"),
+  ];
+  const list = [
+    match.done &&
+      t("lostScore", { score: `${match.scoreA} - ${match.scoreB}` }),
+    goals > 0 && t("countGoals", { count: goals }),
+    penalties > 0 && t("countPenalties", { count: penalties }),
+    notes > 0 && t("countNotes", { count: notes }),
+  ].filter(Boolean);
+  return [
+    list.length > 0 && t("willLose", { list: list.join(", ") }),
+    !match.done && t("upcomingAgain"),
+    // the next update from Tournify gives the score again
+    match.done && hasTournify && t("tournifyScoreBack"),
+  ]
+    .filter(Boolean)
+    .join("\n\n");
+};
+
 const getPositionId = (match: Match, { team }: MatchEvent) =>
   team == "A" ? match.positionIdA : match.positionIdB;
 

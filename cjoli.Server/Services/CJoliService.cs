@@ -1827,17 +1827,21 @@ namespace cjoli.Server.Services
                 throw new NotFoundException("Match", dto.Id);
             }
             bool isOfficial = IsOfficial(user, uuid, source);
-            if (isOfficial && match.Done)
+            // a match started by mistake has only a sheet
+            if (isOfficial && (match.Done || (withSheet && match.MatchEvents.Count > 0)))
             {
+                if (match.Done)
+                {
+                    foreach (var entry in match.ScoreEntries)
+                    {
+                        entry.IsCancelled = true;
+                    }
+                }
                 match.Done = false;
                 match.ScoreA = 0;
                 match.ScoreB = 0;
                 match.ForfeitA = false;
                 match.ForfeitB = false;
-                foreach (var entry in match.ScoreEntries)
-                {
-                    entry.IsCancelled = true;
-                }
                 if (withSheet)
                 {
                     foreach (var matchEvent in match.MatchEvents)

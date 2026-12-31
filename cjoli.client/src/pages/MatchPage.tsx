@@ -20,6 +20,7 @@ import ConfirmationModal from "../modals/ConfirmationModal";
 import { Match, MatchEvent, MatchEventType } from "../models";
 import * as cjoliService from "../services/cjoliService";
 import BeforeMatch from "./match/BeforeMatch";
+import ClearMatchButton from "./match/ClearMatchButton";
 import CompareTeams from "./match/CompareTeams";
 import MatchEventList from "./match/MatchEventList";
 import MatchEventModal from "./match/MatchEventModal";
@@ -154,6 +155,7 @@ const MatchSheet = ({ match }: { match: Match }) => {
             <ArrowLeft /> <Trans i18nKey="button.back">Back</Trans>
           </Button>
           <ShareMatchButton match={match} />
+          {canScore && <ClearMatchButton match={match} onError={showError} />}
           {canScore && (
             <ButtonLoading
               onClick={() =>

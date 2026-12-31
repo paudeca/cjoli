@@ -1,11 +1,11 @@
 import { MouseEvent, useContext } from "react";
-import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
 import { MatchRowContext } from "./MatchRowContext";
 import { usePath } from "../../../hooks/useUid";
 import { useSimulation } from "../../../hooks/useSimulation";
 import { useUser } from "../../../hooks/useUser";
 import { isLiveMatch } from "../../match/matchSheet";
+import { useSheetLoss } from "../../match/useSheetLoss";
 
 export const useMatchRow = () => {
   const ctx = useContext(MatchRowContext);
@@ -42,13 +42,8 @@ export const useMatchRights = () => {
 export const useClearWarning = () => {
   const { match } = useMatchRow();
   const { canScore } = useUser();
-  const { t } = useTranslation();
-  return canScore && match.matchEvents?.length
-    ? t(
-        "match.clearSheet",
-        "The match sheet will also be emptied: goals, penalties and notes. This cannot be undone.",
-      )
-    : undefined;
+  const loss = useSheetLoss(match);
+  return canScore && match.matchEvents?.length ? loss : undefined;
 };
 
 export const useOpenSheet = () => {

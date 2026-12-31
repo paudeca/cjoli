@@ -201,6 +201,16 @@ const nl: typeof fr = {
   reopenHelp:
     "De eindstand wordt gewist, het wedstrijdformulier blijft bewaard.",
   reopen: "Heropenen",
+  clearAll: "Score en formulier wissen",
+  clearSheet: "Wedstrijdformulier leegmaken",
+  willLose: "Je verliest: {list}. Dit kan niet ongedaan worden gemaakt.",
+  lostScore: "score {score}",
+  countGoals: "{count} doelpunt|{count} doelpunten",
+  countPenalties: "{count} straf|{count} straffen",
+  countNotes: "{count} notitie|{count} notities",
+  upcomingAgain: "De wedstrijd moet dan weer beginnen.",
+  tournifyScoreBack:
+    "Als de score van Tournify komt, komt die vanzelf terug, maar het formulier niet.",
   choosePodium: "Podium kiezen",
   pickTeam: "Kies een team",
   nobody: "Geen team",

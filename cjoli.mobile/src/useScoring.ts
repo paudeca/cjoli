@@ -85,6 +85,8 @@ export const useScoring = (uid: string, match: Match) => {
         await call(`${getPath(uid)}/saveMatch`, saved);
       }),
     reopen: () => run(() => call(`${getPath(uid)}/clearMatch`, match)),
+    clear: () =>
+      run(() => call(`${getPath(uid)}/clearMatch?withSheet=true`, match)),
     saveEvent: (event: Omit<MatchEvent, "id"> & { id?: number }) =>
       run(() => call(`${path}/saveEvent`, { id: 0, ...event })),
     // a body, else it is a GET
