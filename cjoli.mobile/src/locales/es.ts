@@ -331,19 +331,19 @@ const es: typeof fr = {
   teamNotSaved: "Equipo no guardado, inténtelo de nuevo",
 
   // organizers
-  organizer: "Zona de organizadores",
+  myAccount: "Mi cuenta",
   login: "Usuario",
   password: "Contraseña",
   signIn: "Iniciar sesión",
   signOut: "Cerrar sesión",
   loginHelp:
-    "Con su cuenta del sitio web, para registrar los partidos y validar las fotos",
+    "Con su cuenta del sitio web, o con su apodo y su código de pronósticos",
   wrongLogin: "Usuario o contraseña incorrectos",
   adminHelp:
     "Abra un partido de su torneo para introducir su resultado o su acta, o las fotos para validarlas.",
-  cannotScore: "Esta cuenta no puede introducir resultados.",
   noteCode: "Antes de cerrar sesión, anote su código de pronósticos: {code}",
-  signInForPhotos: "Vuelva a iniciar sesión en la zona de organizadores",
+  signInForPhotos:
+    "Vuelva a iniciar sesión en «Mi cuenta», en la página de inicio",
 
   // players of a team
   permanentPlayers: "Jugadores permanentes",

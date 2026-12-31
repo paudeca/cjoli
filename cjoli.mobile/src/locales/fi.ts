@@ -330,18 +330,17 @@ const fi: typeof fr = {
   teamNotSaved: "Joukkuetta ei tallennettu, yritä uudelleen",
 
   // organizers
-  organizer: "Järjestäjän alue",
+  myAccount: "Oma tili",
   login: "Käyttäjätunnus",
   password: "Salasana",
   signIn: "Kirjaudu",
   signOut: "Kirjaudu ulos",
-  loginHelp: "Sivuston tililläsi voit kirjata otteluita ja hyväksyä kuvia",
+  loginHelp: "Sivuston tililläsi tai nimimerkilläsi ja ennustekoodillasi",
   wrongLogin: "Väärä käyttäjätunnus tai salasana",
   adminHelp:
     "Avaa turnauksesi ottelu kirjataksesi tuloksen tai pöytäkirjan, tai kuvat hyväksyäksesi ne.",
-  cannotScore: "Tällä tilillä ei voi syöttää tuloksia.",
   noteCode: "Kirjoita ennustekoodisi muistiin ennen uloskirjautumista: {code}",
-  signInForPhotos: "Kirjaudu uudelleen järjestäjän alueella",
+  signInForPhotos: "Kirjaudu uudelleen kohdassa ”Oma tili” aloitussivulla",
 
   // players of a team
   permanentPlayers: "Vakituiset pelaajat",

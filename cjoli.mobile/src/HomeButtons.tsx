@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useState } from "react";
 import {
   Modal,
@@ -77,25 +77,34 @@ const LanguageList = ({ onClose }: { onClose: () => void }) => {
   );
 };
 
-// in the header of the list of the tourneys
-const LanguageButton = () => {
+// in the header of the list of the tourneys: the account and the language
+const HomeButtons = () => {
   const [isOpen, setIsOpen] = useState(false);
   return (
     <>
       <Stack.Screen
         options={{
           headerRight: () => (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`${t("language")} : ${LANGUAGE_NAMES[language]}`}
-              style={styles.button}
-              onPress={() => setIsOpen(true)}
-            >
-              <Text style={styles.buttonText}>
-                {LANGUAGE_NAMES[language].split(" ")[0]}{" "}
-                {language.toUpperCase()}
-              </Text>
-            </Pressable>
+            <View style={styles.buttons}>
+              <Pressable
+                accessibilityRole="button"
+                style={styles.button}
+                onPress={() => router.push("/login")}
+              >
+                <Text style={styles.buttonText}>{t("myAccount")}</Text>
+              </Pressable>
+              <Pressable
+                accessibilityRole="button"
+                accessibilityLabel={`${t("language")} : ${LANGUAGE_NAMES[language]}`}
+                style={styles.button}
+                onPress={() => setIsOpen(true)}
+              >
+                <Text style={styles.buttonText}>
+                  {LANGUAGE_NAMES[language].split(" ")[0]}{" "}
+                  {language.toUpperCase()}
+                </Text>
+              </Pressable>
+            </View>
           ),
         }}
       />
@@ -105,6 +114,7 @@ const LanguageButton = () => {
 };
 
 const styles = StyleSheet.create({
+  buttons: { flexDirection: "row" },
   button: { justifyContent: "center", minHeight: 48, paddingHorizontal: 8 },
   buttonText: { color: "white", fontSize: 16, fontWeight: "600" },
   screen: {
@@ -133,4 +143,4 @@ const styles = StyleSheet.create({
   chosen: { fontSize: 16, fontWeight: "bold" },
 });
 
-export default LanguageButton;
+export default HomeButtons;

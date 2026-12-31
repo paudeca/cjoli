@@ -331,20 +331,19 @@ const fr = {
   teamNotSaved: "Équipe non enregistrée, réessayez",
 
   // organizers
-  organizer: "Espace organisateur",
+  myAccount: "Mon compte",
   login: "Identifiant",
   password: "Mot de passe",
   signIn: "Se connecter",
   signOut: "Déconnexion",
   loginHelp:
-    "Avec votre compte du site, pour saisir les matchs et valider les photos",
+    "Avec votre compte du site, ou avec votre pseudo et votre code des pronostics",
   wrongLogin: "Identifiant ou mot de passe incorrect",
   adminHelp:
     "Ouvrez un match de votre tournoi pour saisir son score ou sa feuille, ou ses photos pour les valider.",
-  cannotScore: "Ce compte ne peut pas saisir les scores.",
   noteCode:
     "Avant de vous déconnecter, notez votre code des pronostics : {code}",
-  signInForPhotos: "Reconnectez-vous dans l'espace organisateur",
+  signInForPhotos: "Reconnectez-vous dans « Mon compte », sur l'accueil",
 
   // players of a team
   permanentPlayers: "Joueurs permanents",
