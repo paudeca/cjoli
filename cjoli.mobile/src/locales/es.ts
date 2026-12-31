@@ -199,6 +199,13 @@ const es: typeof fr = {
   reopenConfirm: "¿Reabrir el partido?",
   reopenHelp: "El resultado final se borra, el acta del partido se conserva.",
   reopen: "Reabrir",
+  choosePodium: "Elegir el podio",
+  pickTeam: "Elegir un equipo",
+  nobody: "Ningún equipo",
+  correct: "Corregir",
+  correctResult: "Corregir el resultado",
+  clearResult: "Borrar el resultado",
+  clearResultConfirm: "¿Borrar este resultado?",
   enterFinalScore: "Introducir el resultado final",
   saveFinalScore: "Guardar el resultado final",
   inSimulation:

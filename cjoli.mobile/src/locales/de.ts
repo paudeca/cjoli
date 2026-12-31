@@ -200,6 +200,13 @@ const de: typeof fr = {
   reopenHelp:
     "Das Endergebnis wird gelöscht, der Spielbericht bleibt erhalten.",
   reopen: "Wieder öffnen",
+  choosePodium: "Podium wählen",
+  pickTeam: "Team wählen",
+  nobody: "Kein Team",
+  correct: "Korrigieren",
+  correctResult: "Ergebnis korrigieren",
+  clearResult: "Ergebnis löschen",
+  clearResultConfirm: "Dieses Ergebnis löschen?",
   enterFinalScore: "Endergebnis eingeben",
   saveFinalScore: "Endergebnis speichern",
   inSimulation:

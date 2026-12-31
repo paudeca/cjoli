@@ -200,6 +200,13 @@ const cs: typeof fr = {
   reopenConfirm: "Znovu otevřít zápas?",
   reopenHelp: "Konečný výsledek se smaže, zápis o utkání zůstane.",
   reopen: "Znovu otevřít",
+  choosePodium: "Vybrat stupně vítězů",
+  pickTeam: "Vybrat tým",
+  nobody: "Žádný tým",
+  correct: "Opravit",
+  correctResult: "Opravit výsledek",
+  clearResult: "Smazat výsledek",
+  clearResultConfirm: "Smazat tento výsledek?",
   enterFinalScore: "Zadat konečný výsledek",
   saveFinalScore: "Uložit konečný výsledek",
   inSimulation:

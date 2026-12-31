@@ -201,6 +201,13 @@ const nl: typeof fr = {
   reopenHelp:
     "De eindstand wordt gewist, het wedstrijdformulier blijft bewaard.",
   reopen: "Heropenen",
+  choosePodium: "Podium kiezen",
+  pickTeam: "Kies een team",
+  nobody: "Geen team",
+  correct: "Verbeteren",
+  correctResult: "Uitslag verbeteren",
+  clearResult: "Uitslag wissen",
+  clearResultConfirm: "Deze uitslag wissen?",
   enterFinalScore: "Eindstand invoeren",
   saveFinalScore: "Eindstand opslaan",
   inSimulation:

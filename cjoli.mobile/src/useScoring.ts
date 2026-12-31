@@ -1,6 +1,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import type { Match, MatchEvent, Tourney } from "../../cjoli.client/src/models";
+import type {
+  EventPhase,
+  Match,
+  MatchEvent,
+  Tourney,
+} from "../../cjoli.client/src/models";
 import { rankingQuery } from "./api";
 import { t } from "./i18n";
 import { call, getPath, HttpError, usePlayer, userQuery } from "./player";
@@ -15,19 +20,18 @@ export const useRights = ({ id, uid }: Tourney) => {
   return { ...rights, canScore: rights.canScore && !isOn };
 };
 
-const MESSAGES: Record<number, string> = {
+const getMessages = (): Record<number, string> => ({
   401: t("signInToScore"),
   403: t("noRights"),
-};
+});
 
 export type Penalties = Pick<Match, "penaltyA" | "penaltyB">;
 
-// each change of a match, then the ranking which follows from it
-export const useScoring = (uid: string, match: Match) => {
+// each change, then the ranking which follows from it
+const useSaving = (uid: string) => {
   const client = useQueryClient();
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string>();
-  const path = `${getPath(uid)}/match/${match.id}`;
 
   const run = async (action: () => Promise<unknown>) => {
     setIsRunning(true);
@@ -37,7 +41,8 @@ export const useScoring = (uid: string, match: Match) => {
       return true;
     } catch (e) {
       setError(
-        (e instanceof HttpError && MESSAGES[e.status]) || t("notSavedRetry"),
+        (e instanceof HttpError && getMessages()[e.status]) ||
+          t("notSavedRetry"),
       );
       return false;
     } finally {
@@ -47,6 +52,28 @@ export const useScoring = (uid: string, match: Match) => {
     }
   };
 
+  return { isRunning, error, run };
+};
+
+// of a friendly match or a contest
+export const useEventScoring = (uid: string, event: EventPhase) => {
+  const { isRunning, error, run } = useSaving(uid);
+  return {
+    isRunning,
+    error,
+    save: (datas: object) =>
+      run(() =>
+        call(`${getPath(uid)}/updateEvent`, {
+          ...event,
+          datas: JSON.stringify(datas),
+        }),
+      ),
+  };
+};
+
+export const useScoring = (uid: string, match: Match) => {
+  const { isRunning, error, run } = useSaving(uid);
+  const path = `${getPath(uid)}/match/${match.id}`;
   return {
     isRunning,
     error,

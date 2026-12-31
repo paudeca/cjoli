@@ -1021,6 +1021,41 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task Event_NotifiesTheResult()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            var (teamA, teamB) = (match.PositionA.Team!, match.PositionB.Team!);
+            var friendly = new Event() { Name = "Friend1", EventType = EventType.Friendly, Time = DateExtension.FrenchNow, Positions = [match.PositionA, match.PositionB] };
+            var contest = new Event() { Name = "Short Track", EventType = EventType.Competition, Time = DateExtension.FrenchNow };
+            tourney.Phases[0].Events.Add(friendly);
+            tourney.Phases[0].Events.Add(contest);
+            _context.SaveChanges();
+            var ct = new CancellationToken();
+            var sent = () => _push.Invocations.Select(i => $"{i.Arguments[2]} | {i.Arguments[3]}");
+            var save = (Event evt, string datas) => _service.UpdateEvent(tourney.Uid, new EventDto() { Id = evt.Id, Name = evt.Name, EventType = evt.EventType, Datas = datas }, _context, ct);
+            //Act & Assert
+            // the site saves text, the app numbers
+            await save(friendly, """{"scoreA":"3","scoreB":1,"done":true}""");
+            await save(friendly, """{"scoreA":"3","scoreB":1,"done":true}""");
+            Assert.Equal(["team1 3 - 1 team2 | Match amical terminé"], sent());
+            Assert.Equal(new[] { teamA.Id, teamB.Id }, _push.Invocations[0].Arguments[0]);
+            await save(friendly, """{"scoreA":0,"scoreB":0,"done":false}""");
+            Assert.Single(sent());
+
+            // twice the same team, and nobody third
+            await save(contest, $$"""{"first":{{teamB.Id}},"second":{{teamB.Id}},"third":0,"done":true}""");
+            Assert.Equal("Short Track | 🥇 team2 🥈 team2", sent().Last());
+            Assert.Equal(new[] { teamB.Id }, _push.Invocations[1].Arguments[0]);
+
+            contest.Time = DateExtension.FrenchNow.AddDays(1);
+            _context.SaveChanges();
+            await save(contest, $$"""{"first":{{teamA.Id}},"done":true}""");
+            Assert.Equal(2, sent().Count());
+        }
+
+        [Fact]
         public async Task Match_AnotherDayOrForecast_NotNotified()
         {
             //Arrange

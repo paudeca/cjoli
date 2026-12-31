@@ -9,7 +9,7 @@ import {
 import type { MatchEvent, Tourney } from "../../cjoli.client/src/models";
 import { t } from "./i18n";
 import MainButton from "./MainButton";
-import { EVENT_ICONS, getPlayerName, LABELS } from "./matchSheet";
+import { EVENT_ICONS, getLabels, getPlayerName } from "./matchSheet";
 import type { TeamInfo } from "./ranking";
 import { isValidMinute, toClock, toNumber, type EventDraft } from "./scoring";
 import TeamName from "./TeamName";
@@ -106,7 +106,7 @@ const EventForm = ({
   return (
     <View style={styles.form}>
       <Text accessibilityRole="header" style={styles.title}>
-        {EVENT_ICONS[type]} {LABELS[type]}
+        {EVENT_ICONS[type]} {getLabels()[type]}
       </Text>
       {team && (
         <View style={styles.line}>

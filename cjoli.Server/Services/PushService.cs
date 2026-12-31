@@ -15,18 +15,19 @@ namespace cjoli.Server.Services
         public const string PHOTO = "Nouvelle photo";
         public const string START = "Le match commence";
         public const string END = "Match terminé";
+        public const string FRIENDLY_END = "Match amical terminé";
 
         // the languages of the mobile app
         private static readonly Dictionary<string, Dictionary<string, string>> TEXTS = new()
         {
             ["fr"] = [],
-            ["cs"] = new() { [PHOTO] = "Nová fotka", [START] = "Zápas začíná", [END] = "Konec zápasu" },
-            ["de"] = new() { [PHOTO] = "Neues Foto", [START] = "Das Spiel beginnt", [END] = "Spiel beendet" },
-            ["en"] = new() { [PHOTO] = "New photo", [START] = "The match starts", [END] = "Match finished" },
-            ["es"] = new() { [PHOTO] = "Nueva foto", [START] = "Empieza el partido", [END] = "Partido terminado" },
-            ["fi"] = new() { [PHOTO] = "Uusi kuva", [START] = "Ottelu alkaa", [END] = "Ottelu päättyi" },
-            ["nl"] = new() { [PHOTO] = "Nieuwe foto", [START] = "De wedstrijd begint", [END] = "Wedstrijd afgelopen" },
-            ["pt"] = new() { [PHOTO] = "Nova foto", [START] = "O jogo começa", [END] = "Jogo terminado" },
+            ["cs"] = new() { [PHOTO] = "Nová fotka", [START] = "Zápas začíná", [END] = "Konec zápasu", [FRIENDLY_END] = "Přátelský zápas skončil" },
+            ["de"] = new() { [PHOTO] = "Neues Foto", [START] = "Das Spiel beginnt", [END] = "Spiel beendet", [FRIENDLY_END] = "Freundschaftsspiel beendet" },
+            ["en"] = new() { [PHOTO] = "New photo", [START] = "The match starts", [END] = "Match finished", [FRIENDLY_END] = "Friendly match finished" },
+            ["es"] = new() { [PHOTO] = "Nueva foto", [START] = "Empieza el partido", [END] = "Partido terminado", [FRIENDLY_END] = "Partido amistoso terminado" },
+            ["fi"] = new() { [PHOTO] = "Uusi kuva", [START] = "Ottelu alkaa", [END] = "Ottelu päättyi", [FRIENDLY_END] = "Ystävyysottelu päättyi" },
+            ["nl"] = new() { [PHOTO] = "Nieuwe foto", [START] = "De wedstrijd begint", [END] = "Wedstrijd afgelopen", [FRIENDLY_END] = "Vriendschappelijke wedstrijd afgelopen" },
+            ["pt"] = new() { [PHOTO] = "Nova foto", [START] = "O jogo começa", [END] = "Jogo terminado", [FRIENDLY_END] = "Jogo amigável terminado" },
         };
         public static readonly IEnumerable<string> LANGUAGES = TEXTS.Keys;
 

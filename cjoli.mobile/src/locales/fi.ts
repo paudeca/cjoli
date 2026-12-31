@@ -200,6 +200,13 @@ const fi: typeof fr = {
   reopenConfirm: "Avataanko ottelu uudelleen?",
   reopenHelp: "Lopputulos poistetaan, ottelupöytäkirja säilyy.",
   reopen: "Avaa uudelleen",
+  choosePodium: "Valitse palkintosijat",
+  pickTeam: "Valitse joukkue",
+  nobody: "Ei joukkuetta",
+  correct: "Korjaa",
+  correctResult: "Korjaa tulos",
+  clearResult: "Poista tulos",
+  clearResultConfirm: "Poistetaanko tämä tulos?",
   enterFinalScore: "Syötä lopputulos",
   saveFinalScore: "Tallenna lopputulos",
   inSimulation:

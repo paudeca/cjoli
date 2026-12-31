@@ -25,10 +25,10 @@ export const waitingQuery = (uid: string) =>
     getNextPageParam: getNextPage,
   });
 
-const MESSAGES: Record<number, string> = {
+const getMessages = (): Record<number, string> => ({
   401: t("signInForPhotos"),
   403: t("noRights"),
-};
+});
 
 // what an admin does with the photos
 export const usePhotoAdmin = (uid: string) => {
@@ -45,7 +45,8 @@ export const usePhotoAdmin = (uid: string) => {
     } catch (e) {
       Alert.alert(
         t("notSaved"),
-        (e instanceof HttpError && MESSAGES[e.status]) || t("checkConnection"),
+        (e instanceof HttpError && getMessages()[e.status]) ||
+          t("checkConnection"),
       );
     } finally {
       // also after a failure: the answer can be lost once the change is saved

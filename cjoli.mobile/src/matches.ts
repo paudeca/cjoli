@@ -35,6 +35,7 @@ const friendlyToMatch = (event: EventPhase) => {
   const datas = event.datas ? JSON.parse(event.datas) : {};
   return {
     isEvent: true,
+    event,
     id: event.id,
     time: event.time,
     done: !!datas.done,

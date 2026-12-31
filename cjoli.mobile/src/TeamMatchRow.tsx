@@ -8,11 +8,11 @@ import { getResult, isShootout, type GetTeam } from "./ranking";
 import { RESULT_COLORS } from "./ScoreBadge";
 import TeamName from "./TeamName";
 
-const RESULTS = {
+const getResults = () => ({
   win: { label: t("winShort"), name: t("win") },
   draw: { label: t("drawShort"), name: t("draw") },
   loss: { label: t("lossShort"), name: t("loss") },
-};
+});
 
 interface TeamMatchRowProps {
   match: Match;
@@ -60,10 +60,10 @@ const TeamMatchRow = ({
     >
       {match.done ? (
         <Text
-          accessibilityLabel={RESULTS[result].name}
+          accessibilityLabel={getResults()[result].name}
           style={[styles.result, RESULT_COLORS[result]]}
         >
-          {RESULTS[result].label}
+          {getResults()[result].label}
         </Text>
       ) : (
         <View style={{ width: 32 }} />
