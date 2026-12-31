@@ -162,7 +162,7 @@ builder.Services.AddHostedService<ScoreHostedService>();
 builder.Services.AddDbContextPool<CJoliContext>(options =>
 {
     var cnx = builder.Configuration.GetConnectionString("DefaultConnection");
-    // retry: Azure SQL serverless auto-pauses, first connection after a pause can fail
+    // retry: Azure SQL can cut the connections for a short time
     options.UseSqlServer(cnx, o => o.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery).EnableRetryOnFailure());
 }
 );
