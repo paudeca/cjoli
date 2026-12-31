@@ -9,6 +9,7 @@ import {
   TeamPlayer,
   Team,
   Tourney,
+  TourneyResult,
   UserConfig,
   Position,
   Gallery,
@@ -37,6 +38,13 @@ window.addEventListener("hashchange", () => {
 export const getTourneys = async (teamId: number) => {
   const { data } = await axios.get<Tourney[]>(
     `${url}/cjoli/tourneys${teamId > 0 ? `/${teamId}` : ""}`,
+  );
+  return data;
+};
+
+export const getTourneyResult = async (uid: string, teamId: number) => {
+  const { data } = await axios.get<TourneyResult>(
+    `${url}/cjoli/${uid}/team/${teamId}/result`,
   );
   return data;
 };

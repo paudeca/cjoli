@@ -1,5 +1,5 @@
 import { Chip } from "@heroui/react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import Select from "react-select";
 import TeamSelect from "../../components/TeamSelect";
@@ -24,6 +24,11 @@ const TeamFilters = ({
   const { t } = useTranslation();
   const [seasons, setSeasons] = useState<string[]>([]);
   const [categories, setCategories] = useState<string[]>([]);
+
+  // the next team, or a tourney, starts without these filters
+  useEffect(() => {
+    if (!uid) return () => selectModeScore("tourney");
+  }, [uid, selectModeScore]);
 
   return (
     <div className="grid items-center gap-3 md:grid-cols-2">

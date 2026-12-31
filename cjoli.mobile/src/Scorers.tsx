@@ -20,7 +20,7 @@ const Scorers = ({
   getTeam: GetTeam;
 }) => {
   const { card } = useTheme();
-  const [sort, setSort] = useState<"goals" | "assists" | "points">("goals");
+  const [sort, setSort] = useState<"goals" | "assists" | "points">("points");
   const [showAll, setShowAll] = useState(false);
   const [openId, setOpenId] = useState<string>();
   const { tourney } = ranking;
@@ -34,9 +34,9 @@ const Scorers = ({
       </Text>
       <Tabs
         tabs={[
+          { id: "points", label: t("points") },
           { id: "goals", label: t("goals") },
           { id: "assists", label: t("assists") },
-          { id: "points", label: t("points") },
         ]}
         selected={sort}
         onSelect={setSort}

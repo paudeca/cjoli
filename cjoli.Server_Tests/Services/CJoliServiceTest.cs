@@ -144,6 +144,91 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Theory]
+        [InlineData(false, 1, 2)]
+        // the last match is still to play
+        [InlineData(true, null, null)]
+        public async Task GetTourneyResult(bool isLive, int? place1, int? place2)
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            if (isLive) tourney.EndTime = Tomorrow;
+            var team1 = Team("team1", tourney);
+            var team2 = Team("team2", tourney);
+            CreateMatch(tourney, team1, team2, match =>
+            {
+                match.ScoreA = 2;
+                match.Done = true;
+            });
+            //Act
+            var result1 = await _service.GetTourneyResult(tourney.Uid, team1.Id, _context, CancellationToken.None);
+            var result2 = await _service.GetTourneyResult(tourney.Uid, team2.Id, _context, CancellationToken.None);
+            //Assert
+            Assert.Equal((place1, 2, 1, 1, 0, 0), (result1.Place, result1.Total, result1.Game, result1.Win, result1.Neutral, result1.Loss));
+            Assert.Equal((place2, 2, 1, 0, 0, 1), (result2.Place, result2.Total, result2.Game, result2.Win, result2.Neutral, result2.Loss));
+        }
+
+        [Theory]
+        [InlineData(false, 0, 1, 0)]
+        [InlineData(true, 1, 0, 0)]
+        public async Task GetTeamScore_Shootout(bool hasWinner, int win, int neutral, int loss)
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var team1 = Team("team1", tourney);
+            var team2 = Team("team2", tourney);
+            var match = CreateMatch(tourney, team1, team2, match =>
+            {
+                (match.ScoreA, match.ScoreB, match.Done) = (2, 2, true);
+            });
+            // saved as a draw, and already in the cache
+            _service.SaveMatchResult(match.PositionA, match.PositionB, match, 2, 2);
+            _service.SaveMatchResult(match.PositionB, match.PositionA, match, 2, 2);
+            match.Winner = hasWinner ? match.PositionA : null;
+            _context.SaveChanges();
+            async Task<(int, int, int)> GetScore(Team team)
+            {
+                var ranking = await _service.GetTeamScore(team.Id, [], [], _context, CancellationToken.None);
+                var score = ranking.Scores!.ScoreTeamsAllTime[team.Id];
+                return (score.Win, score.Neutral, score.Loss);
+            }
+            _service.ClearCache(tourney.Uid, CreateUser(), _context);
+            Assert.Equal((0, 1, 0), await GetScore(team1));
+            //Act
+            await _service.CreateRanking(tourney.Uid, null, false, _context, CancellationToken.None);
+            //Assert
+            Assert.Equal((win, neutral, loss), await GetScore(team1));
+            Assert.Equal((loss, neutral, win), await GetScore(team2));
+            _service.ClearCache(tourney.Uid, CreateUser("ADMIN_uid"), _context);
+        }
+
+        [Theory]
+        [InlineData(3, 2, false, true, 1)]
+        [InlineData(2, 3, false, true, 2)]
+        // after the shootout
+        [InlineData(2, 2, true, true, 2)]
+        [InlineData(3, 2, false, false, null)]
+        public void GetPlace_Bracket(int scoreA, int scoreB, bool isWinnerB, bool isDone, int? place)
+        {
+            var ranking = new RankingDto()
+            {
+                Scores = new ScoresDto(),
+                Tourney = new TourneyDto()
+                {
+                    Ranks = [new RankDto() { SquadId = 1, Order = 1, Value = 1 }, new RankDto() { SquadId = 1, Order = 2, Value = 2 }],
+                    Phases = [new PhaseDto() { Name = "phase", Squads = [new SquadDto()
+                    {
+                        Id = 1,
+                        Name = "squad",
+                        Type = SquadType.Bracket,
+                        Positions = [new PositionDto() { Id = 10, TeamId = 100 }, new PositionDto() { Id = 20, TeamId = 200 }],
+                        Matches = [new MatchDto() { MatchType = cjoli.Server.Models.MatchType.Final, PositionIdA = 10, PositionIdB = 20, ScoreA = scoreA, ScoreB = scoreB, WinnerB = isWinnerB, Done = isDone }]
+                    }] }]
+                }
+            };
+            Assert.Equal(place, CJoliService.GetPlace(ranking, 100));
+        }
+
+        [Theory]
         [InlineData(1, 0)]
         [InlineData(0, 1)]
         public async Task CreateRanking_Order_Direct(int score1, int score2)

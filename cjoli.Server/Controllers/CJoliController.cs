@@ -299,6 +299,13 @@ namespace cjoli.Server.Controllers
         }
 
         [HttpGet]
+        [Route("{uuid}/Team/{teamId}/Result")]
+        public async Task<TourneyResultDto> GetTourneyResult([FromRoute] string uuid, [FromRoute] int teamId, CancellationToken ct)
+        {
+            return await _service.GetTourneyResult(uuid, teamId, _context, ct);
+        }
+
+        [HttpGet]
         [Route("{uuid}/Team/{teamId}/PlayerHistory")]
         public async Task<List<PlayerHistoryDto>> ListPlayerHistory([FromRoute] string uuid, [FromRoute] int teamId, CancellationToken ct)
         {
