@@ -11,6 +11,8 @@ import { memo, ReactNode } from "react";
 import { useNavigate } from "react-router-dom";
 import * as cjoliService from "../../../services/cjoliService";
 import InfoButton from "./InfoButton";
+import { getTies, ScoreTable } from "./points";
+import ScoreTies from "./ScoreTies";
 import ButtonTeam from "../../../components/ButtonTeam";
 import { useUser } from "../../../hooks/useUser";
 import { COMPACT_STATS, useStats } from "./stats";
@@ -20,7 +22,21 @@ interface RankTableScoreProps {
   phase: Phase;
   squad?: Squad;
   showAll?: boolean;
+  scores: Score[];
+  index: number;
 }
+
+// the whole table of the score, to explain its rank
+const useScoreTable = ({
+  phase,
+  squad,
+  scores,
+  index,
+}: RankTableScoreProps): ScoreTable => {
+  const { tourney } = useCJoli();
+  const squads = squad ? [squad] : phase.squads;
+  return { tourney: tourney!, squads, scores, index };
+};
 
 const useSimulation = ({ score, phase, squad }: RankTableScoreProps) => {
   const { getTeamInfo, loadRanking } = useCJoli();
@@ -61,6 +77,8 @@ const CompactScore = ({
   const navigate = useNavigate();
   const path = usePath();
   const team = findTeam(score);
+  const table = useScoreTable(props);
+  const hasTies = getTies(table).length > 0;
   const isMine = !!team && team.id == userConfig.favoriteTeamId;
   const background = isMine ? "bg-amber-100" : "bg-white";
   const name = (
@@ -105,6 +123,13 @@ const CompactScore = ({
           ))}
         <td className="cj-focus">{score.total}</td>
       </tr>
+      {hasTies && (
+        <tr className={background}>
+          <td colSpan={7}>
+            <ScoreTies {...table} />
+          </td>
+        </tr>
+      )}
       {showAll && (
         <tr className={background}>
           <td colSpan={7}>
@@ -116,7 +141,9 @@ const CompactScore = ({
                     {s.label}:{score[s.key] as number}
                   </CJoliTooltip>
                 ))}
-              {getPosition(score.positionId) && <InfoButton {...props} />}
+              {score.game > 0 && getPosition(score.positionId) && (
+                <InfoButton {...table} />
+              )}
             </div>
           </td>
         </tr>
@@ -126,10 +153,11 @@ const CompactScore = ({
 };
 
 const RankTableScore = (props: RankTableScoreProps) => {
-  const { score, phase, squad } = props;
+  const { score } = props;
   const { tourney, findTeam, getPosition } = useCJoli();
   const { isMobile } = useScreenSize();
-  const simulation = useSimulation({ score, phase, squad });
+  const table = useScoreTable(props);
+  const simulation = useSimulation(props);
   const stats = useStats(tourney);
 
   const position = getPosition(score.positionId);
@@ -149,7 +177,7 @@ const RankTableScore = (props: RankTableScoreProps) => {
           <ButtonTeam team={team} />
         </>
       )}
-      {position && <InfoButton score={score} phase={phase} squad={squad} />}
+      {position && score.game > 0 && <InfoButton {...table} />}
     </span>
   );
 
@@ -166,6 +194,7 @@ const RankTableScore = (props: RankTableScoreProps) => {
           {badges}
           {buttons}
         </div>
+        <ScoreTies {...table} />
       </td>
       <td className="cj-focus">{score.total}</td>
       {stats.map((s) => (

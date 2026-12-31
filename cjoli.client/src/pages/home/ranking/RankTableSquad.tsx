@@ -121,13 +121,15 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
       >
         <TableHeader />
         <tbody>
-          {datas.map((score) => (
+          {datas.map((score, index) => (
             <RankTableScore
               key={score.positionId}
               score={score}
               phase={phase}
               squad={squad}
               showAll={showAll}
+              scores={datas}
+              index={index}
             />
           ))}
         </tbody>

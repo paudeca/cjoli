@@ -92,6 +92,14 @@ export interface TeamResult {
   label: string;
 }
 
+// its score first
+export const getScoreLabel = (match: Match, isA: boolean) => {
+  if (match.forfeitA || match.forfeitB) return t("forfeit");
+  const { scoreA, scoreB } = match;
+  const score = isA ? `${scoreA} – ${scoreB}` : `${scoreB} – ${scoreA}`;
+  return isShootout(match) ? `${score} ${t("shootoutShort")}` : score;
+};
+
 // the finished matches seen by a team, by time
 const getTeamResults = (
   tourney: Tourney,
@@ -103,18 +111,11 @@ const getTeamResults = (
     .filter((match) => match.done && !match.isEvent)
     .map((match) => {
       const isA = getTeam(match.positionIdA).id == teamId;
-      const { scoreA, scoreB } = match;
-      const score = isA ? `${scoreA} – ${scoreB}` : `${scoreB} – ${scoreA}`;
       return {
         match,
         opponentId: getTeam(isA ? match.positionIdB : match.positionIdA).id,
         result: getResult(match, isA),
-        label:
-          match.forfeitA || match.forfeitB
-            ? t("forfeit")
-            : isShootout(match)
-              ? `${score} ${t("shootoutShort")}`
-              : score,
+        label: getScoreLabel(match, isA),
       };
     });
 

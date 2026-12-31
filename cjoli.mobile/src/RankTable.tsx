@@ -1,15 +1,18 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import type { Score, Tourney } from "../../cjoli.client/src/models";
+import type { Score, Squad, Tourney } from "../../cjoli.client/src/models";
 import FavoriteButton from "./FavoriteButton";
 import { t } from "./i18n";
 import { COMPACT_STATS, getStats, type GetTeam } from "./ranking";
+import ScoreDetails, { ScoreTies } from "./ScoreDetails";
 import TeamLink from "./TeamLink";
 import { useTheme } from "./ThemeContext";
 
 interface RankTableProps {
   title: string;
   tourney: Tourney;
+  // the groups of the table
+  squads: Squad[];
   scores: Score[];
   getTeam: GetTeam;
   saveMyTeam: (teamId?: number) => void;
@@ -18,11 +21,13 @@ interface RankTableProps {
 const RankTable = ({
   title,
   tourney,
+  squads,
   scores,
   getTeam,
   saveMyTeam,
 }: RankTableProps) => {
   const [showAll, setShowAll] = useState(false);
+  const [openId, setOpenId] = useState<number>();
   const allStats = getStats(tourney);
   const stats = allStats.filter((s) => COMPACT_STATS.includes(s.key));
   const otherStats = allStats.filter((s) => !COMPACT_STATS.includes(s.key));
@@ -32,10 +37,7 @@ const RankTable = ({
     { backgroundColor: secondary, color: onSecondary },
   ];
   const penalties = new Map(
-    tourney.phases
-      .flatMap((phase) => phase.squads)
-      .flatMap((squad) => squad.positions)
-      .map((p) => [p.id, p.penalty]),
+    squads.flatMap((squad) => squad.positions).map((p) => [p.id, p.penalty]),
   );
 
   return (
@@ -57,8 +59,10 @@ const RankTable = ({
         ))}
         <Text style={points}>{t("pointsShort")}</Text>
       </View>
-      {scores.map((score) => {
+      {scores.map((score, index) => {
         const team = getTeam(score.positionId);
+        const details = { tourney, squads, scores, index, getTeam };
+        const isOpen = openId == score.positionId;
         const penalty = penalties.get(score.positionId);
         return (
           <View
@@ -81,6 +85,7 @@ const RankTable = ({
               ))}
               <Text style={points}>{score.total}</Text>
             </View>
+            <ScoreTies {...details} />
             {showAll && (
               <View style={styles.others}>
                 {otherStats.map(({ key, label, info }) => (
@@ -92,8 +97,25 @@ const RankTable = ({
                     {label} : {String(score[key])}
                   </Text>
                 ))}
+                {score.game > 0 && (
+                  <Pressable
+                    accessibilityRole="button"
+                    accessibilityLabel={`${t("pointsDetails")} : ${team.name}`}
+                    accessibilityState={{ expanded: isOpen }}
+                    style={styles.details}
+                    onPress={() =>
+                      setOpenId(isOpen ? undefined : score.positionId)
+                    }
+                  >
+                    <Text style={styles.head}>
+                      {t("pointsDetails")}
+                      {isOpen ? "  ▴" : "  ▾"}
+                    </Text>
+                  </Pressable>
+                )}
               </View>
             )}
+            {showAll && isOpen && <ScoreDetails {...details} />}
           </View>
         );
       })}
@@ -132,6 +154,7 @@ const styles = StyleSheet.create({
     columnGap: 8,
     paddingBottom: 8,
   },
+  details: { justifyContent: "center", minHeight: 44 },
   other: { color: "#4b5563" },
   all: { alignItems: "center", justifyContent: "center", minHeight: 48 },
   points: {
