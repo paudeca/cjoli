@@ -1,3 +1,4 @@
+/* eslint-disable max-lines */
 import axios from "axios";
 import {
   Ranking,
@@ -15,6 +16,7 @@ import {
   Gallery,
   EventPhase,
 } from "../models";
+import { getTries, Tries } from "./triedScores";
 import { getLinks, openLink } from "./shareLinks";
 import { ModeScoreType } from "../contexts/CJoliContext";
 
@@ -49,7 +51,36 @@ export const getTourneyResult = async (uid: string, teamId: number) => {
   return data;
 };
 
+// even during a simulation
+export const getRealRanking = async (uid: string) => {
+  setHeader();
+  const { data } = await axios.get<Ranking>(`${url}/cjoli/${uid}/ranking`, {
+    headers: { "CJoli-UseEstimate": "false" },
+  });
+  return data;
+};
+
+// invented results in place of the matches to play. Nothing is saved
+export const simulate = async (uid: string, tries: Tries) => {
+  setHeader();
+  const { data } = await axios.post<Ranking>(
+    `${url}/cjoli/${uid}/simulation`,
+    Object.entries(tries).map(([matchId, score]) => ({
+      matchId: Number(matchId),
+      ...score,
+    })),
+  );
+  return data;
+};
+
 export const getRanking = async (uid: string) => {
+  const tries = getTries(uid);
+  if (
+    sessionStorage.getItem("useEstimate") == "true" &&
+    Object.keys(tries).length
+  ) {
+    return simulate(uid, tries);
+  }
   setHeader();
   const { data } = await axios.get<Ranking>(`${url}/cjoli/${uid}/ranking`);
   return data;

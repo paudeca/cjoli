@@ -1,16 +1,15 @@
 import { useTranslation } from "react-i18next";
 import { useCJoli } from "../../../hooks/useCJoli";
-import { useSimulation } from "../../../hooks/useSimulation";
 import {
   useMatchLink,
   useClearWarning,
   useMatchRights,
   useMatchRow,
 } from "./useMatchRow";
-import CJoliTooltip from "../../../components/CJoliTooltip";
 import CompareButton from "./CompareButton";
-import { BracesAsterisk } from "react-bootstrap-icons";
+import SimulatedScore from "../../../components/SimulatedScore";
 import EnterScoreButton from "../../match/EnterScoreButton";
+import TryScoreButton from "../../match/TryScoreButton";
 import ScoreButton from "./ScoreButton";
 import dayjs from "dayjs";
 import SimulationIcon from "../../../components/SimulationIcon";
@@ -21,10 +20,8 @@ import BetScore from "./BetScore";
 import ScoreMatchView from "./ScoreMatchView";
 
 const Score = () => {
-  const { t } = useTranslation();
-  const { match, imatch, teamA, teamB } = useMatchRow();
-  const { canEdit, showScore } = useMatchRights();
-  const { isOn } = useSimulation();
+  const { match, imatch } = useMatchRow();
+  const { canEdit, canTry, showScore } = useMatchRights();
 
   if (showScore) {
     return <ScoreMatchView match={imatch} />;
@@ -32,22 +29,20 @@ const Score = () => {
   if (canEdit) {
     return <EnterScoreButton match={match} />;
   }
-  if (!isOn || !teamA || !teamB) {
+  if (!canTry || !match.estimate) {
     return <span className="text-gray-500">-</span>;
   }
   return (
-    <CJoliTooltip info={t("match.simulated", "Simulated result")}>
-      <span className="inline-flex items-center gap-1 text-gray-500">
-        {match.estimate?.scoreA} - {match.estimate?.scoreB}
-        <BracesAsterisk size={10} />
-      </span>
-    </CJoliTooltip>
+    <>
+      <SimulatedScore score={match.estimate.scoreA} />-
+      <SimulatedScore score={match.estimate.scoreB} />
+    </>
   );
 };
 
 const ScoreCell = () => {
   const { match, done, teamA, teamB, clearMatch } = useMatchRow();
-  const { canDelete } = useMatchRights();
+  const { canDelete, canTry } = useMatchRights();
   const warning = useClearWarning();
   return (
     <div className="flex items-center justify-center gap-1">
@@ -56,6 +51,7 @@ const ScoreCell = () => {
         <CompareButton team={teamA} teamB={teamB} />
       )}
       <Score />
+      {canTry && <TryScoreButton match={match} />}
       {done && canDelete && (
         <ScoreButton
           id={`btn-m${match.id}`}

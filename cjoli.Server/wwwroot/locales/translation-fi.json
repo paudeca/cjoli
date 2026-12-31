@@ -122,7 +122,22 @@
     "banner": "Simulaatio: nämä tulokset ovat keksittyjä",
     "stop": "Lopeta",
     "tooltip": "Simulointi",
-    "removeAll": "Poista kaikki simuloinnit"
+    "removeAll": "Poista kaikki simuloinnit",
+    "error": "Ei laskettu, tarkista yhteys",
+    "reset": "Palauta kaikki",
+    "whatIf": "Entä jos…?",
+    "notSaved": "Vain sinulle: mitään ei tallenneta",
+    "robotScore": "Palaa robotin tulokseen",
+    "try": "Katso, mikä muuttuu",
+    "myScore": "Oma tulokseni",
+    "path": "Joukkueeni reitti",
+    "finalRanking": "Ennustettu loppusijoitus",
+    "changed_one": "{{count}} tulos muutettu",
+    "changed_other": "{{count}} tulosta muutettu",
+    "up_one": "{{count}} sija ylöspäin",
+    "up_other": "{{count}} sijaa ylöspäin",
+    "down_one": "{{count}} sija alaspäin",
+    "down_other": "{{count}} sijaa alaspäin"
   },
   "estimate": {
     "calculated": "Ennuste laskettu"

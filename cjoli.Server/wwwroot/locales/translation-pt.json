@@ -122,7 +122,22 @@
     "banner": "Simulação: estes resultados são inventados",
     "stop": "Parar",
     "tooltip": "Simulação",
-    "removeAll": "Remover todas as simulações"
+    "removeAll": "Remover todas as simulações",
+    "error": "Não calculado, verifique a ligação",
+    "reset": "Repor tudo",
+    "whatIf": "E se…?",
+    "notSaved": "Só para si: nada é guardado",
+    "robotScore": "Voltar ao resultado do robô",
+    "try": "Ver o que muda",
+    "myScore": "O meu resultado",
+    "path": "Percurso da minha equipa",
+    "finalRanking": "Classificação final prevista",
+    "changed_one": "{{count}} resultado alterado",
+    "changed_other": "{{count}} resultados alterados",
+    "up_one": "{{count}} lugar ganho",
+    "up_other": "{{count}} lugares ganhos",
+    "down_one": "{{count}} lugar perdido",
+    "down_other": "{{count}} lugares perdidos"
   },
   "estimate": {
     "calculated": "Previsão calculada"

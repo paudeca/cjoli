@@ -11,6 +11,7 @@ import type { Match, Squad, Tourney } from "../../cjoli.client/src/models";
 import { t } from "./i18n";
 import { getBlocks, type GetTeam } from "./ranking";
 import ScoreBadge from "./ScoreBadge";
+import SimulatedScore, { useIsSimulated } from "./SimulatedScore";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
 
@@ -33,6 +34,7 @@ const BracketMatch = ({
 }: BracketMatchProps) => {
   const router = useRouter();
   const { star } = useTheme();
+  const isSimulated = useIsSimulated(uid, match);
   return (
     <Pressable
       accessibilityRole="button"
@@ -65,6 +67,7 @@ const BracketMatch = ({
             isSmall
           />
           {match.done && <ScoreBadge match={match} isA={isA} />}
+          {isSimulated && <SimulatedScore match={match} isA={isA} />}
         </View>
       ))}
     </Pressable>

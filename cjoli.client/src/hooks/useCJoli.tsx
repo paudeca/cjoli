@@ -5,7 +5,6 @@ import {
   Gallery,
   Match,
   Phase,
-  Rank,
   Ranking,
   Score,
   Squad,
@@ -142,16 +141,6 @@ export const useCJoli = (page?: TypePage) => {
     [state.ranking]
   );
 
-  const getRankPosition = useCallback(
-    (rank: Rank) => {
-      const scoreSquad = state.ranking?.scores.scoreSquads.find(
-        (s) => s.squadId == rank.squadId
-      );
-      const score = scoreSquad?.scores[rank.value - 1];
-      return score?.positionId;
-    },
-    [state.ranking]
-  );
   const getTeamRank = useCallback(
     (team: Team) => {
       // no tourney on the page of a team out of a tourney
@@ -260,7 +249,6 @@ export const useCJoli = (page?: TypePage) => {
     getTeamName,
     getTeamInfo,
     getTeamLogo,
-    getRankPosition,
     getTeamRank,
     isTeamInPhase,
     isTeamInSquad,

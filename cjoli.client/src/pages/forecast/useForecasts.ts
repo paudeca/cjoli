@@ -1,8 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
 import { useTranslation } from "react-i18next";
 import { useCJoli } from "../../hooks/useCJoli";
+import { useSimulation } from "../../hooks/useSimulation";
 import useUid from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
+import * as cjoliService from "../../services/cjoliService";
 import * as forecastService from "../../services/forecastService";
 import { isOpen } from "./upcoming";
 
@@ -12,10 +14,25 @@ export const useForecasts = () => {
   const { user } = useUser();
   const uid = useUid();
   const { t } = useTranslation();
+  const { isOn } = useSimulation();
+  // the simulation invents the teams of the finals
+  const { data: known } = useQuery({
+    queryKey: ["knownMatches", uid],
+    queryFn: async () => {
+      const { tourney } = await cjoliService.getRealRanking(uid);
+      return tourney.phases
+        .flatMap((phase) => phase.squads)
+        .flatMap((squad) => squad.matches)
+        .filter((m) => m.teamIdA && m.teamIdB)
+        .map((m) => m.id);
+    },
+    enabled: isOn,
+  });
   // the teams of the finals come later
   const open = matches.filter(
     (m) =>
       isOpen(m) &&
+      (!isOn || known?.includes(m.id)) &&
       findTeam({ positionId: m.positionIdA }) &&
       findTeam({ positionId: m.positionIdB }),
   );

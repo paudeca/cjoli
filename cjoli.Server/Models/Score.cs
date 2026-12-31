@@ -37,7 +37,8 @@
                 Time = Time,
                 Season = Season,
                 Category = Category,
-                Tourney = Tourney
+                Tourney = Tourney,
+                Coefficient = Coefficient
             };
             score.Merge(this);
             return score;

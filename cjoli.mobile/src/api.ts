@@ -10,6 +10,7 @@ import type {
 } from "../../cjoli.client/src/models";
 import { getNextPage } from "./gallery";
 import { parseSaved, toSaved } from "./saved";
+import type { Tries } from "./simulation";
 import { readFile, writeFile } from "./storage";
 
 // EXPO_PUBLIC_API_URL: a local server, to try without touching the real data
@@ -75,6 +76,32 @@ export const tourneyResultQuery = (uid: string, teamId: number) =>
   );
 export const rankingQuery = (uid: string) =>
   createQuery<Ranking>(`${encodeURIComponent(uid)}/ranking`);
+
+// not kept on the phone: invented results
+export const simulationQuery = (uid: string, tries: Tries) =>
+  queryOptions({
+    queryKey: [uid, "simulation", tries],
+    // the live connection updates it
+    staleTime: 60000,
+    queryFn: async (): Promise<Ranking> => {
+      const response = await fetch(
+        `${URL}/cjoli/${encodeURIComponent(uid)}/simulation`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            Object.entries(tries).map(([matchId, score]) => ({
+              matchId: Number(matchId),
+              ...score,
+            })),
+          ),
+          signal: AbortSignal.timeout(20000),
+        },
+      );
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      return response.json();
+    },
+  });
 
 export const playerHistoryQuery = (uid: string, teamId: number) =>
   createQuery<PlayerHistory[]>(

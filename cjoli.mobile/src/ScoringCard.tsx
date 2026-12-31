@@ -18,6 +18,7 @@ import { SIDES, type EventDraft, type Side } from "./scoring";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
 import { useRights, useScoring } from "./useScoring";
+import { useSimulation } from "./useSimulation";
 
 interface ScoringCardProps {
   ranking: Ranking;
@@ -35,6 +36,7 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
     tourney.uid,
     match,
   );
+  const { stop } = useSimulation(tourney.uid);
   const [form, setForm] = useState<"score" | EventDraft>();
   if (!isAdmin) return null;
 
@@ -131,6 +133,8 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
             isDisabled={isRunning}
             onPress={() =>
               run(async () => {
+                stop();
+                if (!config?.useCustomEstimate) return;
                 await saveConfig(tourney.uid, {
                   ...config,
                   useCustomEstimate: false,

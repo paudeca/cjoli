@@ -19,6 +19,8 @@ import { COMPACT_STATS, useStats } from "./stats";
 
 interface RankTableScoreProps {
   score: Score;
+  // the places won or lost with the tried scores
+  move?: number;
   phase: Phase;
   squad?: Squad;
   showAll?: boolean;
@@ -152,8 +154,35 @@ const CompactScore = ({
   );
 };
 
+const Move = ({ count }: { count: number }) => {
+  const { t } = useTranslation();
+  const isUp = count > 0;
+  const label = isUp
+    ? t("simulation.up", {
+        count,
+        defaultValue_one: "{{count}} place gained",
+        defaultValue_other: "{{count}} places gained",
+      })
+    : t("simulation.down", {
+        count: -count,
+        defaultValue_one: "{{count}} place lost",
+        defaultValue_other: "{{count}} places lost",
+      });
+  return (
+    <span
+      role="img"
+      aria-label={label}
+      title={label}
+      className={`mx-1 text-sm font-semibold ${isUp ? "text-green-700" : "text-red-700"}`}
+    >
+      {isUp ? "▲" : "▼"}
+      {Math.abs(count)}
+    </span>
+  );
+};
+
 const RankTableScore = (props: RankTableScoreProps) => {
-  const { score } = props;
+  const { score, move } = props;
   const { tourney, findTeam, getPosition } = useCJoli();
   const { isMobile } = useScreenSize();
   const table = useScoreTable(props);
@@ -164,6 +193,7 @@ const RankTableScore = (props: RankTableScoreProps) => {
   const team = findTeam(score);
   const badges = (
     <>
+      {!!move && <Move count={move} />}
       <SimulationIcon {...simulation} />
       {position && <PenaltyIcon positionId={score.positionId} />}
     </>

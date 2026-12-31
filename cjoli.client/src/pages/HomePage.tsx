@@ -19,6 +19,7 @@ import Scorers from "./home/Scorers";
 import NextMatch from "./home/NextMatch";
 import { getCurrentMatch } from "./match/matchSheet";
 import { getPlace } from "./rank/places";
+import { hasEstimates } from "./rank/simulation";
 import { useModal } from "../hooks/useModal";
 import useScreenSize from "../hooks/useScreenSize";
 import { useSimulation } from "../hooks/useSimulation";
@@ -55,8 +56,9 @@ const HomePage = () => {
     phase = phases.find((p) => p.id == phaseId) ?? phases[0];
   }
   // the simulation also plays the finals
+  const isSimulation = isOn && hasEstimates(ranking);
   const hasPlace = ranking?.tourney?.ranks?.some(
-    (rank) => isOn || getPlace(rank, ranking).positionId,
+    (rank) => isSimulation || getPlace(rank, ranking).positionId,
   );
   return (
     <Loading ready={!loading}>

@@ -16,10 +16,13 @@ import {
 } from "./matches";
 import type { GetTeam, TeamInfo } from "./ranking";
 import ScoreBadge from "./ScoreBadge";
+import SimulatedScore, { useIsSimulated } from "./SimulatedScore";
 import Star from "./Star";
 import Tabs from "./Tabs";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
+import TryScore from "./TryScore";
+import { useSimulation } from "./useSimulation";
 
 export const MatchCard = ({
   match,
@@ -36,52 +39,67 @@ export const MatchCard = ({
   const canOpen = !match.isEvent;
   const isLive = isLiveMatch(match);
   const score = getDisplayScore(match);
+  const isTried = !!useSimulation(uid).tries?.[match.id];
+  const isSimulated =
+    useIsSimulated(uid, match) &&
+    !isLive &&
+    !!getTeam(match.positionIdA).id &&
+    !!getTeam(match.positionIdB).id;
+  const { card } = useTheme();
   const details = [
     match.isEvent ? t("friendly") : squadName,
     match.location,
   ].filter(Boolean);
 
   return (
-    <Pressable
-      disabled={!canOpen}
-      accessibilityRole={canOpen ? "button" : undefined}
-      accessibilityHint={canOpen ? t("openSheet") : undefined}
-      style={[styles.card, useTheme().card]}
-      onPress={() =>
-        router.push({
-          pathname: "/[uid]/match/[matchId]",
-          params: { uid, matchId: match.id },
-        })
-      }
-    >
-      <View style={styles.row}>
-        <Text style={styles.header}>
-          <Text style={styles.time}>{dayjs(match.time).format("LT")}</Text>
-          {details.map((detail) => ` · ${detail}`)}
-        </Text>
-        {isLive && <Text style={styles.live}>{t("live")}</Text>}
-        {canOpen && (
-          <Text importantForAccessibility="no" style={styles.arrow}>
-            ›
+    <View style={[styles.card, card]}>
+      <Pressable
+        disabled={!canOpen}
+        accessibilityRole={canOpen ? "button" : undefined}
+        accessibilityHint={canOpen ? t("openSheet") : undefined}
+        onPress={() =>
+          router.push({
+            pathname: "/[uid]/match/[matchId]",
+            params: { uid, matchId: match.id },
+          })
+        }
+      >
+        <View style={styles.row}>
+          <Text style={styles.header}>
+            <Text style={styles.time}>{dayjs(match.time).format("LT")}</Text>
+            {details.map((detail) => ` · ${detail}`)}
           </Text>
-        )}
-      </View>
-      {[true, false].map((isA) => {
-        const penalty = isA ? match.penaltyA : match.penaltyB;
-        return (
-          <View key={String(isA)} style={[styles.row, styles.team]}>
-            <TeamName
-              team={getTeam(isA ? match.positionIdA : match.positionIdB)}
-            />
-            {(isA ? match.forfeitA : match.forfeitB) && (
-              <Text style={styles.forfeit}>{t("forfeit")}</Text>
-            )}
-            {!!penalty && <Text style={styles.penalty}>{penalty}P</Text>}
-            {(match.done || isLive) && <ScoreBadge match={score} isA={isA} />}
-          </View>
-        );
-      })}
-    </Pressable>
+          {isLive && <Text style={styles.live}>{t("live")}</Text>}
+          {isSimulated && (
+            <Text style={styles.simulated}>
+              {t(isTried ? "myScore" : "simulated")}
+            </Text>
+          )}
+          {canOpen && (
+            <Text importantForAccessibility="no" style={styles.arrow}>
+              ›
+            </Text>
+          )}
+        </View>
+        {[true, false].map((isA) => {
+          const penalty = isA ? match.penaltyA : match.penaltyB;
+          return (
+            <View key={String(isA)} style={[styles.row, styles.team]}>
+              <TeamName
+                team={getTeam(isA ? match.positionIdA : match.positionIdB)}
+              />
+              {(isA ? match.forfeitA : match.forfeitB) && (
+                <Text style={styles.forfeit}>{t("forfeit")}</Text>
+              )}
+              {!!penalty && <Text style={styles.penalty}>{penalty}P</Text>}
+              {(match.done || isLive) && <ScoreBadge match={score} isA={isA} />}
+              {isSimulated && <SimulatedScore match={match} isA={isA} />}
+            </View>
+          );
+        })}
+      </Pressable>
+      {isSimulated && <TryScore uid={uid} match={match} getTeam={getTeam} />}
+    </View>
   );
 };
 
@@ -249,6 +267,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 8,
     paddingVertical: 2,
   },
+  simulated: { color: "#92400e", fontWeight: "bold" },
   arrow: { color: "#4b5563", fontSize: 22, lineHeight: 24 },
   forfeit: { color: "#b91c1c", fontWeight: "bold" },
   penalty: { color: "#92400e", fontWeight: "bold" },

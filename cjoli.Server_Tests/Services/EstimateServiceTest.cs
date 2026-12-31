@@ -59,6 +59,9 @@ namespace cjoli.Server_Tests.Services
             await _cjoliService.SaveMatch(dto, user.Login, tourney.Uid, _context, ct);
 
             var ranking = await _cjoliService.CreateRanking(tourney.Uid, user.Login, true, _context, ct);
+            // the simulation detaches the previous ones
+            tourney = await _cjoliService.GetTourney(tourney.Uid, _context, ct);
+            user = _context.Users.Single(u => u.Id == user.Id);
             var match2 = Match(tourney, "squad2");
 
             //Assert.Empty(match2.Estimates);
@@ -91,6 +94,9 @@ namespace cjoli.Server_Tests.Services
             await _cjoliService.SaveMatch(match3.ToDto(), user.Login, tourney.Uid, _context, ct);
 
             var ranking = await _cjoliService.CreateRanking(tourney.Uid, user.Login, true, _context, ct);
+            // the simulation detaches the previous ones
+            tourney = await _cjoliService.GetTourney(tourney.Uid, _context, ct);
+            user = _context.Users.Single(u => u.Id == user.Id);
             var match2 = Match(tourney, "squad2");
 
             //Act

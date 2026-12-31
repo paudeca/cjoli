@@ -5,10 +5,14 @@ import { rankingQuery } from "./api";
 import { t } from "./i18n";
 import { call, getPath, HttpError, usePlayer, userQuery } from "./player";
 import { getRights, type getResult } from "./scoring";
+import { useSimulation } from "./useSimulation";
 
-export const useRights = ({ id }: Tourney) => {
+export const useRights = ({ id, uid }: Tourney) => {
   const { data: user } = useQuery(userQuery(usePlayer()?.id));
-  return getRights(user, id);
+  const { isOn } = useSimulation(uid);
+  const rights = getRights(user, id);
+  // an invented score must not be saved as a real one
+  return { ...rights, canScore: rights.canScore && !isOn };
 };
 
 const MESSAGES: Record<number, string> = {

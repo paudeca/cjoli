@@ -14,6 +14,8 @@ interface RankTableProps {
   // the groups of the table
   squads: Squad[];
   scores: Score[];
+  // the places won or lost with the tried scores, by position
+  moves?: Map<number, number>;
   getTeam: GetTeam;
   saveMyTeam: (teamId?: number) => void;
 }
@@ -23,6 +25,7 @@ const RankTable = ({
   tourney,
   squads,
   scores,
+  moves,
   getTeam,
   saveMyTeam,
 }: RankTableProps) => {
@@ -64,6 +67,7 @@ const RankTable = ({
         const details = { tourney, squads, scores, index, getTeam };
         const isOpen = openId == score.positionId;
         const penalty = penalties.get(score.positionId);
+        const move = moves?.get(score.positionId);
         return (
           <View
             key={score.positionId}
@@ -72,6 +76,17 @@ const RankTable = ({
             <View style={styles.line}>
               <Text style={styles.rank}>{score.rank}</Text>
               <TeamLink team={team} />
+              {!!move && (
+                <Text
+                  accessibilityLabel={t(move > 0 ? "placesUp" : "placesDown", {
+                    count: Math.abs(move),
+                  })}
+                  style={{ color: move > 0 ? "#15803d" : "#b91c1c" }}
+                >
+                  {move > 0 ? "▲" : "▼"}
+                  {Math.abs(move)}
+                </Text>
+              )}
               {!!penalty && <Text style={styles.penalty}>{-penalty}P</Text>}
               <FavoriteButton team={team} saveMyTeam={saveMyTeam} />
               {stats.map(({ key, info }) => (

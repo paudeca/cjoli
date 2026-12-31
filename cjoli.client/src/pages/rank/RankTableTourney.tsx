@@ -1,12 +1,18 @@
+import { Button } from "@heroui/react";
 import dayjs from "dayjs";
+import { useState } from "react";
+import { ChevronDown, ChevronUp } from "react-bootstrap-icons";
 import { useTranslation } from "react-i18next";
 import ButtonTeam from "../../components/ButtonTeam";
 import TeamName, { FavoriteButton } from "../../components/TeamName";
 import { useCJoli } from "../../hooks/useCJoli";
 import { useSimulation } from "../../hooks/useSimulation";
+import { useUser } from "../../hooks/useUser";
 import { Rank } from "../../models";
 import { getPlace, Place } from "./places";
 import RankTable from "./RankTable";
+import { hasEstimates, toSimulatedRanking } from "./simulation";
+import TeamPath from "./TeamPath";
 
 const MEDALS = ["🏆", "🥈", "🥉"];
 
@@ -64,9 +70,12 @@ const RankTeam = (place: RankPlace) => {
 };
 
 const RankTableTourney = () => {
-  const { ranking, getRankPosition } = useCJoli();
+  const { ranking, findTeam, getTeam } = useCJoli();
+  const { favoriteTeamId } = useUser().userConfig;
+  const [showAll, setShowAll] = useState(false);
   const { t } = useTranslation();
-  const { isOn } = useSimulation();
+  // the simulation also plays the finals
+  const isSimulation = useSimulation().isOn && hasEstimates(ranking);
 
   const columns = [
     {
@@ -86,23 +95,45 @@ const RankTableTourney = () => {
       width: "30%",
     },
   ];
-  const datas = (ranking?.tourney.ranks ?? []).map((rank) => {
-    const place = getPlace(rank, ranking!);
-    return {
-      rank,
-      ...place,
-      // the simulation also plays the finals
-      positionId:
-        place.positionId ?? (isOn ? getRankPosition(rank) : undefined),
-    };
-  });
+  const places = isSimulation ? toSimulatedRanking(ranking!) : ranking;
+  const datas = (ranking?.tourney.ranks ?? []).map((rank) => ({
+    rank,
+    ...getPlace(rank, places!),
+  }));
+  // simulated, only the first places and mine
+  const visible = datas.filter(
+    ({ rank, positionId }) =>
+      !isSimulation ||
+      showAll ||
+      rank.order <= 3 ||
+      (!!favoriteTeamId && findTeam({ positionId })?.id == favoriteTeamId),
+  );
 
   return (
     <RankTable<RankPlace>
-      title={t("rank.finalRanking", "Final ranking")}
+      title={
+        isSimulation
+          ? t("simulation.finalRanking", "Expected final ranking")
+          : t("rank.finalRanking", "Final ranking")
+      }
       columns={columns}
-      datas={datas}
-    />
+      datas={visible}
+    >
+      {isSimulation && datas.length > 3 && (
+        <Button
+          variant="ghost"
+          className="mt-1 w-full"
+          aria-expanded={showAll}
+          onPress={() => setShowAll(!showAll)}
+        >
+          {t("team.players.showAll", "Show all")}
+          {showAll ? <ChevronUp /> : <ChevronDown />}
+        </Button>
+      )}
+      {isSimulation && !!favoriteTeamId && getTeam(favoriteTeamId) && (
+        <TeamPath teamId={favoriteTeamId} />
+      )}
+    </RankTable>
   );
 };
 

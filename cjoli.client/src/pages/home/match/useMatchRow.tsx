@@ -1,7 +1,6 @@
 import { MouseEvent, useContext } from "react";
 import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router-dom";
-import dayjs from "dayjs";
 import { MatchRowContext } from "./MatchRowContext";
 import { usePath } from "../../../hooks/useUid";
 import { useSimulation } from "../../../hooks/useSimulation";
@@ -17,22 +16,23 @@ export const useMatchRow = () => {
 };
 
 export const useMatchRights = () => {
-  const { match, isSimulation, done } = useMatchRow();
+  const { match, isSimulation, done, teamA, teamB } = useMatchRow();
   const { isAdmin, isConnected, canScore } = useUser();
-  // the forecasts have their own page: here they only change the simulation
   const { isOn } = useSimulation();
   const isLive = isLiveMatch(match);
   return {
     isLive,
     showScore: done || (isLive && !canScore),
-    canEdit:
-      (canScore || !isLive) &&
-      (canScore ||
-        (isAdmin && match.isEvent) ||
-        (isConnected &&
-          isOn &&
-          !match.isEvent &&
-          match.time > dayjs().format("YYYY-MM-DDTHH:mm:ss"))),
+    canEdit: canScore || (isAdmin && !!match.isEvent && !isLive),
+    // the forecasts have their own page: here, nothing is saved
+    canTry:
+      isOn &&
+      !canScore &&
+      !match.done &&
+      !match.isEvent &&
+      !isLive &&
+      !!teamA &&
+      !!teamB,
     canDelete:
       canScore || isAdmin || (isConnected && isSimulation && !match.done),
   };
@@ -61,9 +61,9 @@ export const useOpenSheet = () => {
 // the whole match opens its sheet, unless there are scores to enter in it
 export const useMatchLink = () => {
   const { match } = useMatchRow();
-  const { canEdit, canDelete } = useMatchRights();
+  const { canEdit, canDelete, canTry } = useMatchRights();
   const open = useOpenSheet();
-  if (match.isEvent || canEdit || canDelete) {
+  if (match.isEvent || canEdit || canDelete || canTry) {
     return undefined;
   }
   return {
