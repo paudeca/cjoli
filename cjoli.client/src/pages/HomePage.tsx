@@ -15,6 +15,7 @@ import { useApi } from "../hooks/useApi";
 import RankStack from "./home/RankStack";
 import ToDo from "./home/ToDo";
 import ForecastCard from "./home/ForecastCard";
+import Scorers from "./home/Scorers";
 import NextMatch from "./home/NextMatch";
 import { getCurrentMatch } from "./match/matchSheet";
 import { getPlace } from "./rank/places";
@@ -65,6 +66,7 @@ const HomePage = () => {
       <NextMatch />
       {phase && <RankingStackMemo phase={phase} />}
       {phase && <MatchesStackMemo phase={phase} />}
+      <Scorers />
       {!phase && (
         <CJoliSection>
           <CJoliCard className="flex flex-col items-start gap-3 p-3">

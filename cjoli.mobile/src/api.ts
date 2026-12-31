@@ -2,6 +2,7 @@ import { infiniteQueryOptions, queryOptions } from "@tanstack/react-query";
 import { File, UploadType } from "expo-file-system";
 import type {
   Gallery,
+  PlayerHistory,
   Ranking,
   Team,
   Tourney,
@@ -16,7 +17,8 @@ export const URL =
 
 export const SITE = "https://cjoli-hockey.com";
 // next to the APK, changed with it
-const VERSION_URL = "https://cjolistorage.blob.core.windows.net/app/version.json";
+const VERSION_URL =
+  "https://cjolistorage.blob.core.windows.net/app/version.json";
 
 const get = async (url: string) => {
   const response = await fetch(url, {
@@ -58,6 +60,11 @@ export const teamTourneysQuery = (teamId: number) =>
   createQuery<Tourney[]>(`tourneys/${teamId}`);
 export const rankingQuery = (uid: string) =>
   createQuery<Ranking>(`${encodeURIComponent(uid)}/ranking`);
+
+export const playerHistoryQuery = (uid: string, teamId: number) =>
+  createQuery<PlayerHistory[]>(
+    `${encodeURIComponent(uid)}/team/${teamId}/playerHistory`,
+  );
 
 // not kept on the phone: the photos need the network
 export const galleryQuery = (uid: string) =>

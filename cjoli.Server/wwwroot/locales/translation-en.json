@@ -195,7 +195,13 @@
       "assists": "Assists",
       "points": "Points",
       "penalties": "Penalties",
-      "empty": "No player in the match sheets yet"
+      "empty": "No player in the match sheets yet",
+      "scorers": "Top scorers",
+      "matches": "This tourney, match by match",
+      "seasons": "By season",
+      "noEvent": "Nothing in the match sheets of this tourney.",
+      "showAll": "Show all",
+      "showLess": "Show less"
     },
     "form": {
       "logo": "Logo",

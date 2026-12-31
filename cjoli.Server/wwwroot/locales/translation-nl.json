@@ -195,7 +195,13 @@
       "assists": "Assists",
       "points": "Punten",
       "penalties": "Straffen",
-      "empty": "Nog geen speler in de wedstrijdformulieren"
+      "empty": "Nog geen speler in de wedstrijdformulieren",
+      "scorers": "Topscorers",
+      "matches": "Dit toernooi, wedstrijd per wedstrijd",
+      "seasons": "Per seizoen",
+      "noEvent": "Niets in de wedstrijdformulieren van dit toernooi.",
+      "showAll": "Alles tonen",
+      "showLess": "Minder tonen"
     },
     "form": {
       "logo": "Logo",

@@ -195,7 +195,13 @@
       "assists": "Assists",
       "points": "Punkte",
       "penalties": "Strafen",
-      "empty": "Noch kein Spieler in den Spielberichten"
+      "empty": "Noch kein Spieler in den Spielberichten",
+      "scorers": "Beste Scorer",
+      "matches": "Dieses Turnier, Spiel für Spiel",
+      "seasons": "Nach Saison",
+      "noEvent": "Nichts in den Spielberichten dieses Turniers.",
+      "showAll": "Alle anzeigen",
+      "showLess": "Weniger anzeigen"
     },
     "form": {
       "logo": "Logo",

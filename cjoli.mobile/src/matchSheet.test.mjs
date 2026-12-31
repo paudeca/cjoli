@@ -4,6 +4,10 @@ import {
   getEventDetails,
   getEventTeam,
   getEventTitle,
+  getHistoryStats,
+  getPlayerMatches,
+  getScorers,
+  getSeasonStats,
   getPlayerName,
   getPlayerStats,
   getTimeline,
@@ -88,7 +92,7 @@ test("adds the goals of the players of a team", () => {
       matchEvents: [goal("B", 22, 9), { type: "Penalty", team: "B", player: 7 }],
     },
   ];
-  const phases = [{ squads: [{ matches }] }];
+  const phases = [{ squads: [{ matches }], events: [] }];
   assert.deepEqual(
     getPlayerStats({ ...tourney, phases }, 1, getTeam).map((p) =>
       [p.number, p.name, p.goals, p.assists, p.points, p.penalties].join("|"),
@@ -96,4 +100,41 @@ test("adds the goals of the players of a team", () => {
     ["9|Dupont|1|1|2|0", "22||1|0|1|0", "7|Tourney|0|1|1|1", "0|Gardien|0|0|0|0"],
   );
   assert.deepEqual(getPlayerStats({ ...tourney, phases: [] }, 2, getTeam), []);
+});
+
+test("follows a player from one tourney to another", () => {
+  const goal = (n) => ({ type: "Goal", team: "A", player: n });
+  const [roster] = [tourney.teams[0].roster.map((p, i) => ({ ...p, id: i + 1, playerId: i + 11 }))];
+  const history = (season, others) => ({ season, startTime: "2026-01-01T08:00:00", numbers: {}, absents: [], events: [], ...others });
+  const all = [
+    history("2025/2026", { events: [goal(7), goal(3)] }),
+    // the 12 for this tourney, the 7 is somebody else
+    history("2026/2027", { numbers: { 2: 12 }, players: "7 Guest", events: [goal(12), goal(7)] }),
+    history("2026/2027", { absents: [2], events: [goal(7)] }),
+  ];
+  const usual = getHistoryStats(roster, all).find((p) => p.playerId == 12);
+  assert.deepEqual([usual.number, usual.name, usual.goals], [7, "Usual", 2]);
+  assert.deepEqual(
+    getSeasonStats(roster, all, 12).map((s) => [s.season, s.goals]),
+    [["2026/2027", 1], ["2025/2026", 1]],
+  );
+});
+
+test("ranks the scorers of all the teams, and gives their matches", () => {
+  const goal = (team, player, assist1) => ({ type: "Goal", team, player, assist1 });
+  const matches = [
+    { ...match, id: 1, time: "2027-01-02T10:00:00", matchEvents: [goal("A", 9, 7), goal("B", 9), goal("B", 4)] },
+    { ...match, id: 2, time: "2027-01-02T11:00:00", matchEvents: [goal("A", 9), goal("B", 4)] },
+  ];
+  const played = { ...tourney, phases: [{ squads: [{ matches }], events: [] }] };
+  const list = (key) =>
+    getScorers(played, getTeam, key).map((p) => [p.rank, p.teamId, p.number, p[key]]);
+  assert.deepEqual(list("goals"), [[1, 2, 4, 2], [1, 1, 9, 2], [3, 2, 9, 1]]);
+  // public page: no name of a child
+  assert.ok(getScorers(played, getTeam, "goals").every((p) => p.name == ""));
+  assert.deepEqual(list("assists"), [[1, 1, 7, 1]]);
+  assert.deepEqual(
+    getPlayerMatches(played, 1, getTeam, { number: 9 }).map((m) => [m.match.id, m.stats.goals]),
+    [[1, 1], [2, 1]],
+  );
 });

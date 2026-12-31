@@ -1,13 +1,13 @@
-import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { useCJoli } from "../../../hooks/useCJoli";
-import useUid from "../../../hooks/useUid";
 import { useUser } from "../../../hooks/useUser";
 import { Team } from "../../../models";
-import * as cjoliService from "../../../services/cjoliService";
 import { getHistoryStats, getPlayerStats } from "../../match/matchSheet";
 import { useRoster } from "../../match/useRoster";
+import PlayerDetails from "../../team/PlayerDetails";
+import { PlayerStat, sortPlayers } from "../../team/players";
+import { usePlayerHistory } from "../../team/usePlayerHistory";
 import { useTeamEvents } from "../../team/useTeamEvents";
 import ModeScoreSelect from "./ModeScoreSelect";
 import TeamRoster from "./TeamRoster";
@@ -16,14 +16,8 @@ const usePlayerStats = (team: Team) => {
   const { tourney, modeScore } = useCJoli();
   const getTeamRoster = useRoster();
   const events = useTeamEvents(team);
-  const uid = useUid();
   const isHistory = modeScore == "season" || modeScore == "allTime";
-  const { data: history = [] } = useQuery({
-    // again when a player changes
-    queryKey: ["getPlayerHistory", uid, team.id, team.roster],
-    queryFn: () => cjoliService.getPlayerHistory(uid, team.id),
-    enabled: isHistory,
-  });
+  const history = usePlayerHistory(team, isHistory);
   if (isHistory) {
     return getHistoryStats(
       team.roster ?? [],
@@ -37,21 +31,13 @@ const usePlayerStats = (team: Team) => {
 
 const StatsTable = ({ team }: { team: Team }) => {
   const { t } = useTranslation();
-  const [sort, setSort] = useState<
-    "goals" | "assists" | "points" | "penalties"
-  >("points");
+  const [sort, setSort] = useState<PlayerStat>("points");
 
-  const players = usePlayerStats(team).sort(
-    (a, b) =>
-      b[sort] - a[sort] ||
-      b.points - a.points ||
-      b.goals - a.goals ||
-      a.number - b.number,
-  );
+  const players = sortPlayers(usePlayerStats(team), sort);
   const columns = [
+    { id: "points", label: t("team.players.points", "Points") },
     { id: "goals", label: t("team.players.goals", "Goals") },
     { id: "assists", label: t("team.players.assists", "Assists") },
-    { id: "points", label: t("team.players.points", "Points") },
     { id: "penalties", label: t("team.players.penalties", "Penalties") },
   ] as const;
 
@@ -97,7 +83,13 @@ const StatsTable = ({ team }: { team: Team }) => {
               data-testid={`player-${player.number}`}
             >
               <td>{player.number}</td>
-              <td>{player.name || "-"}</td>
+              <td>
+                <PlayerDetails
+                  team={team}
+                  player={player}
+                  label={player.name || "-"}
+                />
+              </td>
               {columns.map(({ id }) => (
                 <td key={id} className={sort == id ? "cj-focus" : ""}>
                   {player[id]}

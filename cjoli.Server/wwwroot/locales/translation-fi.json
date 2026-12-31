@@ -195,7 +195,13 @@
       "assists": "Syötöt",
       "points": "Pisteet",
       "penalties": "Rangaistukset",
-      "empty": "Pöytäkirjoissa ei ole vielä pelaajia"
+      "empty": "Pöytäkirjoissa ei ole vielä pelaajia",
+      "scorers": "Parhaat pistemiehet",
+      "matches": "Tämä turnaus ottelu kerrallaan",
+      "seasons": "Kausittain",
+      "noEvent": "Tämän turnauksen ottelupöytäkirjoissa ei ole mitään.",
+      "showAll": "Näytä kaikki",
+      "showLess": "Näytä vähemmän"
     },
     "form": {
       "logo": "Logo",

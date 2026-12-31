@@ -3,9 +3,12 @@ import type {
   Match,
   MatchEvent,
   MatchEventType,
+  PlayerHistory,
+  TeamPlayer,
   Tourney,
 } from "../../cjoli.client/src/models";
 import { t } from "./i18n.ts";
+import { getTeamMatches } from "./matches.ts";
 import type { GetTeam } from "./ranking";
 
 export const EVENT_ICONS: Record<MatchEventType, string> = {
@@ -54,21 +57,32 @@ export const getEventTeam = (
   getTeam: GetTeam,
 ) => (event.team ? getTeam(getPositionId(match, event)).name : "");
 
+interface RosterPlayer {
+  number: number;
+  name: string;
+  // permanent player
+  playerId?: number;
+}
+
 // who wears each number in a tourney, same rules as getRoster on the web
-const getRoster = (
-  { teams, startTime }: Tourney,
-  teamId: number | undefined,
-) => {
-  const team = teams.find((t) => t.id == teamId);
+const getRoster = ({
+  roster = [],
+  players = "",
+  startTime,
+}: {
+  roster?: TeamPlayer[];
   // declared for the tourney only, one player by line: "9 Dupont"
-  const declared = (team?.datas?.players ?? "")
+  players?: string | null;
+  startTime?: Date | string;
+}) => {
+  const declared = (players ?? "")
     .split("\n")
     .map((line) => line.trim().match(/^#?(\d+)[\s.:;,-]*(.*)$/))
-    .flatMap((line) =>
+    .flatMap((line): RosterPlayer[] =>
       line ? [{ number: Number(line[1]), name: line[2] }] : [],
     );
   const day = dayjs(startTime).format("YYYY-MM-DD");
-  const permanent = (team?.roster ?? [])
+  const permanent = roster
     .filter((p) => !p.isAbsent && (!p.endDate || p.endDate >= day))
     // same number: the one of the tourney first, then the first player to leave
     .sort(
@@ -76,68 +90,202 @@ const getRoster = (
         Number(b.tourneyNumber != null) - Number(a.tourneyNumber != null) ||
         (a.endDate ?? "9999").localeCompare(b.endDate ?? "9999"),
     )
-    .map((p) => ({ number: p.tourneyNumber ?? p.number, name: p.name }));
-  const names = new Map<number, string>();
-  [...declared, ...permanent].forEach(({ number, name }) => {
-    if (!names.has(number)) names.set(number, name);
+    .map(({ tourneyNumber, number, name, playerId }) => ({
+      number: tourneyNumber ?? number,
+      name,
+      playerId,
+    }));
+  const numbers = new Map<number, RosterPlayer>();
+  [...declared, ...permanent].forEach((player) => {
+    if (!numbers.has(player.number)) numbers.set(player.number, player);
   });
-  return names;
+  return [...numbers.values()];
+};
+
+const getTeamRoster = (
+  { teams, startTime }: Tourney,
+  teamId: number | undefined,
+) => {
+  const team = teams.find((t) => t.id == teamId);
+  return getRoster({
+    roster: team?.roster,
+    players: team?.datas?.players,
+    startTime,
+  });
 };
 
 export const getPlayerName = (
   tourney: Tourney,
   teamId: number | undefined,
   number: number,
-) => getRoster(tourney, teamId).get(number);
+) => getTeamRoster(tourney, teamId).find((p) => p.number == number)?.name;
+
+export interface PlayerStats extends RosterPlayer {
+  goals: number;
+  assists: number;
+  points: number;
+  penalties: number;
+}
+export type PlayerStat = "goals" | "assists" | "points" | "penalties";
+
+export const sortPlayers = <T extends PlayerStats>(
+  players: T[],
+  key: PlayerStat,
+) =>
+  [...players].sort(
+    (a, b) =>
+      b[key] - a[key] ||
+      b.points - a.points ||
+      b.goals - a.goals ||
+      a.number - b.number,
+  );
 
 // the known players, and the numbers found only in the match sheets
-export const getPlayerStats = (
-  tourney: Tourney,
-  teamId: number,
-  getTeam: GetTeam,
-) => {
-  const newPlayer = (number: number, name = "") => ({
-    number,
-    name,
+const countStats = (players: RosterPlayer[], events: MatchEvent[]) => {
+  const newPlayer = (player: RosterPlayer): PlayerStats => ({
+    ...player,
     goals: 0,
     assists: 0,
     points: 0,
     penalties: 0,
   });
-  const stats = new Map(
-    [...getRoster(tourney, teamId)].map(([number, name]) => [
-      number,
-      newPlayer(number, name),
-    ]),
-  );
+  const stats = new Map(players.map((p) => [p.number, newPlayer(p)]));
   const add = (
     key: "goals" | "assists" | "penalties",
     number?: number | null,
   ) => {
     if (number == null) return;
-    const player = stats.get(number) ?? newPlayer(number);
+    const player = stats.get(number) ?? newPlayer({ number, name: "" });
     player[key]++;
     player.points = player.goals + player.assists;
     stats.set(number, player);
   };
-  tourney.phases
-    .flatMap((phase) => phase.squads)
-    .flatMap((squad) => squad.matches)
-    .forEach((match) =>
-      (match.matchEvents ?? [])
-        .filter((e) => e.team && getTeam(getPositionId(match, e)).id == teamId)
-        .forEach((event) => {
-          if (event.type == "Goal") {
-            add("goals", event.player);
-            add("assists", event.assist1);
-            add("assists", event.assist2);
-          }
-          if (event.type == "Penalty") add("penalties", event.player);
-        }),
-    );
-  return [...stats.values()].sort(
-    (a, b) => b.points - a.points || b.goals - a.goals || a.number - b.number,
+  events.forEach((event) => {
+    if (event.type == "Goal") {
+      add("goals", event.player);
+      add("assists", event.assist1);
+      add("assists", event.assist2);
+    }
+    if (event.type == "Penalty") add("penalties", event.player);
+  });
+  return [...stats.values()];
+};
+
+// what the match sheets say about a team
+const getTeamSheets = (tourney: Tourney, teamId: number, getTeam: GetTeam) =>
+  getTeamMatches(tourney, teamId, getTeam).map((match) => ({
+    match,
+    events: (match.matchEvents ?? []).filter(
+      (e) => e.team && getTeam(getPositionId(match, e)).id == teamId,
+    ),
+  }));
+
+export const getPlayerStats = (
+  tourney: Tourney,
+  teamId: number,
+  getTeam: GetTeam,
+) =>
+  sortPlayers(
+    countStats(
+      getTeamRoster(tourney, teamId),
+      getTeamSheets(tourney, teamId, getTeam).flatMap(({ events }) => events),
+    ),
+    "points",
   );
+
+// adds the tourneys, sorted by date: only for the permanent players, the
+// others are not known from one tourney to another. Same rules as on the web
+export const getHistoryStats = (
+  roster: TeamPlayer[],
+  history: PlayerHistory[],
+) => {
+  const total = new Map<number, PlayerStats>();
+  history.forEach(({ numbers, absents, players, startTime, events }) => {
+    const tourneyRoster = roster.map((player) => ({
+      ...player,
+      tourneyNumber: numbers[player.id],
+      isAbsent: absents.includes(player.id),
+    }));
+    countStats(
+      getRoster({ roster: tourneyRoster, players, startTime }),
+      events,
+    ).forEach((stats) => {
+      if (!stats.playerId) return;
+      const previous = total.get(stats.playerId);
+      total.set(stats.playerId, {
+        ...stats,
+        goals: stats.goals + (previous?.goals ?? 0),
+        assists: stats.assists + (previous?.assists ?? 0),
+        points: stats.points + (previous?.points ?? 0),
+        penalties: stats.penalties + (previous?.penalties ?? 0),
+      });
+    });
+  });
+  // the usual number, a tourney can have another one
+  return [...total.values()].map((stats) => ({
+    ...stats,
+    number:
+      roster.find((p) => p.playerId == stats.playerId)?.number ?? stats.number,
+  }));
+};
+
+const hasStat = ({ points, penalties }: PlayerStats) => points + penalties > 0;
+
+// a permanent player in each season, the last one first
+export const getSeasonStats = (
+  roster: TeamPlayer[],
+  history: PlayerHistory[],
+  playerId: number,
+) =>
+  [...new Set(history.map(({ season }) => season))]
+    .reverse()
+    .flatMap((season) =>
+      getHistoryStats(
+        roster,
+        history.filter((h) => h.season == season),
+      )
+        .filter((p) => p.playerId == playerId && hasStat(p))
+        .map((stats) => ({ ...stats, season })),
+    );
+
+// the matches where the sheet names the player
+export const getPlayerMatches = (
+  tourney: Tourney,
+  teamId: number,
+  getTeam: GetTeam,
+  player: RosterPlayer,
+) => {
+  // the number can be another one in this tourney
+  const number = player.playerId
+    ? getTeamRoster(tourney, teamId).find((p) => p.playerId == player.playerId)
+        ?.number
+    : player.number;
+  return getTeamSheets(tourney, teamId, getTeam).flatMap(({ match, events }) =>
+    countStats([], events)
+      .filter((p) => p.number == number)
+      .map((stats) => ({ match, stats })),
+  );
+};
+
+// the best players of the tourney, the same rank for the same value
+// The page is public and they are children: their number, not their name
+export const getScorers = (
+  tourney: Tourney,
+  getTeam: GetTeam,
+  key: PlayerStat,
+) => {
+  const players = sortPlayers(
+    tourney.teams.flatMap(({ id }) =>
+      getPlayerStats(tourney, id, getTeam)
+        .filter((p) => p[key] > 0)
+        .map((p) => ({ ...p, name: "", teamId: id })),
+    ),
+    key,
+  );
+  return players.map((p) => ({
+    ...p,
+    rank: players.findIndex((other) => other[key] == p[key]) + 1,
+  }));
 };
 
 export const getEventDetails = (

@@ -195,7 +195,13 @@
       "assists": "Asistencias",
       "points": "Puntos",
       "penalties": "Penalizaciones",
-      "empty": "Ningún jugador en las actas por ahora"
+      "empty": "Ningún jugador en las actas por ahora",
+      "scorers": "Mejores anotadores",
+      "matches": "Este torneo, partido a partido",
+      "seasons": "Por temporada",
+      "noEvent": "Nada en las actas de los partidos de este torneo.",
+      "showAll": "Ver todo",
+      "showLess": "Ver menos"
     },
     "form": {
       "logo": "Logotipo",
