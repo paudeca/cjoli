@@ -124,7 +124,7 @@ const Account = ({ player }: { player: Player }) => {
           {player.login}
         </Text>
         {user && (
-          <Text>{isAnyAdmin(user) ? t("adminHelp") : t("cannotScore")}</Text>
+          <Text>{isAnyAdmin(user) ? t("adminHelp") : t("accountHelp")}</Text>
         )}
         {!!player.code && (
           <Text style={styles.help}>
@@ -145,7 +145,7 @@ const LoginScreen = () => {
   const { space, ...keyboardScroll } = useKeyboardScroll();
   return (
     <>
-      <Stack.Screen options={{ title: t("organizer") }} />
+      <Stack.Screen options={{ title: t("myAccount") }} />
       <ScrollView
         {...keyboardScroll}
         keyboardShouldPersistTaps="handled"

@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tourney } from "../../../cjoli.client/src/models";
 import { teamsQuery, tourneysQuery } from "../api";
 import { t } from "../i18n";
-import LanguageButton from "../LanguageButton";
+import HomeButtons from "../HomeButtons";
 import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
@@ -143,15 +143,6 @@ const TourneyList = () => {
             <TourneyCard tourney={item} isLive={section.type == "live"} />
           )
         }
-        ListFooterComponent={
-          <Pressable
-            accessibilityRole="button"
-            style={styles.admin}
-            onPress={() => router.push("/login")}
-          >
-            <Text style={styles.adminText}>{t("organizer")}</Text>
-          </Pressable>
-        }
         ListEmptyComponent={
           <Text style={styles.message}>{t("noTourney")}</Text>
         }
@@ -162,7 +153,7 @@ const TourneyList = () => {
 
 const HomeScreen = () => (
   <>
-    <LanguageButton />
+    <HomeButtons />
     <TourneyList />
   </>
 );
@@ -195,13 +186,6 @@ const styles = StyleSheet.create({
   cardText: { flex: 1, gap: 4 },
   when: { fontWeight: "600" },
   bigName: { fontSize: 24, fontWeight: "bold" },
-  admin: {
-    alignSelf: "center",
-    justifyContent: "center",
-    marginTop: 16,
-    minHeight: 48,
-  },
-  adminText: { color: "white", textDecorationLine: "underline" },
   message: { color: "white", fontSize: 16, marginTop: 24, textAlign: "center" },
 });
 

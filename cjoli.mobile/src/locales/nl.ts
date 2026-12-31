@@ -332,19 +332,18 @@ const nl: typeof fr = {
   teamNotSaved: "Team niet opgeslagen, probeer het opnieuw",
 
   // organizers
-  organizer: "Organisatorgedeelte",
+  myAccount: "Mijn account",
   login: "Gebruikersnaam",
   password: "Wachtwoord",
   signIn: "Inloggen",
   signOut: "Uitloggen",
   loginHelp:
-    "Met uw account van de website, om wedstrijden in te voeren en foto's goed te keuren",
+    "Met uw account van de website, of met uw bijnaam en uw voorspellingscode",
   wrongLogin: "Gebruikersnaam of wachtwoord onjuist",
   adminHelp:
     "Open een wedstrijd van uw toernooi om de score of het formulier in te vullen, of de foto's om ze goed te keuren.",
-  cannotScore: "Dit account kan geen scores invoeren.",
   noteCode: "Noteer uw voorspellingscode voordat u uitlogt: {code}",
-  signInForPhotos: "Meld u opnieuw aan in het organisatorgedeelte",
+  signInForPhotos: "Meld u opnieuw aan bij ‘Mijn account’, op de startpagina",
 
   // players of a team
   permanentPlayers: "Vaste spelers",

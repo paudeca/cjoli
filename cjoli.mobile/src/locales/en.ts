@@ -326,19 +326,18 @@ const en: typeof fr = {
   teamNotSaved: "Team not saved, try again",
 
   // organizers
-  organizer: "Organizer area",
+  myAccount: "My account",
   login: "Login",
   password: "Password",
   signIn: "Log in",
   signOut: "Logout",
   loginHelp:
-    "With your website account, to enter the matches and approve the photos",
+    "With your website account, or with your nickname and your forecast code",
   wrongLogin: "Wrong login or password",
   adminHelp:
     "Open a match of your tournament to enter its score or its sheet, or the photos to approve them.",
-  cannotScore: "This account cannot enter scores.",
   noteCode: "Before you sign out, write down your forecast code: {code}",
-  signInForPhotos: "Sign in again in the organizer area",
+  signInForPhotos: "Sign in again in “My account”, on the home page",
 
   // players of a team
   permanentPlayers: "Permanent players",

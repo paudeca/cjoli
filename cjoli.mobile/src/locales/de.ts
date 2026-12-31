@@ -330,19 +330,19 @@ const de: typeof fr = {
   teamNotSaved: "Team nicht gespeichert, bitte erneut versuchen",
 
   // organizers
-  organizer: "Bereich für Veranstalter",
+  myAccount: "Mein Konto",
   login: "Benutzername",
   password: "Passwort",
   signIn: "Anmelden",
   signOut: "Abmelden",
   loginHelp:
-    "Mit Ihrem Konto der Website, um Spiele zu erfassen und Fotos freizugeben",
+    "Mit Ihrem Konto der Website oder mit Ihrem Spitznamen und Ihrem Tipp-Code",
   wrongLogin: "Benutzername oder Passwort falsch",
   adminHelp:
     "Öffnen Sie ein Spiel Ihres Turniers, um Ergebnis oder Spielbericht zu erfassen, oder die Fotos, um sie freizugeben.",
-  cannotScore: "Dieses Konto kann keine Ergebnisse eingeben.",
   noteCode: "Notieren Sie vor dem Abmelden Ihren Tipp-Code: {code}",
-  signInForPhotos: "Melden Sie sich im Bereich für Veranstalter erneut an",
+  signInForPhotos:
+    "Melden Sie sich auf der Startseite unter „Mein Konto“ erneut an",
 
   // players of a team
   permanentPlayers: "Feste Spieler",

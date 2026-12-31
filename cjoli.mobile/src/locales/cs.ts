@@ -334,18 +334,17 @@ const cs: typeof fr = {
   teamNotSaved: "Tým nebyl uložen, zkuste to znovu",
 
   // organizers
-  organizer: "Sekce pro pořadatele",
+  myAccount: "Můj účet",
   login: "Uživatelské jméno",
   password: "Heslo",
   signIn: "Přihlásit se",
   signOut: "Odhlásit se",
-  loginHelp: "S účtem z webu můžete zadávat zápasy a schvalovat fotky",
+  loginHelp: "S účtem z webu, nebo s přezdívkou a kódem pro tipy",
   wrongLogin: "Nesprávné přihlašovací jméno nebo heslo",
   adminHelp:
     "Otevřete zápas svého turnaje a zadejte výsledek nebo zápis, nebo otevřete fotky a schvalte je.",
-  cannotScore: "Tento účet nemůže zadávat výsledky.",
   noteCode: "Než se odhlásíte, poznamenejte si svůj kód pro tipy: {code}",
-  signInForPhotos: "Přihlaste se znovu v sekci pro pořadatele",
+  signInForPhotos: "Přihlaste se znovu v části „Můj účet“ na úvodní stránce",
 
   // players of a team
   permanentPlayers: "Stálí hráči",
