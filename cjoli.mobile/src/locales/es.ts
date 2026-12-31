@@ -115,7 +115,6 @@ const es: typeof fr = {
   bySeason: "Por temporada",
   noPlayerStat: "Todavía no hay jugadores en las actas de los partidos.",
   noPlayerEvent: "Nada en las actas de los partidos de este torneo.",
-  numberOf: "N.º {number}",
   showAll: "Ver todo",
   showLess: "Ver menos",
   allStats: "Ver todas las estadísticas",

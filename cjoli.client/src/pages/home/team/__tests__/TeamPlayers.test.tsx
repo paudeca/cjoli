@@ -121,15 +121,15 @@ it("adds the events of the team, at home and away", async () => {
     ]),
     events([{ type: "Goal", team: "B", player: 9, assist1: 7 }]),
   );
-  // number | name | goals | assists | points | penalties
+  // number | name | points | goals | assists | penalties
   expect(rows()).toEqual([
-    "9|Dupont|2|0|2|0",
-    "7|Martin|0|2|2|1",
-    "22|-|0|1|1|0",
+    "9|Dupont|2|2|0|0",
+    "7|Martin|2|0|2|1",
+    "22|-|1|0|1|0",
     "4|Petit|0|0|0|0",
   ]);
   fireEvent.click(screen.getByText("Penalties"));
-  expect(rows()[0]).toBe("7|Martin|0|2|2|1");
+  expect(rows()[0]).toBe("7|Martin|2|0|2|1");
 });
 
 it("gives each number of a tourney to one player", () => {

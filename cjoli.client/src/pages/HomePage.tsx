@@ -65,8 +65,8 @@ const HomePage = () => {
       {hasPlace && <RankStack />}
       <NextMatch />
       {phase && <RankingStackMemo phase={phase} />}
-      <Scorers />
       {phase && <MatchesStackMemo phase={phase} />}
+      <Scorers />
       {!phase && (
         <CJoliSection>
           <CJoliCard className="flex flex-col items-start gap-3 p-3">

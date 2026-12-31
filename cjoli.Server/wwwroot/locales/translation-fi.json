@@ -200,7 +200,6 @@
       "matches": "Tämä turnaus ottelu kerrallaan",
       "seasons": "Kausittain",
       "noEvent": "Tämän turnauksen ottelupöytäkirjoissa ei ole mitään.",
-      "number": "Nro {{number}}",
       "showAll": "Näytä kaikki",
       "showLess": "Näytä vähemmän"
     },

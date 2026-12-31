@@ -115,7 +115,6 @@ const cs: typeof fr = {
   bySeason: "Podle sezóny",
   noPlayerStat: "V zápisech o utkání zatím není žádný hráč.",
   noPlayerEvent: "V zápisech o utkání tohoto turnaje nic není.",
-  numberOf: "Č. {number}",
   showAll: "Zobrazit vše",
   showLess: "Zobrazit méně",
   allStats: "Zobrazit všechny statistiky",

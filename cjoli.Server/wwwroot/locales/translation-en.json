@@ -200,7 +200,6 @@
       "matches": "This tourney, match by match",
       "seasons": "By season",
       "noEvent": "Nothing in the match sheets of this tourney.",
-      "number": "No. {{number}}",
       "showAll": "Show all",
       "showLess": "Show less"
     },

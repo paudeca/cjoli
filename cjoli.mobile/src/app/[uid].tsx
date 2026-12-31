@@ -185,7 +185,6 @@ const TourneyView = ({
         getTeam={getTeam}
         saveMyTeam={saveMyTeam}
       />
-      <Scorers ranking={ranking} getTeam={getTeam} />
       <Text
         accessibilityRole="header"
         style={[styles.title, { color: onPrimary }]}
@@ -198,6 +197,7 @@ const TourneyView = ({
         getTeam={getTeam}
         getTeamById={getTeamById}
       />
+      <Scorers ranking={ranking} getTeam={getTeam} />
     </>
   );
 };

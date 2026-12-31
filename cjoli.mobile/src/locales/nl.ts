@@ -115,7 +115,6 @@ const nl: typeof fr = {
   bySeason: "Per seizoen",
   noPlayerStat: "Nog geen speler in de wedstrijdformulieren.",
   noPlayerEvent: "Niets in de wedstrijdformulieren van dit toernooi.",
-  numberOf: "Nr. {number}",
   showAll: "Alles tonen",
   showLess: "Minder tonen",
   allStats: "Alle statistieken tonen",

@@ -54,31 +54,28 @@ const Scorers = () => {
             "Nothing in the match sheets of this tourney.",
           )}
         <ul>
-          {players.slice(0, showAll ? undefined : SHORT_COUNT).map((player) => {
-            const number = t("team.players.number", { number: player.number });
-            return (
-              <li
-                key={`${player.team.id}-${player.number}`}
-                data-testid="scorer"
-                className="flex items-center gap-3 border-b border-separator py-1"
-              >
-                <b className="w-7 text-center">{player.rank}</b>
-                <div className="flex min-w-0 flex-1 flex-col items-start md:flex-row md:items-center md:gap-4">
-                  <span className="md:w-56">
-                    <PlayerDetails
-                      team={player.team}
-                      player={player}
-                      label={player.name || number}
-                    />
-                  </span>
-                  <span className="text-sm text-gray-600">
-                    <TeamName team={player.team} hideFavorite />
-                  </span>
-                </div>
-                <b className="text-lg">{player[sort]}</b>
-              </li>
-            );
-          })}
+          {players.slice(0, showAll ? undefined : SHORT_COUNT).map((player) => (
+            <li
+              key={`${player.team.id}-${player.number}`}
+              data-testid="scorer"
+              className="flex items-center gap-3 border-b border-separator py-1"
+            >
+              <b className="w-7 text-center">{player.rank}</b>
+              <div className="flex min-w-0 flex-1 flex-col items-start md:flex-row md:items-center md:gap-4">
+                <span className="md:w-24">
+                  <PlayerDetails
+                    team={player.team}
+                    player={player}
+                    label={`#${player.number}`}
+                  />
+                </span>
+                <span className="text-sm text-gray-600">
+                  <TeamName team={player.team} hideFavorite />
+                </span>
+              </div>
+              <b className="text-lg">{player[sort]}</b>
+            </li>
+          ))}
         </ul>
         {players.length > SHORT_COUNT && (
           <Button

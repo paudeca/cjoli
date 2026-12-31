@@ -116,7 +116,6 @@ const fr = {
   bySeason: "Par saison",
   noPlayerStat: "Aucun joueur dans les feuilles de match pour le moment.",
   noPlayerEvent: "Rien dans les feuilles de match de ce tournoi.",
-  numberOf: "N° {number}",
   showAll: "Voir tout",
   showLess: "Voir moins",
   allStats: "Voir toutes les statistiques",

@@ -18,7 +18,7 @@ it("ranks the scorers of all the teams", () => {
     [goal(9), goal(4), goal(4)],
   ].map((events, i) => ({
     team: { id: i + 1 } as Team,
-    players: getPlayerStats([], events),
+    players: getPlayerStats([{ number: 9, name: "Dupont" }], events),
   }));
   const list = (key: "goals" | "assists") =>
     getScorers(teams, key).map((p) => [p.rank, p.team.id, p.number, p[key]]);
@@ -27,6 +27,8 @@ it("ranks the scorers of all the teams", () => {
     [1, 1, 9, 2],
     [3, 2, 9, 1],
   ]);
+  // public page: no name of a child
+  expect(getScorers(teams, "goals").map((p) => p.name)).toEqual(["", "", ""]);
   expect(list("assists")).toEqual([[1, 1, 7, 1]]);
 });
 

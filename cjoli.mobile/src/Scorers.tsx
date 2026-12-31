@@ -6,6 +6,7 @@ import { getScorers } from "./matchSheet";
 import PlayerDetails from "./PlayerDetails";
 import { createGetTeamById, type GetTeam } from "./ranking";
 import Tabs from "./Tabs";
+import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
 
 const SHORT_COUNT = 5;
@@ -41,14 +42,13 @@ const Scorers = ({
         onSelect={setSort}
       />
       {players.length == 0 && (
-        <Text style={styles.team}>{t("noPlayerEvent")}</Text>
+        <Text style={styles.empty}>{t("noPlayerEvent")}</Text>
       )}
       {players.slice(0, showAll ? undefined : SHORT_COUNT).map((player) => {
-        const { teamId, number, name, rank } = player;
+        const { teamId, number, rank } = player;
         const id = `${teamId}-${number}`;
         const isOpen = openId == id;
-        const numberText = t("numberOf", { number });
-        const team = getTeamById(teamId)?.name;
+        const team = getTeamById(teamId);
         return (
           <View key={id}>
             <Pressable
@@ -58,12 +58,8 @@ const Scorers = ({
               onPress={() => setOpenId(isOpen ? undefined : id)}
             >
               <Text style={styles.rank}>{rank}</Text>
-              <View style={{ flex: 1 }}>
-                <Text style={styles.name}>{name || numberText}</Text>
-                <Text style={styles.team}>
-                  {name ? `${team} · ${numberText}` : team}
-                </Text>
-              </View>
+              <Text style={styles.number}>#{number}</Text>
+              {team && <TeamName team={team} hideStar />}
               <Text style={styles.value}>{player[sort]}</Text>
             </Pressable>
             {isOpen && (
@@ -106,8 +102,8 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   rank: { fontWeight: "bold", textAlign: "center", width: 28 },
-  name: { fontSize: 16, textDecorationLine: "underline" },
-  team: { color: "#4b5563", fontSize: 13 },
+  number: { fontSize: 16, textDecorationLine: "underline", width: 40 },
+  empty: { color: "#4b5563", paddingVertical: 12, textAlign: "center" },
   value: { fontSize: 18, fontWeight: "bold", minWidth: 32, textAlign: "right" },
   more: { alignItems: "center", justifyContent: "center", minHeight: 44 },
   moreText: { fontWeight: "bold" },

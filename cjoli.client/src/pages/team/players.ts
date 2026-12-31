@@ -33,13 +33,14 @@ export const sortPlayers = <T extends PlayerStats>(
   );
 
 // the best players of the tourney, the same rank for the same value
+// The page is public and they are children: their number, not their name
 export const getScorers = (
   teams: { team: Team; players: PlayerStats[] }[],
   key: PlayerStat,
 ) => {
   const players = sortPlayers(
     teams.flatMap(({ team, players }) =>
-      players.filter((p) => p[key] > 0).map((p) => ({ ...p, team })),
+      players.filter((p) => p[key] > 0).map((p) => ({ ...p, name: "", team })),
     ),
     key,
   );

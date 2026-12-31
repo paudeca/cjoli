@@ -115,7 +115,6 @@ const fi: typeof fr = {
   bySeason: "Kausittain",
   noPlayerStat: "Ottelupöytäkirjoissa ei ole vielä pelaajia.",
   noPlayerEvent: "Tämän turnauksen ottelupöytäkirjoissa ei ole mitään.",
-  numberOf: "Nro {number}",
   showAll: "Näytä kaikki",
   showLess: "Näytä vähemmän",
   allStats: "Näytä kaikki tilastot",

@@ -130,6 +130,8 @@ test("ranks the scorers of all the teams, and gives their matches", () => {
   const list = (key) =>
     getScorers(played, getTeam, key).map((p) => [p.rank, p.teamId, p.number, p[key]]);
   assert.deepEqual(list("goals"), [[1, 2, 4, 2], [1, 1, 9, 2], [3, 2, 9, 1]]);
+  // public page: no name of a child
+  assert.ok(getScorers(played, getTeam, "goals").every((p) => p.name == ""));
   assert.deepEqual(list("assists"), [[1, 1, 7, 1]]);
   assert.deepEqual(
     getPlayerMatches(played, 1, getTeam, { number: 9 }).map((m) => [m.match.id, m.stats.goals]),

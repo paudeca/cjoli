@@ -35,9 +35,9 @@ const StatsTable = ({ team }: { team: Team }) => {
 
   const players = sortPlayers(usePlayerStats(team), sort);
   const columns = [
+    { id: "points", label: t("team.players.points", "Points") },
     { id: "goals", label: t("team.players.goals", "Goals") },
     { id: "assists", label: t("team.players.assists", "Assists") },
-    { id: "points", label: t("team.players.points", "Points") },
     { id: "penalties", label: t("team.players.penalties", "Penalties") },
   ] as const;
 

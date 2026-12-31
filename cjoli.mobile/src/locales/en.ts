@@ -115,7 +115,6 @@ const en: typeof fr = {
   bySeason: "By season",
   noPlayerStat: "No player in the match sheets yet.",
   noPlayerEvent: "Nothing in the match sheets of this tourney.",
-  numberOf: "No. {number}",
   showAll: "Show all",
   showLess: "Show less",
   allStats: "Show all the statistics",

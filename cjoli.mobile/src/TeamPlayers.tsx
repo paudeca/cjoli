@@ -22,9 +22,9 @@ import Tabs from "./Tabs";
 import { useTheme } from "./ThemeContext";
 
 const COLUMNS = [
+  { key: "points", label: t("points"), info: t("points") },
   { key: "goals", label: t("goalsShort"), info: t("goals") },
   { key: "assists", label: t("assistsShort"), info: t("assists") },
-  { key: "points", label: t("points"), info: t("points") },
   { key: "penalties", label: t("penaltiesShort"), info: t("statPenalty") },
 ] as const;
 

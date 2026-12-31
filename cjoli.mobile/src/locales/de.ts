@@ -115,7 +115,6 @@ const de: typeof fr = {
   bySeason: "Nach Saison",
   noPlayerStat: "Noch kein Spieler in den Spielberichten.",
   noPlayerEvent: "Nichts in den Spielberichten dieses Turniers.",
-  numberOf: "Nr. {number}",
   showAll: "Alle anzeigen",
   showLess: "Weniger anzeigen",
   allStats: "Alle Statistiken anzeigen",

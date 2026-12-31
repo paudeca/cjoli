@@ -268,6 +268,7 @@ export const getPlayerMatches = (
 };
 
 // the best players of the tourney, the same rank for the same value
+// The page is public and they are children: their number, not their name
 export const getScorers = (
   tourney: Tourney,
   getTeam: GetTeam,
@@ -277,7 +278,7 @@ export const getScorers = (
     tourney.teams.flatMap(({ id }) =>
       getPlayerStats(tourney, id, getTeam)
         .filter((p) => p[key] > 0)
-        .map((p) => ({ ...p, teamId: id })),
+        .map((p) => ({ ...p, name: "", teamId: id })),
     ),
     key,
   );
