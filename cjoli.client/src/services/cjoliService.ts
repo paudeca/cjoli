@@ -308,12 +308,11 @@ export const reportPhoto = async (uid: string, id: number) => {
 export const getGallery = async (
   uid: string,
   page: number,
-  waiting: boolean,
-  random: boolean,
-  // eslint-disable-next-line max-params
+  // else the photos of the gallery
+  filter?: "waiting" | "hidden" | "random",
 ) => {
   const { data } = await axios.get<Gallery>(
-    `${url}/cjoli/${uid}/gallery/${page}${waiting ? "?waiting=true" : ""}${random ? "?random=true" : ""}`,
+    `${url}/cjoli/${uid}/gallery/${page}${filter ? `?${filter}=true` : ""}`,
   );
   return data;
 };

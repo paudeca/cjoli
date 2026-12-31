@@ -21,7 +21,7 @@ import PhotoViewer, { sharePhoto } from "../../PhotoViewer";
 import QueryStatus from "../../QueryStatus";
 import SendPhotos from "../../SendPhotos";
 import Tabs from "../../Tabs";
-import { usePhotoAdmin, waitingQuery } from "../../usePhotoAdmin";
+import { unpublishedQuery, usePhotoAdmin } from "../../usePhotoAdmin";
 import { useRefresh } from "../../useRefresh";
 
 const Photo = ({ url, onOpen }: { url: string; onOpen: () => void }) => {
@@ -49,6 +49,28 @@ const Photo = ({ url, onOpen }: { url: string; onOpen: () => void }) => {
   );
 };
 
+const Checkbox = ({
+  isChecked,
+  onPress,
+}: {
+  isChecked: boolean;
+  onPress: () => void;
+}) => (
+  <Pressable
+    accessibilityRole="checkbox"
+    accessibilityLabel={t("selectPhoto")}
+    accessibilityState={{ checked: isChecked }}
+    style={styles.checkbox}
+    onPress={onPress}
+  >
+    <View style={styles.box}>
+      {isChecked && <Text style={styles.tick}>✓</Text>}
+    </View>
+  </Pressable>
+);
+
+type GalleryTab = "gallery" | "waiting" | "hidden";
+
 const GalleryScreen = () => {
   const { uid, tab: firstTab } = useLocalSearchParams<{
     uid: string;
@@ -56,9 +78,11 @@ const GalleryScreen = () => {
   }>();
   const insets = useSafeAreaInsets();
   const [openIndex, setOpenIndex] = useState<number>();
-  const [tab, setTab] = useState<"gallery" | "waiting">(firstTab ?? "gallery");
-  const { isAdmin, isRunning, publish, remove } = usePhotoAdmin(uid);
-  const isWaiting = isAdmin && tab == "waiting";
+  const [selectedTab, setTab] = useState<GalleryTab>(firstTab ?? "gallery");
+  const [selectedIds, setSelectedIds] = useState<number[]>([]);
+  const { isAdmin, isRunning, publish, hide, remove } = usePhotoAdmin(uid);
+  const tab = isAdmin ? selectedTab : "gallery";
+  const isGallery = tab == "gallery";
   const {
     data,
     isPending,
@@ -67,13 +91,17 @@ const GalleryScreen = () => {
     isFetching,
     isFetchingNextPage,
     fetchNextPage,
-  } = useInfiniteQuery(isWaiting ? waitingQuery(uid) : galleryQuery(uid));
+  } = useInfiniteQuery(
+    isGallery ? galleryQuery(uid) : unpublishedQuery(uid, tab),
+  );
   const refreshControl = useRefresh(refetch);
-  const totalWaiting = data?.pages[0].totalWaiting ?? 0;
+  const { totalWaiting, totalHidden } = data?.pages[0] ?? {};
   // without the rights the server answers with the published ones
   const photos = getPhotos(data?.pages ?? []).filter(
-    (photo) => photo.isPublished != isWaiting,
+    (photo) => photo.isPublished == isGallery,
   );
+  const selected = photos.filter(({ id }) => selectedIds.includes(id));
+  const publishLabel = tab == "hidden" ? t("restorePhoto") : t("publish");
   const loadMore = () => {
     if (hasNextPage && !isFetching) fetchNextPage();
   };
@@ -98,25 +126,26 @@ const GalleryScreen = () => {
     await action;
     if (count >= photos.length) setOpenIndex(undefined);
   };
+  const hideOne = (photo: Message) => closeAfter(1, hide(photo));
   const publishOne = ({ id }: Message) => closeAfter(1, publish([id]));
-  const confirmPublishAll = () =>
+  const confirmPublish = (title: string, list: Message[]) =>
     Alert.alert(
-      t("publishConfirm", { count: photos.length }),
-      photos.some((p) => p.isReported)
-        ? t("publishReported")
-        : t("publishHelp"),
+      title,
+      list.some((p) => p.isReported) ? t("publishReported") : t("publishHelp"),
       [
         { text: t("cancel"), style: "cancel" },
-        { text: t("publish"), onPress: () => publish(photos.map((p) => p.id)) },
+        { text: publishLabel, onPress: () => publish(list.map((p) => p.id)) },
       ],
     );
+  const publishSelected = `${publishLabel} (${selected.length})`;
+  const removeSelected = `${t("remove")} (${selected.length})`;
   const confirmRemove = ({ id }: Message) =>
     Alert.alert(t("removePhoto"), t("removePhotoHelp"), [
       { text: t("cancel"), style: "cancel" },
       {
         text: t("remove"),
         style: "destructive",
-        onPress: () => closeAfter(1, remove(id)),
+        onPress: () => closeAfter(1, remove([id])),
       },
     ]);
 
@@ -144,18 +173,39 @@ const GalleryScreen = () => {
                       id: "waiting",
                       label: `${t("waitingPhotos")}${totalWaiting ? ` (${totalWaiting})` : ""}`,
                     },
+                    {
+                      id: "hidden",
+                      label: `${t("hiddenPhotos")}${totalHidden ? ` (${totalHidden})` : ""}`,
+                    },
                   ]}
                   selected={tab}
-                  onSelect={setTab}
+                  onSelect={(id) => {
+                    setSelectedIds([]);
+                    setTab(id);
+                  }}
                 />
               )}
-              {!isWaiting && <SendPhotos uid={uid} />}
-              {isWaiting && photos.length > 1 && (
-                <MainButton
-                  label={t("publishShown", { count: photos.length })}
-                  isDisabled={isRunning}
-                  onPress={confirmPublishAll}
-                />
+              {isGallery && <SendPhotos uid={uid} />}
+              {tab == "waiting" && photos.length > 1 && (
+                <>
+                  <MainButton
+                    label={t("sortPhotos")}
+                    isDisabled={isRunning}
+                    onPress={() => setOpenIndex(0)}
+                  />
+                  <MainButton
+                    label={t("publishShown", { count: photos.length })}
+                    isOutline
+                    // not hidden: the photos would move under the finger
+                    isDisabled={isRunning || selected.length > 0}
+                    onPress={() =>
+                      confirmPublish(
+                        t("publishConfirm", { count: photos.length }),
+                        photos,
+                      )
+                    }
+                  />
+                </>
               )}
             </View>
           }
@@ -172,13 +222,23 @@ const GalleryScreen = () => {
                     url={photo.thumbUrl ?? photo.mediaUrl}
                     onOpen={() => setOpenIndex(photos.indexOf(photo))}
                   />
-                  {isWaiting && (
+                  {!isGallery && (
                     <>
+                      <Checkbox
+                        isChecked={selected.includes(photo)}
+                        onPress={() =>
+                          setSelectedIds((ids) =>
+                            ids.includes(photo.id)
+                              ? ids.filter((id) => id != photo.id)
+                              : [...ids, photo.id],
+                          )
+                        }
+                      />
                       {photo.isReported && (
                         <Text style={styles.message}>⚠️ {t("isReported")}</Text>
                       )}
                       <MainButton
-                        label={t("publish")}
+                        label={publishLabel}
                         isDisabled={isRunning}
                         onPress={() => publishOne(photo)}
                       />
@@ -197,7 +257,13 @@ const GalleryScreen = () => {
           onEndReached={loadMore}
           ListEmptyComponent={
             <Text style={styles.message}>
-              {isWaiting ? t("noWaiting") : t("noPhoto")}
+              {
+                {
+                  gallery: t("noPhoto"),
+                  waiting: t("noWaiting"),
+                  hidden: t("noHidden"),
+                }[tab]
+              }
             </Text>
           }
           ListFooterComponent={
@@ -207,6 +273,35 @@ const GalleryScreen = () => {
       ) : (
         <QueryStatus isPending={isPending} onRetry={refetch} />
       )}
+      {/* always visible: the photos are chosen all along the list */}
+      {selected.length > 0 && (
+        <View style={[styles.selection, { paddingBottom: insets.bottom + 12 }]}>
+          <View style={{ flex: 1 }}>
+            <MainButton
+              label={publishSelected}
+              isDisabled={isRunning}
+              onPress={() => confirmPublish(publishSelected, selected)}
+            />
+          </View>
+          <View style={{ flex: 1 }}>
+            <MainButton
+              label={removeSelected}
+              isOutline
+              isDisabled={isRunning}
+              onPress={() =>
+                Alert.alert(removeSelected, t("removeForever"), [
+                  { text: t("cancel"), style: "cancel" },
+                  {
+                    text: t("remove"),
+                    style: "destructive",
+                    onPress: () => remove(selected.map((p) => p.id)),
+                  },
+                ])
+              }
+            />
+          </View>
+        </View>
+      )}
       {data && openIndex != undefined && photos.length > 0 && (
         <PhotoViewer
           photos={photos}
@@ -215,14 +310,17 @@ const GalleryScreen = () => {
           onClose={() => setOpenIndex(undefined)}
           onLoadMore={loadMore}
           isRunning={isRunning}
+          isSorting={!isGallery}
           actions={
-            isWaiting
+            !isGallery
               ? [
-                  { label: t("publish"), onPress: publishOne },
+                  { label: publishLabel, onPress: publishOne },
                   { label: t("remove"), onPress: confirmRemove },
                 ]
               : [
-                  { label: t("report"), onPress: confirmReport },
+                  isAdmin
+                    ? { label: t("hidePhoto"), onPress: hideOne }
+                    : { label: t("report"), onPress: confirmReport },
                   { label: t("share"), onPress: sharePhoto },
                 ]
           }
@@ -245,6 +343,25 @@ const styles = StyleSheet.create({
   cell: { flex: 0.5, gap: 8 },
   row: { flexDirection: "row", gap: 12 },
   title: { color: "white", fontSize: 18, fontWeight: "bold", marginTop: 8 },
+  // on the corner of the photo, large enough for a finger
+  checkbox: { left: 0, padding: 8, position: "absolute", top: 0 },
+  box: {
+    alignItems: "center",
+    backgroundColor: "white",
+    borderColor: "#4b5563",
+    borderRadius: 6,
+    borderWidth: 2,
+    height: 32,
+    justifyContent: "center",
+    width: 32,
+  },
+  tick: { color: "black", fontSize: 20, fontWeight: "bold", lineHeight: 24 },
+  selection: {
+    backgroundColor: "white",
+    flexDirection: "row",
+    gap: 12,
+    padding: 12,
+  },
   message: { color: "white", fontSize: 16, textAlign: "center" },
 });
 

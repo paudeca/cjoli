@@ -16,9 +16,37 @@ import { Message } from "../models";
 import PhotoActions from "./gallery/PhotoActions";
 import PhotoGrid from "./gallery/PhotoGrid";
 import PhotoViewer from "./gallery/PhotoViewer";
-import { useGallery } from "./gallery/useGallery";
+import { GalleryTab, useGallery } from "./gallery/useGallery";
 
-const Gallery = ({ isWaiting }: { isWaiting: boolean }) => {
+const EmptyGallery = ({ tab }: { tab: GalleryTab }) => {
+  const { t } = useTranslation();
+  const titles = {
+    gallery: t("home.noImage", "No photos for the tourney"),
+    waiting: t("gallery.noWaiting", "No photo to validate"),
+    hidden: t("gallery.noHidden", "No photo removed"),
+  };
+  return (
+    <Alert status="warning">
+      <Alert.Indicator />
+      <Alert.Content>
+        <Alert.Title>{titles[tab]}</Alert.Title>
+      </Alert.Content>
+    </Alert>
+  );
+};
+
+const TabLabel = ({ label, count }: { label: string; count: number }) => (
+  <span className="inline-flex items-center gap-2">
+    {label}
+    {count > 0 && (
+      <Chip variant="primary" color="warning">
+        {count}
+      </Chip>
+    )}
+  </span>
+);
+
+const Gallery = ({ tab }: { tab: GalleryTab }) => {
   const { register, path } = useServer();
   const { isAdmin } = useUser();
   const { t } = useTranslation();
@@ -27,7 +55,7 @@ const Gallery = ({ isWaiting }: { isWaiting: boolean }) => {
   const { setShowWithData: showConfirmDelete } = useModal<Message>(
     "confirmDeleteMessage",
   );
-  const { query, update, remove, publish, report } = useGallery(isWaiting);
+  const { query, update, remove, publish, report } = useGallery(tab);
   const { data, refetch, hasNextPage, isFetching, fetchNextPage } = query;
   const [openIndex, setOpenIndex] = useState<number>();
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
@@ -64,7 +92,13 @@ const Gallery = ({ isWaiting }: { isWaiting: boolean }) => {
   const selected = photos
     .map((p) => p.id)
     .filter((i) => selectedIds.includes(i));
-  const totalWaiting = data?.pages[0].totalWaiting ?? 0;
+  const { totalWaiting = 0, totalHidden = 0 } = data?.pages[0] ?? {};
+  // none in the gallery, where the photos are already visible
+  const publishLabel = {
+    gallery: undefined,
+    waiting: t("gallery.publish", "Validate"),
+    hidden: t("gallery.restore", "Put back in the gallery"),
+  }[tab];
 
   return (
     <Loading ready={!query.isLoading}>
@@ -76,41 +110,30 @@ const Gallery = ({ isWaiting }: { isWaiting: boolean }) => {
               {
                 id: "waiting",
                 label: (
-                  <span className="inline-flex items-center gap-2">
-                    {t("gallery.waiting", "Waiting")}
-                    {totalWaiting > 0 && (
-                      <Chip variant="primary" color="warning">
-                        {totalWaiting}
-                      </Chip>
-                    )}
-                  </span>
+                  <TabLabel
+                    label={t("gallery.waiting", "Waiting")}
+                    count={totalWaiting}
+                  />
                 ),
+              },
+              {
+                id: "hidden",
+                label: `${t("gallery.hidden", "Removed")}${totalHidden ? ` (${totalHidden})` : ""}`,
               },
             ]}
             onSelect={(key) => navigate(`${path}gallery/${key}`)}
-            active={isWaiting ? "waiting" : "gallery"}
+            active={tab}
           />
         )}
         <CJoliCard className="p-3">
-          {!isWaiting && (
+          {!publishLabel && (
             <Button className="mb-3" onPress={() => showUploadImage(true)}>
               <Trans i18nKey="gallery.sendPhoto">Send your best photos</Trans>
               <Image />
             </Button>
           )}
-          {photos.length == 0 && (
-            <Alert status="warning">
-              <Alert.Indicator />
-              <Alert.Content>
-                <Alert.Title>
-                  {isWaiting
-                    ? t("gallery.noWaiting", "No photo to validate")
-                    : t("home.noImage", "No photos for the tourney")}
-                </Alert.Title>
-              </Alert.Content>
-            </Alert>
-          )}
-          {isWaiting && photos.length > 0 && (
+          {photos.length == 0 && <EmptyGallery tab={tab} />}
+          {publishLabel && photos.length > 0 && (
             <div className="sticky top-0 z-10 mb-3 flex flex-wrap gap-2 bg-white py-2">
               <Button
                 variant="outline"
@@ -130,7 +153,7 @@ const Gallery = ({ isWaiting }: { isWaiting: boolean }) => {
                 isDisabled={selected.length == 0 || publish.isPending}
                 onPress={() => publish.mutate(selected)}
               >
-                {t("gallery.publish", "Validate")} ({selected.length})
+                {publishLabel} ({selected.length})
               </Button>
             </div>
           )}
@@ -142,7 +165,7 @@ const Gallery = ({ isWaiting }: { isWaiting: boolean }) => {
                 ? (photo) => (
                     <PhotoActions
                       photo={photo}
-                      isWaiting={isWaiting}
+                      publishLabel={publishLabel}
                       isSelected={selected.includes(photo.id)}
                       onSelect={() =>
                         setSelectedIds((ids) =>
@@ -174,7 +197,7 @@ const Gallery = ({ isWaiting }: { isWaiting: boolean }) => {
           onClose={() => setOpenIndex(undefined)}
           onLoadMore={loadMore}
           onReport={
-            isWaiting
+            publishLabel
               ? undefined
               : (photo) => {
                   setOpenIndex(undefined);
@@ -201,7 +224,8 @@ const GalleryPage = () => {
   useCJoli("gallery");
   const { mode } = useParams();
   // a tab starts without the selection of the other one
-  return <Gallery key={mode} isWaiting={mode == "waiting"} />;
+  const tab = mode == "waiting" || mode == "hidden" ? mode : "gallery";
+  return <Gallery key={tab} tab={tab} />;
 };
 
 export default GalleryPage;

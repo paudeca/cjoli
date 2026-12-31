@@ -129,10 +129,10 @@ namespace cjoli.Server.Controllers
 
         [HttpGet]
         [Route("{uuid}/Gallery/{page}")]
-        public async Task<GalleryDto> GetGallery(string uuid, int page, [FromQuery] bool waiting, [FromQuery] bool random, CancellationToken ct)
+        public async Task<GalleryDto> GetGallery(string uuid, int page, [FromQuery] bool waiting, [FromQuery] bool hidden, [FromQuery] bool random, CancellationToken ct)
         {
             string? login = GetLogin();
-            return await _service.CreateGallery(uuid, page, login, waiting, random, _context, ct);
+            return await _service.CreateGallery(uuid, page, login, waiting, hidden, random, _context, ct);
         }
 
 

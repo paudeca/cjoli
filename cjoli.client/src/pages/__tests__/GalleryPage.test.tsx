@@ -1,10 +1,17 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import WS from "jest-websocket-mock";
+import { useEffect } from "react";
 import { Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { createRanking, renderPage } from "../../__tests__/testUtils";
+import {
+  createRanking,
+  createUser,
+  initPage,
+  renderPage,
+} from "../../__tests__/testUtils";
 // after testUtils, which mocks it
 import axios from "axios";
+import { useUser } from "../../hooks/useUser";
 import { Message, Ranking } from "../../models";
 import GalleryPage from "../GalleryPage";
 
@@ -50,10 +57,10 @@ const mockGallery = (...pages: Message[][]) => {
   });
 };
 
-const renderGallery = (path: string) =>
+const renderGallery = (path: string, page = <GalleryPage />) =>
   renderPage(
     <Routes>
-      <Route path="/:uid/gallery/:mode?" element={<GalleryPage />} />
+      <Route path="/:uid/gallery/:mode?" element={page} />
     </Routes>,
     path,
   );
@@ -81,6 +88,27 @@ describe("GalleryPage", () => {
       "Sunday January 3, 2027",
       "Saturday January 2, 2027",
     ]);
+  });
+
+  it("puts a removed photo back in the gallery", async () => {
+    mockGallery([photo(8, "2027-01-03T10:00:00")]);
+    const Page = initPage(GalleryPage, () => {
+      const { loadUser } = useUser();
+      useEffect(() => {
+        loadUser(createUser({ role: "ADMIN" }));
+      }, [loadUser]);
+    });
+    await renderGallery("/123/gallery/hidden", <Page />);
+    fireEvent.click(await screen.findByText("Put back in the gallery"));
+    await waitFor(() =>
+      expect(post).toHaveBeenCalledWith(
+        expect.stringMatching(/123\/messages\/publish$/),
+        [8],
+      ),
+    );
+    expect(get.mock.calls.map(([url]) => url)).toContainEqual(
+      expect.stringMatching(/gallery\/0\?hidden=true$/),
+    );
   });
 
   it("reports a photo after a confirmation", async () => {

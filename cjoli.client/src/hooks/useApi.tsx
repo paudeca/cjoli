@@ -138,16 +138,14 @@ const useApiGet = () => {
   );
 
   const getGallery = useCallback(
-    // eslint-disable-next-line max-params
-    (uid: string, page: number, waiting: boolean, random: boolean) =>
+    (uid: string, page: number, filter?: "random") =>
       queryOptions({
-        queryKey: ["getGallery", uid, page, waiting, random],
+        queryKey: ["getGallery", uid, page, filter],
         queryFn: async () => {
           const gallery = await cjoliService.getGallery(
             uid,
             page,
-            waiting,
-            random
+            filter
           );
           loadGallery(gallery);
           return gallery;

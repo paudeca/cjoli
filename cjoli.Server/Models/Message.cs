@@ -21,6 +21,8 @@ namespace cjoli.Server.Models
         public bool IsPublished { get; set; }
         // kept once an admin has decided: publishing it again is not a new photo
         public bool IsReported { get; set; }
+        // taken out of the gallery by an admin: neither visible nor to validate
+        public bool IsHidden { get; set; }
         public required string Destination { get; set; }
     }
 }
