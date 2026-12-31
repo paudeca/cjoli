@@ -475,6 +475,8 @@
   },
   "toDo": {
     "title": "À faire",
+    "missing": "Scores non reçus de Tournify",
+    "events": "Matchs amicaux et concours",
     "photos_one": "{{count}} photo à valider",
     "photos_other": "{{count}} photos à valider",
     "synchro": "Dernière synchronisation avec Tournify",

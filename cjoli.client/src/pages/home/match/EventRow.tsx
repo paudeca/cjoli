@@ -3,12 +3,8 @@ import { EventPhase } from "../../../models";
 import TeamName from "../../../components/TeamName";
 import useScreenSize from "../../../hooks/useScreenSize";
 import { useTranslation } from "react-i18next";
-import TeamSelect from "../../../components/TeamSelect";
 import { useCJoli } from "../../../hooks/useCJoli";
-import ScoreButton from "./ScoreButton";
-import { useState } from "react";
-import { useMatch } from "../../../hooks/useMatch";
-import useUid from "../../../hooks/useUid";
+import PodiumRow from "./PodiumRow";
 import { useUser } from "../../../hooks/useUser";
 
 interface EventRowProps {
@@ -19,11 +15,9 @@ interface EventRowProps {
 }
 // eslint-disable-next-line complexity
 const EventRow = ({ event, hasLocation, index, rowSpan }: EventRowProps) => {
-  const { teams, findTeam } = useCJoli();
+  const { findTeam } = useCJoli();
   const { t } = useTranslation();
-  const uid = useUid();
-  const { updateEvent } = useMatch(uid);
-  const { isAdmin, isTable, userConfig } = useUser();
+  const { userConfig } = useUser();
 
   const isMine = event.positionIds.some((positionId) => {
     const teamId = findTeam({ positionId })?.id;
@@ -39,7 +33,6 @@ const EventRow = ({ event, hasLocation, index, rowSpan }: EventRowProps) => {
     />
   ));
   const { isMobile } = useScreenSize();
-  const canEdit = isAdmin || isTable;
   const time = dayjs(event.time).format("LT");
 
   const label =
@@ -55,59 +48,8 @@ const EventRow = ({ event, hasLocation, index, rowSpan }: EventRowProps) => {
       label
     );
 
-  const datas: {
-    first?: number;
-    second?: number;
-    third?: number;
-    done: boolean;
-  } = event.datas ? JSON.parse(event.datas) : { done: false };
-
-  const [selected, setSelected] = useState(datas);
-
-  const editMode = canEdit && !datas.done;
-
-  const podium = [
-    { key: "first", icon: "🥇" },
-    { key: "second", icon: "🥈" },
-    { key: "third", icon: "🥉" },
-  ] as const;
-
   const competition = event.eventType == "Competition" && (
-    <div className="mt-2 flex flex-col gap-2 md:flex-row md:items-center">
-      {podium.map(({ key, icon }) => (
-        <div key={key} className="flex min-w-0 flex-1 items-center gap-2">
-          <span>{icon}</span>
-          {editMode ? (
-            <div className="min-w-0 flex-1 text-left">
-              <TeamSelect
-                value={selected[key]}
-                teams={teams ?? []}
-                onChangeTeam={(team) =>
-                  setSelected({ ...selected, [key]: team?.id })
-                }
-                isClearable
-              />
-            </div>
-          ) : (
-            <TeamName teamId={datas[key]} hideFavorite />
-          )}
-        </div>
-      ))}
-      {canEdit && (
-        <ScoreButton
-          action={datas.done ? "remove" : "save"}
-          id={`event-${event.id}`}
-          onClick={() =>
-            updateEvent(
-              event,
-              datas.done
-                ? { first: 0, second: 0, third: 0, done: false }
-                : { ...selected, done: true },
-            )
-          }
-        />
-      )}
-    </div>
+    <PodiumRow event={event} />
   );
 
   // a thin line between the matches

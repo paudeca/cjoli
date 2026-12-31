@@ -8,6 +8,7 @@ import {
   getDisplayScore,
   getEventLabel,
   getLastMatch,
+  getLateResults,
   getPodium,
   getShareText,
   getTeamDays,
@@ -230,4 +231,45 @@ test("finds the next match of my team", () => {
     getTeamMatches(tourney, teamId, (id) => ({ id })).map((m) => m.id);
   assert.deepEqual(getIds(10), [1, 2, 4]);
   assert.deepEqual(getIds(99), []);
+});
+
+test("finds the results still expected", () => {
+  const now = dayjs("2027-01-02T12:00:00");
+  const match = (id, time, values) => ({
+    id,
+    time: `2027-01-02T${time}:00`,
+    teamIdA: 1,
+    teamIdB: 2,
+    ...values,
+  });
+  const event = (id, eventType, datas) => ({
+    id,
+    eventType,
+    time: "2027-01-02T10:00:00",
+    positionIds: [1, 2],
+    datas,
+  });
+  const matches = [
+    match(1, "11:00"),
+    match(2, "11:30"),
+    match(3, "11:55"),
+    match(4, "09:00", { done: true }),
+    match(5, "09:00", { teamIdB: 0 }),
+  ];
+  const events = [
+    event(1, "Friendly"),
+    event(2, "Competition", '{"done":true}'),
+    event(3, "Lunch"),
+  ];
+  const tourney = { matchDuration: 20, phases: [{ squads: [{ matches }], events }] };
+  const getIds = (tourney, canScore, day = now) => {
+    const late = getLateResults(tourney, canScore, day);
+    return [late.matches.map((m) => m.id), late.events.map((e) => e.id)];
+  };
+  assert.deepEqual(getIds(tourney, true), [[5, 1, 2], [1]]);
+  // Tournify has 20 minutes more, and needs both teams
+  const tournify = { ...tourney, tournify: "url" };
+  assert.deepEqual(getIds(tournify, true), [[1], [1]]);
+  assert.deepEqual(getIds(tournify, false), [[], [1]]);
+  assert.deepEqual(getIds(tournify, true, now.add(1, "month")), [[], []]);
 });

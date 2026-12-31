@@ -13,7 +13,7 @@ import {
   renderPage,
 } from "../../../__tests__/testUtils";
 import axios from "axios";
-import { Match, ScoreEntry } from "../../../models";
+import { EventPhase, Match, ScoreEntry, Tourney } from "../../../models";
 import { openLink } from "../../../services/shareLinks";
 import HomePage from "../../HomePage";
 import MainPage from "../../MainPage";
@@ -30,6 +30,7 @@ const entry = (
 const render = async (
   rights: { isTable: boolean; teamIds: number[] },
   data: Partial<Match> = {},
+  others: { tourney?: Partial<Tourney>; events?: EventPhase[] } = {},
 ) => {
   const match = {
     ...createMatch({
@@ -45,25 +46,31 @@ const render = async (
     ...data,
   };
   const ranking = createRanking({
-    tourney: createTourney({
-      id: 1,
-      teams: [createTeam({ id: 1 }), createTeam({ id: 2 })],
-      phases: [
-        createPhase({
-          id: 1,
-          squads: [
-            createSquad({
+    tourney: {
+      ...createTourney({
+        id: 1,
+        teams: [createTeam({ id: 1 }), createTeam({ id: 2 })],
+        phases: [
+          {
+            ...createPhase({
               id: 1,
-              positions: [
-                createPosition({ id: 1, teamId: 1 }),
-                createPosition({ id: 2, teamId: 2 }),
+              squads: [
+                createSquad({
+                  id: 1,
+                  positions: [
+                    createPosition({ id: 1, teamId: 1 }),
+                    createPosition({ id: 2, teamId: 2 }),
+                  ],
+                  matches: [match],
+                }),
               ],
-              matches: [match],
             }),
-          ],
-        }),
-      ],
-    }),
+            events: others.events ?? [],
+          },
+        ],
+      }),
+      ...others.tourney,
+    },
   });
   vi.mocked(localStorage.getItem).mockImplementation((key) =>
     key == "CJOLI_LINKS" ? "TOKEN" : null,
@@ -167,6 +174,60 @@ describe("ScoreProposal", () => {
       expect.stringContaining(`/${UID}/saveMatch`),
       expect.objectContaining({ id: 1, scoreA: 4, scoreB: 3 }),
     );
+  });
+});
+
+describe("what is late", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+  });
+  const table = { isTable: true, teamIds: [] };
+  const tourney = { tournify: "url", matchDuration: 20 };
+  const ago = (minutes: number) =>
+    dayjs().subtract(minutes, "minute").format(FORMAT);
+
+  it("a score not received from Tournify", async () => {
+    await render(table, { time: ago(45) }, { tourney });
+    await screen.findByText("Scores not received from Tournify (1)");
+  });
+
+  it.each([
+    ["just finished", ago(35)],
+    ["old tourney", ago(60 * 24 * 30)],
+  ])("%s: nothing to do", async (_, time) => {
+    await render(table, { time }, { tourney });
+    expect(screen.queryByTestId("toDo")).toBeNull();
+  });
+
+  it("a friendly match and a contest without result", async () => {
+    const event = (
+      id: number,
+      eventType: EventPhase["eventType"],
+      datas?: string,
+    ) => ({
+      id,
+      eventType,
+      datas,
+      name: `event ${id}`,
+      time: ago(120),
+      positionIds: eventType == "Friendly" ? [1, 2] : [],
+      squadIds: [],
+    });
+    await render(
+      table,
+      { done: true },
+      {
+        events: [
+          event(1, "Friendly"),
+          event(2, "Competition"),
+          event(3, "Competition", JSON.stringify({ first: 1, done: true })),
+          event(4, "Lunch"),
+        ],
+      },
+    );
+    const block = within(await screen.findByTestId("toDo"));
+    block.getByText("Friendly matches and contests (2)");
+    block.getByTestId("event-2");
   });
 });
 

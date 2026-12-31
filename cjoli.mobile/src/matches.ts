@@ -31,7 +31,7 @@ export interface Podium {
   third?: number;
 }
 
-const friendlyToMatch = (event: EventPhase) => {
+export const friendlyToMatch = (event: EventPhase) => {
   const datas = event.datas ? JSON.parse(event.datas) : {};
   return {
     isEvent: true,
@@ -214,6 +214,58 @@ export const getWinnerNote = (match: Match, getTeam: GetTeam) => {
     return undefined;
   }
   return t("shootoutNote", { team: match.winnerA ? nameA : nameB });
+};
+
+// in minutes, when the tourney does not give it
+const DEFAULT_DURATION = 60;
+// in minutes: Tournify gives the score a little after the match
+const TOURNIFY_DELAY = 20;
+
+const isDone = (event: EventPhase) =>
+  !!event.datas && !!JSON.parse(event.datas).done;
+
+// same rules as useScoresToDo on the web: the matches without score for an admin,
+// and the friendly matches and contests without result
+export const getLateResults = (
+  tourney: Tourney,
+  canScore: boolean,
+  now = dayjs(),
+) => {
+  const getEnd = (time: string | Date) =>
+    dayjs(time).add(tourney.matchDuration || DEFAULT_DURATION, "minute");
+  // not those forgotten in an old tourney
+  const isExpected = (time: string | Date, delay = 0) => {
+    const end = getEnd(time).add(delay, "minute");
+    return end.isBefore(now) && end.isAfter(now.subtract(7, "day"));
+  };
+  const isMissing = (match: Match) => {
+    if (match.done || match.isEvent) return false;
+    if (tourney.tournify) {
+      return (
+        !!match.teamIdA &&
+        !!match.teamIdB &&
+        isExpected(match.time, TOURNIFY_DELAY)
+      );
+    }
+    const count = match.scoreEntries?.length ?? 0;
+    return (
+      count == 2 ||
+      // the others will be validated without anybody
+      (!match.scoreValidationTime &&
+        (count > 0 || getEnd(match.time).isBefore(now)))
+    );
+  };
+  return {
+    matches: canScore ? getMatches(tourney).filter(isMissing) : [],
+    events: tourney.phases
+      .flatMap((phase) => phase.events)
+      .filter(
+        (event) =>
+          ["Friendly", "Competition"].includes(event.eventType) &&
+          !isDone(event) &&
+          isExpected(event.time),
+      ),
+  };
 };
 
 export const getEventLabel = ({ eventType, name }: EventPhase) => {

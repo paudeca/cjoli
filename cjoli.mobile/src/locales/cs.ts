@@ -210,6 +210,15 @@ const cs: typeof fr = {
   upcomingAgain: "Zápas bude opět nadcházející.",
   tournifyScoreBack:
     "Pokud výsledek pochází z Tournify, vrátí se sám, zápis ale ne.",
+  toDo: "K vyřízení",
+  photosToValidate:
+    "{count} fotka ke schválení|{count} fotky ke schválení|{count} fotek ke schválení",
+  scoresToEnter: "Výsledky k zadání",
+  scoresMissing: "Výsledky nepřijaté z Tournify",
+  lastSynchro: "Poslední aktualizace z Tournify: {time}",
+  nothingReceived: "nic nepřijato",
+  synchronize: "Synchronizovat",
+  synchroError: "Synchronizace se nezdařila",
   choosePodium: "Vybrat stupně vítězů",
   pickTeam: "Vybrat tým",
   nobody: "Žádný tým",

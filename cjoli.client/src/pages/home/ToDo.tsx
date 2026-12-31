@@ -11,20 +11,24 @@ import { useToast } from "../../hooks/useToast";
 import useUid, { usePath } from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
 import * as settingService from "../../services/settingService";
+import EventsToDo from "./EventsToDo";
 import ScoreCards from "./ScoreCards";
-import { useScoresToDo } from "./useScoresToDo";
+import { useEventsToDo, useScoresToDo } from "./useScoresToDo";
 
 const useAdminToDo = () => {
   const uid = useUid();
   const { tourney } = useCJoli();
   const { isAdmin } = useUser();
-  const { data, refetch } = useQuery({
+  // dataUpdatedAt: also displays the matches finished since
+  const { data, dataUpdatedAt, refetch } = useQuery({
     queryKey: ["toDo", uid],
     queryFn: () => settingService.getToDo(uid),
     enabled: isAdmin && !!uid,
+    refetchInterval: 60000,
   });
   return {
     refetch,
+    dataUpdatedAt,
     waitingPhotos: data?.waitingPhotos ?? 0,
     lastSynchro: data?.lastSynchro,
     hasTournify: !!data && !!tourney?.tournify,
@@ -76,10 +80,14 @@ const LastSynchro = ({
 const ToDo = () => {
   const { toDo, sent } = useScoresToDo();
   const admin = useAdminToDo();
+  const { tourney } = useCJoli();
+  const { isAdmin, isTable } = useUser();
+  const expected = useEventsToDo();
+  const events = isAdmin || isTable ? expected : [];
   const path = usePath();
   const { t } = useTranslation();
   if (
-    toDo.length + sent.length + admin.waitingPhotos == 0 &&
+    toDo.length + sent.length + events.length + admin.waitingPhotos == 0 &&
     !admin.isSynchroMissing
   ) {
     return null;
@@ -91,13 +99,18 @@ const ToDo = () => {
           <Trans i18nKey="toDo.title">To do</Trans>
         </CJoliTitle>
         <ScoreCards
-          title={t("proposal.toDo", "Scores to fill in")}
+          title={
+            tourney?.tournify
+              ? t("toDo.missing", "Scores not received from Tournify")
+              : t("proposal.toDo", "Scores to fill in")
+          }
           matches={toDo}
         />
         <ScoreCards
           title={t("proposal.sentList", "Scores sent")}
           matches={sent}
         />
+        <EventsToDo events={events} />
         {admin.waitingPhotos > 0 && (
           <Link
             to={`${path}gallery/waiting`}
