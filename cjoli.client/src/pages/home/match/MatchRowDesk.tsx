@@ -46,7 +46,6 @@ const Score = () => {
 };
 
 const ScoreCell = () => {
-  const { getSquad } = useCJoli();
   const { match, done, teamA, teamB, clearMatch } = useMatchRow();
   const { canDelete } = useMatchRights();
   const warning = useClearWarning();
@@ -54,11 +53,7 @@ const ScoreCell = () => {
     <div className="flex items-center justify-center gap-1">
       {/* the others are compared on their own page */}
       {match.isEvent && teamA && teamB && (
-        <CompareButton
-          team={teamA}
-          teamB={teamB}
-          squad={getSquad(match.squadId)}
-        />
+        <CompareButton team={teamA} teamB={teamB} />
       )}
       <Score />
       {done && canDelete && (

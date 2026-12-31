@@ -10,37 +10,7 @@ import { useUser } from "../../hooks/useUser";
 import { IMatch, Match, Team } from "../../models";
 import LiveChip from "../home/match/LiveChip";
 import { getWinner, isLiveMatch, toLiveScore } from "../match/matchSheet";
-
-const RESULTS = {
-  win: { label: "V", className: "bg-win text-white" },
-  draw: { label: "N", className: "bg-draw text-black" },
-  loss: { label: "D", className: "bg-loss text-white" },
-};
-
-const ResultBadge = ({
-  result,
-  isSimulation,
-}: {
-  result: keyof typeof RESULTS;
-  isSimulation: boolean;
-}) => {
-  const { t } = useTranslation();
-  const names = {
-    win: t("rank.win", "Victories"),
-    draw: t("rank.neutral", "Drawn games"),
-    loss: t("rank.loss", "Defeats"),
-  };
-  const { label, className } = RESULTS[result];
-  return (
-    <span
-      role="img"
-      aria-label={names[result]}
-      className={`flex size-8 shrink-0 items-center justify-center rounded-lg font-bold ${className} ${isSimulation ? "opacity-60" : ""}`}
-    >
-      {label}
-    </span>
-  );
-};
+import ResultBadge from "./ResultBadge";
 
 const getRealScore = (match: Match): IMatch | undefined => {
   if (isLiveMatch(match)) return toLiveScore(match);

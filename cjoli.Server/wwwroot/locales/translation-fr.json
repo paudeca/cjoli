@@ -168,7 +168,6 @@
     "select": "Sélectionner une Équipe",
     "currentSeason": "Saison en cours",
     "allSeasons": "Toutes les saisons",
-    "allTeams": "Toutes les équipes",
     "season": "Saison",
     "category": "Catégorie",
     "tab": {
@@ -352,6 +351,15 @@
     "enterForecast": "Mon pronostic",
     "shootoutWinner": "Qui gagne aux tirs au but ?",
     "shootoutHelp": "Le vainqueur reçoit un but de plus"
+  },
+  "compare": {
+    "duels": "Face à face",
+    "form": "5 derniers matchs",
+    "opponents": "Adversaires communs",
+    "leader_one": "{{team}} devant sur {{count}} critère sur {{total}}",
+    "leader_other": "{{team}} devant sur {{count}} critères sur {{total}}",
+    "even": "À égalité sur les critères",
+    "shootout": "t.a.b."
   },
   "betScore": {
     "finalScore": "Score final",

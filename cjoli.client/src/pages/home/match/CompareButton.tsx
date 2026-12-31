@@ -1,22 +1,16 @@
 import { ArrowsCollapseVertical } from "react-bootstrap-icons";
-import TeamTable from "../team/TeamTable";
-import { Squad, Team } from "../../../models";
+import TeamComparison from "../../team/TeamComparison";
+import { Team } from "../../../models";
 import { useTranslation } from "react-i18next";
 import CJoliPopover from "../../../components/CJoliPopover";
 
 interface CompareButtonProps {
   team: Team;
   teamB: Team;
-  squad?: Squad;
   hasText?: boolean;
 }
 
-const CompareButton = ({
-  team,
-  teamB,
-  squad,
-  hasText,
-}: CompareButtonProps) => {
+const CompareButton = ({ team, teamB, hasText }: CompareButtonProps) => {
   const { t } = useTranslation();
   const label = t("match.compare", "Compare");
   return (
@@ -35,7 +29,7 @@ const CompareButton = ({
           : "size-10 rounded-full text-gray-500 hover:text-black md:size-8"
       }
     >
-      <TeamTable team={team} teamB={teamB} squad={squad} />
+      <TeamComparison team={team} teamB={teamB} />
     </CJoliPopover>
   );
 };

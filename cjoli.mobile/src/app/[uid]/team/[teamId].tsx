@@ -3,8 +3,11 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { URL } from "../../../api";
+import { getPeriodScore, type Period } from "../../../compare";
+import CompareTeams from "../../../CompareTeams";
 import FavoriteButton from "../../../FavoriteButton";
 import { DAY_FORMAT, t } from "../../../i18n";
+import MainButton from "../../../MainButton";
 import { getTeamMatches } from "../../../matches";
 import { getPlayerStats } from "../../../matchSheet";
 import {
@@ -18,24 +21,26 @@ import {
 } from "../../../ranking";
 import RankingPage, { type RankingViewProps } from "../../../RankingPage";
 import Tabs from "../../../Tabs";
+import TeamPicker from "../../../TeamPicker";
 import TeamMatchRow from "../../../TeamMatchRow";
 import { useTheme } from "../../../ThemeContext";
 
 interface TeamViewProps extends RankingViewProps {
   teamId: number;
+  // the team to compare with, from a match
+  otherId?: number;
 }
 
-const TeamStats = ({ ranking, teamId }: TeamViewProps) => {
-  const [period, setPeriod] = useState<"tourney" | "season" | "allTime">(
-    "tourney",
-  );
+const TeamStats = (props: TeamViewProps) => {
+  const { ranking, getTeam, teamId, myTeamId } = props;
+  const [period, setPeriod] = useState<Period>("tourney");
+  const [otherId, setOtherId] = useState(props.otherId);
   const { card } = useTheme();
-  const { tourney, scores } = ranking;
-  const score = {
-    tourney: scores.scoreTeams,
-    season: scores.scoreTeamsSeason,
-    allTime: scores.scoreTeamsAllTime,
-  }[period]?.[teamId];
+  const { tourney } = ranking;
+  const getTeamById = createGetTeamById(ranking, myTeamId);
+  const team = getTeamById(teamId);
+  const other = getTeamById(otherId);
+  const score = getPeriodScore(ranking, teamId, period);
   const stats = score ? getTeamStats(tourney, score) : [];
   // played, wins, draws and losses first
   const tiles = stats.filter((s) => COMPACT_STATS.includes(s.key));
@@ -56,39 +61,65 @@ const TeamStats = ({ ranking, teamId }: TeamViewProps) => {
         selected={period}
         onSelect={setPeriod}
       />
-      <View style={[styles.card, card]}>
-        {!score?.game ? (
-          <Text style={styles.empty}>{t("noMatchPlayed")}</Text>
-        ) : (
-          <>
-            <View style={styles.tiles}>
-              {tiles.map(({ key, info, value, ratio }) => (
-                <View key={key} accessible style={styles.tile}>
-                  <Text style={styles.tileValue}>{value}</Text>
-                  <Text style={styles.tileInfo}>{info}</Text>
-                  {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
-                </View>
-              ))}
-            </View>
-            {period == "tourney" && (
-              <View accessible style={styles.stat}>
-                <Text style={{ flex: 1 }}>{t("points")}</Text>
-                <Text style={styles.value}>{score.total}</Text>
-              </View>
-            )}
-            {rows.map(({ key, info, value, ratio, rank }) => (
-              <View key={key} accessible style={styles.stat}>
-                <View style={{ flex: 1 }}>
-                  <Text>{info}</Text>
-                  {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
-                </View>
-                <Text style={styles.rank}>{rank}</Text>
-                <Text style={styles.value}>{value}</Text>
-              </View>
-            ))}
-          </>
+      <View style={[styles.card, styles.compare, card]}>
+        <TeamPicker
+          ranking={ranking}
+          teamId={other?.id}
+          text={t("compareWith")}
+          hiddenId={teamId}
+          onSelect={setOtherId}
+        />
+        {other && (
+          <MainButton
+            label={t("stopCompare")}
+            isOutline
+            onPress={() => setOtherId(undefined)}
+          />
         )}
       </View>
+      {team && other ? (
+        <CompareTeams
+          ranking={ranking}
+          teams={[team, other]}
+          period={period}
+          getTeam={getTeam}
+          getTeamById={getTeamById}
+        />
+      ) : (
+        <View style={[styles.card, card]}>
+          {!score?.game ? (
+            <Text style={styles.empty}>{t("noMatchPlayed")}</Text>
+          ) : (
+            <>
+              <View style={styles.tiles}>
+                {tiles.map(({ key, info, value, ratio }) => (
+                  <View key={key} accessible style={styles.tile}>
+                    <Text style={styles.tileValue}>{value}</Text>
+                    <Text style={styles.tileInfo}>{info}</Text>
+                    {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
+                  </View>
+                ))}
+              </View>
+              {period == "tourney" && (
+                <View accessible style={styles.stat}>
+                  <Text style={{ flex: 1 }}>{t("points")}</Text>
+                  <Text style={styles.value}>{score.total}</Text>
+                </View>
+              )}
+              {rows.map(({ key, info, value, ratio, rank }) => (
+                <View key={key} accessible style={styles.stat}>
+                  <View style={{ flex: 1 }}>
+                    <Text>{info}</Text>
+                    {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
+                  </View>
+                  <Text style={styles.rank}>{rank}</Text>
+                  <Text style={styles.value}>{value}</Text>
+                </View>
+              ))}
+            </>
+          )}
+        </View>
+      )}
     </>
   );
 };
@@ -202,7 +233,7 @@ const TeamHeader = ({
 const TeamView = (props: TeamViewProps) => {
   const { ranking, getTeam, myTeamId, teamId } = props;
   const [selected, setSelected] = useState<"matches" | "stats" | "players">(
-    "matches",
+    props.otherId ? "stats" : "matches",
   );
   const team = createGetTeamById(ranking, myTeamId)(teamId);
   if (!team) {
@@ -237,19 +268,27 @@ const TeamView = (props: TeamViewProps) => {
 };
 
 const TeamScreen = () => {
-  const { uid, teamId } = useLocalSearchParams<{
+  const { uid, teamId, other } = useLocalSearchParams<{
     uid: string;
     teamId: string;
+    other?: string;
   }>();
   return (
     <RankingPage uid={uid} title={t("teamPage")}>
-      {(props) => <TeamView {...props} teamId={Number(teamId)} />}
+      {(props) => (
+        <TeamView
+          {...props}
+          teamId={Number(teamId)}
+          otherId={other ? Number(other) : undefined}
+        />
+      )}
     </RankingPage>
   );
 };
 
 const styles = StyleSheet.create({
   card: { backgroundColor: "white", borderRadius: 12, padding: 12 },
+  compare: { gap: 8 },
   header: { flexDirection: "row", alignItems: "center", gap: 12 },
   logo: { height: 72, width: 72 },
   name: { fontSize: 20, fontWeight: "bold" },

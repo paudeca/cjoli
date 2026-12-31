@@ -168,7 +168,6 @@
     "select": "Valitse joukkue",
     "currentSeason": "Nykyinen kausi",
     "allSeasons": "Kaikki kaudet",
-    "allTeams": "Kaikki joukkueet",
     "season": "Kausi",
     "category": "Sarja",
     "tab": {
@@ -351,6 +350,15 @@
     "enterForecast": "Veikkaukseni",
     "shootoutWinner": "Kuka voittaa voittolaukauskilpailun?",
     "shootoutHelp": "Voittaja saa yhden maalin lisää"
+  },
+  "compare": {
+    "duels": "Keskinäiset ottelut",
+    "form": "5 viimeisintä ottelua",
+    "opponents": "Yhteiset vastustajat",
+    "leader_one": "{{team}} edellä: {{count}}/{{total}} tilastoa",
+    "leader_other": "{{team}} edellä: {{count}}/{{total}} tilastoa",
+    "even": "Tasan tilastoissa",
+    "shootout": "vl"
   },
   "betScore": {
     "finalScore": "Lopputulos",
