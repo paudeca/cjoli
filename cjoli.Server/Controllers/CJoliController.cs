@@ -119,7 +119,7 @@ namespace cjoli.Server.Controllers
 
         [HttpPost]
         [Route("{uuid}/Simulation")]
-        [EnableRateLimiting("public")]
+        [EnableRateLimiting("simulation")]
         [RequestSizeLimit(50_000)]
         public async Task<RankingDto> Simulate(string uuid, [FromBody] List<SimulatedScoreDto> scores, CancellationToken ct)
         {
