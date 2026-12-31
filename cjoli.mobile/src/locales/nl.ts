@@ -346,6 +346,34 @@ const nl: typeof fr = {
   noteCode: "Noteer uw voorspellingscode voordat u uitlogt: {code}",
   signInForPhotos: "Meld u opnieuw aan in het organisatorgedeelte",
 
+  // players of a team
+  permanentPlayers: "Vaste spelers",
+  addPlayer: "Speler toevoegen",
+  tickPresent: "Vink de aanwezige spelers van dit toernooi aan",
+  usualNumber: "Vast nummer",
+  tourneyNumber: "Nummer voor dit toernooi (indien anders)",
+  endDate: "Einddatum (niet meer voorgesteld bij volgende toernooien)",
+  numberTaken: "Niet opgeslagen: is het nummer al in gebruik?",
+  removePlayer:
+    "{name} en de statistieken in dit team verwijderen? Zet bij vertrek liever een einddatum.",
+  playerName: "Naam",
+  until: "Tot {date}",
+  addPlayers: "Meerdere spelers toevoegen",
+  onePerLine: "Eén speler per regel: nummer en dan naam",
+  knownPlayers:
+    "{count} regel niet toegevoegd: speler of nummer al in het team|{count} regels niet toegevoegd: spelers of nummers al in het team",
+  ignoredLines: "Onleesbare regels: {lines}",
+  addCount: "{count} speler toevoegen|{count} spelers toevoegen",
+  presentCount: "{count} van {total} aanwezig|{count} van {total} aanwezig",
+  tickAll: "Alles aanvinken",
+  likeLast: "Zoals op het laatste toernooi",
+  dateExample: "Voorbeeld: 31/12/2027",
+  unknownNumbers: "Nummers in de wedstrijdformulieren zonder aanwezige speler",
+  addNumber: "Speler #{number} toevoegen",
+  wasPresent: "{name} was aanwezig",
+  tookNumber: "Een andere speler droeg #{number}",
+  otherTeamPlayers: "Spelers van andere teams",
+
   // photos
   photos: "Foto’s",
   firstPhoto: "Stuur de eerste foto van het toernooi",

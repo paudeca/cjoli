@@ -347,6 +347,35 @@ const cs: typeof fr = {
   noteCode: "Než se odhlásíte, poznamenejte si svůj kód pro tipy: {code}",
   signInForPhotos: "Přihlaste se znovu v sekci pro pořadatele",
 
+  // players of a team
+  permanentPlayers: "Stálí hráči",
+  addPlayer: "Přidat hráče",
+  tickPresent: "Zaškrtněte hráče přítomné na tomto turnaji",
+  usualNumber: "Obvyklé číslo",
+  tourneyNumber: "Číslo pro tento turnaj (pokud je jiné)",
+  endDate: "Datum ukončení (na dalších turnajích se nenabízí)",
+  numberTaken: "Neuloženo: není číslo již obsazené?",
+  removePlayer:
+    "Smazat {name} a jeho statistiky v tomto týmu? Pokud hráč odchází, zadejte raději datum ukončení.",
+  playerName: "Jméno",
+  until: "Do {date}",
+  addPlayers: "Přidat více hráčů",
+  onePerLine: "Jeden hráč na řádek: číslo a jméno",
+  knownPlayers:
+    "{count} řádek nepřidán: hráč nebo číslo již v týmu|{count} řádky nepřidány: hráči nebo čísla již v týmu|{count} řádků nepřidáno: hráči nebo čísla již v týmu",
+  ignoredLines: "Nečitelné řádky: {lines}",
+  addCount: "Přidat {count} hráče|Přidat {count} hráče|Přidat {count} hráčů",
+  presentCount:
+    "Přítomno {count} z {total}|Přítomno {count} z {total}|Přítomno {count} z {total}",
+  tickAll: "Zaškrtnout vše",
+  likeLast: "Jako na posledním turnaji",
+  dateExample: "Příklad: 31/12/2027",
+  unknownNumbers: "Čísla v zápisech bez přítomného hráče",
+  addNumber: "Přidat hráče #{number}",
+  wasPresent: "{name}: na turnaji",
+  tookNumber: "Jiný hráč měl #{number}",
+  otherTeamPlayers: "Hráči jiných týmů",
+
   // photos
   photos: "Fotky",
   firstPhoto: "Pošlete první fotku z turnaje",

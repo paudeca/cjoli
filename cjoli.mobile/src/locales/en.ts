@@ -340,6 +340,34 @@ const en: typeof fr = {
   noteCode: "Before you sign out, write down your forecast code: {code}",
   signInForPhotos: "Sign in again in the organizer area",
 
+  // players of a team
+  permanentPlayers: "Permanent players",
+  addPlayer: "Add a player",
+  tickPresent: "Tick the players present at this tourney",
+  usualNumber: "Usual number",
+  tourneyNumber: "Number for this tourney (if different)",
+  endDate: "End date (not proposed to the next tourneys)",
+  numberTaken: "Not saved: is the number already used?",
+  removePlayer:
+    "Delete {name} and the stats in this team? If the player leaves, set an end date instead.",
+  playerName: "Name",
+  until: "Until {date}",
+  addPlayers: "Add several players",
+  onePerLine: "One player per line: number then name",
+  knownPlayers:
+    "{count} line not added: player or number already in the team|{count} lines not added: players or numbers already in the team",
+  ignoredLines: "Lines not understood: {lines}",
+  addCount: "Add {count} player|Add {count} players",
+  presentCount: "{count} of {total} present|{count} of {total} present",
+  tickAll: "Tick all",
+  likeLast: "Like the last tourney",
+  dateExample: "Example: 31/12/2027 (day first)",
+  unknownNumbers: "Numbers in the match sheets, without a present player",
+  addNumber: "Add a player #{number}",
+  wasPresent: "{name} was present",
+  tookNumber: "Another player wore #{number}",
+  otherTeamPlayers: "Players of other teams",
+
   // photos
   photos: "Photos",
   firstPhoto: "Send the first photo of the tournament",

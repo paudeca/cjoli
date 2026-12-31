@@ -16,7 +16,13 @@ export interface PlayerDetailsProps {
   teamId: number;
 }
 
-const Row = ({ label, stats }: { label: string; stats: PlayerStats }) => (
+export const StatsRow = ({
+  label,
+  stats,
+}: {
+  label: string;
+  stats: PlayerStats;
+}) => (
   <View accessible style={styles.row}>
     <Text style={{ flex: 1 }}>{label}</Text>
     <Text>
@@ -57,7 +63,7 @@ const PlayerDetails = ({
           getTeam(id),
         );
         return (
-          <Row
+          <StatsRow
             key={match.id}
             label={(a.id == teamId ? b : a).name}
             stats={stats}
@@ -66,7 +72,7 @@ const PlayerDetails = ({
       })}
       {seasons.length > 0 && <Text style={styles.title}>{t("bySeason")}</Text>}
       {seasons.map(({ season, ...stats }) => (
-        <Row key={season ?? ""} label={season ?? "-"} stats={stats} />
+        <StatsRow key={season ?? ""} label={season ?? "-"} stats={stats} />
       ))}
     </View>
   );

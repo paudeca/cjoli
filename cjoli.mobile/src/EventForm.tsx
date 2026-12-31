@@ -14,12 +14,14 @@ import type { TeamInfo } from "./ranking";
 import { isValidMinute, toClock, toNumber, type EventDraft } from "./scoring";
 import TeamName from "./TeamName";
 
-const Field = ({
+export const Field = ({
   label,
   help,
   value,
   keyboardType,
   autoFocus,
+  maxLength,
+  isWide,
   onChange,
 }: {
   label: string;
@@ -27,6 +29,9 @@ const Field = ({
   value: string;
   keyboardType?: KeyboardTypeOptions;
   autoFocus?: boolean;
+  maxLength?: number;
+  // for a date
+  isWide?: boolean;
   onChange: (value: string) => void;
 }) => (
   <View style={styles.field}>
@@ -34,12 +39,17 @@ const Field = ({
     <View style={styles.line}>
       <TextInput
         accessibilityLabel={label}
-        style={[styles.input, keyboardType ? styles.short : styles.long]}
+        style={[
+          styles.input,
+          keyboardType ? styles.short : styles.long,
+          isWide && styles.wide,
+        ]}
         value={value}
         onChangeText={onChange}
         keyboardType={keyboardType}
         selectTextOnFocus
         autoFocus={autoFocus}
+        maxLength={maxLength}
       />
       {!!help && (
         <Text accessibilityLiveRegion="polite" style={styles.help}>
@@ -170,6 +180,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   short: { width: 88 },
+  wide: { width: 136 },
   long: { flex: 1 },
   help: { flex: 1, fontSize: 16 },
 });

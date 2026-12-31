@@ -344,6 +344,34 @@ const de: typeof fr = {
   noteCode: "Notieren Sie vor dem Abmelden Ihren Tipp-Code: {code}",
   signInForPhotos: "Melden Sie sich im Bereich für Veranstalter erneut an",
 
+  // players of a team
+  permanentPlayers: "Feste Spieler",
+  addPlayer: "Spieler hinzufügen",
+  tickPresent: "Anwesende Spieler dieses Turniers ankreuzen",
+  usualNumber: "Übliche Nummer",
+  tourneyNumber: "Nummer für dieses Turnier (falls abweichend)",
+  endDate: "Enddatum (bei späteren Turnieren nicht mehr vorgeschlagen)",
+  numberTaken: "Nicht gespeichert: Ist die Nummer schon vergeben?",
+  removePlayer:
+    "{name} und seine Statistik in dieser Mannschaft löschen? Bei einem Abgang besser ein Enddatum setzen.",
+  playerName: "Name",
+  until: "Bis {date}",
+  addPlayers: "Mehrere Spieler hinzufügen",
+  onePerLine: "Ein Spieler pro Zeile: Nummer, dann Name",
+  knownPlayers:
+    "{count} Zeile nicht hinzugefügt: Spieler oder Nummer schon in der Mannschaft|{count} Zeilen nicht hinzugefügt: Spieler oder Nummern schon in der Mannschaft",
+  ignoredLines: "Nicht lesbare Zeilen: {lines}",
+  addCount: "{count} Spieler hinzufügen|{count} Spieler hinzufügen",
+  presentCount: "{count} von {total} anwesend|{count} von {total} anwesend",
+  tickAll: "Alle ankreuzen",
+  likeLast: "Wie beim letzten Turnier",
+  dateExample: "Beispiel: 31/12/2027",
+  unknownNumbers: "Nummern in den Spielberichten ohne anwesenden Spieler",
+  addNumber: "Spieler #{number} hinzufügen",
+  wasPresent: "{name} war anwesend",
+  tookNumber: "Ein anderer Spieler trug die #{number}",
+  otherTeamPlayers: "Spieler anderer Mannschaften",
+
   // photos
   photos: "Fotos",
   firstPhoto: "Senden Sie das erste Foto des Turniers",

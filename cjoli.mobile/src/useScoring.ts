@@ -1,12 +1,14 @@
-import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import type {
   EventPhase,
   Match,
   MatchEvent,
+  Player,
+  TeamPlayer,
   Tourney,
 } from "../../cjoli.client/src/models";
-import { rankingQuery } from "./api";
+import { playerHistoryQuery, rankingQuery } from "./api";
 import { t } from "./i18n";
 import { call, getPath, HttpError, usePlayer, userQuery } from "./player";
 import { getRights, type getResult } from "./scoring";
@@ -33,7 +35,10 @@ const useSaving = (uid: string) => {
   const [isRunning, setIsRunning] = useState(false);
   const [error, setError] = useState<string>();
 
-  const run = async (action: () => Promise<unknown>) => {
+  const run = async (
+    action: () => Promise<unknown>,
+    messages: Record<number, string> = {},
+  ) => {
     setIsRunning(true);
     setError(undefined);
     try {
@@ -41,7 +46,8 @@ const useSaving = (uid: string) => {
       return true;
     } catch (e) {
       setError(
-        (e instanceof HttpError && getMessages()[e.status]) ||
+        (e instanceof HttpError &&
+          { ...getMessages(), ...messages }[e.status]) ||
           t("notSavedRetry"),
       );
       return false;
@@ -53,6 +59,44 @@ const useSaving = (uid: string) => {
   };
 
   return { isRunning, error, run };
+};
+
+// of all the teams. Not kept on the phone, only sent to an admin
+export const playersQuery = (uid: string) =>
+  queryOptions({
+    queryKey: [uid, "players"],
+    queryFn: async (): Promise<Player[]> =>
+      JSON.parse(await call(`${getPath(uid)}/players`)),
+  });
+
+// the permanent players of a team
+export const useRosterSaving = (uid: string, teamId: number) => {
+  const client = useQueryClient();
+  const { isRunning, error, run } = useSaving(uid);
+  const path = `${getPath(uid)}/team/${teamId}`;
+  const runRoster = async (action: () => Promise<unknown>) => {
+    // the server has no other answer for a number already used
+    const isSaved = await run(action, { 500: t("numberTaken") });
+    for (const { queryKey } of [
+      playerHistoryQuery(uid, teamId),
+      playersQuery(uid),
+    ]) {
+      client.invalidateQueries({ queryKey });
+    }
+    return isSaved;
+  };
+  return {
+    isRunning,
+    error,
+    // one after the other: the server checks each number with the previous ones
+    save: (players: TeamPlayer[]) =>
+      runRoster(async () => {
+        for (const player of players) await call(`${path}/savePlayer`, player);
+      }),
+    // a body, else it is a GET
+    remove: (id: number) =>
+      runRoster(() => call(`${path}/removePlayer/${id}`, {})),
+  };
 };
 
 // of a friendly match or a contest

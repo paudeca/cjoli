@@ -343,6 +343,34 @@ const fi: typeof fr = {
   noteCode: "Kirjoita ennustekoodisi muistiin ennen uloskirjautumista: {code}",
   signInForPhotos: "Kirjaudu uudelleen järjestäjän alueella",
 
+  // players of a team
+  permanentPlayers: "Vakituiset pelaajat",
+  addPlayer: "Lisää pelaaja",
+  tickPresent: "Merkitse tässä turnauksessa mukana olevat pelaajat",
+  usualNumber: "Vakionumero",
+  tourneyNumber: "Numero tässä turnauksessa (jos eri)",
+  endDate: "Päättymispäivä (ei ehdoteta seuraaviin turnauksiin)",
+  numberTaken: "Ei tallennettu: onko numero jo käytössä?",
+  removePlayer:
+    "Poistetaanko {name} ja tilastot tästä joukkueesta? Jos pelaaja lähtee, aseta mieluummin päättymispäivä.",
+  playerName: "Nimi",
+  until: "{date} asti",
+  addPlayers: "Lisää useita pelaajia",
+  onePerLine: "Yksi pelaaja riville: numero ja nimi",
+  knownPlayers:
+    "{count} riviä ei lisätty: pelaaja tai numero on jo joukkueessa|{count} riviä ei lisätty: pelaajat tai numerot ovat jo joukkueessa",
+  ignoredLines: "Rivejä ei ymmärretty: {lines}",
+  addCount: "Lisää {count} pelaaja|Lisää {count} pelaajaa",
+  presentCount: "Paikalla {count}/{total}|Paikalla {count}/{total}",
+  tickAll: "Merkitse kaikki",
+  likeLast: "Kuten viime turnauksessa",
+  dateExample: "Esimerkki: 31/12/2027",
+  unknownNumbers: "Ottelupöytäkirjojen numerot ilman paikalla olevaa pelaajaa",
+  addNumber: "Lisää pelaaja #{number}",
+  wasPresent: "{name} oli paikalla",
+  tookNumber: "Toinen pelaaja käytti numeroa #{number}",
+  otherTeamPlayers: "Muiden joukkueiden pelaajat",
+
   // photos
   photos: "Kuvat",
   firstPhoto: "Lähetä turnauksen ensimmäinen kuva",
