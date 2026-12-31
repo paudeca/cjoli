@@ -15,6 +15,7 @@ import {
 } from "./compare";
 import ResultBadge from "./ResultBadge";
 import { getRatio, StatKey } from "./statValues";
+import { useScoreLabel } from "./useScoreLabel";
 
 // not the colors of the clubs: two red ones could not be told apart
 const COLORS = [
@@ -44,18 +45,6 @@ const Teams = ({ teams }: { teams: Team[] }) => (
     ))}
   </div>
 );
-
-const useScoreLabel = () => {
-  const { t } = useTranslation();
-  return ({ match, score }: TeamResult) => {
-    if (match.forfeitA || match.forfeitB) {
-      return t("match.forfeit", "Forfeit");
-    }
-    const isShootout =
-      match.scoreA == match.scoreB && (match.winnerA || match.winnerB);
-    return isShootout ? `${score} ${t("compare.shootout", "SO")}` : score;
-  };
-};
 
 const Scores = ({ results }: { results: TeamResult[] }) => {
   const getLabel = useScoreLabel();

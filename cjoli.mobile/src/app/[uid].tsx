@@ -106,6 +106,7 @@ const PhaseRanking = ({
         <RankTable
           title={phase.name}
           tourney={tourney}
+          squads={squads}
           scores={getScores(ranking, phase)}
           getTeam={getTeam}
           saveMyTeam={saveMyTeam}
@@ -124,6 +125,7 @@ const PhaseRanking = ({
               key={squad.id}
               title={squad.name}
               tourney={tourney}
+              squads={[squad]}
               scores={getScores(ranking, phase, squad)}
               getTeam={getTeam}
               saveMyTeam={saveMyTeam}
