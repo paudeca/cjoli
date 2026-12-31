@@ -3,7 +3,12 @@ import { useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { URL } from "../../../api";
-import { getPeriodScore, type Period } from "../../../compare";
+import { AverageBar, Strengths } from "../../../Average";
+import {
+  getPeriodAverage,
+  getPeriodScore,
+  type Period,
+} from "../../../compare";
 import CompareTeams from "../../../CompareTeams";
 import FavoriteButton from "../../../FavoriteButton";
 import { DAY_FORMAT, t } from "../../../i18n";
@@ -43,6 +48,8 @@ const TeamStats = (props: TeamViewProps) => {
   const other = getTeamById(otherId);
   const score = getPeriodScore(ranking, teamId, period);
   const stats = score ? getTeamStats(tourney, score) : [];
+  const all = getPeriodAverage(ranking, period);
+  const averages = all ? getTeamStats(tourney, all) : [];
   // played, wins, draws and losses first
   const tiles = stats.filter((s) => COMPACT_STATS.includes(s.key));
   const rows = stats.filter(
@@ -92,6 +99,7 @@ const TeamStats = (props: TeamViewProps) => {
             <Text style={styles.empty}>{t("noMatchPlayed")}</Text>
           ) : (
             <>
+              <Strengths score={score} all={all} />
               <View style={styles.tiles}>
                 {tiles.map(({ key, info, value, ratio }) => (
                   <View key={key} accessible style={styles.tile}>
@@ -111,7 +119,15 @@ const TeamStats = (props: TeamViewProps) => {
                 <View key={key} accessible style={styles.stat}>
                   <View style={{ flex: 1 }}>
                     <Text>{info}</Text>
-                    {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
+                    <AverageBar statKey={key} score={score} all={all} />
+                    {!!ratio && (
+                      <Text style={styles.ratio}>
+                        {ratio}
+                        {!!all?.game &&
+                          key != "goalDiff" &&
+                          ` · ${t("average")} : ${averages.find((a) => a.key == key)?.ratio}`}
+                      </Text>
+                    )}
                   </View>
                   <Text style={styles.rank}>{rank}</Text>
                   <Text style={styles.value}>{value}</Text>

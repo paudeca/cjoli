@@ -28,6 +28,17 @@ export const getPeriodScore = (
     allTime: scores.scoreTeamsAllTime,
   })[period]?.[teamId];
 
+// all the teams together, in the same period
+export const getPeriodAverage = (
+  { scores }: Ranking,
+  period: Period,
+): Score | undefined =>
+  ({
+    tourney: scores.scoreTourney,
+    season: scores.scoreSeason,
+    allTime: scores.scoreAllTime,
+  })[period];
+
 const FEWER_IS_BETTER: (keyof Score)[] = ["loss", "goalAgainst", "penalty"];
 
 // the statistics of two teams side by side, by match because one of them may
