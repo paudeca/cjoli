@@ -5,21 +5,21 @@ import {
 } from "@tanstack/react-query";
 import { useState } from "react";
 import { Alert } from "react-native";
-import type { Gallery } from "../../cjoli.client/src/models";
+import type { Gallery, Message } from "../../cjoli.client/src/models";
 import { galleryQuery, rankingQuery } from "./api";
 import { getNextPage } from "./gallery";
 import { t } from "./i18n";
 import { call, getPath, HttpError, usePlayer, userQuery } from "./player";
 import { getRights } from "./scoring";
 
-// the photos to validate, only sent to an admin
-export const waitingQuery = (uid: string) =>
+// the photos to validate or taken out of the gallery, only sent to an admin
+export const unpublishedQuery = (uid: string, tab: "waiting" | "hidden") =>
   infiniteQueryOptions({
     // refreshed with the gallery
-    queryKey: [...galleryQuery(uid).queryKey, "waiting"],
+    queryKey: [...galleryQuery(uid).queryKey, tab],
     queryFn: async ({ pageParam }): Promise<Gallery> =>
       JSON.parse(
-        await call(`${getPath(uid)}/gallery/${pageParam}?waiting=true`),
+        await call(`${getPath(uid)}/gallery/${pageParam}?${tab}=true`),
       ),
     initialPageParam: 0,
     getNextPageParam: getNextPage,
@@ -61,7 +61,13 @@ export const usePhotoAdmin = (uid: string) => {
     isRunning,
     publish: (ids: number[]) =>
       run(() => call(`${path}/messages/publish`, ids)),
-    remove: (id: number) =>
-      run(() => call(`${path}/message/${id}`, undefined, undefined, "DELETE")),
+    hide: (photo: Message) =>
+      run(() => call(`${path}/message`, { ...photo, isPublished: false })),
+    remove: (ids: number[]) =>
+      run(async () => {
+        for (const id of ids) {
+          await call(`${path}/message/${id}`, undefined, undefined, "DELETE");
+        }
+      }),
   };
 };

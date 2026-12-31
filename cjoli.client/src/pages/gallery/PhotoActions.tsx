@@ -4,7 +4,8 @@ import { Message } from "../../models";
 
 interface PhotoActionsProps {
   photo: Message;
-  isWaiting: boolean;
+  // none for a photo of the gallery
+  publishLabel?: string;
   isSelected: boolean;
   onSelect: () => void;
   onPublish: () => void;
@@ -15,7 +16,7 @@ interface PhotoActionsProps {
 // what an admin can do with a photo
 const PhotoActions = ({
   photo,
-  isWaiting,
+  publishLabel,
   isSelected,
   onSelect,
   onPublish,
@@ -23,7 +24,7 @@ const PhotoActions = ({
   onDelete,
 }: PhotoActionsProps) => {
   const { t } = useTranslation();
-  if (!isWaiting) {
+  if (!publishLabel) {
     return (
       <Button size="sm" variant="danger-soft" className="mt-1" onPress={onHide}>
         {t("gallery.hide", "Remove")}
@@ -43,7 +44,7 @@ const PhotoActions = ({
         <Chip color="danger">{t("gallery.isReported", "Reported")}</Chip>
       )}
       <Button size="sm" onPress={onPublish}>
-        {t("gallery.publish", "Validate")}
+        {publishLabel}
       </Button>
       <Button size="sm" variant="danger" onPress={onDelete}>
         {t("button.delete", "Delete")}

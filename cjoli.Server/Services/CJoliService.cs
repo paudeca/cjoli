@@ -437,33 +437,35 @@ namespace cjoli.Server.Services
         }
 
 
-        public async Task<GalleryDto> CreateGallery(string uuid, int page, string? login, bool waiting, bool random, CJoliContext context, CancellationToken ct)
+        public async Task<GalleryDto> CreateGallery(string uuid, int page, string? login, bool waiting, bool hidden, bool random, CJoliContext context, CancellationToken ct)
         {
             User? user = await GetUserWithConfig(login, uuid, context, ct);
             bool isAdmin = user.IsAdmin(uuid);
             if (!isAdmin)
             {
                 waiting = false;
+                hidden = false;
             }
 
-
             var query = context.Messages.Where(m => m.Tourney.Uid == uuid && m.MessageType == "image").OrderByDescending(m => m.Time);
-            int countWaiting = await query.Where(m => !m.IsPublished).CountAsync(ct);
-            int count = await query.Where(m => m.IsPublished == !waiting).CountAsync(ct);
+            int countWaiting = await query.CountAsync(m => !m.IsPublished && !m.IsHidden, ct);
+            int countHidden = await query.CountAsync(m => m.IsHidden, ct);
+            var photos = query.Where(m => m.IsPublished == !(waiting || hidden) && m.IsHidden == hidden);
+            int count = await photos.CountAsync(ct);
             int pageSize = 12;
             List<Message> messages;
             if (random && count > pageSize)
             {
                 Random rand = new Random();
                 int skipper = rand.Next(0, count - pageSize);
-                messages = await query.Where(m => m.IsPublished == !waiting).Skip(skipper).Take(pageSize).ToListAsync(ct);
+                messages = await photos.Skip(skipper).Take(pageSize).ToListAsync(ct);
             }
             else
             {
-                messages = await query.Where(m => m.IsPublished == !waiting).Skip(pageSize * page).Take(pageSize).ToListAsync(ct);
+                messages = await photos.Skip(pageSize * page).Take(pageSize).ToListAsync(ct);
             }
             var m = messages.ToDto();
-            return new GalleryDto() { Page = page, PageSize = pageSize, Total = count, TotalWaiting = countWaiting, Messages = m };
+            return new GalleryDto() { Page = page, PageSize = pageSize, Total = count, TotalWaiting = countWaiting, TotalHidden = countHidden, Messages = m };
         }
 
         private async Task UpdateEstimate(string uuid, string? login, bool isOfficial, CJoliContext context, CancellationToken ct)

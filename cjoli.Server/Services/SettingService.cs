@@ -323,7 +323,7 @@ namespace cjoli.Server.Services
         }
 
         public int CountWaitingPhotos(string uid, CJoliContext context) =>
-            context.Messages.Count(m => m.Tourney.Uid == uid && m.MessageType == "image" && !m.IsPublished);
+            context.Messages.Count(m => m.Tourney.Uid == uid && m.MessageType == "image" && !m.IsPublished && !m.IsHidden);
 
         public void UpdateMessage(MessageDto dto, string uid, CJoliContext context)
         {
@@ -339,8 +339,12 @@ namespace cjoli.Server.Services
         // one notification for all the new photos
         private void SetPublished(List<Message> messages, bool isPublished, string uid, CJoliContext context)
         {
-            bool isNewPhoto = isPublished && messages.Any(m => !m.IsPublished && !m.IsReported && m.MessageType == "image");
-            messages.ForEach(m => m.IsPublished = isPublished);
+            bool isNewPhoto = isPublished && messages.Any(m => !m.IsPublished && !m.IsReported && !m.IsHidden && m.MessageType == "image");
+            messages.ForEach(m =>
+            {
+                m.IsHidden = !isPublished && (m.IsPublished || m.IsHidden);
+                m.IsPublished = isPublished;
+            });
             context.SaveChanges();
             if (isNewPhoto)
             {

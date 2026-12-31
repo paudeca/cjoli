@@ -15,13 +15,14 @@ namespace cjoli.Server_Tests.Services
     public class SettingServiceTest : IDisposable
     {
         private readonly SettingService _service;
+        private readonly CJoliService _cjoli;
         private readonly MessageService _messages;
         private readonly Mock<StorageService> _storage;
         private readonly Mock<PushService> _push;
         private readonly CJoliContext _context;
         private readonly IDbContextTransaction _transaction;
 
-        public SettingServiceTest(SettingService service, Mock<PushService> push, CJoliContext context, IConfiguration configuration)
+        public SettingServiceTest(SettingService service, CJoliService cjoli, Mock<PushService> push, CJoliContext context, IConfiguration configuration)
         {
             _storage = new Mock<StorageService>(configuration);
             // only the photos sent from the site and the app
@@ -29,6 +30,7 @@ namespace cjoli.Server_Tests.Services
             _push = push;
             _push.Invocations.Clear();
             _service = service;
+            _cjoli = cjoli;
             _context = context;
             _transaction = _context.Database.BeginTransaction();
         }
@@ -211,6 +213,34 @@ namespace cjoli.Server_Tests.Services
             var sent = Assert.Single(_push.Invocations);
             Assert.Equal(tourney.Teams.Select(t => t.Id), sent.Arguments[0]);
             Assert.Equal($"{tourney.Uid}/gallery", sent.Arguments[4]);
+        }
+
+        [Fact]
+        public async Task UpdateMessage_KeepsTheHiddenPhotosApart()
+        {
+            //Arrange
+            var tourney = _service.Import(CreateTourney(), _context);
+            var message = new Message() { MessageId = "id", From = "from", To = "to", MessageType = "image", Destination = "inbound", Tourney = tourney };
+            _context.Messages.Add(message);
+            _context.Users.Add(new User() { Login = "photo-admin", Password = "", Source = "", Role = "ADMIN" });
+            _context.SaveChanges();
+            var publish = (bool isPublished) => _service.UpdateMessage(new MessageDto() { Id = message.Id, MessageId = "id", MessageType = "image", IsPublished = isPublished }, tourney.Uid, _context);
+            var count = async (string? login, bool waiting, bool hidden) => (await _cjoli.CreateGallery(tourney.Uid, 0, login, waiting, hidden, false, _context, CancellationToken.None)).Messages.Count;
+            //Act & Assert
+            Assert.Equal(1, await count("photo-admin", true, false));
+            publish(true);
+            publish(false);
+            Assert.Equal(0, _service.CountWaitingPhotos(tourney.Uid, _context));
+            Assert.Equal(0, await count("photo-admin", true, false));
+            Assert.Equal(1, await count("photo-admin", false, true));
+            Assert.Equal(0, await count("photo-admin", false, false));
+            // only for the admins
+            Assert.Equal(0, await count(null, false, true));
+            // back in the gallery, without a second notification
+            publish(true);
+            Assert.Equal(1, await count(null, false, false));
+            Assert.Equal(0, await count("photo-admin", false, true));
+            Assert.Single(_push.Invocations);
         }
 
         [Fact]

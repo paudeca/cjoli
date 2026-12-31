@@ -45,7 +45,7 @@ const CastPage = ({ xl }: { xl?: boolean }) => {
   const touchX = useRef(0);
 
   const ranking = useQuery({ ...getRanking(uid), refetchInterval: 10000 });
-  const { isLoading, refetch } = useQuery(getGallery(uid, 0, false, true));
+  const { isLoading, refetch } = useQuery(getGallery(uid, 0, "random"));
   const photos = useMemo(
     () => shuffle(gallery?.messages.map((m) => m.mediaUrl) ?? []),
     [gallery],
