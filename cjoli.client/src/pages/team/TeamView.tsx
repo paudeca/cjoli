@@ -13,8 +13,8 @@ import TeamModal from "../../modals/TeamModal";
 import { Team } from "../../models";
 import TeamPlayers from "../home/team/TeamPlayers";
 import TeamRadar from "../home/team/TeamRadar";
-import TeamTable from "../home/team/TeamTable";
 import LinkScores from "./LinkScores";
+import TeamComparison from "./TeamComparison";
 import TeamFilters from "./TeamFilters";
 import TeamHeader from "./TeamHeader";
 import TeamMatches from "./TeamMatches";
@@ -30,7 +30,7 @@ const Statistics = ({ team }: { team: Team }) => {
         {teamB ? (
           <>
             <TeamRadar team={team} teamB={teamB} />
-            <TeamTable team={team} teamB={teamB} />
+            <TeamComparison team={team} teamB={teamB} />
           </>
         ) : (
           <TeamStats team={team} />

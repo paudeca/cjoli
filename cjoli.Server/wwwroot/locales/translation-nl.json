@@ -168,7 +168,6 @@
     "select": "Selecteer team",
     "currentSeason": "Huidig seizoen",
     "allSeasons": "Alle seizoenen",
-    "allTeams": "Alle teams",
     "season": "Seizoen",
     "category": "Competitie",
     "tab": {
@@ -351,6 +350,15 @@
     "enterForecast": "Mijn voorspelling",
     "shootoutWinner": "Wie wint de shoot-out?",
     "shootoutHelp": "De winnaar krijgt één doelpunt extra"
+  },
+  "compare": {
+    "duels": "Onderlinge duels",
+    "form": "Laatste 5 wedstrijden",
+    "opponents": "Gemeenschappelijke tegenstanders",
+    "leader_one": "{{team}} beter op {{count}} van {{total}} onderdelen",
+    "leader_other": "{{team}} beter op {{count}} van {{total}} onderdelen",
+    "even": "Gelijk op de statistieken",
+    "shootout": "n.s."
   },
   "betScore": {
     "finalScore": "Eindscore",

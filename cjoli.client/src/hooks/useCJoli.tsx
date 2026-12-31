@@ -154,7 +154,8 @@ export const useCJoli = (page?: TypePage) => {
   );
   const getTeamRank = useCallback(
     (team: Team) => {
-      for (const rank of state.ranking?.tourney.ranks || []) {
+      // no tourney on the page of a team out of a tourney
+      for (const rank of state.ranking?.tourney?.ranks || []) {
         const { positionId } = getPlace(rank, state.ranking!);
         if (!positionId) {
           continue;
@@ -218,16 +219,6 @@ export const useCJoli = (page?: TypePage) => {
     [state.ranking?.scores]
   );
 
-  const getScoreFromSquad = useCallback(
-    (squad: Squad, team: Team) => {
-      const scoreSquad = state.ranking?.scores.scoreSquads.find(
-        (s) => s.squadId == squad.id
-      );
-      return scoreSquad?.scores.find((s) => s.teamId == team.id);
-    },
-    [state]
-  );
-
   const setColor = useCallback(
     (primary: string, secondary: string) =>
       dispatch({
@@ -277,7 +268,6 @@ export const useCJoli = (page?: TypePage) => {
     getScoreForTeam,
     getScoreAllTeams,
     getScoreFromPosition,
-    getScoreFromSquad,
     setColor,
     selectPage,
     selectModeScore,

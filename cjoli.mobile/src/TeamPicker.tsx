@@ -8,11 +8,21 @@ import TeamName from "./TeamName";
 interface TeamPickerProps {
   ranking: Ranking;
   teamId?: number;
+  // else the team of the player
+  text?: string;
+  // not in the list
+  hiddenId?: number;
   onSelect: (teamId: number) => void;
 }
 
 // the chosen team, which opens the list of the others
-const TeamPicker = ({ ranking, teamId, onSelect }: TeamPickerProps) => {
+const TeamPicker = ({
+  ranking,
+  teamId,
+  text,
+  hiddenId,
+  onSelect,
+}: TeamPickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const getTeamById = createGetTeamById(ranking);
   const team = getTeamById(teamId);
@@ -21,7 +31,11 @@ const TeamPicker = ({ ranking, teamId, onSelect }: TeamPickerProps) => {
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
-          team ? t("yourTeamIs", { team: team.name }) : t("chooseTeam")
+          text
+            ? [text, team?.name].filter(Boolean).join(" : ")
+            : team
+              ? t("yourTeamIs", { team: team.name })
+              : t("chooseTeam")
         }
         accessibilityState={{ expanded: isOpen }}
         style={styles.line}
@@ -30,24 +44,26 @@ const TeamPicker = ({ ranking, teamId, onSelect }: TeamPickerProps) => {
         {team ? (
           <TeamName team={team} />
         ) : (
-          <Text style={styles.empty}>{t("chooseTeam")}</Text>
+          <Text style={styles.empty}>{text ?? t("chooseTeam")}</Text>
         )}
         <Text>{isOpen ? "▴" : "▾"}</Text>
       </Pressable>
       {isOpen &&
-        ranking.tourney.teams.map(({ id }) => (
-          <Pressable
-            key={id}
-            accessibilityRole="button"
-            style={[styles.line, styles.choice]}
-            onPress={() => {
-              setIsOpen(false);
-              onSelect(id);
-            }}
-          >
-            <TeamName team={getTeamById(id)!} />
-          </Pressable>
-        ))}
+        ranking.tourney.teams
+          .filter(({ id }) => id != hiddenId)
+          .map(({ id }) => (
+            <Pressable
+              key={id}
+              accessibilityRole="button"
+              style={[styles.line, styles.choice]}
+              onPress={() => {
+                setIsOpen(false);
+                onSelect(id);
+              }}
+            >
+              <TeamName team={getTeamById(id)!} />
+            </Pressable>
+          ))}
     </View>
   );
 };

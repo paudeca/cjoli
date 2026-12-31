@@ -42,7 +42,7 @@ const Header = () => {
       <MatchSheetButton isLink={!!useMatchLink()} />
       {/* the others are compared on their own page */}
       {match.isEvent && teamA && teamB && (
-        <CompareButton team={teamA} teamB={teamB} squad={squad} />
+        <CompareButton team={teamA} teamB={teamB} />
       )}
     </div>
   );

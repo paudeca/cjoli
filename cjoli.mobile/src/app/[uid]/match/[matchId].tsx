@@ -1,8 +1,9 @@
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Ranking } from "../../../../../cjoli.client/src/models";
 import EventActions from "../../../EventActions";
 import { t } from "../../../i18n";
+import MainButton from "../../../MainButton";
 import MatchForecasts from "../../../MatchForecasts";
 import { getShareText, getWinnerNote, isLiveMatch } from "../../../matches";
 import {
@@ -127,6 +128,8 @@ const MatchSheet = (props: MatchSheetProps) => {
   const { tourney } = ranking;
   const { onPrimary } = useTheme();
   const winnerNote = getWinnerNote(match, getTeam);
+  const teamIdA = getTeam(match.positionIdA).id;
+  const teamIdB = getTeam(match.positionIdB).id;
   return (
     <>
       <ShareButton
@@ -147,6 +150,18 @@ const MatchSheet = (props: MatchSheetProps) => {
       <ScoringCard {...props} />
       {!match.done && !isLiveMatch(match) && (
         <BeforeMatch rows={getComparison(ranking, match, getTeam)} />
+      )}
+      {!!teamIdA && !!teamIdB && (
+        <MainButton
+          label={t("compareTeams")}
+          isOutline
+          onPress={() =>
+            router.push({
+              pathname: "/[uid]/team/[teamId]",
+              params: { uid: tourney.uid, teamId: teamIdA, other: teamIdB },
+            })
+          }
+        />
       )}
       <MatchForecasts uid={tourney.uid} match={match} getTeam={getTeam} />
       <Timeline {...props} />

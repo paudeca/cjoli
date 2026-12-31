@@ -171,7 +171,6 @@
     "select": "Vybrat tým",
     "currentSeason": "Aktuální sezóna",
     "allSeasons": "Všechny sezóny",
-    "allTeams": "Všechny týmy",
     "season": "Sezóna",
     "category": "Soutěž",
     "tab": {
@@ -355,6 +354,16 @@
     "enterForecast": "Můj tip",
     "shootoutWinner": "Kdo vyhrál nájezdy?",
     "shootoutHelp": "Vítěz dostane o gól více"
+  },
+  "compare": {
+    "duels": "Vzájemné zápasy",
+    "form": "Posledních 5 zápasů",
+    "opponents": "Společní soupeři",
+    "leader_one": "{{team}} vede v {{count}} z {{total}} statistik",
+    "leader_few": "{{team}} vede v {{count}} z {{total}} statistik",
+    "leader_other": "{{team}} vede v {{count}} z {{total}} statistik",
+    "even": "Ve statistikách vyrovnáno",
+    "shootout": "sn"
   },
   "betScore": {
     "finalScore": "Konečné skóre",

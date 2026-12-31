@@ -168,7 +168,6 @@
     "select": "Select Team",
     "currentSeason": "Current season",
     "allSeasons": "All seasons",
-    "allTeams": "All teams",
     "season": "Season",
     "category": "Category",
     "tab": {
@@ -351,6 +350,15 @@
     "enterForecast": "My forecast",
     "shootoutWinner": "Who wins the shootout?",
     "shootoutHelp": "One more goal is added to the winner"
+  },
+  "compare": {
+    "duels": "Head to head",
+    "form": "Last 5 matches",
+    "opponents": "Common opponents",
+    "leader_one": "{{team}} ahead on {{count}} of {{total}} statistics",
+    "leader_other": "{{team}} ahead on {{count}} of {{total}} statistics",
+    "even": "Level on the statistics",
+    "shootout": "SO"
   },
   "betScore": {
     "finalScore": "Final score",

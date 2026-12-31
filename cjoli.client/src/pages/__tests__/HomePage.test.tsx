@@ -10,7 +10,7 @@ import {
   renderPage,
 } from "../../__tests__/testUtils";
 import HomePage from "../HomePage";
-import { Route, Routes } from "react-router-dom";
+import { Link, Route, Routes } from "react-router-dom";
 import { Tourney } from "../../models";
 import WS from "jest-websocket-mock";
 
@@ -116,6 +116,31 @@ describe("HomePage", () => {
     expect(selected()).toBe("phase2");
     await act(async () => fireEvent.click(screen.getByText("phase1")));
     expect(selected()).toBe("phase1");
+  });
+
+  it("shows the page at once on the way back, to keep its scroll", async () => {
+    mockGetRanking("123", {
+      ...createTourney({ id: 1, phases: [createPhase({ id: 1 })] }),
+      uid: "123",
+    });
+    await renderPage(
+      <Routes>
+        <Route
+          path="/:uid"
+          element={
+            <>
+              <Link to="/123/match">match</Link>
+              <HomePage />
+            </>
+          }
+        />
+        <Route path="/:uid/match" element={<Link to="/123">back</Link>} />
+      </Routes>,
+      "/123",
+    );
+    fireEvent.click(screen.getByText("match"));
+    fireEvent.click(screen.getByText("back"));
+    screen.getByTestId("matches");
   });
 
   it("refresh", async () => {

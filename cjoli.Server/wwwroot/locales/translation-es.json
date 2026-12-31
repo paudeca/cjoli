@@ -168,7 +168,6 @@
     "select": "Seleccionar equipo",
     "currentSeason": "Temporada actual",
     "allSeasons": "Todas las temporadas",
-    "allTeams": "Todos los equipos",
     "season": "Temporada",
     "category": "Liga",
     "tab": {
@@ -351,6 +350,15 @@
     "enterForecast": "Mi pronóstico",
     "shootoutWinner": "¿Quién gana en los penaltis?",
     "shootoutHelp": "El ganador recibe un gol más"
+  },
+  "compare": {
+    "duels": "Cara a cara",
+    "form": "Últimos 5 partidos",
+    "opponents": "Rivales comunes",
+    "leader_one": "{{team}} por delante en {{count}} de {{total}} estadísticas",
+    "leader_other": "{{team}} por delante en {{count}} de {{total}} estadísticas",
+    "even": "Empate en las estadísticas",
+    "shootout": "pen."
   },
   "betScore": {
     "finalScore": "Resultado final",
