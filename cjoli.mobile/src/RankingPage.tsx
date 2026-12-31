@@ -45,7 +45,7 @@ const RankingScroll = ({
 }) => {
   const insets = useSafeAreaInsets();
   const refreshControl = useRefresh(refetch);
-  const keyboardScroll = useKeyboardScroll();
+  const { space, ...keyboardScroll } = useKeyboardScroll();
   const { ref } = keyboardScroll;
   const { isOn } = useSimulation(ranking.tourney.uid);
   useEffect(() => {
@@ -71,7 +71,7 @@ const RankingScroll = ({
           contentContainerStyle={{
             gap: 16,
             padding: 16,
-            paddingBottom: insets.bottom + 16,
+            paddingBottom: insets.bottom + 16 + space,
           }}
         >
           {content}

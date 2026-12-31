@@ -345,6 +345,34 @@ const es: typeof fr = {
   noteCode: "Antes de cerrar sesión, anote su código de pronósticos: {code}",
   signInForPhotos: "Vuelva a iniciar sesión en la zona de organizadores",
 
+  // players of a team
+  permanentPlayers: "Jugadores permanentes",
+  addPlayer: "Añadir un jugador",
+  tickPresent: "Marque los jugadores presentes en este torneo",
+  usualNumber: "Número habitual",
+  tourneyNumber: "Número para este torneo (si es distinto)",
+  endDate: "Fecha de fin (no se propone en los torneos siguientes)",
+  numberTaken: "No guardado: ¿el número ya está en uso?",
+  removePlayer:
+    "¿Eliminar a {name} y sus estadísticas en este equipo? Si se va, ponga mejor una fecha de fin.",
+  playerName: "Nombre",
+  until: "Hasta {date}",
+  addPlayers: "Añadir varios jugadores",
+  onePerLine: "Un jugador por línea: número y nombre",
+  knownPlayers:
+    "{count} línea no añadida: jugador o número ya en el equipo|{count} líneas no añadidas: jugadores o números ya en el equipo",
+  ignoredLines: "Líneas ilegibles: {lines}",
+  addCount: "Añadir {count} jugador|Añadir {count} jugadores",
+  presentCount: "{count} presente de {total}|{count} presentes de {total}",
+  tickAll: "Marcar todos",
+  likeLast: "Como en el último torneo",
+  dateExample: "Ejemplo: 31/12/2027",
+  unknownNumbers: "Números en las actas, sin jugador presente",
+  addNumber: "Añadir un jugador #{number}",
+  wasPresent: "{name} estaba presente",
+  tookNumber: "Otro jugador llevaba el #{number}",
+  otherTeamPlayers: "Jugadores de otros equipos",
+
   // photos
   photos: "Fotos",
   firstPhoto: "Envíe la primera foto del torneo",

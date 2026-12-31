@@ -346,6 +346,34 @@ const fr = {
     "Avant de vous déconnecter, notez votre code des pronostics : {code}",
   signInForPhotos: "Reconnectez-vous dans l'espace organisateur",
 
+  // players of a team
+  permanentPlayers: "Joueurs permanents",
+  addPlayer: "Ajouter un joueur",
+  tickPresent: "Cochez les joueurs présents à ce tournoi",
+  usualNumber: "Numéro habituel",
+  tourneyNumber: "Numéro pour ce tournoi (si différent)",
+  endDate: "Date de fin (plus proposé aux tournois suivants)",
+  numberTaken: "Non enregistré : le numéro est-il déjà pris ?",
+  removePlayer:
+    "Supprimer {name} et ses stats dans cette équipe ? Si le joueur part, mettez plutôt une date de fin.",
+  playerName: "Nom",
+  until: "Jusqu'au {date}",
+  addPlayers: "Ajouter plusieurs joueurs",
+  onePerLine: "Un joueur par ligne : numéro puis nom",
+  knownPlayers:
+    "{count} ligne non ajoutée : joueur ou numéro déjà dans l'équipe|{count} lignes non ajoutées : joueurs ou numéros déjà dans l'équipe",
+  ignoredLines: "Lignes illisibles : {lines}",
+  addCount: "Ajouter {count} joueur|Ajouter {count} joueurs",
+  presentCount: "{count} présent sur {total}|{count} présents sur {total}",
+  tickAll: "Tout cocher",
+  likeLast: "Comme au dernier tournoi",
+  dateExample: "Exemple : 31/12/2027",
+  unknownNumbers: "Numéros dans les feuilles de match, sans joueur présent",
+  addNumber: "Ajouter un joueur #{number}",
+  wasPresent: "{name} était présent",
+  tookNumber: "Un autre joueur portait le #{number}",
+  otherTeamPlayers: "Joueurs d'autres équipes",
+
   // photos
   photos: "Photos",
   firstPhoto: "Envoyez la première photo du tournoi",

@@ -19,7 +19,9 @@ import {
 } from "./matchSheet";
 import PlayerDetails, { type PlayerDetailsProps } from "./PlayerDetails";
 import Tabs from "./Tabs";
+import TeamRoster from "./TeamRoster";
 import { useTheme } from "./ThemeContext";
+import { useRights } from "./useScoring";
 
 const getColumns = () =>
   [
@@ -34,6 +36,7 @@ const TeamPlayers = (props: PlayerDetailsProps) => {
   const { ranking, getTeam, teamId } = props;
   const { tourney } = ranking;
   const { card } = useTheme();
+  const { isAdmin } = useRights(tourney);
   const [period, setPeriod] = useState<Period>("tourney");
   const [sort, setSort] = useState<PlayerStat>("points");
   const [openId, setOpenId] = useState<string>();
@@ -133,6 +136,7 @@ const TeamPlayers = (props: PlayerDetailsProps) => {
           );
         })}
       </View>
+      {isAdmin && <TeamRoster {...props} />}
     </>
   );
 };

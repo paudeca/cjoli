@@ -91,26 +91,35 @@ interface RosterPlayer {
   playerId?: number;
 }
 
-// who wears each number in a tourney, same rules as getRoster on the web
-const getRoster = ({
-  roster = [],
-  players = "",
-  startTime,
-}: {
-  roster?: TeamPlayer[];
-  // declared for the tourney only, one player by line: "9 Dupont"
-  players?: string | null;
-  startTime?: Date | string;
-}) => {
-  const declared = (players ?? "")
+// one player by line: "9 Dupont"
+export const parsePlayers = (players?: string | null) =>
+  (players ?? "")
     .split("\n")
     .map((line) => line.trim().match(/^#?(\d+)[\s.:;,-]*(.*)$/))
     .flatMap((line): RosterPlayer[] =>
       line ? [{ number: Number(line[1]), name: line[2] }] : [],
     );
-  const day = dayjs(startTime).format("YYYY-MM-DD");
+
+// still in the team at the start of the tourney
+export const isActivePlayer = (
+  { endDate }: TeamPlayer,
+  startTime?: Date | string,
+) => !endDate || endDate >= dayjs(startTime).format("YYYY-MM-DD");
+
+// who wears each number in a tourney, same rules as getRoster on the web
+const getRoster = ({
+  roster = [],
+  players,
+  startTime,
+}: {
+  roster?: TeamPlayer[];
+  // declared for the tourney only
+  players?: string | null;
+  startTime?: Date | string;
+}) => {
+  const declared = parsePlayers(players);
   const permanent = roster
-    .filter((p) => !p.isAbsent && (!p.endDate || p.endDate >= day))
+    .filter((p) => !p.isAbsent && isActivePlayer(p, startTime))
     // same number: the one of the tourney first, then the first player to leave
     .sort(
       (a, b) =>

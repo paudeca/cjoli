@@ -28,6 +28,7 @@ import TeamPlayers from "../../../TeamPlayers";
 import TeamPicker from "../../../TeamPicker";
 import TeamMatchRow from "../../../TeamMatchRow";
 import { useTheme } from "../../../ThemeContext";
+import { useRights } from "../../../useScoring";
 
 interface TeamViewProps extends RankingViewProps {
   teamId: number;
@@ -172,6 +173,7 @@ const TeamView = (props: TeamViewProps) => {
   const [selected, setSelected] = useState<"matches" | "stats" | "players">(
     props.otherId ? "stats" : "matches",
   );
+  const { isAdmin } = useRights(ranking.tourney);
   const team = createGetTeamById(ranking, myTeamId)(teamId);
   if (!team) {
     return (
@@ -180,9 +182,10 @@ const TeamView = (props: TeamViewProps) => {
       </View>
     );
   }
-  const players = getPlayerStats(ranking.tourney, teamId, getTeam);
-  const tab =
-    selected == "players" && players.length == 0 ? "matches" : selected;
+  const hasPlayers =
+    // they can enter them
+    isAdmin || getPlayerStats(ranking.tourney, teamId, getTeam).length > 0;
+  const tab = selected == "players" && !hasPlayers ? "matches" : selected;
   return (
     <>
       <TeamHeader {...props} team={team} />
@@ -190,7 +193,7 @@ const TeamView = (props: TeamViewProps) => {
         tabs={[
           { id: "matches", label: t("matches") },
           { id: "stats", label: t("stats") },
-          ...(players.length > 0
+          ...(hasPlayers
             ? [{ id: "players" as const, label: t("players") }]
             : []),
         ]}
