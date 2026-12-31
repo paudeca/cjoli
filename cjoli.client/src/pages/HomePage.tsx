@@ -28,7 +28,8 @@ const HomePage = () => {
   const { getRanking } = useApi();
   const uid = useUid();
   const { phaseId } = useParams();
-  const [loading, setLoading] = useState(true);
+  // back from a match, the page is shown at once: empty, it would lose its scroll
+  const [loading, setLoading] = useState(ranking?.tourney?.uid != uid);
   const { isInFrame } = useScreenSize();
   const { isOn } = useSimulation();
 
@@ -53,7 +54,7 @@ const HomePage = () => {
     phase = phases.find((p) => p.id == phaseId) ?? phases[0];
   }
   // the simulation also plays the finals
-  const hasPlace = ranking?.tourney.ranks?.some(
+  const hasPlace = ranking?.tourney?.ranks?.some(
     (rank) => isOn || getPlace(rank, ranking).positionId,
   );
   return (
