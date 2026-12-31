@@ -18,12 +18,12 @@ export const EVENT_ICONS: Record<MatchEventType, string> = {
   Note: "📝",
 };
 
-export const LABELS: Record<MatchEventType, string> = {
+export const getLabels = (): Record<MatchEventType, string> => ({
   Start: t("start"),
   Goal: t("goal"),
   Penalty: t("penalty"),
   Note: t("note"),
-};
+});
 
 // the last event first during the match, then in the order of the match.
 // Each goal gives the score, unless the sheet of a finished match is not complete
@@ -48,7 +48,7 @@ export const getTimeline = (match: Match) => {
 const getPositionId = (match: Match, { team }: MatchEvent) =>
   team == "A" ? match.positionIdA : match.positionIdB;
 
-export const getEventTitle = ({ type }: MatchEvent) => LABELS[type];
+export const getEventTitle = ({ type }: MatchEvent) => getLabels()[type];
 
 // for the screen readers, which do not see the side of the team
 export const getEventTeam = (

@@ -7,7 +7,7 @@ import { createGetTeamById } from "./ranking";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
 
-const RULES: [number, string][] = [
+const getRules = (): [number, string][] => [
   [10, t("ruleExact")],
   [5, t("ruleResult")],
   [2, t("ruleDiff")],
@@ -131,7 +131,7 @@ const ForecastRankings = ({
       )}
       <View style={[styles.card, card]}>
         <Title>{t("rules")}</Title>
-        {RULES.map(([value, label]) => (
+        {getRules().map(([value, label]) => (
           <View key={value} style={styles.row}>
             <Text style={styles.rule}>+{value}</Text>
             <Text style={styles.name}>{label}</Text>

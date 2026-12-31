@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { EventPhase, Match, Phase } from "../../cjoli.client/src/models";
+import EventScoring from "./EventScoring";
 import { t } from "./i18n";
 import {
   getDays,
@@ -99,6 +100,14 @@ export const MatchCard = ({
         })}
       </Pressable>
       {isSimulated && <TryScore uid={uid} match={match} getTeam={getTeam} />}
+      {match.event && (
+        <EventScoring
+          uid={uid}
+          event={match.event}
+          match={match}
+          getTeam={getTeam}
+        />
+      )}
     </View>
   );
 };
@@ -112,6 +121,7 @@ const EventCard = ({
   getTeam: GetTeam;
   getTeamById: (teamId?: number) => TeamInfo | undefined;
 }) => {
+  const { uid } = useLocalSearchParams<{ uid: string }>();
   const { first, second, third } = getPodium(event);
   const podium = [
     { icon: "🥇", team: getTeamById(first) },
@@ -158,6 +168,7 @@ const EventCard = ({
             </View>
           ),
       )}
+      <EventScoring uid={uid} event={event} getTeam={getTeam} />
     </View>
   );
 };

@@ -201,6 +201,13 @@ const fr = {
   reopenConfirm: "Rouvrir le match ?",
   reopenHelp: "Le score final est effacé, la feuille de match est gardée.",
   reopen: "Rouvrir",
+  choosePodium: "Choisir le podium",
+  pickTeam: "Choisir une équipe",
+  nobody: "Aucune équipe",
+  correct: "Corriger",
+  correctResult: "Corriger le résultat",
+  clearResult: "Effacer le résultat",
+  clearResultConfirm: "Effacer ce résultat ?",
   enterFinalScore: "Saisir le score final",
   saveFinalScore: "Enregistrer le score final",
   inSimulation:

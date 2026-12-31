@@ -8,12 +8,12 @@ import { connect, createPlayer, HttpError, saveTeam } from "./player";
 import TeamPicker from "./TeamPicker";
 import { useTheme } from "./ThemeContext";
 
-const MESSAGES: Record<number, string> = {
+const getMessages = (): Record<number, string> => ({
   400: t("badName"),
   // the answer of the server to a wrong code
   500: t("wrongCode"),
   409: t("nameTaken"),
-};
+});
 
 // a pseudonym and a team, or the code of a player who comes back
 const JoinForm = ({
@@ -49,7 +49,8 @@ const JoinForm = ({
       }
     } catch (e) {
       setError(
-        (e instanceof HttpError && MESSAGES[e.status]) || t("checkConnection"),
+        (e instanceof HttpError && getMessages()[e.status]) ||
+          t("checkConnection"),
       );
     } finally {
       setIsRunning(false);

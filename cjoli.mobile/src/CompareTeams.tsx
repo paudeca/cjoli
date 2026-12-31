@@ -18,11 +18,11 @@ import { useTheme } from "./ThemeContext";
 // not the colors of the clubs: two red ones could not be told apart
 const COLORS = ["#f0997b", "#85b7eb"];
 
-const RESULTS = {
+const getResults = () => ({
   win: { label: t("winShort"), name: t("win") },
   draw: { label: t("drawShort"), name: t("draw") },
   loss: { label: t("lossShort"), name: t("loss") },
-};
+});
 
 const Card = ({ title, children }: { title: string; children: ReactNode }) => (
   <View style={[styles.card, useTheme().card]}>
@@ -46,12 +46,14 @@ const Teams = ({ teams }: { teams: TeamInfo[] }) => (
 const Form = ({ results }: { results: TeamResult[] }) => (
   <View
     accessible
-    accessibilityLabel={results.map((r) => RESULTS[r.result].name).join(", ")}
+    accessibilityLabel={results
+      .map((r) => getResults()[r.result].name)
+      .join(", ")}
     style={styles.form}
   >
     {results.map(({ match, result }) => (
       <Text key={match.id} style={[styles.badge, RESULT_COLORS[result]]}>
-        {RESULTS[result].label}
+        {getResults()[result].label}
       </Text>
     ))}
   </View>
@@ -62,7 +64,7 @@ const Scores = ({ results }: { results: TeamResult[] }) => (
     {results.map(({ match, result, label }) => (
       <Text
         key={match.id}
-        accessibilityLabel={`${RESULTS[result].name} ${label}`}
+        accessibilityLabel={`${getResults()[result].name} ${label}`}
         style={[styles.badge, styles.score, RESULT_COLORS[result]]}
       >
         {label}

@@ -21,12 +21,13 @@ import PlayerDetails, { type PlayerDetailsProps } from "./PlayerDetails";
 import Tabs from "./Tabs";
 import { useTheme } from "./ThemeContext";
 
-const COLUMNS = [
-  { key: "points", label: t("points"), info: t("points") },
-  { key: "goals", label: t("goalsShort"), info: t("goals") },
-  { key: "assists", label: t("assistsShort"), info: t("assists") },
-  { key: "penalties", label: t("penaltiesShort"), info: t("statPenalty") },
-] as const;
+const getColumns = () =>
+  [
+    { key: "points", label: t("points"), info: t("points") },
+    { key: "goals", label: t("goalsShort"), info: t("goals") },
+    { key: "assists", label: t("assistsShort"), info: t("assists") },
+    { key: "penalties", label: t("penaltiesShort"), info: t("statPenalty") },
+  ] as const;
 
 // the players of a team, in the tourney or in all its tourneys
 const TeamPlayers = (props: PlayerDetailsProps) => {
@@ -82,7 +83,7 @@ const TeamPlayers = (props: PlayerDetailsProps) => {
           <View style={styles.player}>
             <Text style={styles.number}>#</Text>
             <Text style={styles.playerName}>{t("player")}</Text>
-            {COLUMNS.map(({ key, label, info }) => (
+            {getColumns().map(({ key, label, info }) => (
               <Pressable
                 key={key}
                 accessibilityRole="button"
@@ -109,14 +110,16 @@ const TeamPlayers = (props: PlayerDetailsProps) => {
                 accessibilityState={{ expanded: isOpen }}
                 accessibilityLabel={[
                   `#${player.number} ${player.name}`,
-                  ...COLUMNS.map(({ key, info }) => `${info} : ${player[key]}`),
+                  ...getColumns().map(
+                    ({ key, info }) => `${info} : ${player[key]}`,
+                  ),
                 ].join(", ")}
                 style={styles.player}
                 onPress={() => setOpenId(isOpen ? undefined : id)}
               >
                 <Text style={styles.number}>{player.number}</Text>
                 <Text style={styles.name}>{player.name || "-"}</Text>
-                {COLUMNS.map(({ key }) => (
+                {getColumns().map(({ key }) => (
                   <Text
                     key={key}
                     style={[styles.count, sort == key && styles.sorted]}

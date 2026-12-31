@@ -1566,6 +1566,21 @@ namespace cjoli.Server.Services
             ClearCache(uuid, user, false);
         }
 
+        // a result entered another day, to prepare or complete the tourney, is not news. PushAnyDay: to try before a tourney
+        private bool IsNews(DateTime time) => time.Date == DateExtension.FrenchNow.Date || _configuration["PushAnyDay"] == "true";
+
+        // same names as the site: Cholet tourneys rename the team, the others add a suffix
+        private static async Task<Dictionary<int, string>> GetTeamNames(string uid, int[] teamIds, CJoliContext context)
+        {
+            var teams = await context.Team.Where(t => teamIds.Contains(t.Id)).Select(t => new
+            {
+                t.Id,
+                t.Name,
+                Suffix = t.TeamDatas.Where(d => d.Tourney.Uid == uid).Select(d => d.Name).FirstOrDefault(),
+            }).ToListAsync();
+            return teams.ToDictionary(t => t.Id, t => string.IsNullOrEmpty(t.Suffix) ? t.Name : uid.StartsWith("cholet") ? t.Suffix : $"{t.Name} {t.Suffix}");
+        }
+
         public void NotifyMatch(int matchId, CJoliContext context) =>
             RunThread((CJoliContext context) => NotifyTeams(matchId, context), context);
 
@@ -1581,9 +1596,7 @@ namespace cjoli.Server.Services
                 m.ScoreB,
                 m.Squad!.Phase.Tourney.Uid,
             }).SingleAsync();
-            // a sheet filled another day, to prepare or complete the tourney, is not news. PushAnyDay: to try before a tourney
-            bool isToday = match.Time.Date == DateExtension.FrenchNow.Date || _configuration["PushAnyDay"] == "true";
-            if (!isToday)
+            if (!IsNews(match.Time))
             {
                 return;
             }
@@ -1594,25 +1607,14 @@ namespace cjoli.Server.Services
             {
                 return;
             }
-            var teams = await context.Team.Where(t => t.Id == dto.TeamIdA || t.Id == dto.TeamIdB).Select(t => new
-            {
-                Team = t,
-                Name = t.TeamDatas.Where(d => d.Tourney.Uid == match.Uid).Select(d => d.Name).FirstOrDefault(),
-            }).ToListAsync();
-            var teamA = teams.SingleOrDefault(t => t.Team.Id == dto.TeamIdA);
-            var teamB = teams.SingleOrDefault(t => t.Team.Id == dto.TeamIdB);
-            if (teamA == null || teamB == null)
+            var names = await GetTeamNames(match.Uid, [dto.TeamIdA, dto.TeamIdB], context);
+            if (!names.TryGetValue(dto.TeamIdA, out var nameA) || !names.TryGetValue(dto.TeamIdB, out var nameB))
             {
                 return;
             }
-            // same names as the site: Cholet tourneys rename the team, the others add a suffix
-            string GetName(Team team, string? name) =>
-                string.IsNullOrEmpty(name) ? team.Name : match.Uid.StartsWith("cholet") ? name : $"{team.Name} {name}";
-            string nameA = GetName(teamA.Team, teamA.Name);
-            string nameB = GetName(teamB.Team, teamB.Name);
             string start = string.IsNullOrEmpty(match.Location) ? PushService.START : $"{PushService.START} · {match.Location}";
             await _pushService.Send(
-                [teamA.Team.Id, teamB.Team.Id],
+                [dto.TeamIdA, dto.TeamIdB],
                 $"match-{matchId}",
                 match.Done ? $"{nameA} {match.ScoreA} - {match.ScoreB} {nameB}" : $"{nameA} - {nameB}",
                 match.Done ? PushService.END : start,
@@ -1923,9 +1925,56 @@ namespace cjoli.Server.Services
         public async Task UpdateEvent(string uuid, EventDto dto, CJoliContext context, CancellationToken ct)
         {
             Event evt = context.Tourneys.Where(t => t.Uid == uuid).SelectMany(t => t.Phases).SelectMany(p => p.Events).Single(e => e.Id == dto.Id);
+            bool isChanged = evt.Datas != dto.Datas;
             evt.Datas = dto.Datas;
             await context.SaveChangesAsync(ct);
             RefreshRanking(uuid);
+            if (isChanged)
+            {
+                RunThread((CJoliContext context) => NotifyEvent(uuid, evt.Id, context), context);
+            }
+        }
+
+        // the site saves the scores as text
+        private record EventResult(bool Done, int? ScoreA, int? ScoreB, int? First, int? Second, int? Third);
+
+        // the phones which follow one of the teams: the score of a friendly match, or the podium of a contest
+        private async Task NotifyEvent(string uuid, int eventId, CJoliContext context)
+        {
+            var ranking = await CreateRanking(uuid, null, false, context, CancellationToken.None);
+            var phases = ranking.Tourney!.Phases;
+            var evt = phases.SelectMany(p => p.Events).Single(e => e.Id == eventId);
+            var result = evt.Datas == null ? null : JsonSerializer.Deserialize<EventResult>(evt.Datas, JsonSerializerOptions.Web);
+            if (result?.Done != true || !IsNews(evt.Time))
+            {
+                return;
+            }
+            int[] teamIds;
+            Func<Dictionary<int, string>, (string Title, string Body)> getText;
+            if (evt.EventType == EventType.Friendly && evt.PositionIds.Count == 2)
+            {
+                var positions = phases.SelectMany(p => p.Squads).SelectMany(s => s.Positions).ToDictionary(p => p.Id, p => p.TeamId);
+                teamIds = evt.PositionIds.Select(id => positions.GetValueOrDefault(id)).ToArray();
+                getText = names => ($"{names[teamIds[0]]} {result.ScoreA ?? 0} - {result.ScoreB ?? 0} {names[teamIds[1]]}", PushService.FRIENDLY_END);
+            }
+            else if (evt.EventType == EventType.Competition)
+            {
+                var podium = new[] { ("🥇", result.First ?? 0), ("🥈", result.Second ?? 0), ("🥉", result.Third ?? 0) }.Where(p => p.Item2 != 0).ToList();
+                teamIds = podium.Select(p => p.Item2).Distinct().ToArray();
+                getText = names => (evt.Name, string.Join(" ", podium.Select(p => $"{p.Item1} {names[p.Item2]}")));
+            }
+            else
+            {
+                return;
+            }
+            var names = await GetTeamNames(uuid, teamIds, context);
+            // a team of a next phase is not known yet
+            if (teamIds.Length == 0 || teamIds.Any(id => !names.ContainsKey(id)))
+            {
+                return;
+            }
+            var (title, body) = getText(names);
+            await _pushService.Send(teamIds, $"event-{eventId}", title, body, uuid, CancellationToken.None);
         }
 
 

@@ -199,6 +199,13 @@ const pt: typeof fr = {
   reopenConfirm: "Reabrir o jogo?",
   reopenHelp: "O resultado final é apagado, a ficha de jogo é mantida.",
   reopen: "Reabrir",
+  choosePodium: "Escolher o pódio",
+  pickTeam: "Escolher uma equipa",
+  nobody: "Nenhuma equipa",
+  correct: "Corrigir",
+  correctResult: "Corrigir o resultado",
+  clearResult: "Apagar o resultado",
+  clearResultConfirm: "Apagar este resultado?",
   enterFinalScore: "Introduzir o resultado final",
   saveFinalScore: "Guardar o resultado final",
   inSimulation:
