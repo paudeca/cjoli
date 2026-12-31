@@ -15,6 +15,9 @@ export const getRights = (user: User | undefined, tourneyId: number) => {
   };
 };
 
+export const getAdminIds = (user: User) =>
+  user.configs?.filter((c) => c.isAdmin).map((c) => c.tourneyId) ?? [];
+
 export const isAnyAdmin = (user?: User) =>
   user?.role == "ADMIN" || !!user?.configs?.some((c) => c.isAdmin);
 

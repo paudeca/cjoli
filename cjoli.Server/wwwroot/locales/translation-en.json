@@ -152,14 +152,16 @@
       "update": "Update"
     },
     "form": {
+      "currentPassword": "Current password",
+      "newPassword": "New password",
       "login": "Login",
       "password": "Password",
       "confirmPassword": "Confirm Password"
     },
     "error": {
+      "password": "Password not changed: check the current one",
       "invalidLogin": "Invalid login",
-      "register": "Unable to register account",
-      "update": "Unable to update account"
+      "register": "Unable to register account"
     },
     "success": {
       "register": "Account created",

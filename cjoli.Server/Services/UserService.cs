@@ -33,7 +33,7 @@ namespace cjoli.Server.Services
             {
                 throw new IllegalArgumentException("Password");
             }
-            if (IsInsult(userDto.Login, context).Result)
+            if (string.IsNullOrWhiteSpace(userDto.Login) || IsInsult(userDto.Login, context).Result)
             {
                 throw new IllegalArgumentException("Login");
             }
@@ -74,13 +74,14 @@ namespace cjoli.Server.Services
             return user;
         }
 
-        private static string CreateCode() => RandomNumberGenerator.GetString(CodeChars, 6);
+        private static string CreateCode(int length = 6) => RandomNumberGenerator.GetString(CodeChars, length);
 
-        // for a player who lost the code. The phones already connected stay connected
+        // for a player who lost the code, or a temporary password for an account, longer as it can edit a tourney.
+        // The phones already connected stay connected
         public string RenewCode(int userId, CJoliContext context)
         {
-            User user = context.Users.SingleOrDefault(u => u.Id == userId && u.Role == Player) ?? throw new NotFoundException("User", userId);
-            user.Password = CreateCode();
+            User user = context.Users.SingleOrDefault(u => u.Id == userId && u.Role != "ADMIN") ?? throw new NotFoundException("User", userId);
+            user.Password = user.Role == Player ? CreateCode() : CreateCode(10);
             context.SaveChanges();
             return user.Password;
         }
@@ -136,9 +137,14 @@ namespace cjoli.Server.Services
         }
 
 
-        public bool Update(string login, string password, CJoliContext context)
+        // the current one: a phone left connected is not enough to take the account
+        public bool Update(string login, string? currentPassword, string password, CJoliContext context)
         {
             User user = GetUser(login, context);
+            if (user.Password != currentPassword)
+            {
+                throw new InvalidLoginException(login);
+            }
             user.Password = password;
             context.SaveChanges();
             return true;

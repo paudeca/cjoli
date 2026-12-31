@@ -15,6 +15,7 @@ namespace cjoli.Server
         public static partial List<UserDto> ToDto(this List<User> users);
 
         [MapperIgnoreTarget(nameof(UserDto.Password))]
+        [MapperIgnoreTarget(nameof(UserDto.CurrentPassword))]
         public static partial UserDto ToDto(this User user);
 
         // filled after the mapping

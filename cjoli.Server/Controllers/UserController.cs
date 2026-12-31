@@ -59,10 +59,22 @@ namespace cjoli.Server.Controllers
 
         [HttpPost]
         [Route("Register")]
-        public UserDto Register(UserDto dto)
+        [EnableRateLimiting("login")]
+        public ActionResult<UserDto> Register(UserDto dto)
         {
             _logger.LogInformation("User register {@data}",dto.Login);
-            return _service.Register(dto, _context).ToDto();
+            try
+            {
+                return _service.Register(dto, _context).ToDto();
+            }
+            catch (AlreadyException)
+            {
+                return Conflict();
+            }
+            catch (IllegalArgumentException)
+            {
+                return BadRequest();
+            }
         }
 
         // a pseudonym is enough to make forecasts: the answer gives the code
@@ -115,15 +127,24 @@ namespace cjoli.Server.Controllers
 
         [HttpPost]
         [Route("Update")]
-        public bool Update(UserDto user)
+        [EnableRateLimiting("login")]
+        public ActionResult<bool> Update(UserDto user)
         {
             _logger.LogInformation("Update user {login}", GetLogin());
             var login = GetLogin();
-            if (login == null || user.Password == null)
+            if (login == null || string.IsNullOrEmpty(user.Password))
             {
                 return false;
             }
-            return _service.Update(login, user.Password, _context);
+            try
+            {
+                return _service.Update(login, user.CurrentPassword, user.Password, _context);
+            }
+            // not 401: the user stays connected
+            catch (InvalidLoginException)
+            {
+                return BadRequest();
+            }
         }
 
     }

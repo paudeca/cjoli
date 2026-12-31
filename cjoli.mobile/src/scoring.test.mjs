@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  getAdminIds,
   getResult,
   getRights,
   isAnyAdmin,
@@ -23,6 +24,8 @@ test("only an admin out of the simulation enters the real scores", () => {
   assert.equal(getRights(simulation, 1).isAdmin, true);
   assert.equal(isAnyAdmin(config({ isAdmin: true })), true);
   assert.equal(isAnyAdmin(config({ isAdmin: false })), false);
+  assert.deepEqual(getAdminIds(config({ isAdmin: true })), [1]);
+  assert.deepEqual(getAdminIds({}), []);
 });
 
 test("gives one more goal to the winner of the shootout", () => {

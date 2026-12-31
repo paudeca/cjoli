@@ -12,7 +12,7 @@ beforeEach(() => {
   vi.resetAllMocks();
 });
 
-it("gives a new code, only to a player", async () => {
+it("gives a new code to a player, a temporary password to an account", async () => {
   mockGet(
     "user/list",
     [
@@ -25,9 +25,14 @@ it("gives a new code, only to a player", async () => {
   await renderPage(<AdminPage />);
   fireEvent.click(await screen.findByText("admin1"));
   expect(screen.queryByText("New code")).toBeNull();
+  await screen.findByText("Temporary password");
   fireEvent.click(screen.getByText("marie"));
   await act(async () => {
     fireEvent.click(await screen.findByText("New code"));
+  });
+  expect(post).not.toHaveBeenCalled();
+  await act(async () => {
+    fireEvent.click(await screen.findByText("Yes"));
   });
   await screen.findByText("ABC234");
   expect(post).toHaveBeenCalledTimes(1);

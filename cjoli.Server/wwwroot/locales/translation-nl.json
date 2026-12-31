@@ -152,14 +152,16 @@
       "update": "Bijwerken"
     },
     "form": {
+      "currentPassword": "Huidig wachtwoord",
+      "newPassword": "Nieuw wachtwoord",
       "login": "Gebruikersnaam",
       "password": "Wachtwoord",
       "confirmPassword": "Bevestig wachtwoord"
     },
     "error": {
+      "password": "Wachtwoord niet gewijzigd: controleer het huidige",
       "invalidLogin": "Ongeldige login",
-      "register": "Account aanmaken mislukt",
-      "update": "Account bijwerken mislukt"
+      "register": "Account aanmaken mislukt"
     },
     "success": {
       "register": "Account aangemaakt",

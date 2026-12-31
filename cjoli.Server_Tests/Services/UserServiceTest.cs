@@ -46,6 +46,7 @@ namespace cjoli.Server_Tests.Services
         {
             //Arrange
             var dto = new UserDto() { Login = "login" };
+            Assert.Throws<IllegalArgumentException>(() => _service.Register(new UserDto() { Login = " ", Password = "password" }, _context));
             //Act
             //Assert
             Assert.Throws<IllegalArgumentException>(() => _service.Register(dto, _context));
@@ -88,8 +89,13 @@ namespace cjoli.Server_Tests.Services
             Assert.NotEqual(old, code);
             Assert.NotEmpty(_service.Login("Marie", code, _context));
             Assert.Throws<InvalidLoginException>(() => _service.Login("Marie", old, _context));
-            // never the password that somebody chose
-            Assert.Throws<NotFoundException>(() => _service.RenewCode(CreateUser().Id, _context));
+            // a temporary password for an account, never for the main admin
+            var user = CreateUser();
+            var password = _service.RenewCode(user.Id, _context);
+            Assert.Matches("^[A-Z2-9]{10}$", password);
+            Assert.NotEmpty(_service.Login(user.Login, password, _context));
+            Assert.Throws<InvalidLoginException>(() => _service.Login(user.Login, "password", _context));
+            Assert.Throws<NotFoundException>(() => _service.RenewCode(CreateUser("ADMIN").Id, _context));
         }
 
         [Fact]
@@ -135,9 +141,12 @@ namespace cjoli.Server_Tests.Services
             //Arrange
             var user = CreateUser();
             //Act
-            var result = _service.Update(user.Login, "new", _context);
+            var result = _service.Update(user.Login, "password", "new", _context);
             //Assert
             Assert.True(result);
+            Assert.NotEmpty(_service.Login(user.Login, "new", _context));
+            Assert.Throws<InvalidLoginException>(() => _service.Update(user.Login, "password", "other", _context));
+            Assert.Throws<InvalidLoginException>(() => _service.Update(user.Login, null, "other", _context));
         }
 
         [Fact]
