@@ -409,6 +409,31 @@ const en: typeof fr = {
   retryLater: "Try again later.",
   shareError: "The photo could not be shared.",
 
+  // organizers, during the tourney
+  moveMatch: "Change the time or the rink",
+  matchTime: "Time of the match",
+  rink: "Rink",
+  moveNext: "Also move the next ones",
+  matchCount: "{count} match|{count} matches",
+  delayMatches:
+    "Delay the match by {minutes} min|Delay {count} matches by {minutes} min",
+  advanceMatches:
+    "Bring the match forward by {minutes} min|Bring {count} matches forward by {minutes} min",
+  scoreLinks: "Links to fill in the scores",
+  scoreLinksHelp:
+    "Anyone with a link can use it, without account, until the last day of the tourney. To stop a link, delete it on the website.",
+  scoringTable: "Scoring table (all the matches)",
+  linkOfTeam: "Link to give the scores of {team} ({tourney}):",
+  linkOfTable: "Link to fill in the scores of {tourney}:",
+  linkError: "Link not created",
+  lostCode: "Lost code",
+  searchPlayer: "Search a player of the forecasts",
+  noPlayerFound: "No player found",
+  newCode: "New code",
+  newCodeHelp:
+    "The old code will stop working. The forecasts and the points are kept.",
+  newCodeOf: "{login}, your new code for the CJoli forecasts: {code}",
+
   // notifications
   matchChannel: "Matches of my team",
   photoChannel: "New photos",

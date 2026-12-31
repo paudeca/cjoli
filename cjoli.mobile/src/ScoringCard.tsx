@@ -11,6 +11,7 @@ import { t } from "./i18n";
 import MainButton from "./MainButton";
 import { isLiveMatch } from "./matches";
 import { EVENT_ICONS, getSheetLoss } from "./matchSheet";
+import MoveMatch from "./MoveMatch";
 import { saveConfig } from "./player";
 import type { GetTeam } from "./ranking";
 import ScoreForm from "./ScoreForm";
@@ -33,10 +34,10 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
   const client = useQueryClient();
   const { tourney } = ranking;
   const { isAdmin, canScore, config } = useRights(tourney);
-  const { isRunning, error, run, saveScore, saveEvent, reopen, clear } =
+  const { isRunning, error, run, saveScore, saveEvent, move, reopen, clear } =
     useScoring(tourney.uid, match);
   const { stop } = useSimulation(tourney.uid);
-  const [form, setForm] = useState<"score" | EventDraft>();
+  const [form, setForm] = useState<"score" | "move" | EventDraft>();
   if (!isAdmin) return null;
 
   const teams = {
@@ -126,6 +127,13 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
           onPress={() => setForm("score")}
         />
       )}
+      {!match.done && !isLiveMatch(match) && !tourney.tournify && (
+        <MainButton
+          label={t("moveMatch")}
+          isOutline
+          onPress={() => setForm("move")}
+        />
+      )}
       {!!match.matchEvents?.length && (
         <MainButton
           label={clearLabel}
@@ -166,6 +174,17 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
       );
     }
     if (!form) return renderActions();
+    if (form == "move") {
+      return (
+        <MoveMatch
+          tourney={tourney}
+          match={match}
+          isRunning={isRunning}
+          onSave={async (values) => closeIf(await move(values))}
+          onCancel={close}
+        />
+      );
+    }
     return form == "score" ? (
       <ScoreForm
         match={match}

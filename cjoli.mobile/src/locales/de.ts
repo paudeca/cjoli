@@ -413,6 +413,31 @@ const de: typeof fr = {
   retryLater: "Versuchen Sie es später erneut.",
   shareError: "Das Foto konnte nicht geteilt werden.",
 
+  // organizers, during the tourney
+  moveMatch: "Uhrzeit oder Spielfeld ändern",
+  matchTime: "Uhrzeit des Spiels",
+  rink: "Spielfeld",
+  moveNext: "Auch die nächsten verschieben",
+  matchCount: "{count} Spiel|{count} Spiele",
+  delayMatches:
+    "Spiel um {minutes} Min. verschieben|{count} Spiele um {minutes} Min. verschieben",
+  advanceMatches:
+    "Spiel um {minutes} Min. vorziehen|{count} Spiele um {minutes} Min. vorziehen",
+  scoreLinks: "Links zum Eintragen der Ergebnisse",
+  scoreLinksHelp:
+    "Jeder mit einem Link kann ihn ohne Konto bis zum letzten Tag des Turniers nutzen. Um einen Link zu beenden, löschen Sie ihn auf der Website.",
+  scoringTable: "Zeitnehmertisch (alle Spiele)",
+  linkOfTeam: "Link für die Ergebnisse von {team} ({tourney}):",
+  linkOfTable: "Link zum Eintragen der Ergebnisse von {tourney}:",
+  linkError: "Link nicht erstellt",
+  lostCode: "Code verloren",
+  searchPlayer: "Tippspieler suchen",
+  noPlayerFound: "Kein Spieler gefunden",
+  newCode: "Neuer Code",
+  newCodeHelp:
+    "Der alte Code funktioniert dann nicht mehr. Die Tipps und Punkte bleiben erhalten.",
+  newCodeOf: "{login}, Ihr neuer Code für die CJoli-Tipps: {code}",
+
   // notifications
   matchChannel: "Spiele meines Teams",
   photoChannel: "Neue Fotos",

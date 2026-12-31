@@ -414,6 +414,31 @@ const nl: typeof fr = {
   retryLater: "Probeer het later opnieuw.",
   shareError: "De foto kon niet worden gedeeld.",
 
+  // organizers, during the tourney
+  moveMatch: "Tijd of baan wijzigen",
+  matchTime: "Tijd van de wedstrijd",
+  rink: "Baan",
+  moveNext: "Ook de volgende verplaatsen",
+  matchCount: "{count} wedstrijd|{count} wedstrijden",
+  delayMatches:
+    "De wedstrijd {minutes} min uitstellen|{count} wedstrijden {minutes} min uitstellen",
+  advanceMatches:
+    "De wedstrijd {minutes} min vervroegen|{count} wedstrijden {minutes} min vervroegen",
+  scoreLinks: "Links om de scores in te vullen",
+  scoreLinksHelp:
+    "Iedereen met een link kan die zonder account gebruiken, tot de laatste dag van het toernooi. Verwijder een link op de website om die te stoppen.",
+  scoringTable: "Wedstrijdtafel (alle wedstrijden)",
+  linkOfTeam: "Link om de scores van {team} te geven ({tourney}):",
+  linkOfTable: "Link om de scores van {tourney} in te vullen:",
+  linkError: "Link niet gemaakt",
+  lostCode: "Code kwijt",
+  searchPlayer: "Een speler van de voorspellingen zoeken",
+  noPlayerFound: "Geen speler gevonden",
+  newCode: "Nieuwe code",
+  newCodeHelp:
+    "De oude code werkt dan niet meer. De voorspellingen en de punten blijven behouden.",
+  newCodeOf: "{login}, uw nieuwe code voor de CJoli-voorspellingen: {code}",
+
   // notifications
   matchChannel: "Wedstrijden van mijn team",
   photoChannel: "Nieuwe foto's",

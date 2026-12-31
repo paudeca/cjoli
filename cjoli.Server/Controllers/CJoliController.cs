@@ -243,6 +243,14 @@ namespace cjoli.Server.Controllers
 
 
         [HttpPost]
+        [Authorize("EditTourney")]
+        [Route("{uuid}/Match/{matchId}/Move")]
+        public async Task MoveMatch([FromRoute] string uuid, [FromRoute] int matchId, [FromBody] MoveMatchDto dto, CancellationToken ct)
+        {
+            await _service.MoveMatch(uuid, matchId, dto, _context, ct);
+        }
+
+        [HttpPost]
         [Authorize("SaveMatch")]
         [Route("{uuid}/ClearMatch")]
         public async Task<RankingDto> ClearMatch([FromRoute] string uuid, [FromBody] MatchDto match, CancellationToken ct, [FromQuery] bool withSheet = false)

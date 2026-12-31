@@ -10,6 +10,7 @@ import type {
 } from "../../cjoli.client/src/models";
 import { playerHistoryQuery, rankingQuery } from "./api";
 import { t } from "./i18n";
+import type { Move } from "./MoveMatch";
 import { call, getPath, HttpError, usePlayer, userQuery } from "./player";
 import { getRights, type getResult } from "./scoring";
 import { useSimulation } from "./useSimulation";
@@ -128,6 +129,7 @@ export const useScoring = (uid: string, match: Match) => {
         if (penalties) await call(`${getPath(uid)}/updateMatch`, saved);
         await call(`${getPath(uid)}/saveMatch`, saved);
       }),
+    move: (move: Move) => run(() => call(`${path}/move`, move)),
     reopen: () => run(() => call(`${getPath(uid)}/clearMatch`, match)),
     clear: () =>
       run(() => call(`${getPath(uid)}/clearMatch?withSheet=true`, match)),
