@@ -1,7 +1,7 @@
 import dayjs from "dayjs";
 import { StyleSheet, Text, View } from "react-native";
 import type { Match, Tourney } from "../../cjoli.client/src/models";
-import { DAY_FORMAT, t } from "./i18n";
+import { getDayFormat, t } from "./i18n";
 import {
   getLastMatch,
   getUpcomingMatches,
@@ -27,7 +27,7 @@ const TeamMatch = ({
   const day = dayjs(match.time);
   const date = day.isSame(dayjs(), "day")
     ? t("today")
-    : day.format(`dddd ${DAY_FORMAT}`);
+    : day.format(`dddd ${getDayFormat()}`);
   return (
     <View style={{ gap: 8 }}>
       <Text

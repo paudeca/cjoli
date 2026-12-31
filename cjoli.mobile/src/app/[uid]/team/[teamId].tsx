@@ -10,7 +10,7 @@ import {
 } from "../../../compare";
 import CompareTeams from "../../../CompareTeams";
 import FavoriteButton from "../../../FavoriteButton";
-import { DAY_FORMAT, t } from "../../../i18n";
+import { getDayFormat, t } from "../../../i18n";
 import MainButton from "../../../MainButton";
 import { getTeamMatches } from "../../../matches";
 import { getPlayerStats } from "../../../matchSheet";
@@ -102,7 +102,9 @@ const TeamMatches = ({ ranking, getTeam, teamId }: TeamViewProps) => {
   const { tourney } = ranking;
   const squads = getAllSquads(tourney);
   const matches = getTeamMatches(tourney, teamId, getTeam);
-  const days = matches.map((m) => dayjs(m.time).format(`dddd ${DAY_FORMAT}`));
+  const days = matches.map((m) =>
+    dayjs(m.time).format(`dddd ${getDayFormat()}`),
+  );
   return (
     <View style={[styles.card, card]}>
       {matches.length == 0 && <Text style={styles.empty}>{t("noMatch")}</Text>}

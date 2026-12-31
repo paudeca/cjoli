@@ -11,6 +11,8 @@ const fr = {
 
   // shared
   cancel: "Annuler",
+  language: "Langue",
+  phoneLanguage: "Langue du téléphone",
   close: "Fermer",
   edit: "Modifier",
   remove: "Supprimer",

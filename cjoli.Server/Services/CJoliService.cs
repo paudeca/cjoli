@@ -1610,12 +1610,12 @@ namespace cjoli.Server.Services
                 string.IsNullOrEmpty(name) ? team.Name : match.Uid.StartsWith("cholet") ? name : $"{team.Name} {name}";
             string nameA = GetName(teamA.Team, teamA.Name);
             string nameB = GetName(teamB.Team, teamB.Name);
-            string start = string.IsNullOrEmpty(match.Location) ? "Le match commence" : $"Le match commence · {match.Location}";
+            string start = string.IsNullOrEmpty(match.Location) ? PushService.START : $"{PushService.START} · {match.Location}";
             await _pushService.Send(
                 [teamA.Team.Id, teamB.Team.Id],
                 $"match-{matchId}",
                 match.Done ? $"{nameA} {match.ScoreA} - {match.ScoreB} {nameB}" : $"{nameA} - {nameB}",
-                match.Done ? "Match terminé" : start,
+                match.Done ? PushService.END : start,
                 $"{match.Uid}/match/{matchId}",
                 CancellationToken.None);
         }

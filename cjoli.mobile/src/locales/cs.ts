@@ -12,6 +12,8 @@ const cs: typeof fr = {
 
   // shared
   cancel: "Zrušit",
+  language: "Jazyk",
+  phoneLanguage: "Jazyk telefonu",
   close: "Zavřít",
   edit: "Upravit",
   remove: "Smazat",

@@ -12,6 +12,8 @@ const de: typeof fr = {
 
   // shared
   cancel: "Abbrechen",
+  language: "Sprache",
+  phoneLanguage: "Sprache des Telefons",
   close: "Schließen",
   edit: "Bearbeiten",
   remove: "Löschen",

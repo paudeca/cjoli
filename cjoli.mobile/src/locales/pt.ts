@@ -12,6 +12,8 @@ const pt: typeof fr = {
 
   // shared
   cancel: "Cancelar",
+  language: "Idioma",
+  phoneLanguage: "Idioma do telefone",
   close: "Fechar",
   edit: "Editar",
   remove: "Eliminar",

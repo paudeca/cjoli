@@ -3,7 +3,7 @@ using System.Net.Http.Headers;
 
 namespace cjoli.Server.Services
 {
-    // notifies the phones by Firebase. They subscribe themselves to the topic of their team: we keep nothing about them
+    // notifies the phones by Firebase. They subscribe themselves to the topic of their team in their language: we keep nothing about them
     public class PushService
     {
         // created by the mobile app
@@ -11,6 +11,34 @@ namespace cjoli.Server.Services
         public const string PHOTOS = "photos"; // silent
 
         private const int MAX_TOPICS = 5; // in one Firebase condition
+
+        public const string PHOTO = "Nouvelle photo";
+        public const string START = "Le match commence";
+        public const string END = "Match terminé";
+
+        // the languages of the mobile app
+        private static readonly Dictionary<string, Dictionary<string, string>> TEXTS = new()
+        {
+            ["fr"] = [],
+            ["cs"] = new() { [PHOTO] = "Nová fotka", [START] = "Zápas začíná", [END] = "Konec zápasu" },
+            ["de"] = new() { [PHOTO] = "Neues Foto", [START] = "Das Spiel beginnt", [END] = "Spiel beendet" },
+            ["en"] = new() { [PHOTO] = "New photo", [START] = "The match starts", [END] = "Match finished" },
+            ["es"] = new() { [PHOTO] = "Nueva foto", [START] = "Empieza el partido", [END] = "Partido terminado" },
+            ["fi"] = new() { [PHOTO] = "Uusi kuva", [START] = "Ottelu alkaa", [END] = "Ottelu päättyi" },
+            ["nl"] = new() { [PHOTO] = "Nieuwe foto", [START] = "De wedstrijd begint", [END] = "Wedstrijd afgelopen" },
+            ["pt"] = new() { [PHOTO] = "Nova foto", [START] = "O jogo começa", [END] = "Jogo terminado" },
+        };
+        public static readonly IEnumerable<string> LANGUAGES = TEXTS.Keys;
+
+        // the French text is the key, alone or before " · "
+        public static string Translate(string text, string language)
+        {
+            string key = text.Split(" · ")[0];
+            return TEXTS[language].TryGetValue(key, out var value) ? value + text[key.Length..] : text;
+        }
+
+        // the first versions of the app, in French, only know team-1
+        public static string GetTopic(int teamId, string language) => language == "fr" ? $"team-{teamId}" : $"team-{teamId}-{language}";
 
         private static readonly HttpClient _http = new HttpClient { Timeout = TimeSpan.FromSeconds(10) };
 
@@ -49,7 +77,8 @@ namespace cjoli.Server.Services
             {
                 foreach (var ids in teamIds.Chunk(MAX_TOPICS))
                 {
-                    await SendToTeams(_credential, ids, tag, title, body, path, channel, ct);
+                    await Task.WhenAll(LANGUAGES.Select(lang =>
+                        SendToTopics(_credential, ids.Select(id => GetTopic(id, lang)), tag, Translate(title, lang), Translate(body, lang), path, channel, ct)));
                 }
             }
             catch (Exception ex)
@@ -59,11 +88,11 @@ namespace cjoli.Server.Services
             }
         }
 
-        private async Task SendToTeams(ServiceAccountCredential credential, int[] teamIds, string tag, string title, string body, string path, string channel, CancellationToken ct)
+        private async Task SendToTopics(ServiceAccountCredential credential, IEnumerable<string> topics, string tag, string title, string body, string path, string channel, CancellationToken ct)
         {
             var message = new
             {
-                condition = string.Join(" || ", teamIds.Select(id => $"'team-{id}' in topics")),
+                condition = string.Join(" || ", topics.Select(topic => $"'{topic}' in topics")),
                 notification = new { title, body },
                 data = new { path },
                 android = new { priority = "HIGH", ttl = "10800s", notification = new { channel_id = channel, tag } }

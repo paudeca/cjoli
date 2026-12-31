@@ -1,6 +1,12 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { chooseTeam, getMyTeamId, parseTeamIds } from "./myTeams.ts";
+import {
+  chooseTeam,
+  getMyTeamId,
+  getTopics,
+  parseTeamIds,
+  parseTopics,
+} from "./myTeams.ts";
 
 const WASQUEHAL = 6;
 const CROSSES = 108;
@@ -29,4 +35,11 @@ test("ignores a damaged file", () => {
   assert.deepEqual(parseTeamIds("[6,"), []);
   assert.deepEqual(parseTeamIds('{"id":6}'), []);
   assert.deepEqual(parseTeamIds('[6,"x",null]'), [6]);
+});
+
+test("the notifications of the language, French keeps the first names", () => {
+  assert.deepEqual(getTopics([6, 108], "fr"), ["team-6", "team-108"]);
+  assert.deepEqual(getTopics([6], "nl"), ["team-6-nl"]);
+  assert.deepEqual(parseTopics(""), []);
+  assert.deepEqual(parseTopics("team-6\nteam-6-nl"), ["team-6", "team-6-nl"]);
 });

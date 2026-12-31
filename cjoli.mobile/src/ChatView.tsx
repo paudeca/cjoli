@@ -18,8 +18,6 @@ import { useTheme } from "./ThemeContext";
 import { useChat } from "./useChat";
 import { useKeyboardSpace } from "./useKeyboardSpace";
 
-const QUESTIONS = [t("whoIsFirst"), t("whatIsNext"), t("whatResults")];
-
 const ChatView = ({
   ranking,
   myTeamId,
@@ -40,7 +38,9 @@ const ChatView = ({
   const myTeam = createGetTeamById(ranking)(myTeamId);
   const firstQuestions = [
     ...(myTeam ? [t("whenPlays", { team: myTeam.name })] : []),
-    ...QUESTIONS,
+    t("whoIsFirst"),
+    t("whatIsNext"),
+    t("whatResults"),
   ];
   const nextQuestions = messages.length > 0 ? suggestions : firstQuestions;
   const questions = failedMessage ? [failedMessage] : nextQuestions;

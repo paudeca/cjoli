@@ -12,6 +12,8 @@ const fi: typeof fr = {
 
   // shared
   cancel: "Peruuta",
+  language: "Kieli",
+  phoneLanguage: "Puhelimen kieli",
   close: "Sulje",
   edit: "Muokkaa",
   remove: "Poista",

@@ -346,7 +346,7 @@ namespace cjoli.Server.Services
             {
                 var tourney = context.Tourneys.Where(t => t.Uid == uid).Select(t => new { t.Name, TeamIds = t.Teams.Select(team => team.Id).ToList() }).Single();
                 // not awaited: the admin does not wait for Firebase
-                _ = _pushService.Send(tourney.TeamIds, $"photo-{uid}", "Nouvelle photo", tourney.Name, $"{uid}/gallery", CancellationToken.None, PushService.PHOTOS);
+                _ = _pushService.Send(tourney.TeamIds, $"photo-{uid}", PushService.PHOTO, tourney.Name, $"{uid}/gallery", CancellationToken.None, PushService.PHOTOS);
             }
         }
 
