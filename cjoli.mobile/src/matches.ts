@@ -216,6 +216,9 @@ export const getWinnerNote = (match: Match, getTeam: GetTeam) => {
   return t("shootoutNote", { team: match.winnerA ? nameA : nameB });
 };
 
+// the teams gave different scores: equal, the server makes them final
+export const hasDispute = (match: Match) => match.scoreEntries?.length == 2;
+
 // in minutes, when the tourney does not give it
 const DEFAULT_DURATION = 60;
 // in minutes: Tournify gives the score a little after the match
@@ -247,16 +250,19 @@ export const getLateResults = (
         isExpected(match.time, TOURNIFY_DELAY)
       );
     }
-    const count = match.scoreEntries?.length ?? 0;
     return (
-      count == 2 ||
+      hasDispute(match) ||
       // the others will be validated without anybody
       (!match.scoreValidationTime &&
-        (count > 0 || getEnd(match.time).isBefore(now)))
+        (!!match.scoreEntries?.length || getEnd(match.time).isBefore(now)))
     );
   };
   return {
-    matches: canScore ? getMatches(tourney).filter(isMissing) : [],
+    matches: canScore
+      ? getMatches(tourney)
+          .filter(isMissing)
+          .sort((a, b) => Number(hasDispute(b)) - Number(hasDispute(a)))
+      : [],
     events: tourney.phases
       .flatMap((phase) => phase.events)
       .filter(

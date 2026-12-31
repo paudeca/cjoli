@@ -14,6 +14,7 @@ import { EVENT_ICONS, getSheetLoss } from "./matchSheet";
 import { saveConfig } from "./player";
 import type { GetTeam } from "./ranking";
 import ScoreForm from "./ScoreForm";
+import ScoreProposal from "./ScoreProposal";
 import { SIDES, type EventDraft, type Side } from "./scoring";
 import TeamName from "./TeamName";
 import { useTheme } from "./ThemeContext";
@@ -58,6 +59,12 @@ const ScoringCard = ({ ranking, match, getTeam }: ScoringCardProps) => {
       <Text accessibilityRole="header" style={styles.title}>
         {t("scoring")}
       </Text>
+      <ScoreProposal
+        match={match}
+        teams={teams}
+        isRunning={isRunning}
+        onSave={saveScore}
+      />
       {!match.done && !isLiveMatch(match) && (
         <MainButton
           label={`${EVENT_ICONS.Start} ${t("startMatch")}`}
