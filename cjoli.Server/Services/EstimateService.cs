@@ -16,6 +16,35 @@ namespace cjoli.Server.Services
         public async Task CalculateEstimates(Tourney tourney, ScoresDto scores, User? user, CJoliContext context, CancellationToken ct)
         {
             _serverService.Estimation(tourney.Uid, true);
+            var estimateScore = await CreateEstimator(tourney, scores, user, context, ct);
+            foreach (var phase in tourney.Phases)
+            {
+                foreach (var squad in phase.Squads)
+                {
+                    Func<Match, bool> filter = (Match m) => user == null ? !m.Done : !m.Done || m.UserMatches.Count > 0;
+                    foreach (var match in squad.Matches.Where(filter))
+                    {
+                        CaculateEstimate(match, scores.ScoreSquads, scores.ScorePhases[match.Squad!.Phase.Id], user, estimateScore);
+                    }
+                }
+            }
+            context.SaveChanges();
+            _serverService.Estimation(tourney.Uid, false);
+        }
+
+        // the score of each team against each other one, with and without a shootout
+        public async Task<Dictionary<(int TeamA, int TeamB, bool Shot), (int ScoreA, int ScoreB)>> EstimateAll(Tourney tourney, ScoresDto scores, User? user, CJoliContext context, CancellationToken ct)
+        {
+            var estimateScore = await CreateEstimator(tourney, scores, user, context, ct);
+            return (from a in tourney.Teams
+                    from b in tourney.Teams
+                    where a != b
+                    from shot in new[] { false, true }
+                    select (Key: (a.Id, b.Id, shot), Score: estimateScore(a, b, shot))).ToDictionary(e => e.Key, e => e.Score);
+        }
+
+        private async Task<Func<Team, Team, bool, (int ScoreA, int ScoreB)>> CreateEstimator(Tourney tourney, ScoresDto scores, User? user, CJoliContext context, CancellationToken ct)
+        {
             var userMatches = await context.UserMatch.Where(u => user != null && u.User == user && u.Match != null).ToListAsync(ct);
 
             var scoreUserA = userMatches.Where(u => u.Match != null).Select(u => CreateScore(u.Match.PositionA, u.Match.PositionB, u.ScoreA, u.ScoreB, u.Match, scores.ScoreSquads, scores.ScorePhases[u.Match.Squad!.Phase.Id]));
@@ -190,19 +219,19 @@ namespace cjoli.Server.Services
                 (Team teamA, Team teamB)=>mapAllTeamSeason.GetValueOrDefault(getTeamId(teamA))?? new Score(),
                 (Team teamA, Team teamB)=>mapCurrentTeam.GetValueOrDefault(teamA.Id)?? new Score(),
                 (Team teamA, Team teamB)=>{
-                    var score = mapDirects.SingleOrDefault(kv => kv.Key == $"{getTeamId(teamA)}-{getTeamId(teamB)}").Value ?? new Score();
+                    var score = mapDirects.GetValueOrDefault($"{getTeamId(teamA)}-{getTeamId(teamB)}")?.Clone() ?? new Score();
                     List<Score> userScore = scoreUsers.Where(s => s.TeamId == teamA.Id && s.TeamAgainstId == teamB.Id).ToList();
                     userScore.ForEach(score.Merge);
                     return score;
                 },
                 (Team teamA, Team teamB)=>{
-                    var score = mapDirectCategories.SingleOrDefault(kv => kv.Key == $"{getTeamId(teamA)}-{getTeamId(teamB)}").Value ?? new Score();
+                    var score = mapDirectCategories.GetValueOrDefault($"{getTeamId(teamA)}-{getTeamId(teamB)}")?.Clone() ?? new Score();
                     List<Score> userScore = scoreUsers.Where(s => s.TeamId == teamA.Id && s.TeamAgainstId == teamB.Id).ToList();
                     userScore.ForEach(score.Merge);
                     return score;
                 },
                 (Team teamA, Team teamB)=>{
-                    var score = mapDirectSeasons.SingleOrDefault(kv => kv.Key == $"{getTeamId(teamA)}-{getTeamId(teamB)}").Value ?? new Score();
+                    var score = mapDirectSeasons.GetValueOrDefault($"{getTeamId(teamA)}-{getTeamId(teamB)}")?.Clone() ?? new Score();
                     List<Score> userScore = scoreUsers.Where(s => s.TeamId == teamA.Id && s.TeamAgainstId == teamB.Id).ToList();
                     userScore.ForEach(score.Merge);
                     return score;
@@ -210,11 +239,10 @@ namespace cjoli.Server.Services
                 (Team teamA, Team teamB)=>{
                     var otherTeams = mapOtherTeams.SingleOrDefault(m => m.Key.Id == teamB.Id).Value ?? new List<int>();
                     var keys = otherTeams.Select(otherId=>$"{teamA.Id}-{otherId}");
-                    //var listScoreIndirects = mapDirects.Where(kv => kv.Key.TeamA == teamA.Id && otherTeams.Contains(kv.Key.TeamB));
-                    var listScoreIndirects = mapDirects.Where(kv => keys.Contains(kv.Key));
+                    var listScoreIndirects = keys.Distinct().Select(key => mapDirects.GetValueOrDefault(key)).OfType<Score>();
                     var score = listScoreIndirects.Aggregate(new Score() { Coefficient = coef["indirect"] }, (acc, item) =>
                     {
-                        acc.Merge(item.Value);
+                        acc.Merge(item);
                         return acc;
                     });
                     var listUser = scoreUsers.Where(s => s.TeamId == teamA.Id && otherTeams.Contains(s.TeamAgainstId));
@@ -227,10 +255,10 @@ namespace cjoli.Server.Services
                 (Team teamA, Team teamB)=>{
                     var otherTeams = mapOtherTeamCategories.SingleOrDefault(m => m.Key.Id == teamB.Id).Value ?? new List<int>();
                     var keys = otherTeams.Select(otherId=>$"{teamA.Id}-{otherId}");
-                    var listScoreIndirects = mapDirectCategories.Where(kv => keys.Contains(kv.Key));
+                    var listScoreIndirects = keys.Distinct().Select(key => mapDirectCategories.GetValueOrDefault(key)).OfType<Score>();
                     var score = listScoreIndirects.Aggregate(new Score() { Coefficient = coef["indirectCategory"] }, (acc, item) =>
                     {
-                        acc.Merge(item.Value);
+                        acc.Merge(item);
                         return acc;
                     });
                     var listUser = scoreUsers.Where(s => s.TeamId == teamA.Id && otherTeams.Contains(s.TeamAgainstId));
@@ -243,10 +271,10 @@ namespace cjoli.Server.Services
                 (Team teamA, Team teamB)=>{
                     var otherTeams = mapOtherTeamSeasons.SingleOrDefault(m => m.Key.Id == teamB.Id).Value ?? new List<int>();
                     var keys = otherTeams.Select(otherId=>$"{teamA.Id}-{otherId}");
-                    var listScoreIndirects = mapDirectSeasons.Where(kv => keys.Contains(kv.Key));
+                    var listScoreIndirects = keys.Distinct().Select(key => mapDirectSeasons.GetValueOrDefault(key)).OfType<Score>();
                     var score = listScoreIndirects.Aggregate(new Score() { Coefficient = coef["indirectSeason"] }, (acc, item) =>
                     {
-                        acc.Merge(item.Value);
+                        acc.Merge(item);
                         return acc;
                     });
                     var listUser = scoreUsers.Where(s => s.TeamId == teamA.Id && otherTeams.Contains(s.TeamAgainstId));
@@ -259,20 +287,7 @@ namespace cjoli.Server.Services
              ];
 
             var funcScore = CalculateScore(scoreList, scoreTotal);
-
-            foreach (var phase in tourney.Phases)
-            {
-                foreach (var squad in phase.Squads)
-                {
-                    Func<Match, bool> filter = (Match m) => user == null ? !m.Done : !m.Done || m.UserMatches.Count > 0;
-                    foreach (var match in squad.Matches.Where(filter))
-                    {
-                        CaculateEstimate(match, scores.ScoreSquads, scores.ScorePhases[match.Squad!.Phase.Id], user, funcScore, tourney);
-                    }
-                }
-            }
-            context.SaveChanges();
-            _serverService.Estimation(tourney.Uid, false);
+            return (teamA, teamB, shot) => EstimateScore(funcScore(teamA, teamB), funcScore(teamB, teamA), shot);
         }
 
 
@@ -343,9 +358,9 @@ namespace cjoli.Server.Services
             };
         }
 
-        private Func<Match, Team, Team, bool, Score> CalculateScore(List<Func<Team, Team, Score>> scoreList, Score scoreTotal)
+        private Func<Team, Team, Score> CalculateScore(List<Func<Team, Team, Score>> scoreList, Score scoreTotal)
         {
-            return (Match match, Team teamA, Team teamB, bool inverse) =>
+            return (Team teamA, Team teamB) =>
             {
                 List<Score> scores = scoreList.Select(func => func(teamA, teamB)).ToList();
                 Score scoreFinal = scores.Aggregate(new Score(), (acc, score) =>
@@ -369,7 +384,7 @@ namespace cjoli.Server.Services
         }
 
 
-        private void CaculateEstimate(Match match, IList<ScoreSquad> scores, IList<Score> phaseScores, User? user, Func<Match, Team, Team, bool, Score> calculateScore, Tourney tourney)
+        private void CaculateEstimate(Match match, IList<ScoreSquad> scores, IList<Score> phaseScores, User? user, Func<Team, Team, bool, (int ScoreA, int ScoreB)> estimateScore)
         {
             Team? teamA = FindTeam(match.PositionA, scores, phaseScores);
             Team? teamB = FindTeam(match.PositionB, scores, phaseScores);
@@ -378,8 +393,26 @@ namespace cjoli.Server.Services
             {
                 return;
             }
-            Score scoreA = calculateScore(match, teamA, teamB, false);
-            Score scoreB = calculateScore(match, teamB, teamA, true);
+            var estimatesToDelete = match.Estimates.Where(s => s.User == user).OrderByDescending(s => s.Id).Skip(1);
+            if (estimatesToDelete.Count() > 0)
+            {
+                foreach (var e in estimatesToDelete)
+                {
+                    match.Estimates.Remove(e);
+                }
+            }
+            MatchEstimate? estimate = match.Estimates.FirstOrDefault(s => s.User == user);
+            if (estimate == null)
+            {
+                estimate = new MatchEstimate() { Match = match };
+                match.Estimates.Add(estimate);
+            }
+            estimate.User = user;
+            (estimate.ScoreA, estimate.ScoreB) = estimateScore(teamA, teamB, match.Shot);
+        }
+
+        private static (int ScoreA, int ScoreB) EstimateScore(Score scoreA, Score scoreB, bool shot)
+        {
             if (scoreA.Game == 0)
             {
                 scoreA.Game = 1;
@@ -403,24 +436,7 @@ namespace cjoli.Server.Services
             var winA = (double)scoreA.Win / scoreA.Game;
             var winB = (double)scoreB.Win / scoreB.Game;
 
-            var estimatesToDelete = match.Estimates.Where(s => s.User == user).OrderByDescending(s => s.Id).Skip(1);
-            if (estimatesToDelete.Count() > 0)
-            {
-                foreach (var e in estimatesToDelete)
-                {
-                    match.Estimates.Remove(e);
-                }
-            }
-            MatchEstimate? estimate = match.Estimates.FirstOrDefault(s => s.User == user);
-            if (estimate == null)
-            {
-                estimate = new MatchEstimate() { Match = match };
-                match.Estimates.Add(estimate);
-            }
-
-            estimate.User = user;
-            estimate.ScoreA = (int)Math.Round(goalA);
-            estimate.ScoreB = (int)Math.Round(goalB);
+            var estimate = (ScoreA: (int)Math.Round(goalA), ScoreB: (int)Math.Round(goalB));
 
             if (estimate.ScoreA == estimate.ScoreB)
             {
@@ -436,7 +452,7 @@ namespace cjoli.Server.Services
                 }
             }
 
-            if (match.Shot && estimate.ScoreA == estimate.ScoreB)
+            if (shot && estimate.ScoreA == estimate.ScoreB)
             {
                 if (goalA > goalB)
                 {
@@ -447,6 +463,7 @@ namespace cjoli.Server.Services
                     estimate.ScoreB++;
                 }
             }
+            return estimate;
         }
     }
 

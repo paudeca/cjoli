@@ -5,6 +5,8 @@ import { Link } from "react-router-dom";
 import { IMatch, Match, MatchType, Phase, Squad } from "../../../models";
 import TeamName from "../../../components/TeamName";
 import ScoreBadge from "../../../components/ScoreBadge";
+import SimulatedScore from "../../../components/SimulatedScore";
+import { useSimulation } from "../../../hooks/useSimulation";
 import { useUser } from "../../../hooks/useUser";
 import { useCJoli } from "../../../hooks/useCJoli";
 import { usePath } from "../../../hooks/useUid";
@@ -29,6 +31,7 @@ const MatchBracket = ({
   const path = usePath();
   const { t } = useTranslation();
   const { canScore } = useUser();
+  const { isOn } = useSimulation();
   const hasUserMatch = match.userMatch && !canScore;
   const imatch: IMatch =
     !match.done && match.userMatch && hasUserMatch
@@ -70,6 +73,13 @@ const MatchBracket = ({
               mode={mode}
               // room for the names, two by two on a phone
               className={isCompact ? "min-w-7!" : ""}
+            />
+          )}
+          {!imatch.done && isOn && match.estimate && (
+            <SimulatedScore
+              score={
+                mode == "A" ? match.estimate.scoreA : match.estimate.scoreB
+              }
             />
           )}
         </div>

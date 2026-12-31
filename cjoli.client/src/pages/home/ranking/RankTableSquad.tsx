@@ -18,6 +18,7 @@ import { useUser } from "../../../hooks/useUser";
 import { CJoliTitle } from "../../../components/CJoliCard";
 import IconButton from "../../../components/IconButton";
 import { COMPACT_STATS, useStats } from "./stats";
+import { useMoves } from "./useMoves";
 import { useState } from "react";
 import { Button } from "@heroui/react";
 
@@ -69,6 +70,7 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
   const { t } = useTranslation();
   const { userConfig } = useUser();
   const [showAll, setShowAll] = useState(false);
+  const moves = useMoves(phase, squad);
 
   if (!tourney) {
     return null;
@@ -125,6 +127,7 @@ const RankTableSquad = ({ phase, squad, squads }: RankTableSquadProps) => {
             <RankTableScore
               key={score.positionId}
               score={score}
+              move={moves?.get(score.positionId)}
               phase={phase}
               squad={squad}
               showAll={showAll}

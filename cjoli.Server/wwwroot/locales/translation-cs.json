@@ -122,7 +122,25 @@
     "banner": "Simulace: tyto výsledky jsou vymyšlené",
     "stop": "Ukončit",
     "tooltip": "Simulace",
-    "removeAll": "Odstranit všechny simulace"
+    "removeAll": "Odstranit všechny simulace",
+    "error": "Nevypočítáno, zkontrolujte připojení",
+    "reset": "Obnovit vše",
+    "whatIf": "Co kdyby…?",
+    "notSaved": "Jen pro vás: nic se neukládá",
+    "robotScore": "Zpět na výsledek robota",
+    "try": "Zobrazit, co se změní",
+    "myScore": "Můj výsledek",
+    "path": "Cesta mého týmu",
+    "finalRanking": "Předpokládané konečné pořadí",
+    "changed_one": "{{count}} změněný výsledek",
+    "changed_few": "{{count}} změněné výsledky",
+    "changed_other": "{{count}} změněných výsledků",
+    "up_one": "o {{count}} místo výš",
+    "up_few": "o {{count}} místa výš",
+    "up_other": "o {{count}} míst výš",
+    "down_one": "o {{count}} místo níž",
+    "down_few": "o {{count}} místa níž",
+    "down_other": "o {{count}} míst níž"
   },
   "estimate": {
     "calculated": "Odhad vypočítán"

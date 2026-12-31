@@ -122,7 +122,22 @@
     "banner": "Simulation: Diese Ergebnisse sind erfunden",
     "stop": "Beenden",
     "tooltip": "Simulation",
-    "removeAll": "Alle Simulationen entfernen"
+    "removeAll": "Alle Simulationen entfernen",
+    "error": "Nicht berechnet, bitte Verbindung prüfen",
+    "reset": "Alles zurücksetzen",
+    "whatIf": "Was wäre, wenn …?",
+    "notSaved": "Nur für Sie: Es wird nichts gespeichert",
+    "robotScore": "Zurück zum Ergebnis des Roboters",
+    "try": "Auswirkungen ansehen",
+    "myScore": "Mein Ergebnis",
+    "path": "Weg meines Teams",
+    "finalRanking": "Erwartete Endplatzierung",
+    "changed_one": "{{count}} Ergebnis geändert",
+    "changed_other": "{{count}} Ergebnisse geändert",
+    "up_one": "{{count}} Platz gewonnen",
+    "up_other": "{{count}} Plätze gewonnen",
+    "down_one": "{{count}} Platz verloren",
+    "down_other": "{{count}} Plätze verloren"
   },
   "estimate": {
     "calculated": "Prognose berechnet"

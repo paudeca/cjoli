@@ -168,6 +168,46 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Theory]
+        [InlineData(3, 0, "team1")]
+        [InlineData(0, 3, "team2")]
+        public async Task SimulateRanking_UntilTheFinal(int scoreA, int scoreB, string winner)
+        {
+            //Arrange: the teams of the semi come from the ranking, those of the final from the semi
+            var tourney = CreateTourney();
+            var squad = tourney.Phases.Last().Squads.Single();
+            var semi = squad.Matches.Single();
+            squad.Type = SquadType.Bracket;
+            (semi.MatchType, semi.MatchOrder, semi.Shot) = (cjoli.Server.Models.MatchType.Semi, 1, true);
+            Position CreatePosition(bool isWinner) => new() { Name = "final", MatchType = cjoli.Server.Models.MatchType.Semi, MatchOrder = 1, Winner = isWinner };
+            var final = new cjoli.Server.Models.Match() { PositionA = CreatePosition(true), PositionB = CreatePosition(false), Time = Tomorrow, MatchType = cjoli.Server.Models.MatchType.Final, MatchOrder = 1, Shot = true };
+            squad.Positions.Add(final.PositionA);
+            squad.Positions.Add(final.PositionB);
+            squad.Matches.Add(final);
+            _context.SaveChanges();
+            var poolId = tourney.Phases.First().Squads.Single().Matches.Single().Id;
+            var winnerId = tourney.Teams.Single(t => t.Name == winner).Id;
+            _service.ClearCache(tourney.Uid, CreateUser(), _context);
+            //Act
+            var ranking = await _service.SimulateRanking(tourney.Uid, null, [
+                new() { MatchId = poolId, ScoreA = scoreA, ScoreB = scoreB },
+                new() { MatchId = semi.Id, ScoreA = 2, ScoreB = 1 }
+            ], _context, CancellationToken.None);
+            _context.SaveChanges();
+            //Assert
+            MatchDto GetMatch(RankingDto dto, int id) => dto.Tourney!.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).Single(m => m.Id == id);
+            Assert.Equal(winnerId, GetMatch(ranking, semi.Id).TeamIdA);
+            Assert.Equal((2, 1), (GetMatch(ranking, semi.Id).Estimate!.ScoreA, GetMatch(ranking, semi.Id).Estimate!.ScoreB));
+            Assert.Equal(winnerId, GetMatch(ranking, final.Id).TeamIdA);
+            Assert.NotNull(GetMatch(ranking, final.Id).Estimate);
+            // nothing is saved, and the real ranking does not change
+            Assert.Empty(_context.MatchEstimate.Where(e => e.Match.Id == poolId || e.Match.Id == final.Id));
+            var real = await _service.CreateRanking(tourney.Uid, null, false, _context, CancellationToken.None);
+            Assert.Equal(0, GetMatch(real, semi.Id).TeamIdA);
+            Assert.False(GetMatch(real, poolId).Done);
+            _service.ClearCache(tourney.Uid, CreateUser("ADMIN_uid"), _context);
+        }
+
+        [Theory]
         [InlineData(false, 0, 1, 0)]
         [InlineData(true, 1, 0, 0)]
         public async Task GetTeamScore_Shootout(bool hasWinner, int win, int neutral, int loss)

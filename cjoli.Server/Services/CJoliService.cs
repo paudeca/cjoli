@@ -236,7 +236,7 @@ namespace cjoli.Server.Services
         }
 
 
-        private async Task<Ranking> GetRanking(string tourneyUid, User? user, bool? useEstimate, CJoliContext context, CancellationToken ct)
+        private async Task<Ranking> GetRanking(string tourneyUid, User? user, bool? useEstimate, List<SimulatedScoreDto> tries, CJoliContext context, CancellationToken ct)
         {
             var tourney = await GetTourney(tourneyUid, user, context, ct);
             if (tourney.DisplayTime > DateTime.Now && !user.IsAdmin(tourneyUid))
@@ -244,8 +244,75 @@ namespace cjoli.Server.Services
                 tourney = new Tourney() { Uid = tourney.Uid, Name = tourney.Name };
             }
             var scores = await CalculateScores(tourney, user, estimate: useEstimate, ct);
+            if (useEstimate == true)
+            {
+                scores = await Simulate(tourney, scores, user, tries, context, ct);
+            }
 
             return new Ranking() { Tourney = tourney, Scores = scores };
+        }
+
+        // plays the tourney until the finals: each round needs the winners of the previous one
+        private async Task<ScoresDto> Simulate(Tourney tourney, ScoresDto scores, User? user, List<SimulatedScoreDto> tries, CJoliContext context, CancellationToken ct)
+        {
+            var matches = tourney.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).Where(m => !m.Done).ToList();
+            if (matches.Count == 0)
+            {
+                return scores;
+            }
+            User? forecaster = user.HasCustomEstimate() ? user : null;
+            var estimates = await GetCache(GetEstimatesKey(tourney.Uid), $"{GetEstimatesKey(tourney.Uid)}-{forecaster?.Login}",
+                () => _estimateService.EstimateAll(tourney, scores, forecaster, context, ct), ct);
+            // invented scores: nothing below can be saved
+            context.ChangeTracker.Clear();
+
+            foreach (var match in matches)
+            {
+                var tried = tries.LastOrDefault(t => t.MatchId == match.Id);
+                if (tried != null)
+                {
+                    match.UserMatches = [];
+                    SetEstimate(match, (tried.ScoreA, tried.ScoreB));
+                }
+            }
+            var triedIds = tries.Select(t => t.MatchId).ToHashSet();
+            var toEstimate = matches.Where(m => !triedIds.Contains(m.Id) && (m.Estimates.Count == 0 || !IsFixed(m.PositionA) || !IsFixed(m.PositionB))).ToList();
+            // at most one turn by round
+            for (int i = 0; i < 10; i++)
+            {
+                scores = await CalculateScores(tourney, user, estimate: true, ct);
+                var dto = new Ranking() { Tourney = tourney, Scores = scores }.ToDto();
+                AffectationTeams(dto, true);
+                var dtos = dto.Tourney!.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).ToDictionary(m => m.Id);
+                bool hasChanged = false;
+                foreach (var match in toEstimate)
+                {
+                    var teams = dtos[match.Id];
+                    (int, int)? score = estimates.TryGetValue((teams.TeamIdA, teams.TeamIdB, match.Shot), out var value) ? value : null;
+                    hasChanged |= SetEstimate(match, score);
+                }
+                if (!hasChanged)
+                {
+                    break;
+                }
+            }
+            return scores;
+        }
+
+        private static string GetEstimatesKey(string uuid) => $"estimates-{uuid}";
+
+        // the others depend on the ranking, or on the winner of a match
+        private static bool IsFixed(Position position) => position.ParentPosition == null && position.MatchType == Models.MatchType.Normal;
+
+        private static bool SetEstimate(Match match, (int ScoreA, int ScoreB)? score)
+        {
+            var old = match.Estimates.FirstOrDefault();
+            if (old == null ? score == null : (old.ScoreA, old.ScoreB) == score)
+            {
+                return false;
+            }
+            match.Estimates = score == null ? [] : [new MatchEstimate() { Match = match, ScoreA = score.Value.ScoreA, ScoreB = score.Value.ScoreB }];
+            return true;
         }
 
         public void ClearCache(string uuid, User? user, CJoliContext context)
@@ -260,10 +327,12 @@ namespace cjoli.Server.Services
             if (isOfficial)
             {
                 _memoryCache.Remove(uuid);
+                _memoryCache.Remove(GetEstimatesKey(uuid));
                 _memoryCache.Remove("teamScores");
             }
             else if (user != null)
             {
+                _memoryCache.Remove(GetEstimatesKey(uuid));
                 var map = _memoryCache.GetOrCreate(uuid, entry => new ConcurrentDictionary<string, RankingDto>());
                 map!.TryRemove($"{uuid}-{user.Login}-True", out _);
                 map!.TryRemove($"{uuid}-{user.Login}-False", out _);
@@ -273,19 +342,29 @@ namespace cjoli.Server.Services
 
         public async Task<RankingDto> CreateRanking(string tourneyUid, string? login, bool? useEstimate, CJoliContext context, CancellationToken ct)
         {
-            return await GetCache(tourneyUid, $"{tourneyUid}-{login ?? "anonymous"}-{useEstimate}", async () =>
+            return await GetCache(tourneyUid, $"{tourneyUid}-{login ?? "anonymous"}-{useEstimate}",
+                () => CalculateRanking(tourneyUid, login, useEstimate, [], context, ct), ct);
+        }
+
+        // the ranking if the matches to play end with these scores
+        public Task<RankingDto> SimulateRanking(string tourneyUid, string? login, List<SimulatedScoreDto> tries, CJoliContext context, CancellationToken ct) =>
+            tries.Count == 0 ? CreateRanking(tourneyUid, login, true, context, ct) : CalculateRanking(tourneyUid, login, true, tries, context, ct);
+
+        private async Task<RankingDto> CalculateRanking(string tourneyUid, string? login, bool? useEstimate, List<SimulatedScoreDto> tries, CJoliContext context, CancellationToken ct)
+        {
+            User? user = await GetUserWithConfig(login, tourneyUid, context, ct);
+            var ranking = await GetRanking(tourneyUid, user, useEstimate, tries, context, ct);
+            var dto = ranking.ToDto();
+            AffectationTeams(dto, useEstimate == true);
+            await LoadRosters(dto, ranking.Tourney, context, ct);
+            if (useEstimate != true)
             {
-                User? user = await GetUserWithConfig(login, tourneyUid, context, ct);
-                var ranking = await GetRanking(tourneyUid, user, useEstimate, context, ct);
-                var dto = ranking.ToDto();
-                AffectationTeams(dto);
-                await LoadRosters(dto, ranking.Tourney, context, ct);
                 UpdateMatchResult(dto, ranking.Tourney, context);
-                CalculateScoreTeams(dto, ranking.Tourney);
-                CalculateHistoryByTimes(dto, ranking.Tourney, context);
-                CalculateAllBetScores(dto, context);
-                return dto;
-            }, ct);
+            }
+            CalculateScoreTeams(dto, ranking.Tourney);
+            CalculateHistoryByTimes(dto, ranking.Tourney, context);
+            CalculateAllBetScores(dto, context);
+            return dto;
         }
 
 
@@ -794,7 +873,7 @@ namespace cjoli.Server.Services
             }, context);
 
 
-        private void AffectationTeams(RankingDto ranking)
+        private void AffectationTeams(RankingDto ranking, bool useEstimate)
         {
             var squads = ranking.Tourney!.Phases.SelectMany(p => p.Squads);
             var positions = squads.SelectMany(s => s.Positions);
@@ -823,11 +902,16 @@ namespace cjoli.Server.Services
                     position.TeamId = 0;
                 }
             }
-            foreach (var position in positions.Where(p => p.MatchType != 0))
+            // the quarters before the semis
+            foreach (var position in positions.Where(p => p.MatchType != 0).OrderByDescending(p => p.MatchType))
             {
                 var m = matches.SingleOrDefault(m => m.SquadId == position.SquadId && m.MatchType == position.MatchType && m.MatchOrder == position.MatchOrder);
                 var userMatch = m?.UserMatch;
                 IMatch? match = m != null && m.Done ? m : userMatch;
+                if (match == null && useEstimate && m?.Estimate != null)
+                {
+                    match = new UserMatchDto() { ScoreA = m.Estimate.ScoreA, ScoreB = m.Estimate.ScoreB };
+                }
                 if (match != null)
                 {
                     var positionId = 0;

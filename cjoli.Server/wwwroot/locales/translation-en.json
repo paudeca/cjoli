@@ -122,7 +122,22 @@
     "banner": "Simulation: these results are invented",
     "stop": "Stop",
     "tooltip": "Simulation",
-    "removeAll": "Remove all simulations"
+    "removeAll": "Remove all simulations",
+    "error": "Not calculated, check the connection",
+    "reset": "Reset all",
+    "whatIf": "What if…?",
+    "notSaved": "Only for you: nothing is saved",
+    "robotScore": "Back to the robot's score",
+    "try": "See what it changes",
+    "myScore": "My score",
+    "path": "Path of my team",
+    "finalRanking": "Expected final ranking",
+    "changed_one": "{{count}} score changed",
+    "changed_other": "{{count}} scores changed",
+    "up_one": "{{count}} place gained",
+    "up_other": "{{count}} places gained",
+    "down_one": "{{count}} place lost",
+    "down_other": "{{count}} places lost"
   },
   "estimate": {
     "calculated": "Estimate calculated"

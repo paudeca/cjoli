@@ -1,8 +1,10 @@
+import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
-import { StyleSheet, Text, View } from "react-native";
-import type { Phase } from "../../../cjoli.client/src/models";
+import { Pressable, StyleSheet, Text, View } from "react-native";
+import type { Phase, Squad } from "../../../cjoli.client/src/models";
+import { simulationQuery } from "../api";
 import Bracket from "../Bracket";
 import ChatLink from "../ChatLink";
 import FavoriteButton from "../FavoriteButton";
@@ -24,26 +26,42 @@ import RankingPage, { type RankingViewProps } from "../RankingPage";
 import RankTable from "../RankTable";
 import Scorers from "../Scorers";
 import ShareButton from "../ShareButton";
+import { getMoves } from "../simulation";
+import SimulationCard from "../SimulationCard";
 import Tabs from "../Tabs";
 import TeamLink from "../TeamLink";
+import TeamPath from "../TeamPath";
 import { useTheme } from "../ThemeContext";
+import { useSimulation } from "../useSimulation";
 
 const MEDALS = ["🏆", "🥈", "🥉"];
 
 type RankingProps = Omit<RankingViewProps, "myTeamId">;
 
-const FinalRanking = ({ ranking, getTeam, saveMyTeam }: RankingProps) => {
+const FinalRanking = ({
+  ranking,
+  getTeam,
+  myTeamId,
+  saveMyTeam,
+}: RankingViewProps) => {
   const { card } = useTheme();
-  const ranks = getFinalRanks(ranking);
+  const { isOn } = useSimulation(ranking.tourney.uid);
+  const [showAll, setShowAll] = useState(false);
+  const ranks = getFinalRanks(ranking, dayjs(), isOn);
+  // simulated, only the first places and mine
+  const visible = ranks.filter(
+    ({ order, positionId }) =>
+      !isOn || showAll || order <= 3 || getTeam(positionId).isMine,
+  );
   // before the first place is won, it would only push down the matches
   if (!ranks.some((rank) => rank.positionId)) return null;
   const squads = getAllSquads(ranking.tourney);
   return (
     <View style={[styles.card, card]}>
       <Text accessibilityRole="header" style={styles.cardTitle}>
-        {t("finalRanking")}
+        {t(isOn ? "expectedRanking" : "finalRanking")}
       </Text>
-      {ranks.map(({ id, order, positionId, name, match, isFinal }) => {
+      {visible.map(({ id, order, positionId, name, match, isFinal }) => {
         if (!positionId) {
           const squad = squads.find((s) => s.id == match?.squadId);
           const label = isFinal ? t("final") : match?.name || squad?.name;
@@ -75,6 +93,22 @@ const FinalRanking = ({ ranking, getTeam, saveMyTeam }: RankingProps) => {
           </View>
         );
       })}
+      {isOn && ranks.length > 3 && (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityState={{ expanded: showAll }}
+          style={styles.all}
+          onPress={() => setShowAll(!showAll)}
+        >
+          <Text style={styles.allLabel}>
+            {t("showAll")}
+            {showAll ? "  ▴" : "  ▾"}
+          </Text>
+        </Pressable>
+      )}
+      {isOn && myTeamId && (
+        <TeamPath ranking={ranking} teamId={myTeamId} getTeam={getTeam} />
+      )}
     </View>
   );
 };
@@ -90,6 +124,22 @@ const PhaseRanking = ({
   const squads = getSquads(phase);
   const canGroup =
     squads.length > 1 && !squads.some((s) => s.type == "Bracket");
+  const { count } = useSimulation(tourney.uid);
+  // to compare with the tried scores
+  const { data: base } = useQuery({
+    ...simulationQuery(tourney.uid, {}),
+    enabled: count > 0,
+  });
+  const getScoresAndMoves = (squad?: Squad) => {
+    const scores = getScores(ranking, phase, squad);
+    return {
+      scores,
+      moves:
+        base && count > 0
+          ? getMoves([ranking, scores], [base, getScores(base, phase, squad)])
+          : undefined,
+    };
+  };
 
   return (
     <>
@@ -108,7 +158,7 @@ const PhaseRanking = ({
           title={phase.name}
           tourney={tourney}
           squads={squads}
-          scores={getScores(ranking, phase)}
+          {...getScoresAndMoves()}
           getTeam={getTeam}
           saveMyTeam={saveMyTeam}
         />
@@ -127,7 +177,7 @@ const PhaseRanking = ({
               title={squad.name}
               tourney={tourney}
               squads={[squad]}
-              scores={getScores(ranking, phase, squad)}
+              {...getScoresAndMoves(squad)}
               getTeam={getTeam}
               saveMyTeam={saveMyTeam}
             />
@@ -167,11 +217,10 @@ const TourneyView = ({
       <ShareButton text={name} path={uid} />
       {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
       <ForecastLink ranking={ranking} />
-      <GalleryLink uid={uid} />
-      <ChatLink uid={uid} />
       <FinalRanking
         ranking={ranking}
         getTeam={getTeam}
+        myTeamId={myTeamId}
         saveMyTeam={saveMyTeam}
       />
       <Tabs
@@ -198,6 +247,9 @@ const TourneyView = ({
         getTeamById={getTeamById}
       />
       <Scorers ranking={ranking} getTeam={getTeam} />
+      <GalleryLink uid={uid} />
+      <ChatLink uid={uid} />
+      <SimulationCard tourney={ranking.tourney} />
     </>
   );
 };
@@ -217,6 +269,8 @@ const styles = StyleSheet.create({
   cup: { fontSize: 24 },
   next: { color: "#4b5563", flex: 1 },
   note: { color: "#4b5563", marginLeft: 40, marginTop: -4, paddingBottom: 4 },
+  all: { alignItems: "center", justifyContent: "center", minHeight: 48 },
+  allLabel: { fontWeight: "bold" },
   title: { fontSize: 18, fontWeight: "bold" },
   message: { fontSize: 16, padding: 16, textAlign: "center" },
 });

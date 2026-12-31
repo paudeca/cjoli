@@ -1,17 +1,19 @@
 import { Stack } from "expo-router";
-import { useMemo, type ReactNode } from "react";
+import { useEffect, useMemo, type ReactNode } from "react";
 import { ScrollView } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Ranking } from "../../cjoli.client/src/models";
 import PageTitle from "./PageTitle";
 import QueryStatus from "./QueryStatus";
 import { createGetTeam, type GetTeam } from "./ranking";
+import SimulationBanner from "./SimulationBanner";
 import StaleNotice from "./StaleNotice";
 import TourneyTheme from "./TourneyTheme";
 import { useKeyboardScroll } from "./useKeyboardScroll";
 import { useMyTeam } from "./useMyTeam";
 import { useRanking } from "./useRanking";
 import { useRefresh } from "./useRefresh";
+import { useSimulation } from "./useSimulation";
 import { useTourneyLogo } from "./useTourneyLogo";
 
 export interface RankingViewProps {
@@ -27,6 +29,8 @@ interface RankingPageProps {
   title?: string;
   // it scrolls its own content
   isFixed?: boolean;
+  // without the simulation
+  isAlwaysReal?: boolean;
   children: (props: RankingViewProps) => ReactNode;
 }
 
@@ -42,6 +46,12 @@ const RankingScroll = ({
   const insets = useSafeAreaInsets();
   const refreshControl = useRefresh(refetch);
   const keyboardScroll = useKeyboardScroll();
+  const { ref } = keyboardScroll;
+  const { isOn } = useSimulation(ranking.tourney.uid);
+  useEffect(() => {
+    // started at the bottom of the page: its results are at the top
+    if (isOn) ref.current?.scrollTo({ y: 0 });
+  }, [isOn, ref]);
   const { myTeamId, saveMyTeam } = useMyTeam(ranking.tourney);
   const getTeam = useMemo(
     () => createGetTeam(ranking, myTeamId),
@@ -72,9 +82,15 @@ const RankingScroll = ({
 };
 
 // a screen about a tourney, once its ranking is loaded
-const RankingPage = ({ uid, title, isFixed, children }: RankingPageProps) => {
+const RankingPage = ({
+  uid,
+  title,
+  isFixed,
+  isAlwaysReal,
+  children,
+}: RankingPageProps) => {
   const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
-    useRanking(uid);
+    useRanking(uid, isAlwaysReal);
   const logo = useTourneyLogo(data?.tourney);
   return (
     <>
@@ -86,6 +102,7 @@ const RankingPage = ({ uid, title, isFixed, children }: RankingPageProps) => {
           ),
         }}
       />
+      {!isAlwaysReal && <SimulationBanner uid={uid} />}
       {data && <StaleNotice {...{ isError, isFetching, dataUpdatedAt }} />}
       {data ? (
         <RankingScroll ranking={data} refetch={refetch} isFixed={isFixed}>

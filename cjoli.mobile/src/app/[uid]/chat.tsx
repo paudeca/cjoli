@@ -6,7 +6,7 @@ import RankingPage from "../../RankingPage";
 const ChatScreen = () => {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   return (
-    <RankingPage uid={uid} title={t("assistant")} isFixed>
+    <RankingPage uid={uid} title={t("assistant")} isFixed isAlwaysReal>
       {({ ranking, myTeamId }) => (
         <ChatView ranking={ranking} myTeamId={myTeamId} />
       )}

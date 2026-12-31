@@ -122,7 +122,22 @@
     "banner": "Simulatie: deze uitslagen zijn verzonnen",
     "stop": "Stoppen",
     "tooltip": "Simulatie",
-    "removeAll": "Alle simulaties verwijderen"
+    "removeAll": "Alle simulaties verwijderen",
+    "error": "Niet berekend, controleer de verbinding",
+    "reset": "Alles herstellen",
+    "whatIf": "Wat als…?",
+    "notSaved": "Alleen voor u: er wordt niets opgeslagen",
+    "robotScore": "Terug naar de score van de robot",
+    "try": "Bekijk wat er verandert",
+    "myScore": "Mijn score",
+    "path": "Parcours van mijn team",
+    "finalRanking": "Verwachte eindstand",
+    "changed_one": "{{count}} score gewijzigd",
+    "changed_other": "{{count}} scores gewijzigd",
+    "up_one": "{{count}} plaats gewonnen",
+    "up_other": "{{count}} plaatsen gewonnen",
+    "down_one": "{{count}} plaats verloren",
+    "down_other": "{{count}} plaatsen verloren"
   },
   "estimate": {
     "calculated": "Prognose berekend"

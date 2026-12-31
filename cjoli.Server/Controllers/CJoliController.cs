@@ -117,6 +117,16 @@ namespace cjoli.Server.Controllers
             return ranking with { Tourney = HideNotif(ranking.Tourney!) };
         }
 
+        [HttpPost]
+        [Route("{uuid}/Simulation")]
+        [EnableRateLimiting("simulation")]
+        [RequestSizeLimit(50_000)]
+        public async Task<RankingDto> Simulate(string uuid, [FromBody] List<SimulatedScoreDto> scores, CancellationToken ct)
+        {
+            var ranking = await _service.SimulateRanking(uuid, GetLogin(), scores, _context, ct);
+            return ranking with { Tourney = HideNotif(ranking.Tourney!) };
+        }
+
         [HttpGet]
         [Route("{uuid}/Gallery/{page}")]
         public async Task<GalleryDto> GetGallery(string uuid, int page, [FromQuery] bool waiting, [FromQuery] bool random, CancellationToken ct)

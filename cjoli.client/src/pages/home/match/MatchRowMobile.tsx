@@ -1,5 +1,4 @@
 import { useCJoli } from "../../../hooks/useCJoli";
-import { useSimulation } from "../../../hooks/useSimulation";
 import {
   useMatchLink,
   useClearWarning,
@@ -12,8 +11,8 @@ import SimulationIcon from "../../../components/SimulationIcon";
 import ScoreButton from "./ScoreButton";
 import { useTranslation } from "react-i18next";
 import EnterScoreButton from "../../match/EnterScoreButton";
-import CJoliTooltip from "../../../components/CJoliTooltip";
-import { BracesAsterisk } from "react-bootstrap-icons";
+import TryScoreButton from "../../match/TryScoreButton";
+import SimulatedScore from "../../../components/SimulatedScore";
 import LiveChip from "./LiveChip";
 import MatchSheetButton from "./MatchSheetButton";
 import TeamCell from "./TeamCell";
@@ -49,10 +48,8 @@ const Header = () => {
 };
 
 const Score = ({ team }: { team: "A" | "B" }) => {
-  const { match, imatch, teamA, teamB } = useMatchRow();
-  const { canEdit, showScore } = useMatchRights();
-  const { isOn } = useSimulation();
-  const { t } = useTranslation();
+  const { match, imatch } = useMatchRow();
+  const { canEdit, canTry, showScore } = useMatchRights();
   if (showScore) {
     return <ScoreBadge match={imatch} mode={team} />;
   }
@@ -60,22 +57,19 @@ const Score = ({ team }: { team: "A" | "B" }) => {
     // keeps the column
     return <span />;
   }
-  if (!isOn || !teamA || !teamB) {
+  if (!canTry || !match.estimate) {
     return <span className="text-gray-500">-</span>;
   }
   return (
-    <CJoliTooltip info={t("match.simulated", "Simulated result")}>
-      <span className="inline-flex items-center gap-1 text-lg text-gray-500">
-        {team == "A" ? match.estimate?.scoreA : match.estimate?.scoreB}
-        <BracesAsterisk size={10} />
-      </span>
-    </CJoliTooltip>
+    <SimulatedScore
+      score={team == "A" ? match.estimate.scoreA : match.estimate.scoreB}
+    />
   );
 };
 
 const Action = () => {
   const { match, done, clearMatch } = useMatchRow();
-  const { canEdit, canDelete } = useMatchRights();
+  const { canEdit, canDelete, canTry } = useMatchRights();
   const warning = useClearWarning();
   return (
     <div className="col-start-3 row-span-2 row-start-2 flex items-center">
@@ -88,6 +82,7 @@ const Action = () => {
         />
       )}
       {!done && canEdit && <EnterScoreButton match={match} />}
+      {canTry && <TryScoreButton match={match} />}
     </div>
   );
 };

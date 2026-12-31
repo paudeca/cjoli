@@ -10,6 +10,7 @@ import type {
   Tourney,
 } from "../../cjoli.client/src/models";
 import { formatDecimal, t } from "./i18n.ts";
+import { toSimulated } from "./simulation.ts";
 
 export interface TeamInfo {
   id?: number;
@@ -116,7 +117,11 @@ export const isShootout = (match: IMatch) =>
 
 // same places as getPlace on the web: the match which gives each one, and the
 // team once it is won
-export const getFinalRanks = ({ tourney, scores }: Ranking, now = dayjs()) => {
+export const getFinalRanks = (
+  { tourney, scores }: Ranking,
+  now = dayjs(),
+  isSimulation = false,
+) => {
   const squads = getAllSquads(tourney);
   // in a past tourney, a match never scored does not hide the places
   const isOver = now.isAfter(tourney.endTime, "day");
@@ -124,7 +129,9 @@ export const getFinalRanks = ({ tourney, scores }: Ranking, now = dayjs()) => {
     const squad = squads.find((s) => s.id == rank.squadId);
     const score = scores.scoreSquads.find((s) => s.squadId == rank.squadId)
       ?.scores[rank.value - 1];
-    const matches = squad?.matches ?? [];
+    const matches = (squad?.matches ?? []).map((m) =>
+      isSimulation ? toSimulated(m) : m,
+    );
 
     if (squad?.type == "Bracket") {
       // each final gives two places: 1 and 2, then 3 and 4...

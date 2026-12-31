@@ -200,7 +200,7 @@ const ForecastView = ({ ranking, getTeam, myTeamId }: RankingViewProps) => {
 const ForecastScreen = () => {
   const { uid } = useLocalSearchParams<{ uid: string }>();
   return (
-    <RankingPage uid={uid} title={t("forecasts")}>
+    <RankingPage uid={uid} title={t("forecasts")} isAlwaysReal>
       {(props) => <ForecastView {...props} />}
     </RankingPage>
   );
