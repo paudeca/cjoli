@@ -26,6 +26,7 @@ import RankingPage, { type RankingViewProps } from "../RankingPage";
 import RankTable from "../RankTable";
 import Scorers from "../Scorers";
 import ShareButton from "../ShareButton";
+import ShareLinks from "../ShareLinks";
 import { getMoves } from "../simulation";
 import SimulationCard from "../SimulationCard";
 import Tabs from "../Tabs";
@@ -251,6 +252,7 @@ const TourneyView = ({
       <Scorers ranking={ranking} getTeam={getTeam} />
       <GalleryLink uid={uid} />
       <ChatLink uid={uid} />
+      <ShareLinks ranking={ranking} />
       <SimulationCard tourney={ranking.tourney} />
     </>
   );

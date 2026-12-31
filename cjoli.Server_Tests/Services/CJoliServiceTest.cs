@@ -1293,6 +1293,51 @@ namespace cjoli.Server_Tests.Services
         }
 
         [Fact]
+        public async Task MoveMatch_WithNext()
+        {
+            //Arrange
+            var tourney = CreateTourney();
+            var (team1, team2) = (tourney.Teams.First(), tourney.Teams.Last());
+            var start = DateTime.Today.AddDays(1).AddHours(10);
+            cjoli.Server.Models.Match Create(int minutes, string? location = "A", bool done = false) => CreateMatch(tourney, team1, team2, m =>
+            {
+                m.Time = start.AddMinutes(minutes);
+                m.Location = location;
+                m.Done = done;
+            });
+            var before = Create(-30);
+            var match = Create(0);
+            var next = Create(30);
+            var kept = new[] { before, Create(30, "B"), Create(30, null), Create(30, done: true), Create(24 * 60) };
+            var times = kept.Select(m => m.Time).ToList();
+            var dto = new MoveMatchDto() { Time = start.AddMinutes(10), Location = "A", WithNext = true };
+            //Act: sent twice, the first answer was lost
+            await _service.MoveMatch(tourney.Uid, match.Id, dto, _context, CancellationToken.None);
+            await _service.MoveMatch(tourney.Uid, match.Id, dto, _context, CancellationToken.None);
+            //Assert
+            Assert.Equal(start.AddMinutes(10), match.Time);
+            Assert.Equal(start.AddMinutes(40), next.Time);
+            Assert.Equal(times, kept.Select(m => m.Time));
+            // alone, on another rink
+            await _service.MoveMatch(tourney.Uid, match.Id, new MoveMatchDto() { Time = start, Location = "B" }, _context, CancellationToken.None);
+            Assert.Equal((start, "B"), (match.Time, match.Location));
+            Assert.Equal(start.AddMinutes(40), next.Time);
+            // no place: null, or empty from the settings
+            kept[2].Location = "";
+            var other = Create(0, null);
+            var last = Create(60, null);
+            _context.SaveChanges();
+            await _service.MoveMatch(tourney.Uid, other.Id, dto, _context, CancellationToken.None);
+            Assert.Equal((start.AddMinutes(40), start.AddMinutes(70)), (kept[2].Time, last.Time));
+            // without time, or already played
+            await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.MoveMatch(tourney.Uid, match.Id, new MoveMatchDto(), _context, CancellationToken.None));
+            await Assert.ThrowsAsync<NotFoundException>(() => _service.MoveMatch(tourney.Uid, kept[3].Id, dto, _context, CancellationToken.None));
+            // the times of Tournify
+            tourney.Tournify = "id";
+            await Assert.ThrowsAsync<IllegalArgumentException>(() => _service.MoveMatch(tourney.Uid, match.Id, dto, _context, CancellationToken.None));
+        }
+
+        [Fact]
         public async Task UpdateTeam_NoTourney()
         {
             //Arrange

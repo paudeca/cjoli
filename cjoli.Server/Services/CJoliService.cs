@@ -1642,6 +1642,36 @@ namespace cjoli.Server.Services
             ClearCache(uuid, user, isOfficial);
         }
 
+        public async Task MoveMatch(string uuid, int matchId, MoveMatchDto dto, CJoliContext context, CancellationToken ct)
+        {
+            var matches = await context.Match
+                .Include(m => m.Squad).ThenInclude(s => s!.Phase).ThenInclude(p => p.Tourney)
+                .Where(m => m.Squad!.Phase.Tourney.Uid == uuid && !m.Done)
+                .ToListAsync(ct);
+            Match match = matches.SingleOrDefault(m => m.Id == matchId) ?? throw new NotFoundException("Match", matchId);
+            // Tournify overwrites the times
+            if (!string.IsNullOrEmpty(match.Tourney!.Tournify))
+            {
+                throw new IllegalArgumentException("Tournify");
+            }
+            if (dto.Time.Date != match.Time.Date)
+            {
+                throw new IllegalArgumentException("Time");
+            }
+            // from the time in the database: the same request sent twice moves nothing more
+            var delay = dto.Time - match.Time;
+            if (dto.WithNext)
+            {
+                matches.Where(m => m.Time > match.Time && m.Time.Date == match.Time.Date && (m.Location ?? "") == (match.Location ?? ""))
+                    .ToList().ForEach(m => m.Time += delay);
+            }
+            match.Time = dto.Time;
+            match.Location = dto.Location;
+            await context.SaveChangesAsync(ct);
+            ClearCache(uuid, null, true);
+            _serverService.UpdateRanking(uuid);
+        }
+
         private async Task<Match> GetMatchInProgress(string uuid, int matchId, CJoliContext context, CancellationToken ct)
         {
             Match? match = await context.Match

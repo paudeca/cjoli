@@ -410,6 +410,31 @@ const fi: typeof fr = {
   retryLater: "Yritä myöhemmin uudelleen.",
   shareError: "Kuvaa ei voitu jakaa.",
 
+  // organizers, during the tourney
+  moveMatch: "Vaihda aikaa tai kenttää",
+  matchTime: "Ottelun aika",
+  rink: "Kenttä",
+  moveNext: "Siirrä myös seuraavat",
+  matchCount: "{count} ottelu|{count} ottelua",
+  delayMatches:
+    "Myöhennä ottelua {minutes} min|Myöhennä {count} ottelua {minutes} min",
+  advanceMatches:
+    "Aikaista ottelua {minutes} min|Aikaista {count} ottelua {minutes} min",
+  scoreLinks: "Linkit tulosten syöttämiseen",
+  scoreLinksHelp:
+    "Kuka tahansa linkin saanut voi käyttää sitä ilman tiliä turnauksen viimeiseen päivään asti. Lopeta linkki poistamalla se verkkosivustolla.",
+  scoringTable: "Toimitsijapöytä (kaikki ottelut)",
+  linkOfTeam: "Linkki joukkueen {team} tulosten antamiseen ({tourney}):",
+  linkOfTable: "Linkki tulosten syöttämiseen ({tourney}):",
+  linkError: "Linkkiä ei luotu",
+  lostCode: "Koodi kadonnut",
+  searchPlayer: "Etsi veikkauspelaajaa",
+  noPlayerFound: "Pelaajaa ei löytynyt",
+  newCode: "Uusi koodi",
+  newCodeHelp:
+    "Vanha koodi lakkaa toimimasta. Veikkaukset ja pisteet säilyvät.",
+  newCodeOf: "{login}, uusi koodisi CJoli-veikkauksiin: {code}",
+
   // notifications
   matchChannel: "Joukkueeni ottelut",
   photoChannel: "Uudet kuvat",

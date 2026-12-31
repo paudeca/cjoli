@@ -409,6 +409,31 @@ const pt: typeof fr = {
   retryLater: "Tente novamente mais tarde.",
   shareError: "Não foi possível partilhar a foto.",
 
+  // organizers, during the tourney
+  moveMatch: "Mudar a hora ou a pista",
+  matchTime: "Hora do jogo",
+  rink: "Pista",
+  moveNext: "Mudar também os seguintes",
+  matchCount: "{count} jogo|{count} jogos",
+  delayMatches:
+    "Atrasar o jogo {minutes} min|Atrasar {count} jogos {minutes} min",
+  advanceMatches:
+    "Antecipar o jogo {minutes} min|Antecipar {count} jogos {minutes} min",
+  scoreLinks: "Links para inserir os resultados",
+  scoreLinksHelp:
+    "Qualquer pessoa com um link pode usá-lo, sem conta, até ao último dia do torneio. Para parar um link, elimine-o no site.",
+  scoringTable: "Mesa de marcação (todos os jogos)",
+  linkOfTeam: "Link para dar os resultados de {team} ({tourney}):",
+  linkOfTable: "Link para inserir os resultados de {tourney}:",
+  linkError: "Link não criado",
+  lostCode: "Código perdido",
+  searchPlayer: "Procurar um jogador dos prognósticos",
+  noPlayerFound: "Nenhum jogador encontrado",
+  newCode: "Novo código",
+  newCodeHelp:
+    "O código antigo deixará de funcionar. Os prognósticos e os pontos são mantidos.",
+  newCodeOf: "{login}, o seu novo código para os prognósticos CJoli: {code}",
+
   // notifications
   matchChannel: "Jogos da minha equipa",
   photoChannel: "Novas fotos",

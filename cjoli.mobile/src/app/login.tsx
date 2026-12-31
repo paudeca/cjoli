@@ -4,6 +4,7 @@ import { useState } from "react";
 import { ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { t } from "../i18n";
 import MainButton from "../MainButton";
+import PlayerCodes from "../PlayerCodes";
 import {
   connect,
   disconnect,
@@ -13,6 +14,7 @@ import {
   type Player,
 } from "../player";
 import { isAnyAdmin } from "../scoring";
+import { useKeyboardScroll } from "../useKeyboardScroll";
 
 const LoginForm = () => {
   const [login, setLogin] = useState("");
@@ -79,30 +81,41 @@ const LoginForm = () => {
 const Account = ({ player }: { player: Player }) => {
   const { data: user } = useQuery(userQuery(player.id));
   return (
-    <View style={styles.card}>
-      <Text accessibilityRole="header" style={styles.title}>
-        {player.login}
-      </Text>
-      {user && (
-        <Text>{isAnyAdmin(user) ? t("adminHelp") : t("cannotScore")}</Text>
-      )}
-      {!!player.code && (
-        <Text style={styles.help}>{t("noteCode", { code: player.code })}</Text>
-      )}
-      <MainButton label={t("signOut")} isOutline onPress={disconnect} />
-    </View>
+    <>
+      <View style={styles.card}>
+        <Text accessibilityRole="header" style={styles.title}>
+          {player.login}
+        </Text>
+        {user && (
+          <Text>{isAnyAdmin(user) ? t("adminHelp") : t("cannotScore")}</Text>
+        )}
+        {!!player.code && (
+          <Text style={styles.help}>
+            {t("noteCode", { code: player.code })}
+          </Text>
+        )}
+        <MainButton label={t("signOut")} isOutline onPress={disconnect} />
+      </View>
+      {user?.role == "ADMIN" && <PlayerCodes />}
+    </>
   );
 };
 
 // also the player of the forecasts: one account at a time on the phone
 const LoginScreen = () => {
   const player = usePlayer();
+  const { space, ...keyboardScroll } = useKeyboardScroll();
   return (
     <>
       <Stack.Screen options={{ title: t("organizer") }} />
       <ScrollView
+        {...keyboardScroll}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ padding: 16 }}
+        contentContainerStyle={{
+          gap: 16,
+          padding: 16,
+          paddingBottom: 16 + space,
+        }}
       >
         {player ? <Account player={player} /> : <LoginForm />}
       </ScrollView>

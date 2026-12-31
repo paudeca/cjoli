@@ -415,6 +415,30 @@ const cs: typeof fr = {
   retryLater: "Zkuste to později.",
   shareError: "Fotku se nepodařilo sdílet.",
 
+  // organizers, during the tourney
+  moveMatch: "Změnit čas nebo hřiště",
+  matchTime: "Čas zápasu",
+  rink: "Hřiště",
+  moveNext: "Posunout i následující",
+  matchCount: "{count} zápas|{count} zápasy|{count} zápasů",
+  delayMatches:
+    "Odložit zápas o {minutes} min|Odložit {count} zápasy o {minutes} min|Odložit {count} zápasů o {minutes} min",
+  advanceMatches:
+    "Uspíšit zápas o {minutes} min|Uspíšit {count} zápasy o {minutes} min|Uspíšit {count} zápasů o {minutes} min",
+  scoreLinks: "Odkazy pro zadávání výsledků",
+  scoreLinksHelp:
+    "Kdokoli s odkazem ho může použít bez účtu až do posledního dne turnaje. Odkaz zastavíte smazáním na webu.",
+  scoringTable: "Stolek rozhodčích (všechny zápasy)",
+  linkOfTeam: "Odkaz pro zadání výsledků týmu {team} ({tourney}):",
+  linkOfTable: "Odkaz pro zadávání výsledků {tourney}:",
+  linkError: "Odkaz nebyl vytvořen",
+  lostCode: "Ztracený kód",
+  searchPlayer: "Hledat hráče tipů",
+  noPlayerFound: "Žádný hráč nenalezen",
+  newCode: "Nový kód",
+  newCodeHelp: "Starý kód přestane fungovat. Tipy a body zůstanou zachovány.",
+  newCodeOf: "{login}, váš nový kód pro tipy CJoli: {code}",
+
   // notifications
   matchChannel: "Zápasy mého týmu",
   photoChannel: "Nové fotky",
