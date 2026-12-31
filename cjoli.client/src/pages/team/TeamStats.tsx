@@ -3,6 +3,7 @@ import { useCJoli } from "../../hooks/useCJoli";
 import { usePlace } from "../../hooks/usePlace";
 import useUid from "../../hooks/useUid";
 import { Score, Team } from "../../models";
+import { AverageBar, Strengths } from "./Average";
 import { getRatio, hasRank, StatKey } from "./statValues";
 
 const MEDALS = ["🥇 ", "🥈 ", "🥉 "];
@@ -47,6 +48,7 @@ const TeamStats = ({ team }: { team: Team }) => {
 
   return (
     <div className="w-full">
+      <Strengths score={score} all={all} />
       <dl className="grid grid-cols-4 gap-2 text-center">
         {tiles.map(({ key, label }) => (
           <div
@@ -79,6 +81,7 @@ const TeamStats = ({ team }: { team: Team }) => {
           >
             <span className="min-w-0 flex-1">
               {label}
+              <AverageBar statKey={key} score={score} all={all} />
               <span className="block text-sm text-gray-600">
                 {perMatch(key, score)}
                 {/* always 0 for all the teams together */}
@@ -86,7 +89,7 @@ const TeamStats = ({ team }: { team: Team }) => {
                   <>
                     {" · "}
                     <Trans i18nKey="team.average">Average</Trans> :{" "}
-                    {perMatch(key, all)}
+                    {getRatio(key, all, "")}
                   </>
                 )}
               </span>
