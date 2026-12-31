@@ -637,6 +637,7 @@ namespace cjoli.Server.Services
             var adminMatchIds = await context.ScoreEntry
                 .Where(e => !e.IsCancelled && e.Match.Squad!.Phase.Tourney.Uid == tourney.Uid)
                 .Select(e => e.Match.Id).ToListAsync();
+            var schedule = squads.SelectMany(s => s.Matches).Where(m => !m.Done).Select(m => new ScheduledMatch(m.Id, m.Time, m.Location)).ToList();
             var endedMatches = new List<Match>();
             var scoredMatches = new List<Match>();
 
@@ -739,6 +740,7 @@ namespace cjoli.Server.Services
                 }
             }
             context.SaveChanges();
+            _cjoliService.NotifyMoved(tourney.Uid, schedule, context);
             foreach (var match in endedMatches)
             {
                 _cjoliService.NotifyMatch(match.Id, context);

@@ -12,6 +12,7 @@ import CJoliCard from "../components/CJoliCard";
 import { Alert, Button } from "@heroui/react";
 import { Trans } from "react-i18next";
 import { useApi } from "../hooks/useApi";
+import Announcement from "./home/Announcement";
 import RankStack from "./home/RankStack";
 import ToDo from "./home/ToDo";
 import ForecastCard from "./home/ForecastCard";
@@ -62,6 +63,7 @@ const HomePage = () => {
   );
   return (
     <Loading ready={!loading}>
+      <Announcement onSaved={refetch} />
       <ToDo />
       <ForecastCard />
       {hasPlace && <RankStack />}

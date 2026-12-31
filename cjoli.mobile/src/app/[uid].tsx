@@ -5,6 +5,8 @@ import { useMemo, useState } from "react";
 import { Pressable, StyleSheet, Text, View } from "react-native";
 import type { Phase, Squad } from "../../../cjoli.client/src/models";
 import { simulationQuery } from "../api";
+import AlertSettings from "../AlertSettings";
+import Announcement from "../Announcement";
 import Bracket from "../Bracket";
 import ChatLink from "../ChatLink";
 import FavoriteButton from "../FavoriteButton";
@@ -214,11 +216,14 @@ const TourneyView = ({
     );
   }
 
+  const isOver = dayjs(ranking.tourney.endTime).isBefore(dayjs(), "day");
   return (
     <>
       <ShareButton text={name} path={uid} />
+      {!isOver && <Announcement tourney={ranking.tourney} />}
       <ToDoCard ranking={ranking} getTeam={getTeam} />
       {myTeamId && <NextMatch tourney={ranking.tourney} getTeam={getTeam} />}
+      {myTeamId && !isOver && <AlertSettings />}
       <ForecastLink ranking={ranking} />
       <FinalRanking
         ranking={ranking}

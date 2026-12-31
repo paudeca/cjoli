@@ -463,6 +463,21 @@ const fr = {
   photoChannel: "Nouvelles photos",
   forecastChannel: "Rappel des pronostics",
   yourForecasts: "Vos pronostics",
+  no: "Non",
+  yes: "Oui",
+  alerts: "Alertes de mon équipe",
+  reminder: "Rappel avant le match",
+  goalAlerts: "Buts en direct",
+  alertsHelp:
+    "Le but d'ouverture, une égalité ou un changement de leader sonnent. Les autres buts changent le score sans bruit.",
+  goalChannel: "Buts de mon équipe",
+  quietGoalChannel: "Autres buts, sans son",
+  announcement: "Annonce de l'organisateur",
+  writeAnnouncement: "Écrire une annonce",
+  announcementHelp:
+    "Affichée sur le tournoi, et envoyée aux téléphones qui suivent une de ses équipes.",
+  sendAnnouncement: "Envoyer cette annonce ?",
+  removeAnnouncement: "Supprimer cette annonce ?",
 
   // assistant
   assistant: "Assistant",

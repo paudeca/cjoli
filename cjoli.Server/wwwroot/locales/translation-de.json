@@ -54,7 +54,13 @@
   "home": {
     "tourneyNotConfigured": "Turnier nicht konfiguriert",
     "noImage": "Keine Fotos für dieses Turnier",
-    "selectTeam": "Turniere eines Teams ansehen"
+    "selectTeam": "Turniere eines Teams ansehen",
+    "announcement": "Mitteilung des Veranstalters",
+    "announcementText": "Text (höchstens 200 Zeichen)",
+    "writeAnnouncement": "Mitteilung schreiben",
+    "announcementHelp": "Wird beim Turnier angezeigt und an die Handys gesendet, die einem seiner Teams folgen.",
+    "sendAnnouncement": "Diese Mitteilung senden?",
+    "removeAnnouncement": "Diese Mitteilung löschen?"
   },
   "gallery": {
     "sendPhoto": "Fotos senden",

@@ -739,6 +739,13 @@ namespace cjoli.Server.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<string>("Announcement")
+                        .HasMaxLength(200)
+                        .HasColumnType("nvarchar(200)");
+
+                    b.Property<DateTime?>("AnnouncementTime")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("Category")
                         .HasColumnType("nvarchar(max)");
 

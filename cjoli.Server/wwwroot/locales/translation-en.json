@@ -54,7 +54,13 @@
   "home": {
     "tourneyNotConfigured": "Tourney not configured",
     "noImage": "No photos for the tourney",
-    "selectTeam": "See the tourneys of a team"
+    "selectTeam": "See the tourneys of a team",
+    "announcement": "Announcement of the organizer",
+    "announcementText": "Text (200 characters maximum)",
+    "writeAnnouncement": "Write an announcement",
+    "announcementHelp": "Shown on the tourney, and sent to the phones which follow one of its teams.",
+    "sendAnnouncement": "Send this announcement?",
+    "removeAnnouncement": "Delete this announcement?"
   },
   "gallery": {
     "sendPhoto": "Send your photos",

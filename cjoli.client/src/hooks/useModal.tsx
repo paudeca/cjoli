@@ -6,7 +6,9 @@ export const useModal = <T,>(id: string) => {
   if (!ctx) {
     throw new Error("useModal has to be used within <ModalProvider>");
   }
-  const setShow = (show: boolean) => ctx.setShow({ ...ctx.show, [id]: show });
+  // from the last state: a modal can close while it opens another one
+  const setShow = (show: boolean) =>
+    ctx.setShow((shown) => ({ ...shown, [id]: show }));
   const setShowWithData = (show: boolean, data: T) => {
     ctx.setData({ ...ctx.data, [id]: data as object });
     setShow(show);

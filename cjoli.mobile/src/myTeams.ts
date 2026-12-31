@@ -11,9 +11,34 @@ export const parseTeamIds = (text: string): number[] => {
   }
 };
 
+export const REMINDERS = [0, 20, 45] as const;
+export interface Alerts {
+  // minutes before a match, 0: none
+  reminder: (typeof REMINDERS)[number];
+  goals: boolean;
+}
+
+export const parseAlerts = (text: string): Alerts => {
+  try {
+    const { reminder, goals } = JSON.parse(text);
+    return {
+      reminder: REMINDERS.find((minutes) => minutes === reminder) ?? 20,
+      goals: goals === true,
+    };
+  } catch {
+    return { reminder: 20, goals: false };
+  }
+};
+
 // of the notifications sent by the server. French has the names of the first versions of the app
-export const getTopics = (ids: number[], language: string) =>
-  ids.map((id) => `team-${id}${language == "fr" ? "" : `-${language}`}`);
+export const getTopics = (ids: number[], language: string, alerts?: Alerts) =>
+  [
+    "team",
+    ...(alerts?.reminder ? [`soon${alerts.reminder}`] : []),
+    ...(alerts?.goals ? ["goals"] : []),
+  ].flatMap((topic) =>
+    ids.map((id) => `${topic}-${id}${language == "fr" ? "" : `-${language}`}`),
+  );
 
 export const parseTopics = (text: string) => text.split("\n").filter(Boolean);
 

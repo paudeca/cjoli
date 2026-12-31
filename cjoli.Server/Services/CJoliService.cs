@@ -13,6 +13,9 @@ using System.Text.Json;
 namespace cjoli.Server.Services
 {
 
+    // the time and the place of a match before a change
+    public record ScheduledMatch(int Id, DateTime Time, string? Location);
+
     public class CJoliService
     {
         private readonly EstimateService _estimateService;
@@ -1583,6 +1586,164 @@ namespace cjoli.Server.Services
             return teams.ToDictionary(t => t.Id, t => string.IsNullOrEmpty(t.Suffix) ? t.Name : uid.StartsWith("cholet") ? t.Suffix : $"{t.Name} {t.Suffix}");
         }
 
+        private record KnownMatch(int Id, int TeamIdA, int TeamIdB, string NameA, string NameB)
+        {
+            public int[] TeamIds => [TeamIdA, TeamIdB];
+        }
+
+        // without the matches whose teams are not known yet
+        private async Task<List<KnownMatch>> GetKnownMatches(string uid, int[] matchIds, CJoliContext context)
+        {
+            // after the first phase, only the ranking knows the teams of a match
+            var ranking = await CreateRanking(uid, null, false, context, CancellationToken.None);
+            var matches = ranking.Tourney!.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).Where(m => matchIds.Contains(m.Id)).ToList();
+            var names = await GetTeamNames(uid, matches.SelectMany(m => new[] { m.TeamIdA, m.TeamIdB }).Distinct().ToArray(), context);
+            return matches.Where(m => names.ContainsKey(m.TeamIdA) && names.ContainsKey(m.TeamIdB))
+                .Select(m => new KnownMatch(m.Id, m.TeamIdA, m.TeamIdB, names[m.TeamIdA], names[m.TeamIdB])).ToList();
+        }
+
+        private const string REMINDERS = "reminders";
+        private static readonly (int Minutes, string Text)[] _delays = [(20, PushService.SOON_20), (45, PushService.SOON_45)];
+        // after a restart of the server, a reminder a little late is still useful
+        private static readonly TimeSpan _maxLate = TimeSpan.FromMinutes(5);
+        private readonly HashSet<(int Id, DateTime Time, int Minutes)> _reminded = [];
+
+        // called every 30 seconds: the times are kept in memory, a query would keep the serverless database awake
+        public async Task SendReminders(CJoliContext context, CancellationToken ct)
+        {
+            var now = DateExtension.FrenchNow;
+            var times = await _memoryCache.GetOrCreateAsync(REMINDERS, _ => context.Match
+                .Where(m => !m.Done && m.Time > now).Select(m => new { m.Id, m.Time }).ToDictionaryAsync(m => m.Id, m => m.Time, ct));
+            foreach (var (minutes, text) in _delays)
+            {
+                var due = times!.Where(m => m.Value.AddMinutes(-minutes) <= now && now < m.Value.AddMinutes(-minutes) + _maxLate && !_reminded.Contains((m.Key, m.Value, minutes)))
+                    .Select(m => m.Key).ToArray();
+                if (due.Length == 0)
+                {
+                    continue;
+                }
+                var matches = await context.Match
+                    .Where(m => due.Contains(m.Id) && !m.Done && !m.MatchEvents.Any(e => e.Type != MatchEventType.Note))
+                    .Select(m => new { m.Id, m.Time, m.Location, m.Squad!.Phase.Tourney.Uid }).ToListAsync(ct);
+                foreach (var group in matches.GroupBy(m => m.Uid))
+                {
+                    foreach (var known in await GetKnownMatches(group.Key, group.Select(m => m.Id).ToArray(), context))
+                    {
+                        var match = group.Single(m => m.Id == known.Id);
+                        await _pushService.Send(
+                            known.TeamIds,
+                            $"match-{known.Id}",
+                            Join(text, match.Location),
+                            $"{match.Time:HH:mm} · {known.NameA} - {known.NameB}",
+                            $"{group.Key}/match/{known.Id}",
+                            ct,
+                            topic: PushService.GetReminderTopic(minutes),
+                            seconds: minutes * 60);
+                    }
+                }
+                _reminded.RemoveWhere(m => m.Time < now);
+                _reminded.UnionWith(due.Select(id => (id, times![id], minutes)));
+            }
+        }
+
+        private static string Join(params string?[] texts) => string.Join(" · ", texts.Where(text => !string.IsNullOrEmpty(text)));
+
+        // to call before a change of the times, then NotifyMoved after it
+        public async Task<List<ScheduledMatch>> GetSchedule(string uid, CJoliContext context, CancellationToken ct) =>
+            await context.Match.Where(m => !m.Done && m.Squad!.Phase.Tourney.Uid == uid)
+                .Select(m => new ScheduledMatch(m.Id, m.Time, m.Location)).ToListAsync(ct);
+
+        public void NotifyMoved(string uid, List<ScheduledMatch> before, CJoliContext context)
+        {
+            _memoryCache.Remove(REMINDERS);
+            RunThread((CJoliContext context) => NotifyMovedTeams(uid, before, context), context);
+        }
+
+        // one message by team, for its next match: an organizer often moves all the matches of a rink
+        private async Task NotifyMovedTeams(string uid, List<ScheduledMatch> before, CJoliContext context)
+        {
+            var now = DateExtension.FrenchNow;
+            var start = await context.Tourneys.Where(t => t.Uid == uid).Select(t => t.StartTime).SingleAsync();
+            // before the tourney, the organizer still prepares it
+            if (start.Date > now.Date && _configuration["PushAnyDay"] != "true")
+            {
+                return;
+            }
+            var old = before.ToDictionary(m => m.Id);
+            var moved = (await GetSchedule(uid, context, CancellationToken.None))
+                .Where(m => m.Time > now && old.TryGetValue(m.Id, out var o) && (o.Time != m.Time || (o.Location ?? "") != (m.Location ?? "")))
+                .ToDictionary(m => m.Id);
+            if (moved.Count == 0)
+            {
+                return;
+            }
+            var matches = (await GetKnownMatches(uid, moved.Keys.ToArray(), context)).OrderBy(m => moved[m.Id].Time).ToList();
+            var teams = matches.SelectMany(m => m.TeamIds).Distinct()
+                .Select(id => (Id: id, Matches: matches.Where(m => m.TeamIds.Contains(id)).ToList()));
+            foreach (var group in teams.GroupBy(t => (Match: t.Matches[0], IsAlone: t.Matches.Count == 1)))
+            {
+                var match = group.Key.Match;
+                var (from, to) = (old[match.Id], moved[match.Id]);
+                string GetDay(DateTime time) => time.Date == now.Date ? "" : $"{time:dd/MM} ";
+                await _pushService.Send(
+                    group.Select(t => t.Id).ToArray(),
+                    $"match-{match.Id}",
+                    $"{match.NameA} - {match.NameB}",
+                    $"{Join(group.Key.IsAlone ? PushService.MOVED : PushService.ALL_MOVED, $"{GetDay(to.Time)}{to.Time:HH:mm}", to.Location)} ({Join($"{GetDay(from.Time)}{from.Time:HH:mm}", from.Location)})",
+                    $"{uid}/match/{match.Id}",
+                    CancellationToken.None);
+            }
+        }
+
+        private static (int A, int B) CountGoals(IEnumerable<MatchEvent> events)
+        {
+            var goals = events.Where(e => e.Type == MatchEventType.Goal).ToList();
+            return (goals.Count(e => e.Team == "A"), goals.Count(e => e.Team == "B"));
+        }
+
+        // goal: null for a correction. hasSound: the first goal, a tie or a new leader, else the phones would ring 20 times
+        private async Task NotifyGoal(int matchId, MatchEventDto? goal, bool hasSound, CJoliContext context)
+        {
+            var match = await context.Match.Where(m => m.Id == matchId).Select(m => new { m.Time, m.Done, m.Squad!.Phase.Tourney.Uid }).SingleAsync();
+            if (match.Done || !IsNews(match.Time) || (await GetKnownMatches(match.Uid, [matchId], context)).SingleOrDefault() is not { } teams)
+            {
+                return;
+            }
+            // the last score, also when two goals are sent at the same time
+            var (a, b) = CountGoals(await context.MatchEvent.Where(e => e.Match.Id == matchId).ToListAsync());
+            string score = $"{teams.NameA} {a} - {b} {teams.NameB}";
+            Task Send(int[] teamIds, string title, string body, int? exceptTeamId = null) => _pushService.Send(
+                teamIds, $"match-{matchId}", title, body, $"{match.Uid}/match/{matchId}", CancellationToken.None,
+                hasSound ? PushService.GOALS : PushService.QUIET_GOALS, PushService.GOALS_TOPIC, exceptTeamId);
+            if (goal == null)
+            {
+                await Send(teams.TeamIds, score, PushService.CORRECTED);
+                return;
+            }
+            var (scorer, other) = goal.Team == "A" ? (teams.TeamIdA, teams.TeamIdB) : (teams.TeamIdB, teams.TeamIdA);
+            string? minute = goal.Minute > 0 ? $"{goal.Minute}'" : null;
+            // the number, never the name of a child
+            string details = Join(goal.Player > 0 ? $"#{goal.Player}" : null, minute);
+            await Send([scorer], Join(PushService.GOAL, score), details);
+            await Send([other], score, Join(PushService.OTHER_GOAL, minute), scorer);
+        }
+
+        public async Task SaveAnnouncement(string uid, string? text, CJoliContext context, CancellationToken ct)
+        {
+            var tourney = await context.Tourneys.Include(t => t.Teams).SingleOrDefaultAsync(t => t.Uid == uid, ct) ?? throw new NotFoundException("Tourney", uid);
+            text = text?.Trim();
+            tourney.Announcement = string.IsNullOrEmpty(text) ? null : text;
+            tourney.AnnouncementTime = tourney.Announcement == null ? null : DateExtension.FrenchNow;
+            await context.SaveChangesAsync(ct);
+            _memoryCache.Remove("tourneys");
+            RefreshRanking(uid);
+            if (tourney.Announcement != null)
+            {
+                // not awaited: the organizer does not wait for Firebase
+                _ = _pushService.Send(tourney.Teams.Select(t => t.Id).ToList(), $"news-{uid}", tourney.Name, tourney.Announcement, uid, CancellationToken.None);
+            }
+        }
+
         public void NotifyMatch(int matchId, CJoliContext context) =>
             RunThread((CJoliContext context) => NotifyTeams(matchId, context), context);
 
@@ -1598,27 +1759,15 @@ namespace cjoli.Server.Services
                 m.ScoreB,
                 m.Squad!.Phase.Tourney.Uid,
             }).SingleAsync();
-            if (!IsNews(match.Time))
-            {
-                return;
-            }
-            // after the first phase, only the ranking knows the teams of a match
-            var ranking = await CreateRanking(match.Uid, null, false, context, CancellationToken.None);
-            var dto = ranking.Tourney!.Phases.SelectMany(p => p.Squads).SelectMany(s => s.Matches).SingleOrDefault(m => m.Id == matchId);
-            if (dto == null)
-            {
-                return;
-            }
-            var names = await GetTeamNames(match.Uid, [dto.TeamIdA, dto.TeamIdB], context);
-            if (!names.TryGetValue(dto.TeamIdA, out var nameA) || !names.TryGetValue(dto.TeamIdB, out var nameB))
+            if (!IsNews(match.Time) || (await GetKnownMatches(match.Uid, [matchId], context)).SingleOrDefault() is not { } teams)
             {
                 return;
             }
             string start = string.IsNullOrEmpty(match.Location) ? PushService.START : $"{PushService.START} · {match.Location}";
             await _pushService.Send(
-                [dto.TeamIdA, dto.TeamIdB],
+                teams.TeamIds,
                 $"match-{matchId}",
-                match.Done ? $"{nameA} {match.ScoreA} - {match.ScoreB} {nameB}" : $"{nameA} - {nameB}",
+                match.Done ? $"{teams.NameA} {match.ScoreA} - {match.ScoreB} {teams.NameB}" : $"{teams.NameA} - {teams.NameB}",
                 match.Done ? PushService.END : start,
                 $"{match.Uid}/match/{matchId}",
                 CancellationToken.None);
@@ -1660,6 +1809,7 @@ namespace cjoli.Server.Services
             }
             // from the time in the database: the same request sent twice moves nothing more
             var delay = dto.Time - match.Time;
+            var schedule = matches.Select(m => new ScheduledMatch(m.Id, m.Time, m.Location)).ToList();
             if (dto.WithNext)
             {
                 matches.Where(m => m.Time > match.Time && m.Time.Date == match.Time.Date && (m.Location ?? "") == (match.Location ?? ""))
@@ -1670,6 +1820,7 @@ namespace cjoli.Server.Services
             await context.SaveChangesAsync(ct);
             ClearCache(uuid, null, true);
             _serverService.UpdateRanking(uuid);
+            NotifyMoved(uuid, schedule, context);
         }
 
         private async Task<Match> GetMatchInProgress(string uuid, int matchId, CJoliContext context, CancellationToken ct)
@@ -1699,6 +1850,7 @@ namespace cjoli.Server.Services
             }
             Match match = await GetMatchInProgress(uuid, matchId, context, ct);
             // a note can be written before the match
+            var before = CountGoals(match.MatchEvents);
             bool isStart = !match.Done && dto.Type != MatchEventType.Note && match.MatchEvents.All(e => e.Type == MatchEventType.Note);
             MatchEvent? matchEvent;
             if (dto.Id == 0)
@@ -1725,10 +1877,21 @@ namespace cjoli.Server.Services
             matchEvent.Text = dto.Text;
             CountPenalty(match, matchEvent, 1);
             await SaveMatchSheet(uuid, context, ct);
-            if (isStart)
+            var after = CountGoals(match.MatchEvents);
+            bool isGoal = after.A + after.B > before.A + before.B;
+            // the start of the match already rings
+            bool hasSound = isGoal && !isStart && Math.Sign(after.A - after.B) != Math.Sign(before.A - before.B);
+            RunThread(async (CJoliContext context) =>
             {
-                NotifyMatch(matchId, context);
-            }
+                if (isStart)
+                {
+                    await NotifyTeams(matchId, context);
+                }
+                if (after != before)
+                {
+                    await NotifyGoal(matchId, isGoal ? dto : null, hasSound, context);
+                }
+            }, context);
         }
 
         public async Task RemoveMatchEvent(string uuid, int matchId, int eventId, CJoliContext context, CancellationToken ct)
@@ -1741,6 +1904,10 @@ namespace cjoli.Server.Services
                 CountPenalty(match, matchEvent, -1);
                 context.Remove(matchEvent);
                 await SaveMatchSheet(uuid, context, ct);
+                if (matchEvent.Type == MatchEventType.Goal)
+                {
+                    RunThread((CJoliContext context) => NotifyGoal(matchId, null, false, context), context);
+                }
             }
         }
 

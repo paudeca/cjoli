@@ -461,6 +461,21 @@ const nl: typeof fr = {
   photoChannel: "Nieuwe foto's",
   forecastChannel: "Herinnering voorspellingen",
   yourForecasts: "Uw voorspellingen",
+  no: "Nee",
+  yes: "Ja",
+  alerts: "Meldingen van mijn team",
+  reminder: "Herinnering voor de wedstrijd",
+  goalAlerts: "Live doelpunten",
+  alertsHelp:
+    "Het eerste doelpunt, een gelijkmaker of een nieuwe leider maken geluid. De andere doelpunten wijzigen de score in stilte.",
+  goalChannel: "Doelpunten van mijn team",
+  quietGoalChannel: "Andere doelpunten, zonder geluid",
+  announcement: "Mededeling van de organisator",
+  writeAnnouncement: "Een mededeling schrijven",
+  announcementHelp:
+    "Getoond bij het toernooi en verstuurd naar de telefoons die een van de teams volgen.",
+  sendAnnouncement: "Deze mededeling versturen?",
+  removeAnnouncement: "Deze mededeling verwijderen?",
 
   // assistant
   assistant: "Assistent",

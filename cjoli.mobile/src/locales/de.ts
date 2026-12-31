@@ -461,6 +461,21 @@ const de: typeof fr = {
   photoChannel: "Neue Fotos",
   forecastChannel: "Erinnerung an Tipps",
   yourForecasts: "Ihre Tipps",
+  no: "Nein",
+  yes: "Ja",
+  alerts: "Benachrichtigungen meines Teams",
+  reminder: "Erinnerung vor dem Spiel",
+  goalAlerts: "Live-Tore",
+  alertsHelp:
+    "Das erste Tor, ein Ausgleich oder ein Führungswechsel klingeln. Die anderen Tore ändern den Spielstand lautlos.",
+  goalChannel: "Tore meines Teams",
+  quietGoalChannel: "Andere Tore, lautlos",
+  announcement: "Mitteilung des Veranstalters",
+  writeAnnouncement: "Mitteilung schreiben",
+  announcementHelp:
+    "Wird beim Turnier angezeigt und an die Handys gesendet, die einem seiner Teams folgen.",
+  sendAnnouncement: "Diese Mitteilung senden?",
+  removeAnnouncement: "Diese Mitteilung löschen?",
 
   // assistant
   assistant: "Assistent",

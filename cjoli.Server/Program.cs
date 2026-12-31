@@ -162,6 +162,7 @@ builder.Services.AddSingleton<IAuthorizationHandler, AdminTourneyAuthorizationHa
 builder.Services.AddHostedService<SynchroHostedService>();
 builder.Services.AddHostedService<MetricHostedService>();
 builder.Services.AddHostedService<ScoreHostedService>();
+builder.Services.AddHostedService<ReminderHostedService>();
 
 builder.Services.AddDbContextPool<CJoliContext>(options =>
 {

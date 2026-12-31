@@ -52,7 +52,10 @@ namespace cjoli.Server.Controllers
                 return Conflict();
             }
             await _logoService.Store(tourney.Teams ?? [], ct);
-            return _settingService.Import(tourney, _context).ToDto();
+            var schedule = await _service.GetSchedule(tourney.Uid!, _context, ct);
+            var saved = _settingService.Import(tourney, _context);
+            _service.NotifyMoved(saved.Uid, schedule, _context);
+            return saved.ToDto();
         }
 
         [HttpGet]

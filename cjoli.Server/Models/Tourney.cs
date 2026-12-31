@@ -33,6 +33,10 @@ namespace cjoli.Server.Models
         // the club which hosts it: gives its logo in the list of tourneys
         public int? HostTeamId { get; set; }
         public Team? HostTeam { get; set; }
+        // of the organizer, sent to the phones and shown on the tourney
+        [MaxLength(200)]
+        public string? Announcement { get; set; }
+        public DateTime? AnnouncementTime { get; set; }
 
         [NotMapped]
         public IRule? Config { get; set; }

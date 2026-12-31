@@ -1,8 +1,14 @@
-import { createContext, ReactNode, useState } from "react";
+import {
+  createContext,
+  Dispatch,
+  ReactNode,
+  SetStateAction,
+  useState,
+} from "react";
 
 export const ModalContext = createContext<{
   show: Record<string, boolean>;
-  setShow: (show: Record<string, boolean>) => void;
+  setShow: Dispatch<SetStateAction<Record<string, boolean>>>;
   data: Record<string, object>;
   setData: (data: Record<string, object>) => void;
 } | null>(null);

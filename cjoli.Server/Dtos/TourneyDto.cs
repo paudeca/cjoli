@@ -23,6 +23,8 @@ namespace cjoli.Server.Dtos
         public int? MatchDuration { get; set; }
         // 0: removes it
         public int? HostTeamId { get; set; }
+        public string? Announcement { get; set; }
+        public DateTime? AnnouncementTime { get; set; }
 
 
 

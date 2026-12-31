@@ -54,7 +54,13 @@
   "home": {
     "tourneyNotConfigured": "Torneo no configurado",
     "noImage": "No hay fotos del torneo",
-    "selectTeam": "Ver los torneos de un equipo"
+    "selectTeam": "Ver los torneos de un equipo",
+    "announcement": "Anuncio del organizador",
+    "announcementText": "Texto (200 caracteres como máximo)",
+    "writeAnnouncement": "Escribir un anuncio",
+    "announcementHelp": "Se muestra en el torneo y se envía a los teléfonos que siguen a uno de sus equipos.",
+    "sendAnnouncement": "¿Enviar este anuncio?",
+    "removeAnnouncement": "¿Eliminar este anuncio?"
   },
   "gallery": {
     "sendPhoto": "Envíe sus fotos",

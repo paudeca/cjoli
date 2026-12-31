@@ -16,12 +16,14 @@ namespace cjoli.Server_Tests.Services
     {
         private readonly CJoliService _service;
         private readonly Mock<PushService> _push;
+        private readonly IMemoryCache _cache;
         private readonly IDbContextTransaction _transaction;
 
         public CJoliServiceTest(CJoliService service, Mock<PushService> push, IMemoryCache cache, CJoliContext context) : base(context)
         {
             _service = service;
             _push = push;
+            _cache = cache;
             _push.Invocations.Clear();
             cache.Remove("uid"); // the ranking of the previous test
             _transaction = _context.Database.BeginTransaction();
@@ -1022,7 +1024,7 @@ namespace cjoli.Server_Tests.Services
             match.PositionA.Team!.TeamDatas.Add(new TeamData() { Team = match.PositionA.Team, Tourney = tourney, Name = "Bleu" });
             _context.SaveChanges();
             var ct = new CancellationToken();
-            var sent = () => _push.Invocations.Select(i => $"{i.Arguments[2]} | {i.Arguments[3]}");
+            var sent = () => _push.Invocations.Where(i => (string)i.Arguments[7] == PushService.TEAM_TOPIC).Select(i => $"{i.Arguments[2]} | {i.Arguments[3]}");
             var save = (MatchEventType type) => _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = type, Team = "A" }, _context, ct);
             //Act & Assert
             await save(MatchEventType.Note);
@@ -1039,6 +1041,114 @@ namespace cjoli.Server_Tests.Services
             await _service.SaveMatch(dto, user.Login, tourney.Uid, _context, ct);
             Assert.Equal("team1 Bleu 2 - 1 team2 | Match terminé", sent().Last());
             Assert.Equal(2, sent().Count());
+        }
+
+        [Fact]
+        public async Task Goal_RingsWhenTheLeaderChanges()
+        {
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            match.Time = DateExtension.FrenchNow;
+            _context.SaveChanges();
+            var (teamA, teamB) = (match.PositionA.Team!.Id, match.PositionB.Team!.Id);
+            var ct = CancellationToken.None;
+            var save = (string? team, int minute, MatchEventType type) => _service.SaveMatchEvent(tourney.Uid, match.Id, new MatchEventDto() { Type = type, Team = team, Minute = minute, Player = 7 }, _context, ct);
+            // the followers of the scorer, then the others
+            var goals = () =>
+            {
+                var sent = _push.Invocations.Select(i => $"{i.Arguments[2]} | {i.Arguments[3]} | {i.Arguments[6]}").ToList();
+                _push.Invocations.Clear();
+                return sent;
+            };
+            await save(null, 0, MatchEventType.Start);
+            goals();
+
+            await save("A", 3, MatchEventType.Goal);
+            Assert.Equal(new[] { teamA }, _push.Invocations[0].Arguments[0]);
+            Assert.Equal(new[] { teamB }, _push.Invocations[1].Arguments[0]);
+            Assert.Equal(teamA, _push.Invocations[1].Arguments[8]);
+            Assert.All(_push.Invocations, i => Assert.Equal(PushService.GOALS_TOPIC, i.Arguments[7]));
+            Assert.Equal(["But ! · team1 1 - 0 team2 | #7 · 3' | goals", "team1 1 - 0 team2 | But de l'adversaire · 3' | goals"], goals());
+            await save("A", 4, MatchEventType.Goal);
+            Assert.All(goals(), text => Assert.EndsWith("goals-quiet", text));
+            await save("B", 5, MatchEventType.Goal);
+            Assert.All(goals(), text => Assert.EndsWith("goals-quiet", text));
+            await save("B", 6, MatchEventType.Goal);
+            Assert.Equal("But ! · team1 2 - 2 team2 | #7 · 6' | goals", goals()[0]);
+            await save("A", 7, MatchEventType.Penalty);
+            Assert.Empty(goals());
+            await _service.RemoveMatchEvent(tourney.Uid, match.Id, match.MatchEvents.Last(e => e.Type == MatchEventType.Goal).Id, _context, ct);
+            Assert.Equal(["team1 2 - 1 team2 | Score corrigé | goals-quiet"], goals());
+        }
+
+        [Fact]
+        public async Task Reminder_SentOnceBeforeTheMatch()
+        {
+            var tourney = CreateTourney();
+            var match = Match(tourney);
+            // of the previous tests
+            _cache.Remove("reminders");
+            match.Time = DateExtension.FrenchNow.AddMinutes(30);
+            match.Location = "Piste A";
+            _context.SaveChanges();
+            var ct = CancellationToken.None;
+            await _service.SendReminders(_context, ct);
+            Assert.Empty(_push.Invocations);
+            // moved: the new time counts
+            var schedule = await _service.GetSchedule(tourney.Uid, _context, ct);
+            match.Time = DateExtension.FrenchNow.AddMinutes(19);
+            _context.SaveChanges();
+            _service.NotifyMoved(tourney.Uid, schedule, _context);
+            _push.Invocations.Clear();
+            await _service.SendReminders(_context, ct);
+            await _service.SendReminders(_context, ct);
+            var sent = Assert.Single(_push.Invocations).Arguments;
+            Assert.Equal("Match dans 20 min · Piste A", sent[2]);
+            Assert.Equal($"{match.Time:HH:mm} · team1 - team2", sent[3]);
+            Assert.Equal("soon20", sent[7]);
+        }
+
+        [Fact]
+        public async Task Moved_OneMessageByTeam()
+        {
+            var tourney = CreateTourney();
+            tourney.StartTime = DateExtension.FrenchNow.AddDays(-1);
+            var (team1, team2) = (tourney.Teams.First(), tourney.Teams.Last());
+            var team3 = CreateTeam("team3", tourney);
+            // tomorrow: a test close to midnight stays on one day
+            var start = Tomorrow.Date.AddHours(10);
+            var match = CreateMatch(tourney, team1, team2, m => (m.Time, m.Location) = (start, "A"));
+            CreateMatch(tourney, team1, team3, m => (m.Time, m.Location) = (start.AddMinutes(30), "A"));
+            var ct = CancellationToken.None;
+            var dto = new MoveMatchDto() { Time = start.AddMinutes(20), Location = "A", WithNext = true };
+            await _service.MoveMatch(tourney.Uid, match.Id, dto, _context, ct);
+            await _service.MoveMatch(tourney.Uid, match.Id, dto, _context, ct);
+            string day = $"{start:dd/MM}";
+            Assert.Equal([
+                $"team1 - team2 | Nouveaux horaires · {day} 10:20 · A ({day} 10:00 · A) | {team1.Id}",
+                $"team1 - team2 | Nouvel horaire · {day} 10:20 · A ({day} 10:00 · A) | {team2.Id}",
+                $"team1 - team3 | Nouvel horaire · {day} 10:50 · A ({day} 10:30 · A) | {team3.Id}",
+            ], _push.Invocations.Select(i => $"{i.Arguments[2]} | {i.Arguments[3]} | {string.Join(",", (int[])i.Arguments[0])}"));
+            // the organizer still prepares the tourney
+            _push.Invocations.Clear();
+            tourney.StartTime = start;
+            _context.SaveChanges();
+            await _service.MoveMatch(tourney.Uid, match.Id, new MoveMatchDto() { Time = start, Location = "B" }, _context, ct);
+            Assert.Empty(_push.Invocations);
+        }
+
+        [Fact]
+        public async Task Announcement_SentThenRemoved()
+        {
+            var tourney = CreateTourney();
+            var ct = CancellationToken.None;
+            await _service.SaveAnnouncement(tourney.Uid, " Remise des prix à 16 h ", _context, ct);
+            Assert.Equal("Remise des prix à 16 h", Assert.Single(_push.Invocations).Arguments[3]);
+            Assert.Equal("Remise des prix à 16 h", (await _service.CreateRanking(tourney.Uid, null, false, _context, ct)).Tourney!.Announcement);
+            await _service.SaveAnnouncement(tourney.Uid, " ", _context, ct);
+            Assert.Null(tourney.Announcement);
+            Assert.Null(tourney.AnnouncementTime);
+            Assert.Single(_push.Invocations);
         }
 
         [Fact]

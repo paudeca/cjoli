@@ -54,7 +54,13 @@
   "home": {
     "tourneyNotConfigured": "Turnaj není nastaven",
     "noImage": "K turnaji nejsou žádné fotografie",
-    "selectTeam": "Zobrazit turnaje týmu"
+    "selectTeam": "Zobrazit turnaje týmu",
+    "announcement": "Oznámení pořadatele",
+    "announcementText": "Text (nejvýše 200 znaků)",
+    "writeAnnouncement": "Napsat oznámení",
+    "announcementHelp": "Zobrazí se u turnaje a odešle se na telefony, které sledují některý z jeho týmů.",
+    "sendAnnouncement": "Odeslat toto oznámení?",
+    "removeAnnouncement": "Smazat toto oznámení?"
   },
   "gallery": {
     "sendPhoto": "Pošlete své fotografie",

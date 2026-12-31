@@ -54,7 +54,13 @@
   "home": {
     "tourneyNotConfigured": "Turnausta ei ole määritetty",
     "noImage": "Turnauksesta ei ole kuvia",
-    "selectTeam": "Näytä joukkueen turnaukset"
+    "selectTeam": "Näytä joukkueen turnaukset",
+    "announcement": "Järjestäjän tiedote",
+    "announcementText": "Teksti (enintään 200 merkkiä)",
+    "writeAnnouncement": "Kirjoita tiedote",
+    "announcementHelp": "Näkyy turnauksessa ja lähetetään puhelimiin, jotka seuraavat jotakin sen joukkueista.",
+    "sendAnnouncement": "Lähetetäänkö tämä tiedote?",
+    "removeAnnouncement": "Poistetaanko tämä tiedote?"
   },
   "gallery": {
     "sendPhoto": "Lähetä kuvia",

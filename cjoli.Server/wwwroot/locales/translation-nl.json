@@ -54,7 +54,13 @@
   "home": {
     "tourneyNotConfigured": "Toernooi niet geconfigureerd",
     "noImage": "Geen foto’s voor dit toernooi",
-    "selectTeam": "Bekijk de toernooien van een team"
+    "selectTeam": "Bekijk de toernooien van een team",
+    "announcement": "Mededeling van de organisator",
+    "announcementText": "Tekst (maximaal 200 tekens)",
+    "writeAnnouncement": "Een mededeling schrijven",
+    "announcementHelp": "Getoond bij het toernooi en verstuurd naar de telefoons die een van de teams volgen.",
+    "sendAnnouncement": "Deze mededeling versturen?",
+    "removeAnnouncement": "Deze mededeling verwijderen?"
   },
   "gallery": {
     "sendPhoto": "Stuur je foto’s",

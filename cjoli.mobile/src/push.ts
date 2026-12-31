@@ -2,12 +2,14 @@ import { isRunningInExpoGo } from "expo";
 import type { NotificationResponse } from "expo-notifications";
 import type { Reminder } from "./forecasts";
 import { language, t } from "./i18n";
-import { getTopics, parseTopics } from "./myTeams";
+import { getTopics, parseTopics, type Alerts } from "./myTeams";
 import { readFile, writeFile } from "./storage";
 
 // same names on the server
 const CHANNEL = "matches";
 const PHOTO_CHANNEL = "photos";
+const GOAL_CHANNEL = "goals";
+const QUIET_GOAL_CHANNEL = "goals-quiet";
 // only on the phone
 const FORECAST_CHANNEL = "forecasts";
 const TOPICS_FILE = "topics.txt";
@@ -22,10 +24,10 @@ const enqueue = (update: () => Promise<void>) => {
     .catch((error) => console.warn("Notifications not updated", error));
 };
 
-// the server sends the start and the final score of a match to the topic of each team, in each language
-export const followTeams = (teamIds: number[]) =>
+// the server sends the news of a match to the topics of each team, in each language
+export const followTeams = (teamIds: number[], alerts: Alerts) =>
   enqueue(async () => {
-    const topics = getTopics(teamIds, language);
+    const topics = getTopics(teamIds, language, alerts);
     // the first versions of the app did not keep them
     const file = readFile(TOPICS_FILE) ?? getTopics(teamIds, "fr").join("\n");
     const oldTopics = parseTopics(file).filter(
@@ -54,6 +56,16 @@ export const followTeams = (teamIds: number[]) =>
         // silent: an admin validates many photos in a row
         importance: Notifications.AndroidImportance.LOW,
       });
+      if (alerts.goals) {
+        await Notifications.setNotificationChannelAsync(GOAL_CHANNEL, {
+          name: t("goalChannel"),
+          importance: Notifications.AndroidImportance.HIGH,
+        });
+        await Notifications.setNotificationChannelAsync(QUIET_GOAL_CHANNEL, {
+          name: t("quietGoalChannel"),
+          importance: Notifications.AndroidImportance.LOW,
+        });
+      }
       await Notifications.requestPermissionsAsync();
     }
     await Promise.all([

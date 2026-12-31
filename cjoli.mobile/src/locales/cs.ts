@@ -460,6 +460,21 @@ const cs: typeof fr = {
   photoChannel: "Nové fotky",
   forecastChannel: "Připomenutí tipů",
   yourForecasts: "Vaše tipy",
+  no: "Ne",
+  yes: "Ano",
+  alerts: "Upozornění mého týmu",
+  reminder: "Připomenutí před zápasem",
+  goalAlerts: "Góly živě",
+  alertsHelp:
+    "První gól, vyrovnání nebo změna vedení zazvoní. Ostatní góly změní skóre potichu.",
+  goalChannel: "Góly mého týmu",
+  quietGoalChannel: "Ostatní góly, bez zvuku",
+  announcement: "Oznámení pořadatele",
+  writeAnnouncement: "Napsat oznámení",
+  announcementHelp:
+    "Zobrazí se u turnaje a odešle se na telefony, které sledují některý z jeho týmů.",
+  sendAnnouncement: "Odeslat toto oznámení?",
+  removeAnnouncement: "Smazat toto oznámení?",
 
   // assistant
   assistant: "Asistent",
