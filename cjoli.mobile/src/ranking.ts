@@ -222,7 +222,7 @@ export const getResult = (match: IMatch, isA: boolean) => {
 };
 
 export const getStats = (
-  tourney: Tourney,
+  tourney?: Tourney,
 ): { key: keyof Score; label: string; info: string }[] => [
   { key: "game", label: t("gameShort"), info: t("statGame") },
   { key: "win", label: t("winShort"), info: t("statWin") },
@@ -235,7 +235,7 @@ export const getStats = (
     info: t("statGoalAgainst"),
   },
   { key: "shutOut", label: t("shutOutShort"), info: t("statShutOut") },
-  ...(tourney.config?.hasPenalty
+  ...(tourney?.config?.hasPenalty
     ? [
         {
           key: "penalty" as const,
@@ -263,7 +263,7 @@ export const getRecord = ({ win, neutral, loss }: Score) =>
   ].join(", ");
 
 // the statistics of a team: its values by match and its rank among the teams
-export const getTeamStats = (tourney: Tourney, score: Score) =>
+export const getTeamStats = (tourney: Tourney | undefined, score: Score) =>
   getStats(tourney).map(({ key, info }) => {
     const value = Number(score[key]);
     // the first one is 0

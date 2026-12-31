@@ -2,6 +2,7 @@ import { Gallery } from "./Gallery";
 import { IMatch } from "./IMatch";
 import { Tourney } from "./Tourney";
 import { TourneyConfig } from "./TourneyConfig";
+import { TourneyResult } from "./TourneyResult";
 import { Match, MatchType } from "./Match";
 import { MatchEvent, MatchEventType } from "./MatchEvent";
 import { Message } from "./Message";
@@ -41,6 +42,7 @@ export type {
   IMatch,
   Tourney,
   TourneyConfig,
+  TourneyResult,
   Match,
   MatchType,
   MatchEvent,

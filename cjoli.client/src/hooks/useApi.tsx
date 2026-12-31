@@ -112,7 +112,7 @@ const useApiGet = () => {
   const getRankingTeam = useCallback(
     (teamId: number, modeScore: ModeScoreType, enabled = true) =>
       queryOptions({
-        queryKey: ["getTeam", modeScore],
+        queryKey: ["getTeam", teamId, modeScore],
         queryFn: async () => {
           const ranking = await cjoliService.getTeam(teamId, modeScore);
           loadRankingTeam(ranking);

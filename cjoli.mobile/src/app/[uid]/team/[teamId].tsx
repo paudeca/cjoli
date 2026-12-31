@@ -1,9 +1,8 @@
 import dayjs from "dayjs";
-import { useLocalSearchParams } from "expo-router";
+import { router, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { Image, StyleSheet, Text, View } from "react-native";
 import { URL } from "../../../api";
-import { AverageBar, Strengths } from "../../../Average";
 import {
   getPeriodAverage,
   getPeriodScore,
@@ -16,15 +15,14 @@ import MainButton from "../../../MainButton";
 import { getTeamMatches } from "../../../matches";
 import { getPlayerStats } from "../../../matchSheet";
 import {
-  COMPACT_STATS,
   createGetTeamById,
   getAllSquads,
   getFinalRanks,
   getRecord,
-  getTeamStats,
   type TeamInfo,
 } from "../../../ranking";
 import RankingPage, { type RankingViewProps } from "../../../RankingPage";
+import StatsCard from "../../../StatsCard";
 import Tabs from "../../../Tabs";
 import TeamPlayers from "../../../TeamPlayers";
 import TeamPicker from "../../../TeamPicker";
@@ -46,18 +44,7 @@ const TeamStats = (props: TeamViewProps) => {
   const getTeamById = createGetTeamById(ranking, myTeamId);
   const team = getTeamById(teamId);
   const other = getTeamById(otherId);
-  const score = getPeriodScore(ranking, teamId, period);
-  const stats = score ? getTeamStats(tourney, score) : [];
-  const all = getPeriodAverage(ranking, period);
-  const averages = all ? getTeamStats(tourney, all) : [];
-  // played, wins, draws and losses first
-  const tiles = stats.filter((s) => COMPACT_STATS.includes(s.key));
-  const rows = stats.filter(
-    (s) =>
-      !COMPACT_STATS.includes(s.key) &&
-      // only known in the tourney
-      (s.key != "penalty" || period == "tourney"),
-  );
+
   return (
     <>
       <Tabs
@@ -94,49 +81,18 @@ const TeamStats = (props: TeamViewProps) => {
           getTeamById={getTeamById}
         />
       ) : (
-        <View style={[styles.card, card]}>
-          {!score?.game ? (
-            <Text style={styles.empty}>{t("noMatchPlayed")}</Text>
-          ) : (
-            <>
-              <Strengths score={score} all={all} />
-              <View style={styles.tiles}>
-                {tiles.map(({ key, info, value, ratio }) => (
-                  <View key={key} accessible style={styles.tile}>
-                    <Text style={styles.tileValue}>{value}</Text>
-                    <Text style={styles.tileInfo}>{info}</Text>
-                    {!!ratio && <Text style={styles.ratio}>{ratio}</Text>}
-                  </View>
-                ))}
-              </View>
-              {period == "tourney" && (
-                <View accessible style={styles.stat}>
-                  <Text style={{ flex: 1 }}>{t("points")}</Text>
-                  <Text style={styles.value}>{score.total}</Text>
-                </View>
-              )}
-              {rows.map(({ key, info, value, ratio, rank }) => (
-                <View key={key} accessible style={styles.stat}>
-                  <View style={{ flex: 1 }}>
-                    <Text>{info}</Text>
-                    <AverageBar statKey={key} score={score} all={all} />
-                    {!!ratio && (
-                      <Text style={styles.ratio}>
-                        {ratio}
-                        {!!all?.game &&
-                          key != "goalDiff" &&
-                          ` · ${t("average")} : ${averages.find((a) => a.key == key)?.ratio}`}
-                      </Text>
-                    )}
-                  </View>
-                  <Text style={styles.rank}>{rank}</Text>
-                  <Text style={styles.value}>{value}</Text>
-                </View>
-              ))}
-            </>
-          )}
-        </View>
+        <StatsCard
+          tourney={tourney}
+          score={getPeriodScore(ranking, teamId, period)}
+          all={getPeriodAverage(ranking, period)}
+          hasPoints={period == "tourney"}
+        />
       )}
+      <MainButton
+        label={t("allTourneys")}
+        isOutline
+        onPress={() => router.push(`/team/${teamId}`)}
+      />
     </>
   );
 };
@@ -275,30 +231,7 @@ const styles = StyleSheet.create({
   name: { fontSize: 20, fontWeight: "bold" },
   details: { color: "#4b5563" },
   day: { fontWeight: "bold", paddingVertical: 8 },
-  tiles: { flexDirection: "row", gap: 6, marginBottom: 8 },
-  tile: {
-    alignItems: "center",
-    backgroundColor: "#f3f4f6",
-    borderRadius: 8,
-    flex: 1,
-    paddingHorizontal: 2,
-    paddingVertical: 8,
-  },
-  tileValue: { fontSize: 24, fontWeight: "bold" },
-  tileInfo: { color: "#4b5563", fontSize: 12, textAlign: "center" },
   empty: { color: "#4b5563", paddingVertical: 12, textAlign: "center" },
-  stat: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    borderColor: "#9ca3af",
-    gap: 8,
-    minHeight: 44,
-    paddingVertical: 4,
-  },
-  ratio: { color: "#4b5563", fontSize: 12 },
-  rank: { color: "#4b5563" },
-  value: { fontSize: 18, fontWeight: "bold", minWidth: 44, textAlign: "right" },
 });
 
 export default TeamScreen;

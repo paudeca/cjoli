@@ -134,6 +134,8 @@ describe("NextMatch", () => {
     const text = screen.getByTestId("lastMatch").textContent;
     expect(text).toContain("rink1");
     expect(text).toMatch(/7.*1$/);
+    const link = screen.getByRole("link", { name: "Last match of my team" });
+    expect(link.getAttribute("href")).toMatch(/\/match\/1$/);
   });
 
   it("has no last match before the first score", async () => {

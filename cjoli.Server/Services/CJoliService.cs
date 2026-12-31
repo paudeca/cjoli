@@ -318,7 +318,11 @@ namespace cjoli.Server.Services
                     SaveMatchResult(posB, posA, match, match.ScoreB, match.ScoreA);
 
                 }
-                context.SaveChanges();
+                if (context.SaveChanges() > 0)
+                {
+                    // calculated with the old results
+                    _memoryCache.Remove("teamScores");
+                }
             }
             catch (Exception e)
             {
@@ -1803,9 +1807,13 @@ namespace cjoli.Server.Services
             }
             matchResult.Team = team;
             matchResult.TeamAgainst = teamAgainst;
-            matchResult.Win = scoreA > scoreB ? 1 : 0;
-            matchResult.Neutral = scoreA == scoreB ? 1 : 0;
-            matchResult.Loss = scoreA < scoreB ? 1 : 0;
+            // the winner of a draw: after the shootout
+            bool isDraw = scoreA == scoreB;
+            bool isWin = scoreA > scoreB || (isDraw && match.Winner == position);
+            bool isLoss = scoreA < scoreB || (isDraw && match.Winner == positionAgainst);
+            matchResult.Win = isWin ? 1 : 0;
+            matchResult.Neutral = !isWin && !isLoss ? 1 : 0;
+            matchResult.Loss = isLoss ? 1 : 0;
             matchResult.GoalFor = scoreA;
             matchResult.GoalAgainst = scoreB;
             matchResult.GoalDiff = scoreA - scoreB;
@@ -1879,6 +1887,63 @@ namespace cjoli.Server.Services
             return await context.Player.OrderBy(p => p.Name)
                 .Select(p => new PlayerDto() { Id = p.Id, Name = p.Name, Teams = p.TeamPlayers.Select(t => t.Team.Name + " " + t.Category).ToList() })
                 .ToListAsync(ct);
+        }
+
+        // the ranking of an anonymous visitor: nothing of a tourney not visible yet
+        public async Task<TourneyResultDto> GetTourneyResult(string uuid, int teamId, CJoliContext context, CancellationToken ct)
+        {
+            var ranking = await CreateRanking(uuid, null, false, context, ct);
+            var score = ranking.Scores!.ScoreTeams.GetValueOrDefault(teamId);
+            return new TourneyResultDto()
+            {
+                Place = GetPlace(ranking, teamId),
+                Total = ranking.Tourney!.Ranks.Count,
+                Game = score?.Game ?? 0,
+                Win = score?.Win ?? 0,
+                Neutral = score?.Neutral ?? 0,
+                Loss = score?.Loss ?? 0
+            };
+        }
+
+        // same places as getPlace on the web
+        public static int? GetPlace(RankingDto ranking, int teamId)
+        {
+            var tourney = ranking.Tourney!;
+            var squads = tourney.Phases.SelectMany(p => p.Squads).ToList();
+            // in a past tourney, a match never scored does not hide the places
+            bool isOver = DateExtension.FrenchNow.Date > tourney.EndTime.Date;
+            foreach (var rank in tourney.Ranks.OrderBy(r => r.Order))
+            {
+                var squad = squads.SingleOrDefault(s => s.Id == rank.SquadId);
+                var score = ranking.Scores!.ScoreSquads.SingleOrDefault(s => s.SquadId == rank.SquadId)?.Scores.ElementAtOrDefault(rank.Value - 1);
+                int? positionId = squad?.Type == SquadType.Bracket
+                    ? GetBracketPosition(squad, rank.Value, score)
+                    : score?.Game > 0 && (isOver || squad!.Matches.All(m => m.Done)) ? score.PositionId : null;
+                if (positionId != null && squad!.Positions.Any(p => p.Id == positionId && p.TeamId == teamId))
+                {
+                    return rank.Order;
+                }
+            }
+            return null;
+        }
+
+        // each final gives two places: 1 and 2, then 3 and 4...
+        private static int? GetBracketPosition(SquadDto squad, int value, Score? score)
+        {
+            var match = squad.Matches.Where(m => m.MatchType == Models.MatchType.Final).OrderBy(m => m.MatchOrder).ElementAtOrDefault((value - 1) / 2);
+            if (match == null || !match.Done)
+            {
+                return null;
+            }
+            bool isForfeit = match.ForfeitA || match.ForfeitB;
+            bool isWinnerA = isForfeit ? !match.ForfeitA : match.ScoreA > match.ScoreB || (match.ScoreA == match.ScoreB && match.WinnerA);
+            bool isWinnerB = isForfeit ? match.ForfeitA : match.ScoreB > match.ScoreA || (match.ScoreA == match.ScoreB && match.WinnerB);
+            if (!isWinnerA && !isWinnerB)
+            {
+                // a draw without a winner
+                return score?.PositionId;
+            }
+            return isWinnerA == (value % 2 == 1) ? match.PositionIdA : match.PositionIdB;
         }
 
         // like the scores of the teams: the tourneys of the same category

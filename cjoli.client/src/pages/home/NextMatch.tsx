@@ -1,16 +1,44 @@
 import { Chip } from "@heroui/react";
 import dayjs from "dayjs";
+import { ReactNode } from "react";
+import { ChevronRight } from "react-bootstrap-icons";
 import { Trans, useTranslation } from "react-i18next";
+import { Link } from "react-router-dom";
 import CJoliCard, { CJoliTitle } from "../../components/CJoliCard";
 import CJoliSection from "../../components/CJoliSection";
 import ScoreBadge from "../../components/ScoreBadge";
 import TeamName from "../../components/TeamName";
 import { useCJoli } from "../../hooks/useCJoli";
+import { usePath } from "../../hooks/useUid";
 import { useUser } from "../../hooks/useUser";
 import { Match } from "../../models";
 import { isLiveMatch, isUpcoming, toLiveScore } from "../match/matchSheet";
 import { friendlyToMatch } from "./match/friendlyToMatch";
 import LiveChip from "./match/LiveChip";
+
+// the whole card opens the match sheet
+const CardTitle = ({
+  match,
+  children,
+}: {
+  match?: Match;
+  children: ReactNode;
+}) => {
+  const path = usePath();
+  // a friendly match has no sheet
+  if (!match || match.isEvent) return <CJoliTitle>{children}</CJoliTitle>;
+  return (
+    <CJoliTitle>
+      <Link
+        to={`${path}match/${match.id}`}
+        className="flex-1 after:absolute after:inset-0"
+      >
+        {children}
+      </Link>
+      <ChevronRight size={20} className="shrink-0" />
+    </CJoliTitle>
+  );
+};
 
 const TeamMatchView = ({ match, teamId }: { match: Match; teamId: number }) => {
   const { getSquad, findTeam } = useCJoli();
@@ -92,11 +120,11 @@ const NextMatch = () => {
       {upcoming.length > 0 && (
         <CJoliCard
           data-testid="nextMatch"
-          className="flex flex-col gap-2 p-3 md:p-4"
+          className="relative flex flex-col gap-2 p-3 md:p-4"
         >
-          <CJoliTitle>
+          <CardTitle match={match}>
             <Trans i18nKey="match.nextTeam">Next match of my team</Trans>
-          </CJoliTitle>
+          </CardTitle>
           {match ? (
             <TeamMatchView match={match} teamId={teamId} />
           ) : (
@@ -108,11 +136,11 @@ const NextMatch = () => {
       {lastMatch && (
         <CJoliCard
           data-testid="lastMatch"
-          className="flex flex-col gap-2 p-3 md:p-4"
+          className="relative flex flex-col gap-2 p-3 md:p-4"
         >
-          <CJoliTitle>
+          <CardTitle match={lastMatch}>
             <Trans i18nKey="match.lastTeam">Last match of my team</Trans>
-          </CJoliTitle>
+          </CardTitle>
           <TeamMatchView match={lastMatch} teamId={teamId} />
         </CJoliCard>
       )}

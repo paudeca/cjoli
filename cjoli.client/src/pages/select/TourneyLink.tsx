@@ -1,5 +1,6 @@
 import { Chip } from "@heroui/react";
 import dayjs from "dayjs";
+import { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 import { useCJoli } from "../../hooks/useCJoli";
@@ -79,7 +80,14 @@ export const TourneyCard = ({
 };
 
 // a past tourney, on one line
-export const TourneyLine = ({ tourney }: { tourney: Tourney }) => {
+export const TourneyLine = ({
+  tourney,
+  children,
+}: {
+  tourney: Tourney;
+  // instead of its dates
+  children?: ReactNode;
+}) => {
   const { selectTourney } = useCJoli();
   const { i18n } = useTranslation();
   return (
@@ -91,8 +99,8 @@ export const TourneyLine = ({ tourney }: { tourney: Tourney }) => {
       <TourneyLogo tourney={tourney} className="size-9" />
       <span className="min-w-0 font-semibold">{getShortName(tourney)}</span>
       {tourney.category && <Chip size="sm">{tourney.category}</Chip>}
-      <span className="ml-auto shrink-0 text-sm text-gray-600">
-        {formatDates(tourney, i18n.resolvedLanguage, true)}
+      <span className="ml-auto shrink-0 text-right text-sm text-gray-600">
+        {children ?? formatDates(tourney, i18n.resolvedLanguage, true)}
       </span>
     </Link>
   );

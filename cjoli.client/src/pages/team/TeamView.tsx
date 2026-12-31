@@ -19,6 +19,7 @@ import TeamFilters from "./TeamFilters";
 import TeamHeader from "./TeamHeader";
 import TeamMatches from "./TeamMatches";
 import TeamStats from "./TeamStats";
+import TeamTourneys from "./TeamTourneys";
 import { useTeamEvents } from "./useTeamEvents";
 
 const Statistics = ({ team }: { team: Team }) => {
@@ -104,6 +105,7 @@ const TeamView = ({ team }: { team: Team }) => {
           </div>
         )}
       </CJoliCard>
+      {!uid && <TeamTourneys team={team} />}
       <TeamModal team={team} />
     </CJoliSection>
   );

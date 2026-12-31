@@ -6,6 +6,7 @@ import type {
   Ranking,
   Team,
   Tourney,
+  TourneyResult,
 } from "../../cjoli.client/src/models";
 import { getNextPage } from "./gallery";
 import { parseSaved, toSaved } from "./saved";
@@ -58,6 +59,20 @@ export const tourneysQuery = createQuery<Tourney[]>("tourneys");
 export const teamsQuery = createQuery<Team[]>("teams");
 export const teamTourneysQuery = (teamId: number) =>
   createQuery<Tourney[]>(`tourneys/${teamId}`);
+// the statistics of a team out of a tourney. Empty: all of them
+export const teamScoresQuery = (teamId: number, season = "", category = "") =>
+  createQuery<Ranking>(
+    `team/${teamId}?${[
+      season && `seasons=${encodeURIComponent(season)}`,
+      category && `categories=${encodeURIComponent(category)}`,
+    ]
+      .filter(Boolean)
+      .join("&")}`,
+  );
+export const tourneyResultQuery = (uid: string, teamId: number) =>
+  createQuery<TourneyResult>(
+    `${encodeURIComponent(uid)}/team/${teamId}/result`,
+  );
 export const rankingQuery = (uid: string) =>
   createQuery<Ranking>(`${encodeURIComponent(uid)}/ranking`);
 

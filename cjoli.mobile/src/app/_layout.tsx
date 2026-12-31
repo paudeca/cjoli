@@ -18,7 +18,7 @@ import { router, Stack } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
 import { AppState, Image, Text, View } from "react-native";
-import { language } from "../i18n";
+import { language, t } from "../i18n";
 import PageTitle from "../PageTitle";
 import { listenTaps } from "../push";
 import { followMyTeams } from "../useMyTeam";
@@ -90,6 +90,7 @@ const RootLayout = () => {
           options={{ title: "CJoli", headerTitle: HomeTitle }}
         />
         <Stack.Screen name="[uid]" options={{ title: "" }} />
+        <Stack.Screen name="team/[teamId]" options={{ title: t("teamPage") }} />
         {TOURNEY_PAGES.map((name) => (
           <Stack.Screen
             key={name}

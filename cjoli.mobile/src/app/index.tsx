@@ -1,22 +1,16 @@
-import { useQueries, useQuery } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import dayjs from "dayjs";
 import { router } from "expo-router";
 import { useState } from "react";
-import {
-  Image,
-  Pressable,
-  SectionList,
-  StyleSheet,
-  Text,
-  View,
-} from "react-native";
+import { Pressable, SectionList, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import type { Tourney } from "../../../cjoli.client/src/models";
-import { teamsQuery, teamTourneysQuery, tourneysQuery } from "../api";
+import { teamsQuery, tourneysQuery } from "../api";
 import { t } from "../i18n";
 import QueryStatus from "../QueryStatus";
 import StaleNotice from "../StaleNotice";
 import Tabs from "../Tabs";
+import TeamName from "../TeamName";
 import { useTheme } from "../ThemeContext";
 import {
   formatDates,
@@ -24,46 +18,10 @@ import {
   getShortName,
   groupTourneys,
 } from "../tourneys";
+import TourneyLine, { openTourney, TourneyLogo } from "../TourneyLine";
 import UpdateNotice from "../UpdateNotice";
 import { useMyTeamIds } from "../useMyTeam";
 import { useRefresh } from "../useRefresh";
-import { useTourneyLogo } from "../useTourneyLogo";
-
-// not the name of a category
-const MY_TEAM = "my-team";
-
-const openTourney = ({ uid }: Tourney) =>
-  router.push({ pathname: "/[uid]", params: { uid } });
-
-// the logo of the club which hosts it, or its initial
-const TourneyLogo = ({ tourney, size }: { tourney: Tourney; size: number }) => {
-  const logo = useTourneyLogo(tourney);
-  return (
-    <View
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-      style={[
-        styles.logo,
-        { borderRadius: size / 2, height: size, width: size },
-      ]}
-    >
-      {logo ? (
-        <Image
-          source={{ uri: logo }}
-          style={styles.logoImage}
-          resizeMode="contain"
-        />
-      ) : (
-        <Text
-          allowFontScaling={false}
-          style={[styles.initial, { fontSize: size * 0.4 }]}
-        >
-          {tourney.name[0]}
-        </Text>
-      )}
-    </View>
-  );
-};
 
 // a tourney which is live or to come
 const TourneyCard = ({
@@ -98,21 +56,31 @@ const TourneyCard = ({
   );
 };
 
-// a past tourney, on one line
-const TourneyLine = ({ tourney }: { tourney: Tourney }) => (
-  <Pressable
-    accessibilityRole="button"
-    style={styles.line}
-    onPress={() => openTourney(tourney)}
-  >
-    <TourneyLogo tourney={tourney} size={36} />
-    <Text style={styles.name}>{getShortName(tourney)}</Text>
-    {!!tourney.category && (
-      <Text style={styles.category}>{tourney.category}</Text>
-    )}
-    <Text style={styles.dates}>{formatDates(tourney, true)}</Text>
-  </Pressable>
-);
+// the teams with a star, to open their page out of a tourney
+const MyTeams = () => {
+  const myTeamIds = useMyTeamIds();
+  const { data = [] } = useQuery(teamsQuery);
+  const teams = data.filter(({ id }) => myTeamIds.includes(id));
+  if (teams.length == 0) return null;
+  return (
+    <View style={styles.myTeams}>
+      {teams.map(({ id, name, logo }) => (
+        <Pressable
+          key={id}
+          accessibilityRole="button"
+          accessibilityLabel={t("teamPageOf", { team: name })}
+          style={styles.myTeam}
+          onPress={() => router.push(`/team/${id}`)}
+        >
+          <TeamName
+            team={{ id, name, logos: logo ? [logo] : [], isMine: true }}
+          />
+          <Text>›</Text>
+        </Pressable>
+      ))}
+    </View>
+  );
+};
 
 const TourneyList = () => {
   const [selected, setSelected] = useState("");
@@ -120,13 +88,8 @@ const TourneyList = () => {
   const { data, isPending, isError, isFetching, dataUpdatedAt, refetch } =
     useQuery(tourneysQuery);
   const { refetch: refetchLogos } = useQuery(teamsQuery);
-  const myTeamIds = useMyTeamIds();
-  const teamQueries = useQueries({
-    queries: myTeamIds.map(teamTourneysQuery),
-  });
-  const refetchTeams = () => Promise.all(teamQueries.map((q) => q.refetch()));
   const refreshControl = useRefresh(() =>
-    Promise.all([refetch(), refetchTeams(), refetchLogos()]),
+    Promise.all([refetch(), refetchLogos()]),
   );
 
   if (!data) {
@@ -137,13 +100,9 @@ const TourneyList = () => {
   const tabs = [
     { id: "", label: t("all") },
     ...categories.map((c) => ({ id: c, label: c })),
-    ...(myTeamIds.length > 0 ? [{ id: MY_TEAM, label: t("myTeam") }] : []),
   ];
   // all, also when the filter is no longer in the list
   const filter = tabs.some((tab) => tab.id == selected) ? selected : "";
-  const teamUids = teamQueries.flatMap((q) => q.data ?? []).map((t) => t.uid);
-  const isTeamMissing =
-    filter == MY_TEAM && !teamQueries.some((query) => query.data);
 
   return (
     <>
@@ -152,11 +111,7 @@ const TourneyList = () => {
       <SectionList
         refreshControl={refreshControl}
         sections={groupTourneys(
-          data.filter((t) =>
-            filter == MY_TEAM
-              ? teamUids.includes(t.uid)
-              : !filter || t.category == filter,
-          ),
+          data.filter((t) => !filter || t.category == filter),
         )}
         keyExtractor={(tourney) => tourney.uid}
         stickySectionHeadersEnabled={false}
@@ -166,9 +121,12 @@ const TourneyList = () => {
           paddingBottom: insets.bottom + 16,
         }}
         ListHeaderComponent={
-          tabs.length > 2 ? (
-            <Tabs tabs={tabs} selected={filter} onSelect={setSelected} />
-          ) : undefined
+          <>
+            <MyTeams />
+            {tabs.length > 2 && (
+              <Tabs tabs={tabs} selected={filter} onSelect={setSelected} />
+            )}
+          </>
         }
         renderSectionHeader={({ section }) =>
           section.title ? (
@@ -194,14 +152,7 @@ const TourneyList = () => {
           </Pressable>
         }
         ListEmptyComponent={
-          isTeamMissing ? (
-            <QueryStatus
-              isPending={teamQueries.some((query) => query.isPending)}
-              onRetry={refetchTeams}
-            />
-          ) : (
-            <Text style={styles.message}>{t("noTourney")}</Text>
-          )
+          <Text style={styles.message}>{t("noTourney")}</Text>
         }
       />
     </>
@@ -209,6 +160,15 @@ const TourneyList = () => {
 };
 
 const styles = StyleSheet.create({
+  myTeams: { gap: 8, marginBottom: 12 },
+  myTeam: {
+    alignItems: "center",
+    backgroundColor: "white",
+    borderRadius: 12,
+    flexDirection: "row",
+    minHeight: 48,
+    paddingHorizontal: 12,
+  },
   title: {
     color: "white",
     fontSize: 20,
@@ -225,38 +185,8 @@ const styles = StyleSheet.create({
     padding: 16,
   },
   cardText: { flex: 1, gap: 4 },
-  logo: {
-    alignItems: "center",
-    backgroundColor: "white",
-    borderColor: "#d1d5db",
-    borderWidth: StyleSheet.hairlineWidth,
-    justifyContent: "center",
-  },
-  logoImage: { height: "75%", width: "75%" },
-  initial: { color: "#4b5563", fontWeight: "bold" },
   when: { fontWeight: "600" },
   bigName: { fontSize: 24, fontWeight: "bold" },
-  line: {
-    alignItems: "center",
-    backgroundColor: "white",
-    borderColor: "#9ca3af",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    flexDirection: "row",
-    gap: 8,
-    minHeight: 48,
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-  },
-  name: { flexShrink: 1, fontSize: 16, fontWeight: "600" },
-  category: {
-    backgroundColor: "#e5e7eb",
-    borderRadius: 10,
-    fontSize: 12,
-    overflow: "hidden",
-    paddingHorizontal: 8,
-    paddingVertical: 2,
-  },
-  dates: { color: "#4b5563", marginLeft: "auto" },
   admin: {
     alignSelf: "center",
     justifyContent: "center",

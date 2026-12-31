@@ -20,7 +20,7 @@ const Scorers = () => {
   const { tourney } = useCJoli();
   const getRoster = useRoster();
   const getSheets = useTeamSheets();
-  const [sort, setSort] = useState<PlayerStat>("goals");
+  const [sort, setSort] = useState<PlayerStat>("points");
   const [showAll, setShowAll] = useState(false);
 
   const teams = (tourney?.teams ?? []).map((team) => ({
@@ -41,9 +41,9 @@ const Scorers = () => {
         </CJoliTitle>
         <CJoliTabs
           tabs={[
+            { id: "points", label: t("team.players.points", "Points") },
             { id: "goals", label: t("team.players.goals", "Goals") },
             { id: "assists", label: t("team.players.assists", "Assists") },
-            { id: "points", label: t("team.players.points", "Points") },
           ]}
           active={sort}
           onSelect={(id) => setSort(id as PlayerStat)}
