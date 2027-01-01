@@ -9,6 +9,7 @@ import {
   getOpenDays,
   getPlayers,
   getRobotText,
+  hasForecasts,
   type Player,
 } from "./forecasts";
 import { t } from "./i18n";
@@ -77,7 +78,7 @@ const ForecastLink = ({ ranking }: { ranking: Ranking }) => {
   const { data: forecasts } = useForecasts(ranking);
   const players = getPlayers(ranking);
   const isOpen = canPlay(ranking);
-  if (!isOpen && !players.some((p) => p.userId)) return null;
+  if (!hasForecasts(ranking)) return null;
 
   const matches = getOpenDays(ranking).flatMap(([, list]) => list);
   const saved = new Set(forecasts?.map((f) => f.matchId));

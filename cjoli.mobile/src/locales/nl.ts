@@ -36,6 +36,7 @@ const nl: typeof fr = {
   points: "Punten",
 
   // tourneys
+  tourney: "Toernooi",
   live: "Live",
   coming: "Binnenkort",
   all: "Alle",
@@ -51,6 +52,8 @@ const nl: typeof fr = {
   yourTeam: "Uw team",
   yourTeamIs: "Uw team: {team}",
   chooseTeam: "Kies uw team",
+  chooseTeamHelp:
+    "De pagina, wedstrijden en meldingen zijn dan snel bereikbaar.",
   compareTeams: "Teams vergelijken",
   compareWith: "Vergelijken met een ander team",
   stopCompare: "Stoppen met vergelijken",
@@ -375,7 +378,6 @@ const nl: typeof fr = {
 
   // photos
   photos: "Foto’s",
-  firstPhoto: "Stuur de eerste foto van het toernooi",
   sendPhotos: "Foto's sturen",
   beforeSend: "Uw foto's zijn zichtbaar na goedkeuring.",
   sending: "{n} van {total} verzenden…",

@@ -11,7 +11,6 @@ import Bracket from "../Bracket";
 import ChatLink from "../ChatLink";
 import FavoriteButton from "../FavoriteButton";
 import ForecastLink from "../ForecastLink";
-import GalleryLink from "../GalleryLink";
 import { t } from "../i18n";
 import MatchList from "../MatchList";
 import { getCurrentPhase } from "../matches";
@@ -255,7 +254,6 @@ const TourneyView = ({
         getTeamById={getTeamById}
       />
       <Scorers ranking={ranking} getTeam={getTeam} />
-      <GalleryLink uid={uid} />
       <ChatLink uid={uid} />
       <ShareLinks ranking={ranking} />
       <SimulationCard tourney={ranking.tourney} />
