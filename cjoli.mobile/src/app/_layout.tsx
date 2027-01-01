@@ -21,6 +21,7 @@ import { AppState, Image, Text, View } from "react-native";
 import { t } from "../i18n";
 import PageTitle from "../PageTitle";
 import { listenTaps } from "../push";
+import TourneyMenu from "../TourneyMenu";
 import { useLanguage } from "../useLanguage";
 import { followMyTeams } from "../useMyTeam";
 
@@ -44,6 +45,7 @@ export const unstable_settings = { anchor: "index" };
 // opened from a link or a notification, they go back to their tourney
 const TOURNEY_PAGES = [
   "[uid]/match/[matchId]",
+  "[uid]/team/index",
   "[uid]/team/[teamId]",
   "[uid]/chat",
   "[uid]/gallery",
@@ -76,32 +78,37 @@ const RootLayout = () => {
     <QueryClientProvider client={queryClient}>
       {/* before the screens: the last one wins */}
       <StatusBar style="light" />
-      <Stack
-        // a new language draws every text again
-        key={chosen}
-        screenOptions={{
-          headerStyle: { backgroundColor: "#202644" },
-          headerTintColor: "white",
-          // an element: called as a function, its hook would belong to the header
-          headerTitle: (props) => <PageTitle {...props} />,
-          contentStyle: { backgroundColor: "#202644" },
-        }}
-      >
-        <Stack.Screen
-          name="index"
-          options={{ title: "CJoli", headerTitle: HomeTitle }}
-        />
-        <Stack.Screen name="[uid]" options={{ title: "" }} />
-        <Stack.Screen name="team/[teamId]" options={{ title: t("teamPage") }} />
-        {TOURNEY_PAGES.map((name) => (
+      <TourneyMenu>
+        <Stack
+          // a new language draws every text again
+          key={chosen}
+          screenOptions={{
+            headerStyle: { backgroundColor: "#202644" },
+            headerTintColor: "white",
+            // an element: called as a function, its hook would belong to the header
+            headerTitle: (props) => <PageTitle {...props} />,
+            contentStyle: { backgroundColor: "#202644" },
+          }}
+        >
           <Stack.Screen
-            key={name}
-            name={name}
-            options={{ title: "" }}
-            unstable_requiredScreensBelow={["[uid]"]}
+            name="index"
+            options={{ title: "CJoli", headerTitle: HomeTitle }}
           />
-        ))}
-      </Stack>
+          <Stack.Screen name="[uid]" options={{ title: "" }} />
+          <Stack.Screen
+            name="team/[teamId]"
+            options={{ title: t("teamPage") }}
+          />
+          {TOURNEY_PAGES.map((name) => (
+            <Stack.Screen
+              key={name}
+              name={name}
+              options={{ title: "" }}
+              unstable_requiredScreensBelow={["[uid]"]}
+            />
+          ))}
+        </Stack>
+      </TourneyMenu>
     </QueryClientProvider>
   );
 };

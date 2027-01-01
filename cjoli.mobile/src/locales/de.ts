@@ -36,6 +36,7 @@ const de: typeof fr = {
   points: "Punkte",
 
   // tourneys
+  tourney: "Turnier",
   live: "Live",
   coming: "Demnächst",
   all: "Alle",
@@ -51,6 +52,8 @@ const de: typeof fr = {
   yourTeam: "Ihr Team",
   yourTeamIs: "Ihr Team: {team}",
   chooseTeam: "Wählen Sie Ihr Team",
+  chooseTeamHelp:
+    "Ihre Seite, Spiele und Benachrichtigungen sind dann schnell erreichbar.",
   compareTeams: "Teams vergleichen",
   compareWith: "Mit einem anderen Team vergleichen",
   stopCompare: "Vergleich beenden",
@@ -374,7 +377,6 @@ const de: typeof fr = {
 
   // photos
   photos: "Fotos",
-  firstPhoto: "Senden Sie das erste Foto des Turniers",
   sendPhotos: "Fotos senden",
   beforeSend: "Ihre Fotos sind nach der Freigabe sichtbar.",
   sending: "{n} von {total} wird gesendet…",

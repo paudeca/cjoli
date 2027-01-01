@@ -106,6 +106,10 @@ export const getPlayers = ({ tourney, scores }: Ranking) => {
   });
 };
 
+// something to guess, or a ranking to read
+export const hasForecasts = (ranking: Ranking) =>
+  canPlay(ranking) || getPlayers(ranking).some((player) => player.userId);
+
 export type Player = ReturnType<typeof getPlayers>[number];
 
 export const formatRank = (rank: number) =>

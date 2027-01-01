@@ -36,6 +36,7 @@ const cs: typeof fr = {
   points: "Body",
 
   // tourneys
+  tourney: "Turnaj",
   live: "Živě",
   coming: "Připravuje se",
   all: "Vše",
@@ -51,6 +52,7 @@ const cs: typeof fr = {
   yourTeam: "Váš tým",
   yourTeamIs: "Váš tým: {team}",
   chooseTeam: "Vyberte svůj tým",
+  chooseTeamHelp: "Její stránka, zápasy a upozornění budou na dosah.",
   compareTeams: "Porovnat týmy",
   compareWith: "Porovnat s jiným týmem",
   stopCompare: "Ukončit porovnání",
@@ -377,7 +379,6 @@ const cs: typeof fr = {
 
   // photos
   photos: "Fotky",
-  firstPhoto: "Pošlete první fotku z turnaje",
   sendPhotos: "Poslat fotky",
   beforeSend: "Vaše fotky budou viditelné po schválení.",
   sending: "Odesílání {n} z {total}…",

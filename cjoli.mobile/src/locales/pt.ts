@@ -36,6 +36,7 @@ const pt: typeof fr = {
   points: "Pontos",
 
   // tourneys
+  tourney: "Torneio",
   live: "Ao vivo",
   coming: "Em breve",
   all: "Todos",
@@ -51,6 +52,7 @@ const pt: typeof fr = {
   yourTeam: "A sua equipa",
   yourTeamIs: "A sua equipa: {team}",
   chooseTeam: "Escolha a sua equipa",
+  chooseTeamHelp: "A página, os jogos e os alertas ficam sempre à mão.",
   compareTeams: "Comparar as equipas",
   compareWith: "Comparar com outra equipa",
   stopCompare: "Parar a comparação",
@@ -372,7 +374,6 @@ const pt: typeof fr = {
 
   // photos
   photos: "Fotos",
-  firstPhoto: "Envie a primeira foto do torneio",
   sendPhotos: "Enviar fotos",
   beforeSend: "As suas fotos ficarão visíveis após validação.",
   sending: "A enviar {n} de {total}…",

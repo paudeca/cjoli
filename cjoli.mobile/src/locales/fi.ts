@@ -36,6 +36,7 @@ const fi: typeof fr = {
   points: "Pisteet",
 
   // tourneys
+  tourney: "Turnaus",
   live: "Live",
   coming: "Tulossa",
   all: "Kaikki",
@@ -51,6 +52,7 @@ const fi: typeof fr = {
   yourTeam: "Joukkueesi",
   yourTeamIs: "Joukkueesi: {team}",
   chooseTeam: "Valitse joukkueesi",
+  chooseTeamHelp: "Sen sivu, ottelut ja ilmoitukset ovat aina lähellä.",
   compareTeams: "Vertaa joukkueita",
   compareWith: "Vertaa toiseen joukkueeseen",
   stopCompare: "Lopeta vertailu",
@@ -372,7 +374,6 @@ const fi: typeof fr = {
 
   // photos
   photos: "Kuvat",
-  firstPhoto: "Lähetä turnauksen ensimmäinen kuva",
   sendPhotos: "Lähetä kuvia",
   beforeSend: "Kuvasi näkyvät hyväksynnän jälkeen.",
   sending: "Lähetetään {n}/{total}…",

@@ -35,6 +35,7 @@ const fr = {
   points: "Points",
 
   // tourneys
+  tourney: "Tournoi",
   live: "En direct",
   coming: "À venir",
   all: "Tous",
@@ -50,6 +51,7 @@ const fr = {
   yourTeam: "Votre équipe",
   yourTeamIs: "Votre équipe : {team}",
   chooseTeam: "Choisissez votre équipe",
+  chooseTeamHelp: "Sa page, ses matchs et ses alertes seront à portée de main.",
   compareTeams: "Comparer les équipes",
   compareWith: "Comparer avec une autre équipe",
   stopCompare: "Arrêter la comparaison",
@@ -375,7 +377,6 @@ const fr = {
 
   // photos
   photos: "Photos",
-  firstPhoto: "Envoyez la première photo du tournoi",
   sendPhotos: "Envoyer des photos",
   beforeSend: "Vos photos seront visibles après validation.",
   sending: "Envoi {n} sur {total}…",
